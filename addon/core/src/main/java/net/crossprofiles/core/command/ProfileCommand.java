@@ -182,7 +182,7 @@ public class ProfileCommand extends Command {
     }
     String last = arguments.length == 4 ? arguments[3].toLowerCase(Locale.ROOT) : "";
     boolean remove = last.equals("remove") || last.equals("weg");
-    if (arguments.length < 3 || arguments.length == 4 && !remove || !BadgeCatalog.known(arguments[2])) {
+    if (arguments.length < 3 || arguments.length == 4 && !remove || BadgeCatalog.canonical(arguments[2]) == null) {
       this.reply("badgeUsage", NamedTextColor.GRAY);
       return;
     }

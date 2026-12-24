@@ -32,6 +32,9 @@ public final class ArtGenerator {
     for (Map.Entry<String, Decoration> entry : decorations.entrySet()) {
       PictureFiles.png(textures.resolve("deco_" + entry.getKey() + ".png"), entry.getValue().sheet());
     }
+    for (Map.Entry<String, Canvas> badge : Awards.all().entrySet()) {
+      PictureFiles.png(readme.resolve("badge-" + badge.getKey() + ".png"), ReadmePictures.scaled(badge.getValue().image(), 6));
+    }
     PictureFiles.png(readme.resolve("ranks.png"), ReadmePictures.ranks(signs.values()));
     PictureFiles.gif(readme.resolve("decorations.gif"), ReadmePictures.decorations(decorations), 14);
   }

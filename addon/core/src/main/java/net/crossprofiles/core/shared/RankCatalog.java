@@ -12,6 +12,7 @@ public final class RankCatalog {
   /** From the highest to the lowest rank. */
   public static final List<String> ALL = List.of(OWNER, "MOD", "TEAM", "LEGEND", "VIP+", "VIP", MEMBER);
 
+  private static final List<String> STAFF = List.of(OWNER, "MOD", "TEAM");
   private static final String FOUNDER_ACCOUNT = "JoxoTV";
   private static final List<String> EARLY_SUPPORTERS = List.of("donspero", "donspettro");
 
@@ -25,6 +26,11 @@ public final class RankCatalog {
 
   public static boolean isOwner(String rank, String username) {
     return OWNER.equals(parse(rank)) || isFounderAccount(username);
+  }
+
+  /** Founder, moderators, and team members work for Profiles. */
+  public static boolean isStaff(String rank, String username) {
+    return STAFF.contains(canonical(rank, username));
   }
 
   public static boolean isRank(String rank) {

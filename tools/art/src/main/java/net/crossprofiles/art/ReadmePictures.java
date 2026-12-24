@@ -56,6 +56,14 @@ final class ReadmePictures {
     return row;
   }
 
+  static BufferedImage scaled(BufferedImage image, int scale) {
+    BufferedImage big = new BufferedImage(image.getWidth() * scale, image.getHeight() * scale, BufferedImage.TYPE_INT_ARGB);
+    Graphics2D g = big.createGraphics();
+    g.drawImage(image, 0, 0, big.getWidth(), big.getHeight(), null);
+    g.dispose();
+    return big;
+  }
+
   /** One picture of the README animation for every picture of the loop. */
   static List<BufferedImage> decorations(Map<String, Decoration> decorations) {
     BufferedImage head = Canvas.of(FACE, key("hHsSwemc", "4a2c1c 5e3a26 b07850 c68c60 f4f0ec 2c4a7c 8c5038 bc7058")).image();

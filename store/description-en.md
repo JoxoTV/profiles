@@ -8,7 +8,7 @@ Press `P` and your own profile card opens, drawn in pixel art down to the last l
 **Play and collect**
 - Earn 60 coins for every hour you play and spend them in the shop
 - Come back every day and keep your streak burning
-- Get the golden OG badge if you use Profiles by March 1, 2027
+- Collect badges: the golden OG if you use Profiles by March 1, 2027, or Bug Hunter in four levels
 
 **Meet others**
 - Open the profile of any player with `/profile <name>` or a middle click

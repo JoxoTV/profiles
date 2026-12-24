@@ -1,5 +1,6 @@
 package net.crossprofiles.core.ui;
 
+import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.Catalog;
 import net.crossprofiles.core.shared.CommentEconomy;
 
@@ -55,6 +56,8 @@ public final class ProfileEditState {
   public int selectedTier;
   /** Open page of every tab. */
   private final int[] pages = new int[Tab.values().length];
+  /** First visible badge. */
+  public int badgeScroll;
   /** First visible line of the bio. */
   public int bioScroll;
   /** While typing, the box stays at the end of the text until the mouse wheel moves it. */
@@ -199,6 +202,13 @@ public final class ProfileEditState {
   public void clampBioScroll(int lines) {
     int max = BioLayout.maxScroll(lines);
     this.bioScroll = this.bioFollowsCaret ? max : Math.max(0, Math.min(this.bioScroll, max));
+  }
+
+  // --- badges ---
+
+  /** Moves the badges to the side. It stops at the first and at the last one. */
+  public void scrollBadges(int step, int count) {
+    this.badgeScroll = Math.max(0, Math.min(this.badgeScroll + step, BadgeCatalog.maxScroll(count)));
   }
 
   // --- pages and comment price ---

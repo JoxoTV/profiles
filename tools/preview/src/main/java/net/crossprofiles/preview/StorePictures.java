@@ -142,11 +142,16 @@ public final class StorePictures {
       float width = GuiSlots.BADGE_W * 7;
       surface.texture(RankCatalog.badgeFile(RankCatalog.ALL.get(i)), 101 + places[i][0] * 600, 230 + places[i][1] * 150, width, GuiSlots.BADGE_H * 7);
     }
-    BadgeCatalog.Badge og = BadgeCatalog.of(List.of(BadgeCatalog.OG)).get(0);
-    float width = og.width() * 16;
-    surface.texture(og.file(), (WIDTH - width) / 2, 735, width, BadgeCatalog.HEIGHT * 16);
-    this.centered(g, "Golden OG badge for everybody who", WIDTH / 2, 890, 4, GOLD);
-    this.centered(g, "uses Profiles by March 1, 2027", WIDTH / 2, 940, 4, GOLD);
+    int scale = 12;
+    float x = WIDTH / 2.0F;
+    for (BadgeCatalog.Badge badge : BadgeCatalog.all()) {
+      x -= (badge.width() * scale + 60) / 2;
+    }
+    for (BadgeCatalog.Badge badge : BadgeCatalog.all()) {
+      surface.texture(badge.file(), x + 30, 760, badge.width() * scale, BadgeCatalog.HEIGHT * scale);
+      x += badge.width() * scale + 60;
+    }
+    this.centered(g, "Golden OG badge for everybody who uses Profiles by March 1, 2027", WIDTH / 2, 910, 4, GOLD);
     this.save(image, g, "6-ranks");
   }
 
@@ -258,7 +263,7 @@ public final class StorePictures {
     profile.username = username;
     profile.equippedFrame = frame;
     profile.equippedDecoration = decoration;
-    profile.badges = List.of("og");
+    profile.badges = BadgeCatalog.shown(List.of("og", "bughunter2"), username, null);
     profile.comments = new ArrayList<>(List.of(
         comment("Ella", "Love your profile!", 5, 5),
         comment("Max", "Thanks for the help with the dragon yesterday! Next time we finish the castle and then we go to the End, promised!", 100, 9),

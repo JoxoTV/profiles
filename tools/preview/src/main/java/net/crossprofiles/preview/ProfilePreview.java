@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import javax.imageio.ImageIO;
+import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.Catalog;
 import net.crossprofiles.core.shared.ProfileModels.Comment;
 import net.crossprofiles.core.shared.ProfileModels.Profile;
@@ -70,6 +71,10 @@ public final class ProfilePreview {
     badge.mouseX = 81;
     badge.mouseY = 131;
     preview.save(badge, new File(out, "state_badge.png"));
+    badge.profile.badges = List.of("og", "staff", "bughunter1", "bughunter2", "bughunter3", "bughunter4");
+    badge.profile.equippedDecoration = "autumn";
+    badge.edit.badgeScroll = 1;
+    preview.save(badge, new File(out, "state_badge_scroll.png"));
     ProfileView.Scene secondPage = scene("stone", true, "OWNER");
     secondPage.edit.showPage(1, 2);
     preview.save(secondPage, new File(out, "state_comments_page2.png"));
@@ -114,7 +119,7 @@ public final class ProfilePreview {
     profile.comments.add(comment("Notch_Fan99", "Nicht so nett gewesen :(", -4));
     profile.comments.add(comment("Luna", "GG", 1));
     profile.commentCount = 4;
-    profile.badges = List.of("og");
+    profile.badges = BadgeCatalog.shown(List.of("og"), profile.username, rank);
     scene.profile = profile;
     scene.edit = new ProfileEditState();
     scene.own = own;

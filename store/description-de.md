@@ -8,7 +8,7 @@ Drück `P`, und deine eigene Profilkarte geht auf, bis zum letzten Blatt in Pixe
 **Spielen und sammeln**
 - Verdiene 60 Coins pro Spielstunde und gib sie im Shop aus
 - Komm jeden Tag wieder und halte deinen Streak am Brennen
-- Hol dir das goldene OG-Badge, wenn du Profiles bis zum 1. März 2027 benutzt
+- Sammle Badges: das goldene OG, wenn du Profiles bis zum 1. März 2027 benutzt, oder Bug Hunter in vier Stufen
 
 **Triff andere**
 - Öffne das Profil von jedem Spieler mit `/profile <Name>` oder einem Mittelklick

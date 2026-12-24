@@ -116,7 +116,7 @@ final class PlayerStore {
   List<String> badges(PlayerRow player) {
     List<String> stored = this.database.all("SELECT badge_id FROM player_badges WHERE uuid = ? AND taken = 0",
         row -> row.getString(1), player.uuid());
-    return BadgeCatalog.clean(stored, player.username());
+    return BadgeCatalog.shown(stored, player.username(), player.rank());
   }
 
   /** Gives a badge, unless somebody took it away on purpose. */

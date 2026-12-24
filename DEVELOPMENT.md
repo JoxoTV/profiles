@@ -42,6 +42,7 @@ A new [release](https://github.com/JoxoTV/profiles/releases/latest) is published
 This draws all frames, icons, rank signs and decorations, and the pictures in the README. Never edit the PNG files by hand.
 
 - **New decoration:** write a class like `KasaDecoration`, add it to `Decoration.all()` and to `Catalog.DECORATIONS`, and translate its name.
+- **New badge:** draw it in `Awards.java`, add it to `BadgeCatalog`, and translate its name.
 - **New frame:** write a class like `StoneTheme`, add it to `Theme.all()` and to `Catalog.FRAMES`, and give it colors in `ProfilePalette`.
 
 Look at the result without starting the game. The font and the skins come from your own Minecraft jar:

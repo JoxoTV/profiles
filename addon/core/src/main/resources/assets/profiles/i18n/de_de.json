@@ -62,7 +62,7 @@
       "rankUsage": "Nutze /profile rang <Name> <FOUNDER|MOD|TEAM|LEGEND|VIP+|VIP|MEMBER>.",
       "rankSet": "%s hat jetzt den Rang %s.",
       "rankForbidden": "Nur JoxoTV kann Ränge vergeben.",
-      "badgeUsage": "Nutze /profile abzeichen <Name> <OG>, zum Wegnehmen mit weg am Ende.",
+      "badgeUsage": "Nutze /profile abzeichen <Name> <OG|BUGHUNTER1 bis BUGHUNTER4>, zum Wegnehmen mit weg am Ende.",
       "badgeGiven": "%s hat jetzt das Abzeichen %s.",
       "badgeRemoved": "%s hat das Abzeichen %s nicht mehr.",
       "badgeExpired": "Dieses Abzeichen gibt es nicht mehr.",
@@ -153,7 +153,33 @@
       "og": {
         "name": "OG",
         "info": "Von Anfang an dabei"
+      },
+      "staff": {
+        "name": "Profiles-Mitarbeiter",
+        "info": "Gehört zum Team von Profiles"
+      },
+      "bughunter1": {
+        "name": "Bug Hunter",
+        "info": "Hat einen Fehler gefunden"
+      },
+      "bughunter2": {
+        "name": "Bug Hunter Grün",
+        "info": "Hat 5 Fehler gefunden"
+      },
+      "bughunter3": {
+        "name": "Bug Hunter Gold",
+        "info": "Hat 15 Fehler gefunden"
+      },
+      "bughunter4": {
+        "name": "Bug Hunter Bunt",
+        "info": "Hat 30 Fehler gefunden"
       }
+    },
+    "rarity": {
+      "common": "Gewöhnlich",
+      "rare": "Selten",
+      "epic": "Episch",
+      "mythic": "Mystisch"
     },
     "decoration": {
       "none": "Ohne Deko",

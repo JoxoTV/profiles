@@ -4,15 +4,15 @@ import static net.crossprofiles.art.Palette.ramp;
 import static net.crossprofiles.art.Palette.rgb;
 
 /**
- * Japanese straw hat that bows forward, with its chin cord as a ring around the head and a blue ribbon.
+ * Japanese bamboo hat that bows forward, with its chin cord as a ring around the head and a blue ribbon.
  * The hat is a real cone in space, so the brim opens when it bows.
  */
 final class KasaDecoration extends Decoration {
 
-  private static final int[] STRAW = ramp("1c181c 2c262a 40383c 584e52 766a6c 9c9090 c8bebc");
-  private static final int[] CORD = ramp("2e2a2e 4a4448 6c6468 948a8c");
+  private static final int[] BAMBOO = ramp("17181a 26282b 3a3d41 53575c 72777d 999fa5 c9ced3");
+  private static final int[] CORD = ramp("26282b 41454a 666b71 949aa0");
   private static final int[] RIBBON = ramp("16305c 24509a 3c7cd0 84b8f0");
-  private static final int EDGE = rgb("0e0a0e");
+  private static final int EDGE = rgb("0a0b0d");
 
   private static final double RADIUS = 31.0;
   private static final double HEIGHT = 15.5;
@@ -44,7 +44,7 @@ final class KasaDecoration extends Decoration {
         double up = z * Math.sin(pitch) - y * Math.cos(pitch);
         double front = z * Math.cos(pitch) + y * Math.sin(pitch);
         if (up >= 0 && up <= HEIGHT) {
-          c.px(px, py, STRAW[straw(x, front, (1 - up / HEIGHT) * SLANT)]);
+          c.px(px, py, BAMBOO[bamboo(x, front, (1 - up / HEIGHT) * SLANT)]);
         }
       }
     }
@@ -62,30 +62,52 @@ final class KasaDecoration extends Decoration {
     return (-b + Math.sqrt(b * b - a * d)) / a;
   }
 
-  /** Tone of the straw. {@code down} is the way from the tip along the surface. */
-  private static int straw(double x, double front, double down) {
+  /**
+   * Bamboo strips run from the tip to the brim. Every strip has the knots of a real bamboo cane, and two
+   * woven rings hold them together. {@code down} is the way from the tip along the surface.
+   */
+  private static int bamboo(double x, double front, double down) {
     double around = Math.atan2(x, front);
     double side = Math.abs(Math.sin(around));
-    if (down > SLANT - 2.4) {
-      // Bound edge of the brim.
-      return side > .8 ? 6 : Math.floorMod((int) Math.floor(Math.toDegrees(around) / 7), 2) == 0 ? 4 : 3;
+    if (down > SLANT - 2.6) {
+      // Rope that is wound around the brim.
+      boolean turn = Math.floorMod((int) Math.floor(Math.toDegrees(around) / 6), 2) == 0;
+      return side > .8 ? turn ? 6 : 5 : turn ? 5 : 3;
     }
-    if (down < 4.2) {
-      return x < 0 ? 5 : 4;
+    if (down < 4.4) {
+      return x < 0 ? 6 : 4;
     }
-    // Light comes from above and grazes the two slopes, the front stays dark.
-    double light = .2 + .58 * Math.pow(side, 3.4) - .09 * Math.sin(around);
-    int ring = (int) (down / 3.4);
-    double weave = Math.toDegrees(around) / 9 + ring % 2 * .5;
-    double thread = weave - Math.floor(weave);
-    if (down / 3.4 - ring < .3) {
-      light -= .14;
-    } else if (thread < .22 && down > 10) {
-      light -= .1;
-    } else if (thread > .55 && thread < .8) {
-      light += .13;
+    // Light comes from above and grazes the two slopes, the front stays darker.
+    double light = .32 + .42 * Math.pow(side, 3) - .07 * Math.sin(around);
+    for (double ring : new double[] {13, 25}) {
+      if (Math.abs(down - ring) < 1.2) {
+        // Woven ring: it goes over and under the strips.
+        boolean over = Math.floorMod((int) Math.floor(Math.toDegrees(around) / 12), 2) == 0;
+        return tone(light + (over ? .24 : -.1));
+      }
     }
-    return Math.max(0, Math.min(STRAW.length - 1, (int) (light * STRAW.length)));
+    double angle = down < 13 ? 36 : 18;
+    double strips = Math.toDegrees(around) / angle + .5;
+    int strip = (int) Math.floor(strips);
+    double across = strips - strip;
+    // Width of a strip on the screen. Near the sides, the strips lie almost in one line and lose their details.
+    double width = Math.toRadians(angle) * down * RADIUS / SLANT * Math.max(.25, Math.abs(Math.cos(around)));
+    if (width > 2.4 && across * width < 1) {
+      return tone(light - .24);
+    }
+    double knot = (down + Math.floorMod(strip * 4, 11)) % 11;
+    if (width > 2 && knot < 1) {
+      return tone(light + .2);
+    }
+    if (width > 2 && knot < 2) {
+      return tone(light - .12);
+    }
+    // Every strip is round, so it is brighter on its left side.
+    return tone(light + (width > 2.4 && across < .55 ? .1 : 0));
+  }
+
+  private static int tone(double light) {
+    return Math.max(0, Math.min(BAMBOO.length - 1, (int) (light * BAMBOO.length)));
   }
 
   /** The cord follows the square head at a small distance. */

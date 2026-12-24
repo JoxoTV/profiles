@@ -62,7 +62,7 @@
       "rankUsage": "Use /profile rank <Name> <FOUNDER|MOD|TEAM|LEGEND|VIP+|VIP|MEMBER>.",
       "rankSet": "%s now has the rank %s.",
       "rankForbidden": "Only JoxoTV can assign ranks.",
-      "badgeUsage": "Use /profile badge <Name> <OG>, and add remove at the end to take it away.",
+      "badgeUsage": "Use /profile badge <Name> <OG|BUGHUNTER1 to BUGHUNTER4>, and add remove at the end to take it away.",
       "badgeGiven": "%s now has the badge %s.",
       "badgeRemoved": "%s no longer has the badge %s.",
       "badgeExpired": "This badge is no longer available.",
@@ -153,7 +153,33 @@
       "og": {
         "name": "OG",
         "info": "Here from the very beginning"
+      },
+      "staff": {
+        "name": "Profiles Staff",
+        "info": "Part of the Profiles team"
+      },
+      "bughunter1": {
+        "name": "Bug Hunter",
+        "info": "Found a bug"
+      },
+      "bughunter2": {
+        "name": "Green Bug Hunter",
+        "info": "Found 5 bugs"
+      },
+      "bughunter3": {
+        "name": "Golden Bug Hunter",
+        "info": "Found 15 bugs"
+      },
+      "bughunter4": {
+        "name": "Rainbow Bug Hunter",
+        "info": "Found 30 bugs"
       }
+    },
+    "rarity": {
+      "common": "Common",
+      "rare": "Rare",
+      "epic": "Epic",
+      "mythic": "Mythic"
     },
     "decoration": {
       "none": "No decoration",

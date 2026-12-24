@@ -9,7 +9,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -240,10 +240,16 @@ public final class ProfilesUnitTests {
   }
 
   private static void badges() {
-    check(BadgeCatalog.known(" OG ") && !BadgeCatalog.known("king") && !BadgeCatalog.known(null), "only listed badges exist");
-    check(BadgeCatalog.clean(null, "JoxoTV").equals(List.of("og")), "the founder account always has OG");
-    check(BadgeCatalog.clean(List.of(), "Joxo_TV").isEmpty(), "a similar name does not get OG");
-    check(BadgeCatalog.clean(List.of("og", "king", "og"), "Alex").equals(List.of("og")), "unknown badges and duplicates are dropped");
+    check("og".equals(BadgeCatalog.canonical(" OG ")) && BadgeCatalog.canonical("king") == null && BadgeCatalog.canonical(null) == null, "only listed badges exist");
+    check(BadgeCatalog.canonical("staff") == null, "nobody can give away the staff badge");
+    check(BadgeCatalog.shown(null, "JoxoTV", null).equals(List.of("og", "staff", "bughunter4")), "the founder has OG, staff, and the highest bug hunter level");
+    check(BadgeCatalog.shown(List.of(), "Joxo_TV", "MEMBER").isEmpty(), "a similar name gets nothing");
+    check(BadgeCatalog.shown(List.of("og", "king", "og"), "Alex", "VIP").equals(List.of("og")), "unknown badges and duplicates are dropped");
+    for (String rank : RankCatalog.ALL) {
+      boolean staff = List.of("OWNER", "MOD", "TEAM").contains(rank);
+      check(BadgeCatalog.shown(null, "Alex", rank).equals(staff ? List.of("staff") : List.of()), rank + " and the staff badge");
+    }
+    check(BadgeCatalog.shown(List.of("bughunter1", "bughunter3", "staff"), "Alex", null).equals(List.of("bughunter3")), "only the highest level is shown, and staff cannot be stored");
     check(BadgeCatalog.of(null).isEmpty(), "a profile without badges has an empty box");
 
     Instant lastMoment = ZonedDateTime.of(2027, 3, 1, 23, 59, 59, 0, ZoneId.of("Europe/Berlin")).toInstant();
@@ -251,12 +257,24 @@ public final class ProfilesUnitTests {
     check(!BadgeCatalog.available("og", lastMoment.plusSeconds(1)), "OG is gone from March 2, 2027 on");
     check(!BadgeCatalog.available("king", lastMoment), "an unknown badge is never available");
 
-    BadgeCatalog.Badge small = new BadgeCatalog.Badge("small", 9.0F);
-    float room = GuiSlots.BADGES[2] - 4;
-    check(BadgeCatalog.fitting(Collections.nCopies(5, small), room) == 5, "five small badges fill the box");
-    List<BadgeCatalog.Badge> many = Collections.nCopies(7, small);
-    int shown = BadgeCatalog.fitting(many, room);
-    check(shown == 4 && BadgeCatalog.width(many, shown) + BadgeCatalog.GAP + BadgeCatalog.MORE_WIDTH <= room, "the rest becomes a +3 that still fits");
+    // The widest four badges have to fit between the arrows.
+    float[] widths = new float[BadgeCatalog.all().size()];
+    for (int i = 0; i < widths.length; i++) {
+      widths[i] = BadgeCatalog.all().get(i).width();
+    }
+    Arrays.sort(widths);
+    float widest = BadgeCatalog.GAP * (BadgeCatalog.VISIBLE - 1);
+    for (int i = 1; i <= BadgeCatalog.VISIBLE; i++) {
+      widest += widths[widths.length - i];
+    }
+    check(GuiSlots.BADGES_LEFT[0] + GuiSlots.BADGES_LEFT[2] + widest <= GuiSlots.BADGES_RIGHT[0], "four badges fit between the arrows");
+    check(inside(GuiSlots.BADGES_LEFT, GuiSlots.BADGES) && inside(GuiSlots.BADGES_RIGHT, GuiSlots.BADGES), "the arrows sit in the box");
+    check(BadgeCatalog.maxScroll(4) == 0 && BadgeCatalog.maxScroll(6) == 2, "only more than four badges scroll");
+    ProfileEditState edit = new ProfileEditState();
+    edit.scrollBadges(5, 6);
+    check(edit.badgeScroll == 2, "scrolling stops at the last badge");
+    edit.scrollBadges(-9, 6);
+    check(edit.badgeScroll == 0, "scrolling stops at the first badge");
 
     float decorationEnd = GuiSlots.DECORATION[1] + GuiSlots.DECORATION[3];
     check(GuiSlots.BADGES[1] >= decorationEnd, "the head decoration does not cover the badges");
@@ -275,7 +293,7 @@ public final class ProfilesUnitTests {
         texture(folder, ShopArt.decoration(decoration.id()), ShopArt.DECORATION_SIZE * ShopArt.DECORATION_PICTURES, ShopArt.DECORATION_SIZE);
       }
     }
-    for (BadgeCatalog.Badge badge : BadgeCatalog.of(List.of("og"))) {
+    for (BadgeCatalog.Badge badge : BadgeCatalog.all()) {
       texture(folder, badge.file(), badge.width(), BadgeCatalog.HEIGHT);
     }
     for (String rank : RankCatalog.ALL) {
@@ -374,7 +392,7 @@ public final class ProfilesUnitTests {
     check(joxo.after(new String[] {"rang", ""}).equals(players), "a rank starts with the player");
     check(joxo.after(new String[] {"RANK", "Alex", ""}).equals(List.of("FOUNDER", "MOD", "TEAM", "LEGEND", "VIP+", "VIP", "MEMBER")), "then all ranks are shown, also after the English word");
     check(joxo.after(new String[] {"rang", "Alex", "VIP", ""}).isEmpty(), "nothing follows after the rank");
-    check(joxo.after(new String[] {"badge", "Alex", ""}).equals(List.of("OG")), "badges work the same way");
+    check(joxo.after(new String[] {"badge", "Alex", ""}).equals(List.of("OG", "BUGHUNTER1", "BUGHUNTER2", "BUGHUNTER3", "BUGHUNTER4")), "badges work the same way");
     check(joxo.after(new String[] {"badge", "Alex", "OG", ""}).equals(List.of("weg")), "a badge can be taken away");
     check(player.after(new String[] {"language", ""}).equals(List.of("deutsch", "english", "auto")), "both languages are shown");
     check(player.after(new String[] {"rang", ""}).isEmpty() && player.after(new String[] {"Alex", ""}).isEmpty(), "nobody else gets help with ranks");
