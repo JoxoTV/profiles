@@ -132,6 +132,8 @@ public class ProfileActivity extends SimpleActivity {
     scene.coins = this.viewerCoins();
     scene.frames = this.frames;
     scene.ownedFrames = this.viewerOwnedFrames();
+    scene.ownedDecorations = this.viewerOwnedDecorations();
+    scene.time = System.currentTimeMillis();
     scene.deletable = this::canDelete;
     scene.status = System.currentTimeMillis() < this.statusUntil ? this.status : "";
     scene.caretVisible = System.currentTimeMillis() / 500L % 2L == 0L;
@@ -248,8 +250,10 @@ public class ProfileActivity extends SimpleActivity {
     int step = delta > 0.0D ? -1 : 1;
     if (overBio) {
       this.edit.scrollBio(step, this.bioLines());
-    } else if (this.shopOpen()) {
+    } else if (this.tabOpen(ProfileEditState.Tab.FRAMES)) {
       this.edit.framePage += step;
+    } else if (this.tabOpen(ProfileEditState.Tab.DECORATIONS)) {
+      this.edit.decorationPage += step;
     } else {
       this.edit.commentPage += step;
     }
@@ -270,10 +274,15 @@ public class ProfileActivity extends SimpleActivity {
       this.edit.tab = ProfileEditState.Tab.COMMENTS;
       return true;
     }
-    if (this.shopOpen() ? this.handleShopClick() : this.handleCommentClick()) {
-      return true;
+    boolean listHandled;
+    if (this.tabOpen(ProfileEditState.Tab.FRAMES)) {
+      listHandled = this.handleFrameShopClick();
+    } else if (this.tabOpen(ProfileEditState.Tab.DECORATIONS)) {
+      listHandled = this.handleDecorationShopClick();
+    } else {
+      listHandled = this.handleCommentClick();
     }
-    return this.hovering(CANVAS);
+    return listHandled || this.hovering(CANVAS);
   }
 
   private boolean handleOwnClick() {
@@ -295,11 +304,19 @@ public class ProfileActivity extends SimpleActivity {
       return true;
     }
     if (this.clicked(GuiSlots.FRAMES_TAB)) {
-      this.edit.stopEditing();
-      this.edit.tab = ProfileEditState.Tab.FRAMES;
+      this.openShop(ProfileEditState.Tab.FRAMES);
+      return true;
+    }
+    if (this.clicked(GuiSlots.DECO_TAB)) {
+      this.openShop(ProfileEditState.Tab.DECORATIONS);
       return true;
     }
     return false;
+  }
+
+  private void openShop(ProfileEditState.Tab tab) {
+    this.edit.stopEditing();
+    this.edit.tab = tab;
   }
 
   private boolean handleVisitorClick() {
@@ -323,7 +340,7 @@ public class ProfileActivity extends SimpleActivity {
     return false;
   }
 
-  private boolean handleShopClick() {
+  private boolean handleFrameShopClick() {
     int page = this.turnPage(this.edit.framePage, this.framePages());
     if (page != this.edit.framePage) {
       this.edit.framePage = page;
@@ -331,15 +348,35 @@ public class ProfileActivity extends SimpleActivity {
     }
     int start = page * GuiSlots.FRAMES_PER_PAGE;
     for (int i = 0; i < GuiSlots.FRAMES_PER_PAGE && start + i < this.frames.size(); i++) {
-      if (!this.hovering(GuiSlots.frameButton(i))) {
-        continue;
+      if (this.hovering(GuiSlots.frameButton(i))) {
+        FrameInfo frame = this.frames.get(start + i);
+        if (!frame.id.equals(FrameCatalog.canonical(this.profile.equippedFrame))) {
+          this.clickSound();
+          this.chooseFrame(frame);
+        }
+        return true;
       }
-      FrameInfo frame = this.frames.get(start + i);
-      if (!frame.id.equals(FrameCatalog.canonical(this.profile.equippedFrame))) {
-        this.clickSound();
-        this.chooseFrame(frame);
-      }
+    }
+    return false;
+  }
+
+  private boolean handleDecorationShopClick() {
+    int page = this.turnPage(this.edit.decorationPage, this.decorationPages());
+    if (page != this.edit.decorationPage) {
+      this.edit.decorationPage = page;
       return true;
+    }
+    List<FrameInfo> decorations = DecorationCatalog.all();
+    int start = page * GuiSlots.DECORATIONS_PER_PAGE;
+    for (int i = 0; i < GuiSlots.DECORATIONS_PER_PAGE && start + i < decorations.size(); i++) {
+      if (this.hovering(GuiSlots.decorationButton(i))) {
+        FrameInfo decoration = decorations.get(start + i);
+        if (!decoration.id.equals(DecorationCatalog.canonical(this.profile.equippedDecoration))) {
+          this.clickSound();
+          this.chooseDecoration(decoration);
+        }
+        return true;
+      }
     }
     return false;
   }
@@ -459,11 +496,33 @@ public class ProfileActivity extends SimpleActivity {
     });
     if (owned) {
       this.addon.profiles().equipFrame(frame.id, done);
-    } else if (this.viewerCoins() < frame.price) {
-      this.showStatus("profiles.error.missing_coins", frame.price - this.viewerCoins());
-    } else {
+    } else if (this.canAfford(frame)) {
       this.addon.profiles().buyFrame(frame.id, done);
     }
+  }
+
+  private void chooseDecoration(FrameInfo decoration) {
+    boolean owned = DecorationCatalog.owns(this.viewerOwnedDecorations(), decoration.id);
+    Consumer<ActionResult> done = this.whileOpen(result -> {
+      if (result.ok) {
+        this.profile.equippedDecoration = decoration.id;
+      }
+      this.finish(result, owned ? "profiles.ui.decorationEquipped" : "profiles.ui.decorationBought");
+    });
+    if (owned) {
+      this.addon.profiles().equipDecoration(decoration.id, done);
+    } else if (this.canAfford(decoration)) {
+      this.addon.profiles().buyDecoration(decoration.id, done);
+    }
+  }
+
+  /** Tells the player how many coins are missing if the price is too high. */
+  private boolean canAfford(FrameInfo item) {
+    int missing = item.price - this.viewerCoins();
+    if (missing > 0) {
+      this.showStatus("profiles.error.missing_coins", missing);
+    }
+    return missing <= 0;
   }
 
   /** Shows the outcome and loads the changed profile. */
@@ -572,6 +631,10 @@ public class ProfileActivity extends SimpleActivity {
     return this.profile.ownedFrames == null ? List.of(FrameCatalog.DEFAULT_ID) : this.profile.ownedFrames;
   }
 
+  private List<String> viewerOwnedDecorations() {
+    return this.profile.viewer == null ? this.profile.ownedDecorations : this.profile.viewer.ownedDecorations;
+  }
+
   // --- names ---
 
   private String shownUsername() {
@@ -643,8 +706,9 @@ public class ProfileActivity extends SimpleActivity {
 
   // --- layout ---
 
-  private boolean shopOpen() {
-    return this.edit.tab == ProfileEditState.Tab.FRAMES && this.isOwnProfile();
+  /** The shops only exist on your own profile. */
+  private boolean tabOpen(ProfileEditState.Tab tab) {
+    return this.edit.tab == tab && this.isOwnProfile();
   }
 
   private int commentPages() {
@@ -655,9 +719,14 @@ public class ProfileActivity extends SimpleActivity {
     return GuiSlots.pages(this.frames.size(), GuiSlots.FRAMES_PER_PAGE);
   }
 
+  private int decorationPages() {
+    return GuiSlots.pages(DecorationCatalog.all().size(), GuiSlots.DECORATIONS_PER_PAGE);
+  }
+
   private void clampPages() {
     this.edit.clampCommentPage(this.commentPages());
     this.edit.clampFramePage(this.framePages());
+    this.edit.clampDecorationPage(this.decorationPages());
   }
 
   private void updateLayout() {

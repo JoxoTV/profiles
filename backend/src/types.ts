@@ -11,6 +11,7 @@ export interface PlayerRow {
   rank: string;
   last_active_date: string | null;
   equipped_frame: string;
+  equipped_decoration: string;
   total_playtime_seconds: number;
   uncredited_seconds: number;
   last_heartbeat_at: number | null;
@@ -55,6 +56,8 @@ export interface ViewerPayload {
   coins: number;
   ownedFrames: string[];
   equippedFrame: string;
+  ownedDecorations: string[];
+  equippedDecoration: string;
   rank: string;
 }
 
@@ -70,6 +73,8 @@ export interface ProfilePayload {
   rank: string;
   equippedFrame: string;
   ownedFrames: string[];
+  equippedDecoration: string;
+  ownedDecorations: string[];
   commentCount: number;
   comments: CommentPayload[];
   playtimeSeconds: number;

@@ -5,7 +5,7 @@
     python3 addon/tools/art/generate.py
 
 SLOTS must match GuiSlots.java. Each frame is written twice: `_own` has the edit
-buttons, the Frames tab, and the tall list; the plain file is what visitors see.
+buttons, the two shop tabs, and the tall list; the plain file is what visitors see.
 """
 import sys
 import zlib
@@ -15,6 +15,7 @@ import numpy as np
 from PIL import Image, ImageEnhance
 
 import badges
+import decorations
 import ranks
 import themes
 from pixelkit import Canvas, plate, well
@@ -35,14 +36,15 @@ SLOTS = {
     "BIO_EDIT": (229, 133, 58, 14),
     "FAVORITE_EDIT": (314, 133, 58, 14),
     "COMMENTS_TAB": (49, 153, 110, 17),
-    "FRAMES_TAB": (163, 153, 110, 17),
+    "FRAMES_TAB": (163, 153, 66, 17),
+    "DECO_TAB": (233, 153, 66, 17),
     "LIST": (49, 171, 340, 49),
     "OWN_LIST": (49, 171, 340, 79),
     "INPUT": (49, 224, 258, 26),
     "SEND": (311, 224, 78, 26),
 }
 # Slots where decoration may only touch the outer rim, so text stays readable.
-RIM = {"BIO_EDIT": 0, "FAVORITE_EDIT": 0, "COMMENTS_TAB": 2, "FRAMES_TAB": 2, "CLOSE": 1, "RANK": 2}
+RIM = {"BIO_EDIT": 0, "FAVORITE_EDIT": 0, "COMMENTS_TAB": 2, "FRAMES_TAB": 2, "DECO_TAB": 2, "CLOSE": 1, "RANK": 2}
 
 
 def close_mark(c, slot, light, dark):
@@ -75,6 +77,7 @@ def draw_frame(theme, own):
     if own:
         well(c, rng, SLOTS["OWN_LIST"], theme.well, theme.plain)
         plate(c, rng, SLOTS["FRAMES_TAB"], theme.tab_alt, plain=theme.plain)
+        plate(c, rng, SLOTS["DECO_TAB"], theme.tab_alt, plain=theme.plain)
         plate(c, rng, SLOTS["BIO_EDIT"], theme.button, plain=theme.plain)
         plate(c, rng, SLOTS["FAVORITE_EDIT"], theme.button, plain=theme.plain)
     else:
@@ -113,6 +116,7 @@ def main():
         draw_frame(theme, True).save(OUT / f"frame_{theme.id}_own.png", optimize=True)
     badges.write_all(OUT)
     ranks.write_all(OUT)
+    decorations.write_all(OUT)
 
 
 if __name__ == "__main__":

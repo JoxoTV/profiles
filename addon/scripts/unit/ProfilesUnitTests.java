@@ -9,6 +9,7 @@ import net.crossprofiles.core.client.PlayerNames;
 import net.crossprofiles.core.client.ProfileModels;
 import net.crossprofiles.core.ui.BioEditSession;
 import net.crossprofiles.core.ui.BioLayout;
+import net.crossprofiles.core.ui.DecorationCatalog;
 import net.crossprofiles.core.ui.FrameCatalog;
 import net.crossprofiles.core.ui.FrameShop;
 import net.crossprofiles.core.ui.GuiSlots;
@@ -36,6 +37,7 @@ public final class ProfilesUnitTests {
     guiSlotsAndPalette();
     textures();
     framesShop();
+    decorations();
     editState();
     playerLookup();
     if (passed < 1) {
@@ -168,7 +170,7 @@ public final class ProfilesUnitTests {
         GuiSlots.RANK, GuiSlots.BIO, GuiSlots.FAVORITE, GuiSlots.COMMENTS_TAB, GuiSlots.PAGER_PREV,
         GuiSlots.PAGER_LABEL, GuiSlots.PAGER_NEXT
     };
-    noOverlap("own profile", shared, GuiSlots.FRAMES_TAB, GuiSlots.OWN_LIST);
+    noOverlap("own profile", shared, GuiSlots.FRAMES_TAB, GuiSlots.DECO_TAB, GuiSlots.OWN_LIST);
     noOverlap("visited profile", shared, GuiSlots.LIST, GuiSlots.INPUT, GuiSlots.SEND);
     check(inside(GuiSlots.BIO_EDIT, GuiSlots.BIO), "bio edit button sits in the bio box");
     check(inside(GuiSlots.FAVORITE_EDIT, GuiSlots.FAVORITE), "favorite edit button sits in the favorite box");
@@ -189,6 +191,12 @@ public final class ProfilesUnitTests {
     for (int i = 0; i < GuiSlots.FRAMES_PER_PAGE; i++) {
       check(inside(GuiSlots.frameCard(i), GuiSlots.OWN_LIST), "shop cards stay in the list");
       check(inside(GuiSlots.frameButton(i), GuiSlots.frameCard(i)), "shop buttons stay in their card");
+    }
+    for (int i = 0; i < GuiSlots.DECORATIONS_PER_PAGE; i++) {
+      check(inside(GuiSlots.decorationCard(i), GuiSlots.OWN_LIST), "decoration cards stay in the list");
+      check(inside(GuiSlots.decorationButton(i), GuiSlots.decorationCard(i)), "decoration buttons stay in their card");
+      check(inside(GuiSlots.decorationPreview(i), GuiSlots.decorationCard(i)), "decoration pictures stay in their card");
+      check(GuiSlots.decorationPreview(i)[0] + GuiSlots.decorationPreview(i)[2] <= GuiSlots.decorationButton(i)[0], "decoration pictures do not touch the button");
     }
     for (float[] slot : new float[][] {GuiSlots.HEADER, GuiSlots.CLOSE, GuiSlots.PORTRAIT, GuiSlots.LIST, GuiSlots.OWN_LIST, GuiSlots.INPUT, GuiSlots.SEND}) {
       check(inside(slot, new float[] {49, 30, 340, 220}), "every box keeps its distance to the frame border");
@@ -219,6 +227,11 @@ public final class ProfilesUnitTests {
       texture(folder, FrameCatalog.textureFile(frame.id, true), GuiSlots.CANVAS_W, GuiSlots.CANVAS_H);
       texture(folder, FrameCatalog.textureFile(frame.id, false), GuiSlots.CANVAS_W, GuiSlots.CANVAS_H);
       texture(folder, FrameCatalog.thumbFile(frame.id), GuiSlots.THUMB_W, GuiSlots.THUMB_H);
+    }
+    for (net.crossprofiles.core.client.ProfileModels.FrameInfo decoration : DecorationCatalog.all()) {
+      if (!DecorationCatalog.NONE.equals(decoration.id)) {
+        texture(folder, DecorationCatalog.sheetFile(decoration.id), DecorationCatalog.SIZE * DecorationCatalog.FRAMES, DecorationCatalog.SIZE);
+      }
     }
     for (String rank : RankCatalog.ALL) {
       texture(folder, RankCatalog.badgeFile(rank), GuiSlots.BADGE_W, GuiSlots.BADGE_H);
@@ -275,31 +288,52 @@ public final class ProfilesUnitTests {
     check(!poor.ok && "insufficient_coins".equals(poor.error), "buying without enough coins is rejected");
 
     FrameShop.Outcome moss = FrameShop.buy(owned, 12500, "mossy_forest");
-    check(moss.ok && moss.coins == 2500 && "mossy_forest".equals(moss.equippedFrame), "buying moss spends 10000 and equips it");
-    FrameShop.Outcome again = FrameShop.buy(moss.ownedFrames, moss.coins, "mossy_forest");
+    check(moss.ok && moss.coins == 2500 && "mossy_forest".equals(moss.equipped), "buying moss spends 10000 and equips it");
+    FrameShop.Outcome again = FrameShop.buy(moss.owned, moss.coins, "mossy_forest");
     check(!again.ok && "already_owned".equals(again.error), "buying an owned frame is rejected");
 
-    FrameShop.Outcome honey = FrameShop.buy(moss.ownedFrames, moss.coins, "honey_oak");
+    FrameShop.Outcome honey = FrameShop.buy(moss.owned, moss.coins, "honey_oak");
     check(honey.ok && honey.coins == 500, "buying honey spends 2000");
-    FrameShop.Outcome starry = FrameShop.buy(honey.ownedFrames, 5050, "starry_sky");
+    FrameShop.Outcome starry = FrameShop.buy(honey.owned, 5050, "starry_sky");
     check(starry.ok && starry.coins == 50, "buying starry sky spends 5000");
-    FrameShop.Outcome cherry = FrameShop.buy(starry.ownedFrames, 2005, "cherry_blossom");
-    check(cherry.ok && cherry.coins == 5 && cherry.ownedFrames.contains("cherry_blossom"), "buying cherry blossom spends 2000");
+    FrameShop.Outcome cherry = FrameShop.buy(starry.owned, 2005, "cherry_blossom");
+    check(cherry.ok && cherry.coins == 5 && cherry.owned.contains("cherry_blossom"), "buying cherry blossom spends 2000");
 
     FrameShop.Outcome locked = FrameShop.equip(owned, "honey_oak");
     check(!locked.ok && "not_owned".equals(locked.error), "equipping an unowned frame is rejected");
     FrameShop.Outcome missing = FrameShop.equip(owned, "nether");
     check(!missing.ok && "unknown_frame".equals(missing.error), "equipping an unknown frame is rejected");
-    FrameShop.Outcome wear = FrameShop.equip(cherry.ownedFrames, "starry_sky");
-    check(wear.ok && "starry_sky".equals(wear.equippedFrame), "an owned frame can be equipped");
+    FrameShop.Outcome wear = FrameShop.equip(cherry.owned, "starry_sky");
+    check(wear.ok && "starry_sky".equals(wear.equipped), "an owned frame can be equipped");
     FrameShop.Outcome gray = FrameShop.equip(owned, "default");
-    check(gray.ok && "default_gray".equals(gray.equippedFrame), "legacy default can always be equipped");
+    check(gray.ok && "default_gray".equals(gray.equipped), "legacy default can always be equipped");
 
     List<String> gift = List.of("default_gray", "mossy_forest");
     check(FrameShop.isOldGift(gift, 0L), "the forest frame of a stranger was a gift");
     check(!FrameShop.isOldGift(gift, 60L), "somebody who played may have bought the forest frame");
     check(!FrameShop.isOldGift(List.of("default_gray", "mossy_forest", "honey_oak"), 0L), "bought frames stay");
     check(!FrameShop.isOldGift(owned, 0L), "a gray profile needs no change");
+  }
+
+  private static void decorations() {
+    List<net.crossprofiles.core.client.ProfileModels.FrameInfo> all = DecorationCatalog.all();
+    check(DecorationCatalog.NONE.equals(all.get(0).id) && all.get(0).price == 0, "no decoration is free and comes first");
+    for (int i = 1; i < all.size(); i++) {
+      check(all.get(i - 1).price < all.get(i).price, "the decorations start with the cheapest one");
+    }
+    check("none".equals(DecorationCatalog.canonical(null)) && "none".equals(DecorationCatalog.canonical("lava")), "unknown decorations count as none");
+    check(DecorationCatalog.cleanOwned(null).equals(List.of("none")), "old profiles own no decoration");
+    check(DecorationCatalog.cleanOwned(List.of("water", "lava", "water")).equals(List.of("none", "water")), "unknown and double decorations are dropped");
+    check(DecorationCatalog.frameAt(0L) == 0 && DecorationCatalog.frameAt(140L) == 1 && DecorationCatalog.frameAt(140L * 16) == 0, "the animation loops");
+
+    FrameShop.Outcome poor = FrameShop.buyDecoration(null, 499, "leaves");
+    check(!poor.ok && "insufficient_coins".equals(poor.error), "a decoration needs enough coins");
+    FrameShop.Outcome leaves = FrameShop.buyDecoration(null, 600, "leaves");
+    check(leaves.ok && leaves.coins == 100 && "leaves".equals(leaves.equipped), "a bought decoration is worn at once");
+    check("already_owned".equals(FrameShop.buyDecoration(leaves.owned, 600, "leaves").error), "a decoration is only bought once");
+    check("not_owned".equals(FrameShop.equipDecoration(leaves.owned, "water").error), "only owned decorations can be worn");
+    check("unknown_frame".equals(FrameShop.equipDecoration(leaves.owned, "lava").error), "unknown decorations cannot be worn");
+    check(FrameShop.equipDecoration(leaves.owned, "none").ok, "a decoration can always be taken off");
   }
 
   private static void editState() {

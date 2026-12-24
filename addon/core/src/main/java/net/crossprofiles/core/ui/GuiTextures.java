@@ -14,9 +14,18 @@ public final class GuiTextures {
   }
 
   public static Icon icon(String fileName) {
+    return ICONS.computeIfAbsent(fileName, name -> Icon.texture(location(name)));
+  }
+
+  /** One square picture of a sheet that holds {@code count} of them side by side. */
+  public static Icon sprite(String fileName, int index, int count, int size) {
     return ICONS.computeIfAbsent(
-        fileName,
-        name -> Icon.texture(ResourceLocation.create("profiles", "textures/gui/" + name))
+        fileName + "#" + index,
+        name -> Icon.sprite(location(fileName), index * size, 0, size, size, count * size, size)
     );
+  }
+
+  private static ResourceLocation location(String fileName) {
+    return ResourceLocation.create("profiles", "textures/gui/" + fileName);
   }
 }

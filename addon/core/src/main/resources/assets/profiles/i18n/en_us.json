@@ -81,6 +81,7 @@
       "giveRepCost": "+%s REP (%sc)",
       "commentsTab": "Comments (+%s)",
       "framesTab": "Frames",
+      "decorationsTab": "Deco",
       "noComments": "No comments yet.",
       "commentPlaceholder": "Write a comment...",
       "selfComment": "You cannot comment on your own profile.",
@@ -101,7 +102,9 @@
       "commentSent": "Comment posted.",
       "commentDeleted": "Comment deleted.",
       "frameBought": "Frame purchased.",
-      "frameEquipped": "Frame equipped."
+      "frameEquipped": "Frame equipped.",
+      "decorationBought": "Decoration bought.",
+      "decorationEquipped": "Decoration equipped."
     },
     "frame": {
       "default": "Standard Gray",
@@ -112,14 +115,22 @@
       "starry_sky": "Starry Sky",
       "cherry_blossom": "Cherry Blossom"
     },
+    "decoration": {
+      "none": "No decoration",
+      "leaves": "Jungle",
+      "autumn": "Autumn",
+      "water": "Water Ring",
+      "clouds": "Star Clouds",
+      "terrarium": "Terrarium"
+    },
     "error": {
       "self_rep": "You cannot give reputation to yourself.",
       "self_comment": "You cannot comment on your own profile.",
       "already_commented": "You already commented here.",
       "insufficient_coins": "Not enough coins.",
       "missing_coins": "You need %s more coins.",
-      "already_owned": "You already own this frame.",
-      "not_owned": "You do not own this frame.",
+      "already_owned": "You already own this.",
+      "not_owned": "You do not own this yet.",
       "not_found": "Profile not found.",
       "empty_comment": "Comment cannot be empty.",
       "forbidden": "You cannot delete this comment.",
@@ -128,7 +139,7 @@
       "invalid_coin_cost": "Invalid coin tier.",
       "invalid_coins": "Invalid coin amount.",
       "invalid_rank": "Unknown rank.",
-      "unknown_frame": "Unknown frame."
+      "unknown_frame": "The shop does not have this."
     }
   }
 }

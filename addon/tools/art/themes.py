@@ -199,7 +199,7 @@ class Forest(Theme):
             if c.a[by, bx]:
                 c.rect(bx, by, 2, 1, rgb("6fd0e0"))
                 c.px(bx, by - 1, rgb("c6f4f0"))
-        c.stamp(S.BOOK, key("gGkw", "2c7a38 58b060 123a1a e8ead8"), 296, 155)
+        c.stamp(S.BOOK, key("gGkw", "2c7a38 58b060 123a1a e8ead8"), 308, 155)
 
 
 class Honey(Theme):

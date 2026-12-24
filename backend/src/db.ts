@@ -34,6 +34,7 @@ function migrate(db: SqliteDatabase): void {
       rank TEXT NOT NULL DEFAULT 'Mitglied',
       last_active_date TEXT,
       equipped_frame TEXT NOT NULL DEFAULT 'default_gray',
+      equipped_decoration TEXT NOT NULL DEFAULT 'none',
       total_playtime_seconds INTEGER NOT NULL DEFAULT 0,
       uncredited_seconds INTEGER NOT NULL DEFAULT 0,
       last_heartbeat_at INTEGER,
@@ -65,6 +66,14 @@ function migrate(db: SqliteDatabase): void {
       FOREIGN KEY(uuid) REFERENCES players(uuid)
     );
 
+    CREATE TABLE IF NOT EXISTS owned_decorations (
+      uuid TEXT NOT NULL,
+      decoration_id TEXT NOT NULL,
+      purchased_at INTEGER NOT NULL,
+      PRIMARY KEY(uuid, decoration_id),
+      FOREIGN KEY(uuid) REFERENCES players(uuid)
+    );
+
     CREATE TABLE IF NOT EXISTS coin_ledger (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       uuid TEXT NOT NULL,
@@ -88,6 +97,7 @@ function migrate(db: SqliteDatabase): void {
 
 function migrateColumns(db: SqliteDatabase): void {
   addColumn(db, "players", "rank", "rank TEXT NOT NULL DEFAULT 'Mitglied'");
+  addColumn(db, "players", "equipped_decoration", "equipped_decoration TEXT NOT NULL DEFAULT 'none'");
   addColumn(db, "comments", "coin_cost", "coin_cost INTEGER NOT NULL DEFAULT 5");
   addColumn(db, "comments", "rep_granted", "rep_granted INTEGER NOT NULL DEFAULT 1");
   db.prepare("UPDATE players SET equipped_frame = 'default_gray' WHERE equipped_frame = 'default'").run();

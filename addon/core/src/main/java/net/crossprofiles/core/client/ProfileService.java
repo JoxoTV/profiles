@@ -195,6 +195,16 @@ public final class ProfileService implements ProfileGateway {
     this.perform((gateway, done) -> gateway.equipFrame(frameId, done), callback);
   }
 
+  @Override
+  public void buyDecoration(String decorationId, Consumer<ActionResult> callback) {
+    this.perform((gateway, done) -> gateway.buyDecoration(decorationId, done), callback);
+  }
+
+  @Override
+  public void equipDecoration(String decorationId, Consumer<ActionResult> callback) {
+    this.perform((gateway, done) -> gateway.equipDecoration(decorationId, done), callback);
+  }
+
   /**
    * Runs an action on the backend while it is online, otherwise on the local store.
    * If the backend drops out during the action, the local store finishes it.

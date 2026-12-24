@@ -67,6 +67,16 @@ public final class ProfilePreview {
     shopEnd.ownedFrames = List.of("default_gray", "stone");
     shopEnd.coins = 6_000;
     preview.save(shopEnd, new File(out, "state_shop_page2.png"));
+    for (int page = 0; page < 3; page++) {
+      ProfileView.Scene decorations = scene("honey_oak", true, "OWNER");
+      decorations.edit.tab = ProfileEditState.Tab.DECORATIONS;
+      decorations.edit.decorationPage = page;
+      decorations.profile.equippedDecoration = "leaves";
+      decorations.ownedDecorations = List.of("none", "leaves");
+      decorations.coins = 3_000;
+      decorations.time = 330L;
+      preview.save(decorations, new File(out, "state_decorations" + (page + 1) + ".png"));
+    }
     ProfileView.Scene secondPage = scene("stone", true, "OWNER");
     secondPage.edit.commentPage = 1;
     preview.save(secondPage, new File(out, "state_comments_page2.png"));
@@ -194,6 +204,13 @@ public final class ProfilePreview {
     public void texture(String file, float x, float y, float width, float height) {
       BufferedImage image = this.load(new File(ProfilePreview.this.textures, file));
       this.image(image, 0, 0, image.getWidth(), image.getHeight(), x, y, width, height);
+    }
+
+    @Override
+    public void sprite(String file, int index, int count, float x, float y, float width, float height) {
+      BufferedImage image = this.load(new File(ProfilePreview.this.textures, file));
+      int size = image.getWidth() / count;
+      this.image(image, index * size, 0, size, size, x, y, width, height);
     }
 
     @Override

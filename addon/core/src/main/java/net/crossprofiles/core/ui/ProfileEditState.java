@@ -8,7 +8,8 @@ public final class ProfileEditState {
 
   public enum Tab {
     COMMENTS,
-    FRAMES
+    FRAMES,
+    DECORATIONS
   }
 
   public enum Focus {
@@ -39,6 +40,7 @@ public final class ProfileEditState {
   public int selectedTier;
   public int commentPage;
   public int framePage;
+  public int decorationPage;
   /** First visible line of the bio. */
   public int bioScroll;
   /** While typing, the box stays at the end of the text until the mouse wheel moves it. */
@@ -193,6 +195,10 @@ public final class ProfileEditState {
 
   public void clampFramePage(int pages) {
     this.framePage = clampPage(this.framePage, pages);
+  }
+
+  public void clampDecorationPage(int pages) {
+    this.decorationPage = clampPage(this.decorationPage, pages);
   }
 
   private static int clampPage(int page, int pages) {

@@ -203,6 +203,16 @@ public final class HttpProfileGateway implements ProfileGateway {
     this.postAction("/v1/frames/" + encode(frameId) + "/equip", new JsonObject(), callback);
   }
 
+  @Override
+  public void buyDecoration(String decorationId, Consumer<ActionResult> callback) {
+    this.postAction("/v1/decorations/" + encode(decorationId) + "/buy", new JsonObject(), callback);
+  }
+
+  @Override
+  public void equipDecoration(String decorationId, Consumer<ActionResult> callback) {
+    this.postAction("/v1/decorations/" + encode(decorationId) + "/equip", new JsonObject(), callback);
+  }
+
   private void postAction(String path, JsonObject body, Consumer<ActionResult> callback) {
     this.action("POST", path, body, false, callback);
   }

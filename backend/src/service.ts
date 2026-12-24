@@ -3,6 +3,7 @@ import type { Clock } from "./clock.js";
 import type { AppConfig } from "./config.js";
 import type { SqliteDatabase } from "./db.js";
 import { commentRepDelta, isCommentTier } from "./economy.js";
+import { DECORATION_CATALOG, NO_DECORATION, canonicalDecorationId, findDecoration } from "./decorations.js";
 import { FRAME_CATALOG, canonicalFrameId, findFrame, isKnownFrame } from "./frames.js";
 import { canonicalRank, canSetCoins, defaultRankFor, isFounderAccount, mapLegacyRank } from "./ranks.js";
 import { lookupPlayerProfile } from "./mojang.js";
@@ -41,6 +42,10 @@ export class ProfileService {
 
   listFrames() {
     return FRAME_CATALOG;
+  }
+
+  listDecorations() {
+    return DECORATION_CATALOG;
   }
 
   ensurePlayer(uuid: string, username: string): PlayerRow {
@@ -144,6 +149,8 @@ export class ProfileService {
       rank: canonicalRank(profile.rank, profile.username),
       equippedFrame: canonicalFrameId(profile.equipped_frame),
       ownedFrames,
+      equippedDecoration: canonicalDecorationId(profile.equipped_decoration),
+      ownedDecorations: this.ownedDecorations(profile.uuid),
       commentCount: comments.length,
       comments,
       playtimeSeconds: profile.total_playtime_seconds,
@@ -157,6 +164,8 @@ export class ProfileService {
         coins: viewerRow.coins,
         ownedFrames: this.ownedFrames(viewerRow.uuid),
         equippedFrame: canonicalFrameId(viewerRow.equipped_frame),
+        ownedDecorations: this.ownedDecorations(viewerRow.uuid),
+        equippedDecoration: canonicalDecorationId(viewerRow.equipped_decoration),
         rank: canonicalRank(viewerRow.rank, viewerRow.username),
       };
       if (viewer.uuid === profile.uuid) {
@@ -503,6 +512,62 @@ export class ProfileService {
       equippedFrame: frame.id,
       ownedFrames: this.ownedFrames(actor.uuid),
     };
+  }
+
+  buyDecoration(auth: AuthPlayer, decorationId: string) {
+    const decoration = findDecoration(decorationId);
+    if (!decoration) {
+      throw new HttpError(404, "Unknown decoration", "unknown_frame");
+    }
+    const actor = this.ensurePlayer(auth.uuid, auth.username);
+
+    return this.db.transaction(() => {
+      const fresh = this.requirePlayer(actor.uuid);
+      if (this.ownedDecorations(fresh.uuid).includes(decoration.id)) {
+        throw new HttpError(400, "Decoration already owned", "already_owned");
+      }
+      if (fresh.coins < decoration.price) {
+        throw new HttpError(400, "Not enough coins", "insufficient_coins");
+      }
+      const now = this.clock.now();
+      this.db
+        .prepare("UPDATE players SET coins = coins - ?, equipped_decoration = ?, updated_at = ? WHERE uuid = ?")
+        .run(decoration.price, decoration.id, now, actor.uuid);
+      this.db
+        .prepare("INSERT INTO owned_decorations (uuid, decoration_id, purchased_at) VALUES (?, ?, ?)")
+        .run(actor.uuid, decoration.id, now);
+      this.ledger(actor.uuid, -decoration.price, `decoration:${decoration.id}`);
+      return {
+        coins: this.requirePlayer(actor.uuid).coins,
+        ownedDecorations: this.ownedDecorations(actor.uuid),
+        equippedDecoration: decoration.id,
+      };
+    })();
+  }
+
+  equipDecoration(auth: AuthPlayer, decorationId: string) {
+    const decoration = findDecoration(decorationId);
+    if (!decoration) {
+      throw new HttpError(404, "Unknown decoration", "unknown_frame");
+    }
+    const actor = this.ensurePlayer(auth.uuid, auth.username);
+    const ownedDecorations = this.ownedDecorations(actor.uuid);
+    if (!ownedDecorations.includes(decoration.id)) {
+      throw new HttpError(400, "You do not own this decoration", "not_owned");
+    }
+    this.db
+      .prepare("UPDATE players SET equipped_decoration = ?, updated_at = ? WHERE uuid = ?")
+      .run(decoration.id, this.clock.now(), actor.uuid);
+    return { equippedDecoration: decoration.id, ownedDecorations };
+  }
+
+  /** Everyone owns "none", so a decoration can always be taken off. */
+  private ownedDecorations(uuid: string): string[] {
+    const rows = this.db
+      .prepare("SELECT decoration_id FROM owned_decorations WHERE uuid = ? ORDER BY purchased_at ASC")
+      .all(uuid) as { decoration_id: string }[];
+    const known = rows.map((row) => row.decoration_id).filter((id) => findDecoration(id) !== undefined);
+    return [NO_DECORATION, ...known];
   }
 
   private requireResolvedSync(targetId: string): PlayerRow {

@@ -81,6 +81,7 @@
       "giveRepCost": "+%s REP (%sc)",
       "commentsTab": "Kommentare (+%s)",
       "framesTab": "Frames",
+      "decorationsTab": "Deko",
       "noComments": "Noch keine Kommentare.",
       "commentPlaceholder": "Kommentar schreiben...",
       "selfComment": "Du kannst dir selbst keine Kommentare geben.",
@@ -101,7 +102,9 @@
       "commentSent": "Kommentar gesendet.",
       "commentDeleted": "Kommentar gelöscht.",
       "frameBought": "Rahmen gekauft.",
-      "frameEquipped": "Rahmen ausgerüstet."
+      "frameEquipped": "Rahmen ausgerüstet.",
+      "decorationBought": "Deko gekauft.",
+      "decorationEquipped": "Deko ausgerüstet."
     },
     "frame": {
       "default": "Standard Grau",
@@ -112,14 +115,22 @@
       "starry_sky": "Sternenhimmel",
       "cherry_blossom": "Kirschblüte"
     },
+    "decoration": {
+      "none": "Ohne Deko",
+      "leaves": "Dschungel",
+      "autumn": "Herbstlaub",
+      "water": "Wasserring",
+      "clouds": "Sternwolken",
+      "terrarium": "Terrarium"
+    },
     "error": {
       "self_rep": "Du kannst dir selbst keine Reputation geben.",
       "self_comment": "Du kannst dir selbst keine Kommentare geben.",
       "already_commented": "Du hast hier schon kommentiert.",
       "insufficient_coins": "Nicht genug Coins.",
       "missing_coins": "Dir fehlen noch %s Coins.",
-      "already_owned": "Diesen Rahmen besitzt du bereits.",
-      "not_owned": "Diesen Rahmen besitzt du nicht.",
+      "already_owned": "Das besitzt du bereits.",
+      "not_owned": "Das besitzt du noch nicht.",
       "not_found": "Profil nicht gefunden.",
       "empty_comment": "Der Kommentar darf nicht leer sein.",
       "forbidden": "Diesen Kommentar kannst du nicht löschen.",
@@ -128,7 +139,7 @@
       "invalid_coin_cost": "Ungültige Coin-Stufe.",
       "invalid_rank": "Unbekannter Rang.",
       "invalid_coins": "Ungültige Coin-Anzahl.",
-      "unknown_frame": "Unbekannter Rahmen."
+      "unknown_frame": "Das gibt es nicht im Shop."
     }
   }
 }

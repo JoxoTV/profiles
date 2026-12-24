@@ -5,7 +5,7 @@ import java.util.List;
 import net.crossprofiles.core.client.ProfileModels.FrameInfo;
 
 /**
- * Pure purchase and equip rules shared by the offline preview store and unit tests.
+ * Purchase and equip rules for frames and decorations, shared by the local store and the unit tests.
  */
 public final class FrameShop {
 
@@ -13,52 +13,70 @@ public final class FrameShop {
     public boolean ok;
     public String error;
     public int coins;
-    public String equippedFrame;
-    public List<String> ownedFrames = new ArrayList<>();
+    public String equipped;
+    public List<String> owned = new ArrayList<>();
   }
 
   private FrameShop() {
   }
 
   public static Outcome buy(List<String> owned, int coins, String frameId) {
-    Outcome outcome = new Outcome();
-    outcome.coins = coins;
-    outcome.ownedFrames = copyOwned(owned);
-    if (!FrameCatalog.known(frameId)) {
-      outcome.error = "unknown_frame";
-      return outcome;
-    }
-    FrameInfo frame = FrameCatalog.byId(frameId);
-    if (FrameCatalog.owns(outcome.ownedFrames, frame.id)) {
-      outcome.error = "already_owned";
-      return outcome;
-    }
-    if (coins < frame.price) {
-      outcome.error = "insufficient_coins";
-      return outcome;
-    }
-    outcome.ok = true;
-    outcome.coins = coins - frame.price;
-    outcome.ownedFrames.add(frame.id);
-    outcome.equippedFrame = frame.id;
-    return outcome;
+    return buy(FrameCatalog.all(), copyOwned(owned), coins, FrameCatalog.canonical(frameId));
   }
 
   public static Outcome equip(List<String> owned, String frameId) {
+    return equip(FrameCatalog.all(), copyOwned(owned), FrameCatalog.canonical(frameId));
+  }
+
+  public static Outcome buyDecoration(List<String> owned, int coins, String id) {
+    return buy(DecorationCatalog.all(), DecorationCatalog.cleanOwned(owned), coins, id);
+  }
+
+  public static Outcome equipDecoration(List<String> owned, String id) {
+    return equip(DecorationCatalog.all(), DecorationCatalog.cleanOwned(owned), id);
+  }
+
+  private static Outcome buy(List<FrameInfo> catalog, List<String> owned, int coins, String id) {
     Outcome outcome = new Outcome();
-    outcome.ownedFrames = copyOwned(owned);
-    String canonical = FrameCatalog.canonical(frameId);
-    if (!FrameCatalog.known(canonical)) {
+    outcome.coins = coins;
+    outcome.owned = owned;
+    FrameInfo item = find(catalog, id);
+    if (item == null) {
       outcome.error = "unknown_frame";
-      return outcome;
+    } else if (owned.contains(item.id)) {
+      outcome.error = "already_owned";
+    } else if (coins < item.price) {
+      outcome.error = "insufficient_coins";
+    } else {
+      outcome.ok = true;
+      outcome.coins = coins - item.price;
+      outcome.owned.add(item.id);
+      outcome.equipped = item.id;
     }
-    if (!FrameCatalog.owns(outcome.ownedFrames, canonical)) {
-      outcome.error = "not_owned";
-      return outcome;
-    }
-    outcome.ok = true;
-    outcome.equippedFrame = canonical;
     return outcome;
+  }
+
+  private static Outcome equip(List<FrameInfo> catalog, List<String> owned, String id) {
+    Outcome outcome = new Outcome();
+    outcome.owned = owned;
+    if (find(catalog, id) == null) {
+      outcome.error = "unknown_frame";
+    } else if (!owned.contains(id)) {
+      outcome.error = "not_owned";
+    } else {
+      outcome.ok = true;
+      outcome.equipped = id;
+    }
+    return outcome;
+  }
+
+  private static FrameInfo find(List<FrameInfo> catalog, String id) {
+    for (FrameInfo item : catalog) {
+      if (item.id.equals(id)) {
+        return item;
+      }
+    }
+    return null;
   }
 
   /**

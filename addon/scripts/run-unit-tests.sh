@@ -20,6 +20,7 @@ mapfile -t SOURCES < <(find \
   "$SRC/net/crossprofiles/core/client/ProfileModels.java" \
   "$SRC/net/crossprofiles/core/ui/BioEditSession.java" \
   "$SRC/net/crossprofiles/core/ui/BioLayout.java" \
+  "$SRC/net/crossprofiles/core/ui/DecorationCatalog.java" \
   "$SRC/net/crossprofiles/core/ui/FrameCatalog.java" \
   "$SRC/net/crossprofiles/core/ui/FrameShop.java" \
   "$SRC/net/crossprofiles/core/ui/GuiSlots.java" \

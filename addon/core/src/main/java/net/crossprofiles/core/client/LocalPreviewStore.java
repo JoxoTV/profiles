@@ -23,6 +23,7 @@ import net.crossprofiles.core.client.ProfileModels.FavoritePerson;
 import net.crossprofiles.core.client.ProfileModels.FrameInfo;
 import net.crossprofiles.core.client.ProfileModels.Profile;
 import net.crossprofiles.core.client.ProfileModels.Viewer;
+import net.crossprofiles.core.ui.DecorationCatalog;
 import net.crossprofiles.core.ui.FrameCatalog;
 import net.crossprofiles.core.ui.FrameShop;
 import net.crossprofiles.core.ui.RankCatalog;
@@ -351,36 +352,44 @@ public final class LocalPreviewStore implements ProfileGateway {
   @Override
   public synchronized void buyFrame(String frameId, Consumer<ActionResult> callback) {
     StoredPlayer self = this.self();
-    FrameShop.Outcome outcome = FrameShop.buy(self.ownedFrames, self.coins, frameId);
-    ActionResult result = new ActionResult();
-    result.ok = outcome.ok;
-    result.error = outcome.error;
-    if ("insufficient_coins".equals(outcome.error)) {
-      result.code = "insufficient_coins";
-    }
-    if (outcome.ok) {
+    this.trade(FrameShop.buy(self.ownedFrames, self.coins, frameId), callback, outcome -> {
       self.coins = outcome.coins;
-      self.ownedFrames = new ArrayList<>(outcome.ownedFrames);
-      self.equippedFrame = outcome.equippedFrame;
-      this.save();
-      result.coins = self.coins;
-      result.ownedFrames = new ArrayList<>(self.ownedFrames);
-      result.equippedFrame = self.equippedFrame;
-    }
-    this.onRender(() -> callback.accept(result));
+      self.ownedFrames = outcome.owned;
+      self.equippedFrame = outcome.equipped;
+    });
   }
 
   @Override
   public synchronized void equipFrame(String frameId, Consumer<ActionResult> callback) {
     StoredPlayer self = this.self();
-    FrameShop.Outcome outcome = FrameShop.equip(self.ownedFrames, frameId);
+    this.trade(FrameShop.equip(self.ownedFrames, frameId), callback, outcome -> self.equippedFrame = outcome.equipped);
+  }
+
+  @Override
+  public synchronized void buyDecoration(String decorationId, Consumer<ActionResult> callback) {
+    StoredPlayer self = this.self();
+    this.trade(FrameShop.buyDecoration(self.ownedDecorations, self.coins, decorationId), callback, outcome -> {
+      self.coins = outcome.coins;
+      self.ownedDecorations = outcome.owned;
+      self.equippedDecoration = outcome.equipped;
+    });
+  }
+
+  @Override
+  public synchronized void equipDecoration(String decorationId, Consumer<ActionResult> callback) {
+    StoredPlayer self = this.self();
+    this.trade(FrameShop.equipDecoration(self.ownedDecorations, decorationId), callback, outcome -> self.equippedDecoration = outcome.equipped);
+  }
+
+  /** Saves a successful purchase or change, and reports the outcome either way. */
+  private void trade(FrameShop.Outcome outcome, Consumer<ActionResult> callback, Consumer<FrameShop.Outcome> apply) {
     ActionResult result = new ActionResult();
     result.ok = outcome.ok;
     result.error = outcome.error;
+    result.code = outcome.error;
     if (outcome.ok) {
-      self.equippedFrame = outcome.equippedFrame;
+      apply.accept(outcome);
       this.save();
-      result.equippedFrame = self.equippedFrame;
     }
     this.onRender(() -> callback.accept(result));
   }
@@ -447,6 +456,8 @@ public final class LocalPreviewStore implements ProfileGateway {
       }
     }
     player.ownedFrames = owned;
+    player.ownedDecorations = DecorationCatalog.cleanOwned(player.ownedDecorations);
+    player.equippedDecoration = DecorationCatalog.canonical(player.equippedDecoration);
   }
 
   public synchronized void rememberUsername(String uuid, String username) {
@@ -562,6 +573,8 @@ public final class LocalPreviewStore implements ProfileGateway {
     profile.rank = RankCatalog.display(player.rank, player.username);
     profile.equippedFrame = FrameCatalog.canonical(player.equippedFrame);
     profile.ownedFrames = new ArrayList<>(player.ownedFrames);
+    profile.equippedDecoration = DecorationCatalog.canonical(player.equippedDecoration);
+    profile.ownedDecorations = DecorationCatalog.cleanOwned(player.ownedDecorations);
     profile.playtimeSeconds = player.playtimeSeconds;
     profile.comments = new ArrayList<>();
     for (StoredComment comment : this.comments) {
@@ -575,6 +588,7 @@ public final class LocalPreviewStore implements ProfileGateway {
     profile.viewer.username = self.username;
     profile.viewer.coins = self.coins;
     profile.viewer.ownedFrames = new ArrayList<>(self.ownedFrames);
+    profile.viewer.ownedDecorations = DecorationCatalog.cleanOwned(self.ownedDecorations);
     profile.viewer.equippedFrame = FrameCatalog.canonical(self.equippedFrame);
     profile.viewer.rank = RankCatalog.display(self.rank, self.username);
     if (player.uuid.equals(self.uuid)) {
@@ -702,6 +716,8 @@ public final class LocalPreviewStore implements ProfileGateway {
     private String lastActiveDate;
     private String equippedFrame = FrameCatalog.DEFAULT_ID;
     private List<String> ownedFrames = new ArrayList<>();
+    private String equippedDecoration = DecorationCatalog.NONE;
+    private List<String> ownedDecorations = new ArrayList<>();
     private long playtimeSeconds;
     private int uncreditedSeconds;
   }

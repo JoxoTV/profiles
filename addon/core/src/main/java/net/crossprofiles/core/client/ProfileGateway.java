@@ -41,4 +41,8 @@ public interface ProfileGateway {
   void buyFrame(String frameId, Consumer<ActionResult> callback);
 
   void equipFrame(String frameId, Consumer<ActionResult> callback);
+
+  void buyDecoration(String decorationId, Consumer<ActionResult> callback);
+
+  void equipDecoration(String decorationId, Consumer<ActionResult> callback);
 }

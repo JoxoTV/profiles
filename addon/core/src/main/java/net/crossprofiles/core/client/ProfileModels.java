@@ -34,6 +34,7 @@ public final class ProfileModels {
     public int coins;
     public List<String> ownedFrames = new ArrayList<>();
     public String equippedFrame = "default_gray";
+    public List<String> ownedDecorations = new ArrayList<>();
     public String rank = "MEMBER";
   }
 
@@ -49,6 +50,8 @@ public final class ProfileModels {
     public String rank = "MEMBER";
     public String equippedFrame = "default_gray";
     public List<String> ownedFrames = new ArrayList<>();
+    public String equippedDecoration = "none";
+    public List<String> ownedDecorations = new ArrayList<>();
     public int commentCount;
     public List<Comment> comments = new ArrayList<>();
     public long playtimeSeconds;

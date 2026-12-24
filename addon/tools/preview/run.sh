@@ -14,7 +14,7 @@ mkdir -p "$WORK/classes" "$OUT"
 unzip -oqj "$JAR" 'assets/minecraft/textures/font/ascii.png' 'assets/minecraft/textures/entity/player/wide/*.png' -d "$WORK/minecraft"
 javac --release 21 -encoding UTF-8 -d "$WORK/classes" \
   "$CORE/client/"{BioSanitizer,CommentDate,CommentEconomy,ProfileModels}.java \
-  "$CORE/ui/"{BioEditSession,BioLayout,FrameCatalog,GuiSlots,Painter,ProfileEditState,ProfilePalette,ProfileView,RankCatalog,Surface,TextWrap}.java \
+  "$CORE/ui/"{BioEditSession,BioLayout,DecorationCatalog,FrameCatalog,GuiSlots,Painter,ProfileEditState,ProfilePalette,ProfileView,RankCatalog,Surface,TextWrap}.java \
   "$ROOT/tools/preview/ProfilePreview.java"
 java -Djava.awt.headless=true -cp "$WORK/classes" ProfilePreview \
   "$ROOT/core/src/main/resources/assets/profiles" "$WORK/minecraft/ascii.png" "$WORK/minecraft" "$OUT"

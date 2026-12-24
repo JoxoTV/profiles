@@ -52,6 +52,10 @@ export function createApp(
     res.json({ frames: service.listFrames() });
   });
 
+  app.get("/v1/decorations", (_req, res) => {
+    res.json({ decorations: service.listDecorations() });
+  });
+
   app.get("/v1/profiles/:id", async (req, res, next) => {
     try {
       const viewer = readAuth(req, config, false);
@@ -185,6 +189,30 @@ export function createApp(
         throw new HttpError(429, "Too many frame equips", "rate_limited");
       }
       res.json(service.equipFrame(auth, String(req.params.frameId ?? "")));
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.post("/v1/decorations/:decorationId/buy", (req, res, next) => {
+    try {
+      const auth = readAuth(req, config, true)!;
+      if (!limiter.allow(`buy:${auth.uuid}`, 10, 60_000)) {
+        throw new HttpError(429, "Too many purchases", "rate_limited");
+      }
+      res.json(service.buyDecoration(auth, String(req.params.decorationId ?? "")));
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.post("/v1/decorations/:decorationId/equip", (req, res, next) => {
+    try {
+      const auth = readAuth(req, config, true)!;
+      if (!limiter.allow(`eq:${auth.uuid}`, 20, 60_000)) {
+        throw new HttpError(429, "Too many changes", "rate_limited");
+      }
+      res.json(service.equipDecoration(auth, String(req.params.decorationId ?? "")));
     } catch (error) {
       next(error);
     }

@@ -11,6 +11,9 @@ public final class GuiSlots {
   public static final float CANVAS_W = 438.0F;
   public static final float CANVAS_H = 283.0F;
   public static final int FRAMES_PER_PAGE = 3;
+  public static final int DECORATIONS_PER_PAGE = 2;
+  /** Decorations in the shop: two monitor pixels per texture pixel at the usual scale of three. */
+  public static final float DECO_PREVIEW_SCALE = 2.0F / 3.0F;
   public static final float FRAME_GAP = 4.0F;
   public static final float THUMB_W = 68.0F;
   public static final float THUMB_H = 44.0F;
@@ -22,6 +25,8 @@ public final class GuiSlots {
   public static final float[] COIN = {293, 30, 70, 21};
   public static final float[] CLOSE = {367, 30, 22, 21};
   public static final float[] PORTRAIT = {49, 55, 64, 64};
+  /** The decoration reaches 14 pixels past the head on every side. */
+  public static final float[] DECORATION = {43, 49, DecorationCatalog.SIZE, DecorationCatalog.SIZE};
   public static final float[] FLAME = {117, 55, 88, 23};
   public static final float[] REP = {209, 55, 88, 23};
   public static final float[] RANK = {301, 55, 88, 23};
@@ -31,7 +36,8 @@ public final class GuiSlots {
   public static final float[] FAVORITE_EDIT = {314, 133, 58, 14};
   public static final float[] FAVORITE_FIELD = {304, 105, 78, 16};
   public static final float[] COMMENTS_TAB = {49, 153, 110, 17};
-  public static final float[] FRAMES_TAB = {163, 153, 110, 17};
+  public static final float[] FRAMES_TAB = {163, 153, 66, 17};
+  public static final float[] DECO_TAB = {233, 153, 66, 17};
   public static final float[] PAGER_PREV = {328, 155, 14, 13};
   public static final float[] PAGER_LABEL = {342, 155, 24, 13};
   public static final float[] PAGER_NEXT = {366, 155, 14, 13};
@@ -66,9 +72,29 @@ public final class GuiSlots {
   }
 
   public static float[] frameCard(int indexOnPage) {
-    float width = (OWN_LIST[2] - FRAME_GAP * (FRAMES_PER_PAGE + 1)) / FRAMES_PER_PAGE;
+    return card(indexOnPage, FRAMES_PER_PAGE);
+  }
+
+  public static float[] decorationCard(int indexOnPage) {
+    return card(indexOnPage, DECORATIONS_PER_PAGE);
+  }
+
+  private static float[] card(int indexOnPage, int perPage) {
+    float width = (OWN_LIST[2] - FRAME_GAP * (perPage + 1)) / perPage;
     float x = OWN_LIST[0] + FRAME_GAP + indexOnPage * (width + FRAME_GAP);
     return new float[] {x, OWN_LIST[1] + FRAME_GAP, width, OWN_LIST[3] - FRAME_GAP * 2.0F};
+  }
+
+  /** Picture on the left side of a decoration card. */
+  public static float[] decorationPreview(int indexOnPage) {
+    float[] card = decorationCard(indexOnPage);
+    float size = DecorationCatalog.SIZE * DECO_PREVIEW_SCALE;
+    return new float[] {card[0] + 6.0F, card[1] + 10.0F, size, size};
+  }
+
+  public static float[] decorationButton(int indexOnPage) {
+    float[] card = decorationCard(indexOnPage);
+    return new float[] {card[0] + 63.0F, card[1] + 37.0F, card[2] - 69.0F, 14.0F};
   }
 
   public static float[] frameButton(int indexOnPage) {

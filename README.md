@@ -28,6 +28,7 @@ Press `P` to open yours, or look up somebody else on any server.
 | **Keep your streak** | Log in every day and watch the flame grow |
 | **Leave comments** | One comment per profile, with the date and a rep bonus or penalty that you pay for in coins |
 | **Collect frames** | Buy new frames in the shop and switch between them at any time |
+| **Decorate your head** | Animated leaves, water, clouds, and more around your player head |
 
 ## Frames
 
@@ -38,6 +39,14 @@ Everyone starts with Standard Gray. The other five are in the shop:
 | <img src="assets/frame-default-gray.png" alt="Standard Gray" /><br />**Standard Gray** · free | <img src="assets/frame-stone.png" alt="Stone" /><br />**Stone** · 100 coins |
 | <img src="assets/frame-honey-oak.png" alt="Honey &amp; Flowers" /><br />**Honey & Flowers** · 2,000 coins | <img src="assets/frame-cherry-blossom.png" alt="Cherry Blossom" /><br />**Cherry Blossom** · 2,000 coins |
 | <img src="assets/frame-starry-sky.png" alt="Starry Sky" /><br />**Starry Sky** · 5,000 coins | <img src="assets/frame-mossy-forest.png" alt="Forest &amp; Moss" /><br />**Forest & Moss** · 10,000 coins |
+
+## Decorations
+
+<p align="center">
+  <img src="assets/decorations.gif" alt="Jungle, Autumn, Water Ring, Star Clouds, and Terrarium" />
+</p>
+
+They move in the game, too. From left to right: **Jungle** (500 coins), **Autumn** (1,000), **Water Ring** (2,500), **Star Clouds** (5,000), and **Terrarium** (7,500).
 
 ## Ranks
 
@@ -68,7 +77,7 @@ It finds your LabyMod folders and installs the newest version. It can also creat
 - **In the game:** English and German
 - **Java** for the addon, built on the LabyMod 4 API
 - **TypeScript** for the backend, with Node.js, Express, and SQLite
-- **Python** for the pixel art: every frame, icon, and badge is generated from code
+- **Python** for the pixel art: every frame, decoration, icon, and badge is generated from code
 
 [DEVELOPMENT.md](DEVELOPMENT.md) explains how to build the addon, change the artwork, or run your own backend.
 

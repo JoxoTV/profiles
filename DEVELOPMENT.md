@@ -36,12 +36,13 @@ python3 addon/tools/art/generate.py
 
 - `addon/tools/art/themes.py`: colors and decoration of the six frames
 - `addon/tools/art/ranks.py`: rank badges
+- `addon/tools/art/decorations.py`: animated decorations around the head
 - `addon/tools/art/badges.py`: small icons
 - `addon/tools/art/sprites.py`: hand-placed sprites
 
 `addon/tools/preview/run.sh <minecraft-client.jar>` renders the real profile screen to PNG files without starting the game.
 
-Frame prices live in `FrameCatalog.java` and in `backend/src/frames.ts`. Change both together.
+Prices live in `FrameCatalog.java` and `DecorationCatalog.java`, and for the backend in `backend/src/frames.ts` and `backend/src/decorations.ts`. Change both sides together.
 
 ## Backend
 
