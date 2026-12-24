@@ -15,10 +15,6 @@
   <img alt="Languages" src="https://img.shields.io/badge/languages-English%20%7C%20Deutsch-5058A4?style=flat-square" />
 </p>
 
-<p align="center">
-  <img src="assets/frame-cherry-blossom.png" alt="A profile with the Cherry Blossom frame" width="720" />
-</p>
-
 Profiles gives every player a pixel-art card with a description, a favorite person, a rank, coins, a daily streak, and comments.
 Press `P` to open yours, or look up somebody else on any server.
 
