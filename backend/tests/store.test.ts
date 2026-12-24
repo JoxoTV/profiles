@@ -121,7 +121,7 @@ describe("SQLite profile store", () => {
       () => service.buyFrame(ALICE, "mossy_forest"),
       (error: unknown) => error instanceof HttpError && error.code === "insufficient_coins",
     );
-    giveCoins(db, ALICE.uuid, 300);
+    giveCoins(db, ALICE.uuid, 10_050);
     const bought = service.buyFrame(ALICE, "mossy_forest");
     assert.equal(bought.equippedFrame, "mossy_forest");
     assert.equal(bought.coins, 50);
@@ -136,14 +136,14 @@ describe("SQLite profile store", () => {
     const { db, service } = openService();
     const buyer = { uuid: "12121212-1212-4121-8121-121212121212", username: "FrameBuyer" };
     service.ensurePlayer(buyer.uuid, buyer.username);
-    giveCoins(db, buyer.uuid, 5000);
+    giveCoins(db, buyer.uuid, 20_000);
 
     const prices: Record<string, number> = {
-      stone: 150,
-      mossy_forest: 250,
-      honey_oak: 400,
-      starry_sky: 600,
-      cherry_blossom: 800,
+      stone: 100,
+      honey_oak: 2000,
+      cherry_blossom: 2000,
+      starry_sky: 5000,
+      mossy_forest: 10000,
     };
     let coins = service.ensurePlayer(buyer.uuid, buyer.username).coins;
     for (const [frameId, price] of Object.entries(prices)) {

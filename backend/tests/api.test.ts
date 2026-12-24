@@ -210,7 +210,7 @@ describe("Profiles API", () => {
   });
 
   it("buys and equips a frame", async () => {
-    giveCoins(ALICE.uuid, 300);
+    giveCoins(ALICE.uuid, 10_000);
     const bought = await request("POST", "/v1/frames/mossy_forest/buy", { player: ALICE });
     assert.equal(bought.status, 200);
     assert.ok(bought.json.ownedFrames.includes("mossy_forest"));
@@ -232,16 +232,16 @@ describe("Profiles API", () => {
     const frames = await request("GET", "/v1/frames");
     assert.equal(frames.status, 200);
     const ids = frames.json.frames.map((frame: { id: string }) => frame.id);
-    assert.deepEqual(ids, ["default_gray", "stone", "mossy_forest", "honey_oak", "starry_sky", "cherry_blossom"]);
+    assert.deepEqual(ids, ["default_gray", "stone", "honey_oak", "cherry_blossom", "starry_sky", "mossy_forest"]);
     assert.equal(frames.json.frames[0].price, 0);
-    assert.equal(frames.json.frames[1].price, 150);
-    assert.equal(frames.json.frames[2].price, 250);
-    assert.equal(frames.json.frames[3].price, 400);
-    assert.equal(frames.json.frames[4].price, 600);
-    assert.equal(frames.json.frames[5].price, 800);
-    assert.equal(frames.json.frames[3].name, "Honig & Blumen");
+    assert.equal(frames.json.frames[1].price, 100);
+    assert.equal(frames.json.frames[2].price, 2000);
+    assert.equal(frames.json.frames[3].price, 2000);
+    assert.equal(frames.json.frames[4].price, 5000);
+    assert.equal(frames.json.frames[5].price, 10000);
+    assert.equal(frames.json.frames[2].name, "Honig & Blumen");
     assert.equal(frames.json.frames[4].name, "Sternenhimmel");
-    assert.equal(frames.json.frames[5].name, "Kirschblüte");
+    assert.equal(frames.json.frames[3].name, "Kirschblüte");
 
     const legacy = await request("POST", "/v1/frames/default/equip", { player: BOB });
     assert.equal(legacy.status, 200);
@@ -251,7 +251,7 @@ describe("Profiles API", () => {
   it("buys, equips, and rejects unknown or unowned frames", async () => {
     const buyer = { uuid: "12121212-1212-4121-8121-121212121212", name: "FrameBuyer" };
     await heartbeat(buyer, 90);
-    giveCoins(buyer.uuid, 5000);
+    giveCoins(buyer.uuid, 20_000);
 
     for (const frameId of ["stone", "mossy_forest", "honey_oak", "starry_sky", "cherry_blossom"]) {
       const bought = await request("POST", `/v1/frames/${frameId}/buy`, { player: buyer });

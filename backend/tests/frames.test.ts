@@ -13,11 +13,11 @@ describe("frame catalog", () => {
       FRAME_CATALOG.map((frame) => [frame.id, frame.price, frame.name]),
       [
         ["default_gray", 0, "Standard Grau"],
-        ["stone", 150, "Stone"],
-        ["mossy_forest", 250, "Wald & Moos"],
-        ["honey_oak", 400, "Honig & Blumen"],
-        ["starry_sky", 600, "Sternenhimmel"],
-        ["cherry_blossom", 800, "Kirschblüte"],
+        ["stone", 100, "Stone"],
+        ["honey_oak", 2000, "Honig & Blumen"],
+        ["cherry_blossom", 2000, "Kirschblüte"],
+        ["starry_sky", 5000, "Sternenhimmel"],
+        ["mossy_forest", 10000, "Wald & Moos"],
       ],
     );
   });

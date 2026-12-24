@@ -358,7 +358,7 @@ public final class ProfileView {
         boolean affordable = this.scene.coins >= frame.price;
         this.p.button(button, affordable ? ProfilePalette.BUY : this.theme.button(), this.hovered(button));
         this.p.texture("icon_lock.png", button[0] + 5, button[1] + 2, 8, 8);
-        this.p.centered(ProfileView.this.texts.get("profiles.ui.buyPrice", frame.price), button[0] + 13, button[1], button[2] - 16, button[3] - 1, affordable ? WHITE : RED, 1.0F);
+        this.p.centered(ProfileView.this.texts.get("profiles.ui.buyPrice", ProfileView.this.numbers.format(frame.price)), button[0] + 13, button[1], button[2] - 16, button[3] - 1, affordable ? WHITE : RED, 1.0F);
       }
     }
 

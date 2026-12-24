@@ -253,12 +253,15 @@ public final class ProfilesUnitTests {
   private static void framesShop() {
     List<net.crossprofiles.core.client.ProfileModels.FrameInfo> frames = FrameCatalog.all();
     check("default_gray".equals(frames.get(0).id) && frames.get(0).price == 0, "standard gray is free");
-    check("stone".equals(frames.get(1).id) && frames.get(1).price == 150, "stone costs 150");
-    check("mossy_forest".equals(frames.get(2).id) && frames.get(2).price == 250, "wald und moos costs 250");
-    check("honey_oak".equals(frames.get(3).id) && frames.get(3).price == 400, "honig und blumen costs 400");
+    check("stone".equals(frames.get(1).id) && frames.get(1).price == 100, "stone costs 100");
+    check("honey_oak".equals(frames.get(2).id) && frames.get(2).price == 2000, "honig und blumen costs 2000");
     check("Honig & Blumen".equals(FrameCatalog.byId("honey_oak").name), "honey oak uses the German shop name");
-    check("starry_sky".equals(frames.get(4).id) && frames.get(4).price == 600, "sternenhimmel costs 600");
-    check("cherry_blossom".equals(frames.get(5).id) && frames.get(5).price == 800, "kirschbluete costs 800");
+    check("cherry_blossom".equals(frames.get(3).id) && frames.get(3).price == 2000, "kirschbluete costs 2000");
+    check("starry_sky".equals(frames.get(4).id) && frames.get(4).price == 5000, "sternenhimmel costs 5000");
+    check("mossy_forest".equals(frames.get(5).id) && frames.get(5).price == 10000, "wald und moos costs 10000");
+    for (int i = 1; i < frames.size(); i++) {
+      check(frames.get(i - 1).price <= frames.get(i).price, "the shop starts with the cheapest frame");
+    }
     check("Sternenhimmel".equals(FrameCatalog.byId("starry_sky").name), "starry sky uses the German shop name");
     check("Kirschblüte".equals(FrameCatalog.byId("cherry_blossom").name), "cherry blossom uses the German shop name");
 
@@ -269,17 +272,17 @@ public final class ProfilesUnitTests {
     FrameShop.Outcome poor = FrameShop.buy(owned, 10, "mossy_forest");
     check(!poor.ok && "insufficient_coins".equals(poor.error), "buying without enough coins is rejected");
 
-    FrameShop.Outcome moss = FrameShop.buy(owned, 1300, "mossy_forest");
-    check(moss.ok && moss.coins == 1050 && "mossy_forest".equals(moss.equippedFrame), "buying moss spends 250 and equips it");
+    FrameShop.Outcome moss = FrameShop.buy(owned, 12500, "mossy_forest");
+    check(moss.ok && moss.coins == 2500 && "mossy_forest".equals(moss.equippedFrame), "buying moss spends 10000 and equips it");
     FrameShop.Outcome again = FrameShop.buy(moss.ownedFrames, moss.coins, "mossy_forest");
     check(!again.ok && "already_owned".equals(again.error), "buying an owned frame is rejected");
 
     FrameShop.Outcome honey = FrameShop.buy(moss.ownedFrames, moss.coins, "honey_oak");
-    check(honey.ok && honey.coins == 650, "buying honey spends 400");
-    FrameShop.Outcome starry = FrameShop.buy(honey.ownedFrames, honey.coins, "starry_sky");
-    check(starry.ok && starry.coins == 50, "buying starry sky spends 600");
-    FrameShop.Outcome cherry = FrameShop.buy(starry.ownedFrames, 805, "cherry_blossom");
-    check(cherry.ok && cherry.coins == 5 && cherry.ownedFrames.contains("cherry_blossom"), "buying cherry blossom spends 800");
+    check(honey.ok && honey.coins == 500, "buying honey spends 2000");
+    FrameShop.Outcome starry = FrameShop.buy(honey.ownedFrames, 5050, "starry_sky");
+    check(starry.ok && starry.coins == 50, "buying starry sky spends 5000");
+    FrameShop.Outcome cherry = FrameShop.buy(starry.ownedFrames, 2005, "cherry_blossom");
+    check(cherry.ok && cherry.coins == 5 && cherry.ownedFrames.contains("cherry_blossom"), "buying cherry blossom spends 2000");
 
     FrameShop.Outcome locked = FrameShop.equip(owned, "honey_oak");
     check(!locked.ok && "not_owned".equals(locked.error), "equipping an unowned frame is rejected");

@@ -73,7 +73,7 @@
       "favorite": "Lieblingsperson",
       "favoritePlaceholder": "Spielername",
       "save": "Speichern",
-      "buyPrice": "Kaufen (%sc)",
+      "buyPrice": "%s Coins",
       "edit": "Edit",
       "repMinus": "-",
       "repPlus": "+",

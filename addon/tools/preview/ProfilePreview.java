@@ -61,6 +61,12 @@ public final class ProfilePreview {
       shop.edit.tab = ProfileEditState.Tab.FRAMES;
       preview.save(shop, new File(out, frame.id + "_shop.png"));
     }
+    ProfileView.Scene shopEnd = scene("stone", true, "OWNER");
+    shopEnd.edit.tab = ProfileEditState.Tab.FRAMES;
+    shopEnd.edit.framePage = 1;
+    shopEnd.ownedFrames = List.of("default_gray", "stone");
+    shopEnd.coins = 6_000;
+    preview.save(shopEnd, new File(out, "state_shop_page2.png"));
     ProfileView.Scene secondPage = scene("stone", true, "OWNER");
     secondPage.edit.commentPage = 1;
     preview.save(secondPage, new File(out, "state_comments_page2.png"));

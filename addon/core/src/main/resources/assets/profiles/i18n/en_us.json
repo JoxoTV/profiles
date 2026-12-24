@@ -73,7 +73,7 @@
       "favorite": "Favorite Person",
       "favoritePlaceholder": "Username",
       "save": "Save",
-      "buyPrice": "Buy (%sc)",
+      "buyPrice": "%s Coins",
       "edit": "Edit",
       "repMinus": "-",
       "repPlus": "+",

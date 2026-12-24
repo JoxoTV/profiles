@@ -15,15 +15,15 @@ public final class FrameCatalog {
   private FrameCatalog() {
   }
 
-  /** Playing for one hour earns 60 coins, so the most expensive frame takes about 13 hours. */
+  /** Sorted by price. Playing for one hour earns 60 coins, so the most expensive frame is a goal for many weeks. */
   public static List<FrameInfo> all() {
     List<FrameInfo> frames = new ArrayList<>();
     frames.add(frame("default_gray", "Standard Grau", "Plain gray card without decoration.", 0, "#5C5C67"));
-    frames.add(frame("stone", "Stone", "Old stone wall with ivy and a small stone cat.", 150, "#7B7986"));
-    frames.add(frame("mossy_forest", "Wald & Moos", "Stone frame wrapped in moss, vines, and forest leaves.", 250, "#3E8A3A"));
-    frames.add(frame("honey_oak", "Honig & Blumen", "Warm oak planks with golden honey drips and wildflowers.", 400, "#C4843A"));
-    frames.add(frame("starry_sky", "Sternenhimmel", "Midnight frame with white stars, small clouds, and a crescent moon.", 600, "#4A5FBF"));
-    frames.add(frame("cherry_blossom", "Kirschblüte", "Dark wood frame wrapped in pink cherry blossoms.", 800, "#E8A0B4"));
+    frames.add(frame("stone", "Stone", "Old stone wall with ivy and a small stone cat.", 100, "#7B7986"));
+    frames.add(frame("honey_oak", "Honig & Blumen", "Warm oak planks with golden honey drips and wildflowers.", 2000, "#C4843A"));
+    frames.add(frame("cherry_blossom", "Kirschblüte", "Dark wood frame wrapped in pink cherry blossoms.", 2000, "#E8A0B4"));
+    frames.add(frame("starry_sky", "Sternenhimmel", "Midnight frame with white stars, small clouds, and a crescent moon.", 5000, "#4A5FBF"));
+    frames.add(frame("mossy_forest", "Wald & Moos", "Stone frame wrapped in moss, vines, and forest leaves.", 10000, "#3E8A3A"));
     return frames;
   }
 
