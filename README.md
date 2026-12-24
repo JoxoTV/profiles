@@ -13,6 +13,7 @@
   <img alt="LabyMod 4" src="https://img.shields.io/badge/LabyMod-4-3DDC97?style=flat-square" />
   <a href="https://github.com/JoxoTV/profiles/releases/latest"><img alt="Version" src="https://img.shields.io/github/v/release/JoxoTV/profiles?style=flat-square&label=version&color=F0B63C" /></a>
   <img alt="Build" src="https://img.shields.io/github/actions/workflow/status/JoxoTV/profiles/build.yml?branch=main&style=flat-square&label=build" />
+  <img alt="Made with Java" src="https://img.shields.io/badge/made%20with-Java-D9573F?style=flat-square" />
   <img alt="Languages" src="https://img.shields.io/badge/languages-English%20%7C%20Deutsch-5058A4?style=flat-square" />
 </p>
 
@@ -28,10 +29,16 @@
 
 Press `P` and your profile card opens. Write something about yourself, choose your favorite person, and make the card your own. While you play, you earn coins for new frames and animated decorations. Visit other players, leave a comment, and collect ranks and badges.
 
-| | |
-| :---: | :---: |
-| <img src="store/1-profile.png" alt="Your own profile card" /><br />Your own card | <img src="store/4-shop.png" alt="Decoration shop" /><br />The shop for decorations |
-| <img src="store/5-comments.png" alt="Profile of another player" /><br />A visit with a comment | <img src="store/7-description.png" alt="Writing a description" /><br />A few words about yourself |
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="store/1-profile.png" alt="Your own profile card" /><br />Your own card</td>
+    <td align="center" width="50%"><img src="store/4-shop.png" alt="Decoration shop" /><br />The shop for decorations</td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="store/5-comments.png" alt="Profile of another player" /><br />A visit with a comment</td>
+    <td align="center" width="50%"><img src="store/7-description.png" alt="Writing a description" /><br />A few words about yourself</td>
+  </tr>
+</table>
 
 ## Commands
 
@@ -48,11 +55,9 @@ The German words work, too, for example `/profile sprache` and `/profile hilfe`.
 
 ## Coins
 
-| | |
-| --- | --- |
-| **Start** | You begin with 500 coins |
-| **Play** | You get 10 coins every 10 minutes on a server |
-| **Spend** | Buy frames and decorations, or leave comments for 5 to 500 coins |
+- **Start:** you begin with 500 coins.
+- **Play:** you get 10 coins every 10 minutes on a server.
+- **Spend:** buy frames and decorations, or leave comments for 5 to 500 coins.
 
 Coins only come from playing. They cannot be bought with real money.
 
@@ -62,11 +67,20 @@ Come back every day, and your streak grows by one. Miss a day, and it starts aga
 
 A frame changes the look of your whole card. Buy it once in the **Frames** tab, and switch at any time.
 
-| | |
-| :---: | :---: |
-| <img src="assets/frame-default-gray.png" alt="Standard Gray" /><br />**Standard Gray**<br />Everybody has it from the start | <img src="assets/frame-stone.png" alt="Stone" /><br />**Stone**<br />100 coins |
-| <img src="assets/frame-honey-oak.png" alt="Honey &amp; Flowers" /><br />**Honey & Flowers**<br />2,000 coins | <img src="assets/frame-cherry-blossom.png" alt="Cherry Blossom" /><br />**Cherry Blossom**<br />2,000 coins |
-| <img src="assets/frame-starry-sky.png" alt="Starry Sky" /><br />**Starry Sky**<br />5,000 coins | <img src="assets/frame-mossy-forest.png" alt="Forest &amp; Moss" /><br />**Forest & Moss**<br />10,000 coins |
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="assets/frame-default-gray.png" alt="Standard Gray" /><br /><b>Standard Gray</b><br />Everybody has it from the start</td>
+    <td align="center" width="50%"><img src="assets/frame-stone.png" alt="Stone" /><br /><b>Stone</b><br />100 coins</td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="assets/frame-honey-oak.png" alt="Honey &amp; Flowers" /><br /><b>Honey &amp; Flowers</b><br />2,000 coins</td>
+    <td align="center" width="50%"><img src="assets/frame-cherry-blossom.png" alt="Cherry Blossom" /><br /><b>Cherry Blossom</b><br />2,000 coins</td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="assets/frame-starry-sky.png" alt="Starry Sky" /><br /><b>Starry Sky</b><br />5,000 coins</td>
+    <td align="center" width="50%"><img src="assets/frame-mossy-forest.png" alt="Forest &amp; Moss" /><br /><b>Forest &amp; Moss</b><br />10,000 coins</td>
+  </tr>
+</table>
 
 ## Decorations
 
@@ -124,7 +138,8 @@ Badges are small awards in the box below your head. Point at one to see its name
 **With the updater:** open [Profiles-Update.jar](https://github.com/JoxoTV/profiles/releases/latest/download/Profiles-Update.jar) with a double click.
 It finds your LabyMod folders and installs the newest version. On Windows, it can also keep Profiles up to date by itself. It needs Java.
 
-**By hand:**
+<details>
+<summary><b>By hand</b></summary>
 
 1. Download [profiles-release.jar](https://github.com/JoxoTV/profiles/releases/latest/download/profiles-release.jar).
 2. Close Minecraft and put the file into the `addons` folder:
@@ -133,6 +148,8 @@ It finds your LabyMod folders and installs the newest version. On Windows, it ca
    - Linux: `~/.minecraft/labymod-neo/addons`
    - macOS: `~/Library/Application Support/minecraft/labymod-neo/addons`
 3. Start LabyMod and press `P`.
+
+</details>
 
 > [!NOTE]
 > There is no public Profiles server yet. Until then, your profile, coins, and comments are saved on your own computer.
