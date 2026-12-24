@@ -260,8 +260,8 @@ def draw_inner(canvas: Canvas, frame_id: str) -> None:
     raised(canvas, *SLOTS["commentsTab"], (42, 78, 112, 255), (126, 176, 212, 255), (42, 74, 104, 255))
     raised(canvas, *SLOTS["framesTab"], (122, 92, 52, 255), (196, 160, 112, 255), (90, 64, 48, 255))
     inset(canvas, *SLOTS["list"], listing, hi, sh)
-    inset(canvas, *SLOTS["input"], (26, 26, 30, 255), hi, sh)
-    raised(canvas, *SLOTS["send"], (42, 122, 52, 255), (111, 207, 120, 255), (30, 90, 40, 255))
+    # Lower comment composer is drawn in Java only on other players' profiles.
+    canvas.fill(46, 223, 344, 32, panel)
 
     # Close X, drawn as hard pixels.
     cx, cy, cw, ch = SLOTS["close"]
@@ -427,26 +427,26 @@ def draw_forest_frame(canvas: Canvas) -> None:
     canvas.rect(x + 4, y + 4, w - 8, h - 8, WOOD["dark"])
     canvas.fill(x + 8, y + 8, w - 16, h - 16, PANEL["mossy_forest"])
 
-    for px in range(x + 4, x + w - 14, 18):
-        moss_cluster(canvas, px, y - 1, 5)
-        moss_cluster(canvas, px + 6, y + h - 8, 9)
-    for py in range(y + 16, y + h - 20, 22):
-        moss_cluster(canvas, x - 2, py, 12)
-        moss_cluster(canvas, x + w - 10, py + 4, 13)
+    # Moss and vines sit on the cobble/wood rim and hang downward over the edges.
+    for px in range(x + 6, x + w - 16, 20):
+        moss_cluster(canvas, px, y, 5)
+        moss_cluster(canvas, px + 8, y + h - 8, 9)
+    for py in range(y + 18, y + h - 22, 24):
+        moss_cluster(canvas, x, py, 12)
+        moss_cluster(canvas, x + w - 11, py + 5, 13)
 
-    # Keep hanging vines on the outer rim so they never cover the header slot.
-    for px, length in ((52, 10), (98, 12), (156, 9), (214, 13), (272, 10), (328, 11)):
-        vine(canvas, px, 1, length, px)
-        leaf(canvas, px - 2, 1 + length)
-    vine(canvas, 8, y + 36, 22, 2)
-    vine(canvas, x + w - 6, y + 48, 20, 3)
-    vine(canvas, 8, y + 128, 18, 4)
-    vine(canvas, x + w - 6, y + 156, 22, 5)
-    leaf(canvas, 4, y + 58)
-    leaf(canvas, x + w - 2, y + 70)
-    leaf(canvas, 78, 4)
-    leaf(canvas, 246, 3)
-    leaf(canvas, 350, 4)
+    for px, length in ((58, 8), (108, 9), (162, 8), (220, 9), (278, 8), (334, 9)):
+        vine(canvas, px, y, length, px)
+        leaf(canvas, px - 1, y + length - 1)
+    vine(canvas, x + 1, y + 42, 18, 2)
+    vine(canvas, x + w - 5, y + 54, 16, 3)
+    vine(canvas, x + 1, y + 132, 16, 4)
+    vine(canvas, x + w - 5, y + 158, 18, 5)
+    leaf(canvas, x - 1, y + 62)
+    leaf(canvas, x + w - 4, y + 74)
+    leaf(canvas, 86, y - 1)
+    leaf(canvas, 248, y - 1)
+    leaf(canvas, 352, y - 1)
 
 
 def oak_plank_band(canvas: Canvas, x: int, y: int, w: int, h: int, salt: int) -> None:
@@ -512,20 +512,36 @@ def honeycomb(canvas: Canvas, x: int, y: int) -> None:
     canvas.put(x + 8, y + 2, HONEY["shine"])
 
 
+def oak_branch(canvas: Canvas, x: int, y: int, length: int, grow_right: bool) -> None:
+    step = 1 if grow_right else -1
+    for i in range(length):
+        px = x + i * step
+        canvas.put(px, y, OAK["bark"])
+        canvas.put(px, y + 1, OAK["mid"])
+        canvas.put(px, y + 2, OAK["dark"])
+        canvas.put(px, y + 3, OUTLINE)
+        if i % 4 == 2:
+            canvas.put(px, y - 1, OAK["light"])
+    tip = x + (length - 1) * step
+    canvas.put(tip, y + 1, OAK["hi"])
+
+
 def beehive(canvas: Canvas, x: int, y: int) -> None:
     sprite = (
-        "...OOOOOO...",
-        "..OGGGGGGO..",
-        ".OGssssssGO.",
-        "OGGssssssGGO",
-        "OGssOOOOssGO",
-        "OGssOkkOssGO",
-        "OGssOOOOssGO",
-        "OGGssssssGGO",
-        ".OGssssssGO.",
-        "..OGGGGGGO..",
-        "...OOOOOO...",
-        ".....OO.....",
+        "......OO......",
+        ".....OkkO.....",
+        "....OOOOOO....",
+        "...OGGGGGGO...",
+        "..OGssssssGO..",
+        ".OGGssssssGGO.",
+        ".OGssOOOOssGO.",
+        ".OGssOkkOssGO.",
+        ".OGssOOOOssGO.",
+        ".OGGssssssGGO.",
+        "..OGssssssGO..",
+        "...OGGGGGGO...",
+        "....OOOOOO....",
+        "......OO......",
     )
     canvas.blit(
         sprite,
@@ -533,37 +549,38 @@ def beehive(canvas: Canvas, x: int, y: int) -> None:
         y,
         {"O": HONEY["outline"], "G": HONEY["gold"], "s": HONEY["shade"], "k": (42, 28, 12, 255)},
     )
-    canvas.put(x + 4, y + 2, HONEY["shine"])
-    canvas.put(x + 5, y + 2, HONEY["shine"])
+    canvas.put(x + 5, y + 4, HONEY["shine"])
+    canvas.put(x + 6, y + 4, HONEY["shine"])
 
 
 def bee(canvas: Canvas, x: int, y: int, facing_left: bool) -> None:
     sprite = (
-        ".WW..WW..",
-        "WWBBBBWW.",
-        ".BBSSBB..",
-        ".BBSSBB..",
-        "..BBBB...",
-        "...BB....",
+        ".WW...WW..",
+        "WWBBBBBWW.",
+        ".BBSSSBB..",
+        ".BBSSSBB..",
+        "..BBBBB...",
+        "...BBB....",
+        "....B.....",
     )
     canvas.blit(sprite, x, y, {"W": BEE["wing"], "B": BEE["body"], "S": BEE["stripe"]})
-    canvas.put(x + (2 if facing_left else 5), y + 2, BEE["eye"])
-    canvas.put(x + (1 if facing_left else 6), y + 2, OUTLINE)
+    canvas.put(x + (2 if facing_left else 6), y + 2, BEE["eye"])
+    canvas.put(x + (1 if facing_left else 7), y + 2, OUTLINE)
 
 
 def flower_pot(canvas: Canvas, x: int, y: int) -> None:
     sprite = (
-        "...P.P...",
-        "..PPPPP..",
-        ".PPcPcPP.",
-        "..PPcPP..",
-        "...SSS...",
-        "....S....",
-        "..TTTTT..",
-        ".TdddddT.",
-        ".TTTTTTT.",
-        "..TTTTT..",
-        "...TTT...",
+        "....P.P....",
+        "...PPPPP...",
+        "..PPcPcPP..",
+        "...PPcPP...",
+        "....SSS....",
+        ".....S.....",
+        "...TTTTT...",
+        "..TdddddT..",
+        "..TTTTTTT..",
+        "...TTTTT...",
+        "....TTT....",
     )
     canvas.blit(
         sprite,
@@ -577,8 +594,17 @@ def flower_pot(canvas: Canvas, x: int, y: int) -> None:
             "d": FLOWER["pot_dark"],
         },
     )
-    canvas.put(x + 3, y + 1, OUTLINE)
-    canvas.put(x + 5, y + 1, OUTLINE)
+    canvas.put(x + 4, y + 1, OUTLINE)
+    canvas.put(x + 6, y + 1, OUTLINE)
+
+
+def wood_shelf(canvas: Canvas, x: int, y: int, w: int) -> None:
+    canvas.fill(x, y, w, 3, OAK["mid"])
+    canvas.hline(x, y, w, OAK["hi"])
+    canvas.hline(x, y + 2, w, OAK["dark"])
+    canvas.rect(x, y, w, 3, OUTLINE)
+    canvas.put(x + 1, y + 3, OAK["bark"])
+    canvas.put(x + w - 2, y + 3, OAK["bark"])
 
 
 def draw_honey_frame(canvas: Canvas) -> None:
@@ -596,28 +622,36 @@ def draw_honey_frame(canvas: Canvas) -> None:
     canvas.rect(x + 6, y + 6, w - 12, h - 12, OAK["dark"])
     canvas.fill(x + 8, y + 8, w - 16, h - 16, PANEL["honey_oak"])
 
-    honey_pool(canvas, 48, 1, 28)
-    honey_pool(canvas, 128, 1, 24)
-    honey_pool(canvas, 220, 1, 30)
-    honey_pool(canvas, 312, 1, 26)
-    honey_drip(canvas, 56, 3, 12)
-    honey_drip(canvas, 96, 3, 15)
-    honey_drip(canvas, 142, 3, 10)
-    honey_drip(canvas, 188, 3, 14)
-    honey_drip(canvas, 242, 3, 9)
-    honey_drip(canvas, 294, 3, 13)
-    honey_drip(canvas, 340, 3, 11)
+    # Honey sits on the top oak rim and drips downward over the border.
+    honey_pool(canvas, 52, y, 26)
+    honey_pool(canvas, 124, y, 22)
+    honey_pool(canvas, 214, y, 28)
+    honey_pool(canvas, 308, y, 24)
+    honey_drip(canvas, 58, y + 2, 8)
+    honey_drip(canvas, 98, y + 2, 9)
+    honey_drip(canvas, 146, y + 2, 8)
+    honey_drip(canvas, 190, y + 2, 9)
+    honey_drip(canvas, 246, y + 2, 8)
+    honey_drip(canvas, 296, y + 2, 9)
+    honey_drip(canvas, 342, y + 2, 8)
 
-    beehive(canvas, 2, 58)
-    beehive(canvas, 424, 62)
-    bee(canvas, 4, 86, True)
-    bee(canvas, 424, 90, False)
-    bee(canvas, 3, 112, True)
-    bee(canvas, 425, 116, False)
-    flower_pot(canvas, 4, 136)
-    flower_pot(canvas, 424, 140)
-    honeycomb(canvas, 30, 258)
-    honeycomb(canvas, 396, 258)
+    # Branches grow out of the left and right oak rails.
+    oak_branch(canvas, x, y + 68, 16, False)
+    oak_branch(canvas, x + w - 1, y + 72, 16, True)
+    beehive(canvas, x - 14, y + 72)
+    beehive(canvas, x + w, y + 76)
+    bee(canvas, x - 12, y + 90, True)
+    bee(canvas, x + w + 2, y + 94, False)
+    bee(canvas, x - 11, y + 108, True)
+    bee(canvas, x + w + 1, y + 112, False)
+
+    wood_shelf(canvas, x - 12, y + 142, 16)
+    wood_shelf(canvas, x + w - 4, y + 146, 16)
+    flower_pot(canvas, x - 10, y + 131)
+    flower_pot(canvas, x + w - 2, y + 135)
+
+    honeycomb(canvas, x + 2, y + h - 14)
+    honeycomb(canvas, x + w - 13, y + h - 14)
 
 
 def draw_frame(frame_id: str) -> Image.Image:
@@ -854,6 +888,7 @@ def compose_preview(
     scale: int = 3,
     frames_tab: bool = False,
     thumbs: Dict[str, Image.Image] | None = None,
+    frame_id: str = "default_gray",
 ) -> None:
     top = 18
     canvas = Image.new("RGBA", (frame.width * scale, frame.height * scale + top * 2), (28, 32, 40, 255))
@@ -879,7 +914,7 @@ def compose_preview(
     gold = (255, 214, 96, 255)
     aqua = (150, 220, 230, 255)
     muted = (210, 210, 210, 255)
-    draw_centered(draw, "JOXOTV'S PROFIL", box("header"), white, 16)
+    draw_centered(draw, "PROFIL VON JOXOTV", box("header"), white, 16)
     coin_icon = coins.resize((16 * scale, 17 * scale), Image.Resampling.NEAREST)
     canvas.alpha_composite(coin_icon, (box("coin")[0] + 4 * scale, box("coin")[1] + 2 * scale))
     draw_centered(draw, "128", (box("coin")[0] + 18 * scale, box("coin")[1], box("coin")[2] - 20 * scale, box("coin")[3]), gold, 14)
@@ -895,7 +930,7 @@ def compose_preview(
     draw_centered(draw, "OWNER", (rank_box[0] + 18 * scale, rank_box[1], rank_box[2] - 16 * scale, rank_box[3]), white, 13)
 
     bio = box("bio")
-    draw_centered(draw, "Über mich", (bio[0], bio[1] + 4 * scale, bio[2], 10 * scale), (200, 205, 214, 255), 12)
+    draw_centered(draw, "Beschreibung", (bio[0], bio[1] + 4 * scale, bio[2], 10 * scale), (200, 205, 214, 255), 12)
     draw.text((bio[0] + 8 * scale, bio[1] + 18 * scale), "Builder of cozy bases.", font=font(13), fill=white)
     fav = box("favorite")
     draw_centered(draw, "Lieblingsperson", (fav[0], fav[1] + 4 * scale, fav[2], 10 * scale), (200, 205, 214, 255), 11)
@@ -915,10 +950,11 @@ def compose_preview(
     draw_centered(draw, "Frames", box("framesTab"), (230, 230, 230, 255), 12)
 
     well = box("list")
+    # Own-profile previews extend the comments well, matching the live screen.
+    well = (SLOTS["list"][0] * scale, top + SLOTS["list"][1] * scale, SLOTS["list"][2] * scale, 78 * scale)
+    draw.rectangle((well[0], well[1], well[0] + well[2] - 1, well[1] + well[3] - 1), outline=(138, 137, 148, 255))
+    draw.rectangle((well[0] + scale, well[1] + scale, well[0] + well[2] - 1 - scale, well[1] + well[3] - 1 - scale), fill=LIST_FILL[frame_id])
     if frames_tab:
-        well = (SLOTS["list"][0] * scale, top + SLOTS["list"][1] * scale, SLOTS["list"][2] * scale, 78 * scale)
-        draw.rectangle((46 * scale, top + 222 * scale, 390 * scale, top + 254 * scale), fill=PANEL["default_gray"])
-        draw.rectangle((well[0], well[1], well[0] + well[2] - 1, well[1] + well[3] - 1), outline=(138, 137, 148, 255))
         gap = 4 * scale
         cards = (("default_gray", "Standard Grau", True), ("mossy_forest", "Wald & Moos", False), ("honey_oak", "Honig & Bienen", False))
         card_w = (well[2] - gap * 4) / 3
@@ -993,14 +1029,15 @@ def main() -> None:
     elif len(sys.argv) > 1 and sys.argv[1] == "--previews":
         preview_dir = PREVIEW_DIR
     os.makedirs(preview_dir, exist_ok=True)
-    compose_preview(frames["default_gray"], os.path.join(preview_dir, "gui_preview_gray.png"))
-    compose_preview(frames["mossy_forest"], os.path.join(preview_dir, "gui_preview_forest.png"))
-    compose_preview(frames["honey_oak"], os.path.join(preview_dir, "gui_preview_honey_oak.png"))
+    compose_preview(frames["default_gray"], os.path.join(preview_dir, "gui_preview_gray.png"), frame_id="default_gray")
+    compose_preview(frames["mossy_forest"], os.path.join(preview_dir, "gui_preview_forest.png"), frame_id="mossy_forest")
+    compose_preview(frames["honey_oak"], os.path.join(preview_dir, "gui_preview_honey_oak.png"), frame_id="honey_oak")
     compose_preview(
         frames["default_gray"],
         os.path.join(preview_dir, "gui_preview_frames_tab.png"),
         frames_tab=True,
         thumbs=frames,
+        frame_id="default_gray",
     )
     print("previews", preview_dir)
 
