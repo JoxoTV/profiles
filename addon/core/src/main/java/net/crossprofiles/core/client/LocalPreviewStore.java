@@ -525,8 +525,6 @@ public final class LocalPreviewStore implements ProfileGateway {
       StoredPlayer alex = this.createPlayer(this.offlineUuid("PreviewAlex"), "PreviewAlex");
       alex.bio = "Hey! Das ist ein Beispielprofil im Offline-Modus.";
       alex.rep = 0;
-      alex.equippedFrame = "honey_oak";
-      alex.ownedFrames.add("honey_oak");
       alex.rank = RankCatalog.defaultRank(alex.username);
       StoredComment comment = new StoredComment();
       comment.id = UUID.randomUUID().toString();
@@ -641,6 +639,11 @@ public final class LocalPreviewStore implements ProfileGateway {
             cleaned = true;
           }
           this.normalizePlayer(player);
+          if (!file.forestGiftRemoved && FrameShop.isOldGift(player.ownedFrames, player.playtimeSeconds)) {
+            player.equippedFrame = FrameCatalog.DEFAULT_ID;
+            player.ownedFrames = new ArrayList<>(List.of(FrameCatalog.DEFAULT_ID));
+            cleaned = true;
+          }
           this.players.put(player.uuid, player);
         }
       }
@@ -665,6 +668,7 @@ public final class LocalPreviewStore implements ProfileGateway {
       file.comments = new ArrayList<>(this.comments);
       file.starterCoinsRaised = this.starterCoinsRaised;
       file.joxoCoinsRaised = this.joxoCoinsRaised;
+      file.forestGiftRemoved = true;
       Path temp = this.storeFile.resolveSibling("preview-store.json.tmp");
       Files.writeString(temp, GSON.toJson(file), StandardCharsets.UTF_8);
       try {
@@ -682,6 +686,7 @@ public final class LocalPreviewStore implements ProfileGateway {
     private List<StoredComment> comments;
     private boolean starterCoinsRaised;
     private boolean joxoCoinsRaised;
+    private boolean forestGiftRemoved;
   }
 
   private static final class StoredPlayer {

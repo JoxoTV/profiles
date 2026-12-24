@@ -15,6 +15,7 @@ import numpy as np
 from PIL import Image, ImageEnhance
 
 import badges
+import ranks
 import themes
 from pixelkit import Canvas, plate, well
 
@@ -111,6 +112,7 @@ def main():
         thumbnail(visitor).save(OUT / f"thumb_{theme.id}.png", optimize=True)
         draw_frame(theme, True).save(OUT / f"frame_{theme.id}_own.png", optimize=True)
     badges.write_all(OUT)
+    ranks.write_all(OUT)
 
 
 if __name__ == "__main__":

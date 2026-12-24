@@ -4,18 +4,20 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Bio box limits and wrapping. The profile screen draws at most four lines
- * and never stores more than 100 characters.
+ * Bio box limits and wrapping. The box shows four lines at a time and scrolls when the text is longer.
+ * A bio never has more than 100 characters.
  */
 public final class BioLayout {
 
-  public static final int MAX_LINES = 4;
+  public static final int VISIBLE_LINES = 4;
   public static final int MAX_LENGTH = 100;
   public static final float TEXT_X = GuiSlots.BIO[0] + 8.0F;
   public static final float TEXT_Y = GuiSlots.BIO[1] + 14.0F;
   public static final float TEXT_W = GuiSlots.BIO[2] - 16.0F;
   public static final float TEXT_SCALE = 1.0F;
   public static final float LINE_HEIGHT = 9.0F;
+  /** Thin bar right of the text. It only shows up when there is something to scroll. */
+  public static final float[] SCROLLBAR = {TEXT_X + TEXT_W + 1.0F, TEXT_Y - 1.0F, 3.0F, VISIBLE_LINES * LINE_HEIGHT};
 
   private BioLayout() {
   }
@@ -45,22 +47,13 @@ public final class BioLayout {
     return lines;
   }
 
-  public static boolean fits(String text, int maxLength, float maxWidth, TextWrap.Width measure) {
-    String value = text == null ? "" : text;
-    if (value.length() > maxLength) {
-      return false;
-    }
-    return wrap(value, maxWidth, measure).size() <= MAX_LINES;
+  /** Highest first line, so the last line of the text ends at the bottom of the box. */
+  public static int maxScroll(int lines) {
+    return Math.max(0, lines - VISIBLE_LINES);
   }
 
-  public static String clamp(String text, int maxLength, float maxWidth, TextWrap.Width measure) {
+  public static String clamp(String text, int maxLength) {
     String value = text == null ? "" : text;
-    if (value.length() > maxLength) {
-      value = value.substring(0, maxLength);
-    }
-    while (!value.isEmpty() && !fits(value, maxLength, maxWidth, measure)) {
-      value = value.substring(0, value.length() - 1);
-    }
-    return value;
+    return value.length() > maxLength ? value.substring(0, maxLength) : value;
   }
 }

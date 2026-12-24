@@ -35,6 +35,8 @@ public final class ProfilePreview {
   private static final String[] SKINS = {"steve", "alex", "ari", "kai", "noor", "sunny", "zuri"};
   private static final String[] RANKS = {"OWNER", "MOD", "LEGEND", "VIP+", "VIP", "MEMBER"};
 
+  private static final String LONG_BIO = "MMMMMMMMMMMM WWWWWWWWWWWW Hier steht eine lange Beschreibung MMMMMMMMMMMMMMMM WWWWWWWWWWWWWWW Ende.!";
+
   private final File textures;
   private final BufferedImage font;
   private final File skins;
@@ -65,10 +67,14 @@ public final class ProfilePreview {
     ProfileView.Scene editing = scene("mossy_forest", true, "OWNER");
     editing.edit.editingBio = true;
     editing.edit.editingFavorite = true;
-    editing.edit.bioDraft = "Das ist eine richtig lange Beschreibung mit genau hundert Zeichen, um alle Zeilen zu testen. Ende!!!";
+    editing.edit.bioDraft = LONG_BIO;
+    editing.edit.bioScroll = 9;
     editing.edit.favoriteDraft = "ein_sehr_langer_N";
     editing.status = "Beschreibung gespeichert.";
     preview.save(editing, new File(out, "state_editing.png"));
+    ProfileView.Scene longBio = scene("cherry_blossom", false, "MEMBER");
+    longBio.bio = LONG_BIO;
+    preview.save(longBio, new File(out, "state_long_bio.png"));
     ProfileView.Scene picker = scene("starry_sky", false, "LEGEND");
     picker.edit.pickerOpen = true;
     picker.edit.hoveredTier = 2;

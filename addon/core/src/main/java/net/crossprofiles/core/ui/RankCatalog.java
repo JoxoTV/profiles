@@ -76,7 +76,7 @@ public final class RankCatalog {
     return ALL[0];
   }
 
-  /** Badge texture with tile, name plate, and pixel lettering. OWNER is shown as FOUNDER. */
+  /** Badge texture: a small pixel sign with the rank name. OWNER is shown as FOUNDER. */
   public static String badgeFile(String rank) {
     String mapped = mapLegacy(rank);
     return switch (mapped == null ? "MEMBER" : mapped) {

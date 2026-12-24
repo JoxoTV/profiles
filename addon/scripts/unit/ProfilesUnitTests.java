@@ -113,13 +113,9 @@ public final class ProfilesUnitTests {
 
     String fiveLines = "aaaa bbbb cccc dddd eeee ffff gggg hhhh iiii";
     check(BioLayout.wrap(fiveLines, 9.0F, chars).size() == 5, "long bios wrap past four lines");
-    check(!BioLayout.fits(fiveLines, 100, 9.0F, chars), "more than four lines do not fit");
-    check(BioLayout.fits("Hallo", 100, 40.0F, chars), "a short bio fits");
-    check(!BioLayout.fits("a".repeat(101), 100, 400.0F, chars), "101 characters do not fit");
-
-    String clamped = BioLayout.clamp(fiveLines, 100, 9.0F, chars);
-    check(BioLayout.fits(clamped, 100, 9.0F, chars), "clamp keeps the bio inside four lines");
-    check(clamped.length() <= 100, "clamp keeps the 100 character cap");
+    check(BioLayout.maxScroll(5) == 1 && BioLayout.maxScroll(4) == 0 && BioLayout.maxScroll(1) == 0, "only bios with more than four lines scroll");
+    check(fiveLines.equals(BioLayout.clamp(fiveLines, 100)), "saving keeps the lines below the box");
+    check(BioLayout.clamp("a".repeat(130), 100).length() == 100, "clamp keeps the 100 character cap");
 
     List<String> paragraphs = BioLayout.wrap("Hi\nthere", 40.0F, chars);
     check(paragraphs.size() == 2, "manual line breaks stay as separate lines");
@@ -171,7 +167,8 @@ public final class ProfilesUnitTests {
     check(inside(GuiSlots.FAVORITE_FIELD, GuiSlots.FAVORITE), "favorite input sits in the favorite box");
     check(inside(GuiSlots.COMMENT_FIELD, GuiSlots.INPUT) && inside(GuiSlots.SIGN_TOGGLE, GuiSlots.INPUT), "comment input and sign toggle sit in the comment bar");
     check(GuiSlots.SIGN_TOGGLE[0] >= GuiSlots.COMMENT_FIELD[0] + GuiSlots.COMMENT_FIELD[2], "sign toggle does not cover the input");
-    check(BioLayout.TEXT_Y + BioLayout.MAX_LINES * BioLayout.LINE_HEIGHT <= GuiSlots.BIO_EDIT[1], "bio text ends above the edit button");
+    check(BioLayout.TEXT_Y + BioLayout.VISIBLE_LINES * BioLayout.LINE_HEIGHT <= GuiSlots.BIO_EDIT[1], "bio text ends above the edit button");
+    check(inside(BioLayout.SCROLLBAR, GuiSlots.BIO) && BioLayout.SCROLLBAR[0] >= BioLayout.TEXT_X + BioLayout.TEXT_W, "bio scrollbar sits in the box next to the text");
     check(GuiSlots.RANK[2] >= GuiSlots.BADGE_W && GuiSlots.RANK[3] >= GuiSlots.BADGE_H, "rank badge fits its slot");
 
     for (boolean own : new boolean[] {true, false}) {
@@ -286,11 +283,17 @@ public final class ProfilesUnitTests {
     check(wear.ok && "starry_sky".equals(wear.equippedFrame), "an owned frame can be equipped");
     FrameShop.Outcome gray = FrameShop.equip(owned, "default");
     check(gray.ok && "default_gray".equals(gray.equippedFrame), "legacy default can always be equipped");
+
+    List<String> gift = List.of("default_gray", "mossy_forest");
+    check(FrameShop.isOldGift(gift, 0L), "the forest frame of a stranger was a gift");
+    check(!FrameShop.isOldGift(gift, 60L), "somebody who played may have bought the forest frame");
+    check(!FrameShop.isOldGift(List.of("default_gray", "mossy_forest", "honey_oak"), 0L), "bought frames stay");
+    check(!FrameShop.isOldGift(owned, 0L), "a gray profile needs no change");
   }
 
   private static void editState() {
     ProfileEditState edit = new ProfileEditState();
-    ProfileEditState.Limits limits = new ProfileEditState.Limits(10, 5, text -> !text.contains("#"));
+    ProfileEditState.Limits limits = new ProfileEditState.Limits(10, 5);
     check(!edit.isTyping(), "fresh state is not typing");
 
     edit.startBio("Hi", 0L);
@@ -300,8 +303,6 @@ public final class ProfilesUnitTests {
     check("Hi!".equals(edit.bioDraft), "one key press that arrives twice types one letter");
     edit.type('!', 200L, limits);
     check("Hi!!".equals(edit.bioDraft), "two real key presses type two letters");
-    edit.type('#', 300L, limits);
-    check("Hi!!".equals(edit.bioDraft), "text that does not fit is rejected");
     edit.refresh("vom Server", "Alex");
     check("Hi!!".equals(edit.bioDraft) && "Alex".equals(edit.favoriteDraft), "loading data keeps the open draft");
     edit.selectAll();
@@ -324,6 +325,28 @@ public final class ProfilesUnitTests {
     edit.focused = ProfileEditState.Focus.NONE;
     edit.type('x', 900L, limits);
     check("12345".equals(edit.commentDraft), "typing without a focused field does nothing");
+
+    ProfileEditState bio = new ProfileEditState();
+    ProfileEditState.Limits hundred = new ProfileEditState.Limits(100, 5);
+    bio.startBio("", 0L);
+    bio.paste("w".repeat(120), hundred);
+    check(bio.bioDraft.length() == 100, "all 100 characters can be typed, no matter how many lines they need");
+    bio.clampBioScroll(7);
+    check(bio.bioScroll == 3, "the box follows the caret while typing");
+    bio.scrollBio(-1, 7);
+    bio.clampBioScroll(7);
+    check(bio.bioScroll == 2, "the mouse wheel scrolls away from the caret");
+    bio.scrollBio(-9, 7);
+    check(bio.bioScroll == 0, "scrolling stops at the first line");
+    bio.scrollBio(9, 7);
+    check(bio.bioScroll == 3, "scrolling stops at the last line");
+    bio.scrollBio(-3, 7);
+    bio.backspace();
+    bio.clampBioScroll(6);
+    check(bio.bioScroll == 2, "typing jumps back to the caret");
+    bio.stopEditing();
+    bio.clampBioScroll(6);
+    check(bio.bioScroll == 0, "closing the editor shows the start of the bio");
 
     edit.commentPage = 4;
     edit.clampCommentPage(2);

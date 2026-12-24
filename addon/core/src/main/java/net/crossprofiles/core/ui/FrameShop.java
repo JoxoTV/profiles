@@ -61,6 +61,14 @@ public final class FrameShop {
     return outcome;
   }
 
+  /**
+   * Early versions gave every player the forest frame. Someone who never played with the addon cannot
+   * have bought it, so that profile goes back to the gray frame.
+   */
+  public static boolean isOldGift(List<String> owned, long playtimeSeconds) {
+    return playtimeSeconds == 0L && List.of(FrameCatalog.DEFAULT_ID, "mossy_forest").equals(copyOwned(owned));
+  }
+
   private static List<String> copyOwned(List<String> owned) {
     List<String> copy = new ArrayList<>();
     copy.add(FrameCatalog.DEFAULT_ID);

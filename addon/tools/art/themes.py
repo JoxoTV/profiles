@@ -290,19 +290,10 @@ class Honey(Theme):
         c.stamp(S.HIVE, hive, 404, 111, flip=True)
         x, y, w, h = NOOK
         self.hexes(c, x + 3, y + 12, [(0, 0), (0, 1), (1, 1), (0, 2), (1, 2), (2, 2)])
-        # Honey jar.
-        jx, jy = x + 38, y + 9
-        c.rect(jx + 2, jy, 16, 5, rgb("2c1409"))
-        c.rect(jx + 3, jy + 1, 14, 3, rgb("b4682e"))
-        c.rect(jx + 3, jy + 1, 14, 1, rgb("e0a050"))
-        c.rect(jx, jy + 5, 20, 20, rgb("2c1409"))
-        c.rect(jx + 1, jy + 6, 18, 18, self.honey[2])
-        c.rect(jx + 1, jy + 6, 18, 2, rgb("f6e8c8"))
-        c.rect(jx + 2, jy + 9, 2, 11, self.honey[4])
-        c.rect(jx + 16, jy + 8, 3, 16, self.honey[1])
-        c.rect(jx + 1, jy + 22, 18, 2, self.honey[1])
-        c.rect(jx + 6, jy + 12, 9, 7, rgb("f6e8c8"))
-        c.rect(jx + 8, jy + 14, 5, 3, self.honey[1])
+        # Honey jar with a checked cloth, a paper label, and a drop that runs over the rim.
+        jar = key("kRrwvtTGXgdLHhcCayY", "2c1409 d8483a a42c28 fff0d8 d9bd98 8a5a1c e8b85c ffe9b0 fffdf0 ffd873 b8640e "
+                                         "ffdf6e fbb52c dd8a18 fbeccb dcc094 a85a14 ffb92e ffe07a")
+        c.stamp(S.HONEY_JAR, jar, x + 35, y + 9)
         self.drips(c, 50, PY - 1, [5, 9, 4, 3, 6, 3])
         self.drips(c, 186, PY - 1, [3, 6, 10, 5, 3, 7, 4, 3])
         self.drips(c, 336, PY - 1, [3, 5, 3, 8, 4])
@@ -413,9 +404,13 @@ class Blossom(Theme):
     bark = ramp("3a1c22 6a3a38 98604e")
 
     def behind(self, c, rng):
-        branch(c, ((20, 278), (10, 150), (34, 12)), 11, 4, self.bark)
+        branch(c, ((19, 268), (10, 150), (34, 12)), 11, 4, self.bark)
         branch(c, ((16, 200), (6, 170), (6, 140)), 4, 1, self.bark)
         branch(c, ((420, 24), (428, 60), (414, 96)), 4, 1, self.bark)
+        # The trunk widens into roots that hold on to a small mound of earth and grass.
+        for points, start, end in ((((16, 262), (13, 270), (5, 276)), 6, 2), (((21, 262), (26, 270), (35, 276)), 6, 2),
+                                   (((18, 264), (18, 270), (19, 277)), 8, 4)):
+            branch(c, points, start, end, self.bark)
         dark = self.pink[:2]
         foliage(c, rng, [(40, 16, 30, 14), (100, 14, 36, 9), (180, 15, 30, 7), (398, 20, 26, 14),
                          (340, 14, 32, 8), (10, 140, 9, 12), (414, 90, 11, 14), (404, 258, 20, 12),
@@ -472,6 +467,19 @@ class Blossom(Theme):
         scatter(c, rng, 22, (276, 152, 114, 18), S.PETALS, petal)
         scatter(c, rng, 14, (90, 252, 270, 20), S.PETALS, petal)
         scatter(c, rng, 12, (50, 146, 58, 8), S.PETALS, petal)
+        self.mound(c, rng, petal)
+
+    def mound(self, c, rng, petal):
+        """Floating piece of ground below the cherry tree."""
+        earth, moss = ramp("3a1c22 54282c 6e3a36"), ramp("3c5430 56783e 749a50 b0cc80")
+        for row, (left, right) in enumerate(((2, 44), (3, 43), (5, 40), (9, 35), (14, 29))):
+            c.rect(left, 277 + row, right - left, 1, earth[2 if row == 0 else 1 if row < 3 else 0])
+        for px, py in ((9, 278), (17, 279), (26, 278), (33, 279), (21, 280)):
+            c.rect(px, py, 2, 1, earth[2])
+        grass(c, rng, 2, 14, 277, 2, 4, moss)
+        grass(c, rng, 24, 43, 277, 2, 5, moss)
+        c.rect(3, 277, 40, 1, moss[1])
+        scatter(c, rng, 9, (4, 273, 36, 4), S.PETALS, petal)
 
 
 ALL = [Plain(), Stone(), Forest(), Honey(), Night(), Blossom()]

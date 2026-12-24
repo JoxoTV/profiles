@@ -35,7 +35,8 @@ python3 addon/tools/art/generate.py
 ```
 
 - `addon/tools/art/themes.py`: colors and decoration of the six frames
-- `addon/tools/art/badges.py`: rank badges and icons
+- `addon/tools/art/ranks.py`: rank badges
+- `addon/tools/art/badges.py`: small icons
 - `addon/tools/art/sprites.py`: hand-placed sprites
 
 `addon/tools/preview/run.sh <minecraft-client.jar>` renders the real profile screen to PNG files without starting the game.

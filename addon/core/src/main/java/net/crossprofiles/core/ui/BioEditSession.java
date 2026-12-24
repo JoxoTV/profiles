@@ -41,12 +41,6 @@ public final class BioEditSession {
     }
   }
 
-  public void setDraft(String value) {
-    if (this.editing) {
-      this.draft = value == null ? "" : value;
-    }
-  }
-
   public void backspace() {
     if (!this.editing) {
       return;

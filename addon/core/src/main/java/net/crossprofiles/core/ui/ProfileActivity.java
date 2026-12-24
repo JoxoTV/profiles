@@ -107,6 +107,7 @@ public class ProfileActivity extends SimpleActivity {
       this.moveMouse(context.mouse().getX(), context.mouse().getY());
     }
     this.updatePickerHover();
+    this.edit.clampBioScroll(this.bioLines());
     // A focused activity document draws LabyMod's green focus rectangle. The profile handles its own clicks.
     if (this.document() != null && this.document().isFocused()) {
       this.document().setFocused(false);
@@ -213,11 +214,7 @@ public class ProfileActivity extends SimpleActivity {
   }
 
   private ProfileEditState.Limits limits() {
-    return new ProfileEditState.Limits(
-        this.bioLimit(),
-        this.addon.profiles().economy().commentMaxLength,
-        text -> BioLayout.fits(text, this.bioLimit(), BioLayout.TEXT_W, this::bioWidth)
-    );
+    return new ProfileEditState.Limits(this.bioLimit(), this.addon.profiles().economy().commentMaxLength);
   }
 
   private static boolean isControl(Key key) {
@@ -241,14 +238,17 @@ public class ProfileActivity extends SimpleActivity {
     return true;
   }
 
-  /** The mouse wheel turns the pages of the comments and of the frame shop. */
+  /** The mouse wheel scrolls a long bio and turns the pages of the comments and of the frame shop. */
   @Override
   public boolean mouseScrolled(MutableMouse mouse, double delta) {
-    if (delta == 0.0D || !this.hovering(GuiSlots.list(this.isOwnProfile()))) {
+    boolean overBio = this.hovering(GuiSlots.BIO);
+    if (delta == 0.0D || !overBio && !this.hovering(GuiSlots.list(this.isOwnProfile()))) {
       return super.mouseScrolled(mouse, delta);
     }
     int step = delta > 0.0D ? -1 : 1;
-    if (this.shopOpen()) {
+    if (overBio) {
+      this.edit.scrollBio(step, this.bioLines());
+    } else if (this.shopOpen()) {
       this.edit.framePage += step;
     } else {
       this.edit.commentPage += step;
@@ -432,7 +432,7 @@ public class ProfileActivity extends SimpleActivity {
 
   private void saveBio() {
     String cleaned = BioSanitizer.clean(this.edit.bioEdit.save()).trim();
-    String bio = BioLayout.clamp(cleaned, this.bioLimit(), BioLayout.TEXT_W, this::bioWidth);
+    String bio = BioLayout.clamp(cleaned, this.bioLimit());
     this.edit.stopEditing();
     this.profile.bio = bio;
     this.addon.profiles().updateSelf(bio, null, this.whileOpen(result -> this.finish(result, "profiles.ui.bioSaved")));
@@ -541,6 +541,12 @@ public class ProfileActivity extends SimpleActivity {
 
   private int bioLimit() {
     return BioLayout.limit(this.addon.profiles().economy().bioMaxLength);
+  }
+
+  /** Wrapped lines of the text that the bio box shows right now. */
+  private int bioLines() {
+    String shown = this.edit.editingBio ? this.edit.bioDraft : this.bio();
+    return BioLayout.wrap(shown, BioLayout.TEXT_W, this::bioWidth).size();
   }
 
   private float bioWidth(String text) {

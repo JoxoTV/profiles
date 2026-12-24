@@ -1,7 +1,5 @@
 package net.crossprofiles.core.ui;
 
-import java.util.function.Predicate;
-
 /**
  * Tabs, pages, and text drafts of one open profile. It has no LabyMod types, so every typing rule
  * is covered by the unit tests.
@@ -20,8 +18,8 @@ public final class ProfileEditState {
     COMMENT
   }
 
-  /** What fits into the text fields right now. */
-  public record Limits(int bio, int comment, Predicate<String> bioFits) {
+  /** Longest allowed texts. */
+  public record Limits(int bio, int comment) {
   }
 
   public static final int FAVORITE_MAX_LENGTH = 17;
@@ -41,6 +39,10 @@ public final class ProfileEditState {
   public int selectedTier;
   public int commentPage;
   public int framePage;
+  /** First visible line of the bio. */
+  public int bioScroll;
+  /** While typing, the box stays at the end of the text until the mouse wheel moves it. */
+  private boolean bioFollowsCaret;
   public boolean controlHeld;
   public long bioEditStartedAt;
   public final BioEditSession bioEdit = new BioEditSession();
@@ -68,6 +70,7 @@ public final class ProfileEditState {
     this.bioEdit.begin(current);
     this.bioDraft = this.bioEdit.draft();
     this.bioEditStartedAt = now;
+    this.bioFollowsCaret = true;
   }
 
   public void startFavorite(String current) {
@@ -83,6 +86,8 @@ public final class ProfileEditState {
     this.editingFavorite = false;
     this.bioEdit.cancel();
     this.focused = Focus.NONE;
+    this.bioFollowsCaret = false;
+    this.bioScroll = 0;
   }
 
   /** Takes over loaded values, except for a field that is being edited. */
@@ -123,16 +128,9 @@ public final class ProfileEditState {
     }
     switch (this.focused) {
       case BIO -> {
-        String before = this.bioEdit.draft();
-        boolean selected = this.bioEdit.selectedAll();
         this.bioEdit.type(character, limits.bio());
-        if (!limits.bioFits().test(this.bioEdit.draft())) {
-          this.bioEdit.setDraft(before);
-          if (selected) {
-            this.bioEdit.selectAll();
-          }
-        }
         this.bioDraft = this.bioEdit.draft();
+        this.bioFollowsCaret = true;
       }
       case FAVORITE -> {
         if (this.favoriteDraft.length() < FAVORITE_MAX_LENGTH && character != ' ') {
@@ -154,6 +152,7 @@ public final class ProfileEditState {
       case BIO -> {
         this.bioEdit.backspace();
         this.bioDraft = this.bioEdit.draft();
+        this.bioFollowsCaret = true;
       }
       case FAVORITE -> this.favoriteDraft = withoutLast(this.favoriteDraft);
       case COMMENT -> this.commentDraft = withoutLast(this.commentDraft);
@@ -170,6 +169,20 @@ public final class ProfileEditState {
 
   private static String withoutLast(String text) {
     return text.isEmpty() ? text : text.substring(0, text.length() - 1);
+  }
+
+  // --- bio scrolling ---
+
+  public void scrollBio(int step, int lines) {
+    this.bioFollowsCaret = false;
+    this.bioScroll += step;
+    this.clampBioScroll(lines);
+  }
+
+  /** Call it before drawing, because the number of lines changes with the text and the font. */
+  public void clampBioScroll(int lines) {
+    int max = BioLayout.maxScroll(lines);
+    this.bioScroll = this.bioFollowsCaret ? max : Math.max(0, Math.min(this.bioScroll, max));
   }
 
   // --- pages and comment price ---

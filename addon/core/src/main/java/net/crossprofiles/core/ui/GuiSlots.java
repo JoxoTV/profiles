@@ -14,8 +14,8 @@ public final class GuiSlots {
   public static final float FRAME_GAP = 4.0F;
   public static final float THUMB_W = 68.0F;
   public static final float THUMB_H = 44.0F;
-  public static final float BADGE_W = 60.0F;
-  public static final float BADGE_H = 13.0F;
+  public static final float BADGE_W = 74.0F;
+  public static final float BADGE_H = 15.0F;
   public static final int[] COMMENT_TIERS = CommentEconomy.TIERS;
 
   public static final float[] HEADER = {49, 30, 240, 21};

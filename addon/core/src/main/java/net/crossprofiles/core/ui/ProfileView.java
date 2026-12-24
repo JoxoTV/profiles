@@ -103,13 +103,13 @@ public final class ProfileView {
       this.stat(GuiSlots.COIN, "icon_coins.png", 16, 16, ProfileView.this.numbers.format(this.scene.coins));
       this.stat(GuiSlots.FLAME, "icon_streak.png", 14, 15, this.text("streak") + " " + this.profile.streak);
       String sign = this.profile.rep >= 0 ? "+" : "";
-      this.stat(GuiSlots.REP, "icon_rep.png", 17, 17, this.text("rep") + " " + sign + ProfileView.this.numbers.format(this.profile.rep));
+      this.stat(GuiSlots.REP, "icon_rep.png", 15, 15, this.text("rep") + " " + sign + ProfileView.this.numbers.format(this.profile.rep));
 
       float[] rank = GuiSlots.RANK;
       this.p.texture(
           RankCatalog.badgeFile(RankCatalog.display(this.profile.rank, this.scene.username)),
           rank[0] + (rank[2] - GuiSlots.BADGE_W) / 2.0F,
-          rank[1] + 4.0F,
+          rank[1] + 3.0F,
           GuiSlots.BADGE_W,
           GuiSlots.BADGE_H
       );
@@ -128,16 +128,34 @@ public final class ProfileView {
       boolean editing = this.scene.own && this.edit.editingBio;
       String bio = editing ? this.edit.bioDraft : this.scene.bio;
       List<String> lines = BioLayout.wrap(bio, BioLayout.TEXT_W, this::bioWidth);
-      int shown = Math.min(lines.size(), BioLayout.MAX_LINES);
-      for (int i = 0; i < shown; i++) {
-        this.p.text(lines.get(i), BioLayout.TEXT_X, BioLayout.TEXT_Y + i * BioLayout.LINE_HEIGHT, WHITE, BioLayout.TEXT_SCALE);
+      int first = Math.max(0, Math.min(this.edit.bioScroll, BioLayout.maxScroll(lines.size())));
+      int end = Math.min(lines.size(), first + BioLayout.VISIBLE_LINES);
+      for (int i = first; i < end; i++) {
+        this.p.text(lines.get(i), BioLayout.TEXT_X, bioLineY(i - first), WHITE, BioLayout.TEXT_SCALE);
       }
+      this.bioScrollbar(first, lines.size());
       if (editing) {
-        int last = shown - 1;
-        this.caret(BioLayout.TEXT_X + this.bioWidth(lines.get(last)), BioLayout.TEXT_Y + last * BioLayout.LINE_HEIGHT);
+        if (end == lines.size()) {
+          this.caret(BioLayout.TEXT_X + this.bioWidth(lines.get(end - 1)), bioLineY(end - 1 - first));
+        }
         this.p.left(bio.length() + "/" + this.scene.bioLimit, BioLayout.TEXT_X, GuiSlots.BIO_EDIT[1], 14, this.theme.mutedText(), 1.0F);
       }
       this.editButton(GuiSlots.BIO_EDIT, editing);
+    }
+
+    private static float bioLineY(int row) {
+      return BioLayout.TEXT_Y + row * BioLayout.LINE_HEIGHT;
+    }
+
+    private void bioScrollbar(int first, int lines) {
+      int max = BioLayout.maxScroll(lines);
+      if (max == 0) {
+        return;
+      }
+      float[] bar = BioLayout.SCROLLBAR;
+      float handle = Math.max(8.0F, (float) Math.floor(bar[3] * BioLayout.VISIBLE_LINES / lines));
+      this.p.rect(bar[0], bar[1], bar[2], bar[3], this.theme.cardFill());
+      this.p.rect(bar[0], bar[1] + Math.round((bar[3] - handle) * first / max), bar[2], handle, this.theme.mutedText());
     }
 
     private float bioWidth(String text) {
@@ -175,7 +193,7 @@ public final class ProfileView {
         this.p.centered(label, slot[0] + 1, slot[1], slot[2] - 2, slot[3] - 1, WHITE, 1.0F);
         return;
       }
-      this.p.texture("icon_edit.png", slot[0] + 7, slot[1], 13, 13);
+      this.p.texture("icon_edit.png", slot[0] + 9, slot[1] + 1, 10, 10);
       this.p.centered(label, slot[0] + 21, slot[1], slot[2] - 27, slot[3] - 1, WHITE, 1.0F);
     }
 
