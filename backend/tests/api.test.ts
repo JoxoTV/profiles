@@ -210,7 +210,7 @@ describe("Profiles API", () => {
   });
 
   it("buys and equips a frame", async () => {
-    giveCoins(ALICE.uuid, 10_000);
+    giveCoins(ALICE.uuid, 10_050);
     const bought = await request("POST", "/v1/frames/mossy_forest/buy", { player: ALICE });
     assert.equal(bought.status, 200);
     assert.ok(bought.json.ownedFrames.includes("mossy_forest"));
