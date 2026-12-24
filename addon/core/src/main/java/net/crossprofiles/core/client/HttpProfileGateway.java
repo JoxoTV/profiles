@@ -22,6 +22,7 @@ import net.crossprofiles.core.client.ProfileModels.ActionResult;
 import net.crossprofiles.core.client.ProfileModels.EconomyConfig;
 import net.crossprofiles.core.client.ProfileModels.FrameInfo;
 import net.crossprofiles.core.client.ProfileModels.Profile;
+import net.crossprofiles.core.ui.FrameCatalog;
 import net.labymod.api.Laby;
 
 /**
@@ -93,13 +94,13 @@ public final class HttpProfileGateway implements ProfileGateway {
   @Override
   public void loadFrames(Consumer<List<FrameInfo>> callback) {
     this.runAsync(() -> {
-      List<FrameInfo> frames = net.crossprofiles.core.ui.FrameCatalog.all();
+      List<FrameInfo> frames = FrameCatalog.all();
       try {
         HttpResponse<String> response = this.send("GET", "/v1/frames", null, false);
         if (response.statusCode() < 300) {
           JsonObject object = this.parseObject(response.body());
           if (object != null && object.has("frames")) {
-            frames = net.crossprofiles.core.ui.FrameCatalog.onlyKnown(
+            frames = FrameCatalog.onlyKnown(
                 GSON.fromJson(object.get("frames"), new TypeToken<List<FrameInfo>>() {
                 }.getType())
             );

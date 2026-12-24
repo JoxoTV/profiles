@@ -29,6 +29,7 @@ public final class ProfileEditState {
   public int hoveredTier = -1;
   public int selectedTier;
   public int commentPage;
+  public int framePage;
   public char lastTyped;
   public long lastTypedAt;
   public boolean controlHeld;
@@ -48,12 +49,22 @@ public final class ProfileEditState {
   }
 
   public void clampCommentPage(int pages) {
-    if (this.commentPage < 0) {
-      this.commentPage = 0;
+    this.commentPage = clampPage(this.commentPage, pages);
+  }
+
+  public void clampFramePage(int pages) {
+    this.framePage = clampPage(this.framePage, pages);
+  }
+
+  private static int clampPage(int page, int pages) {
+    int last = Math.max(0, pages - 1);
+    if (page < 0) {
+      return 0;
     }
-    if (this.commentPage > pages - 1) {
-      this.commentPage = pages - 1;
+    if (page > last) {
+      return last;
     }
+    return page;
   }
 
   public int activeTierCoins() {

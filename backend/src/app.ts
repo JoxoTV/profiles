@@ -172,7 +172,7 @@ export function createApp(
       if (!limiter.allow(`buy:${auth.uuid}`, 10, 60_000)) {
         throw new HttpError(429, "Too many frame purchases", "rate_limited");
       }
-      res.json(service.buyFrame(auth, req.params.frameId));
+      res.json(service.buyFrame(auth, String(req.params.frameId ?? "")));
     } catch (error) {
       next(error);
     }
@@ -184,7 +184,7 @@ export function createApp(
       if (!limiter.allow(`eq:${auth.uuid}`, 20, 60_000)) {
         throw new HttpError(429, "Too many frame equips", "rate_limited");
       }
-      res.json(service.equipFrame(auth, req.params.frameId));
+      res.json(service.equipFrame(auth, String(req.params.frameId ?? "")));
     } catch (error) {
       next(error);
     }

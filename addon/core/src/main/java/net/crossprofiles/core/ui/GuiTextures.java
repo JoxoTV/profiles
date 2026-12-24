@@ -15,13 +15,7 @@ public final class GuiTextures {
   }
 
   public static String frameFile(String frameId) {
-    String canonical = FrameCatalog.canonical(frameId);
-    if ("mossy_forest".equals(canonical)) {
-      return "frame_mossy_forest.png";
-    }
-    if ("honey_oak".equals(canonical)) {
-      return "frame_honey_oak.png";
-    }
-    return "frame_default_gray.png";
+    String canonical = FrameCatalog.known(frameId) ? FrameCatalog.canonical(frameId) : FrameCatalog.DEFAULT_ID;
+    return "frame_" + canonical + ".png";
   }
 }

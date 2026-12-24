@@ -102,7 +102,9 @@
       "default": "Standard Gray",
       "default_gray": "Standard Gray",
       "mossy_forest": "Forest & Moss",
-      "honey_oak": "Honey & Bees"
+      "honey_oak": "Honey & Flowers",
+      "starry_sky": "Starry Sky",
+      "cherry_blossom": "Cherry Blossom"
     },
     "error": {
       "self_rep": "You cannot give reputation to yourself.",

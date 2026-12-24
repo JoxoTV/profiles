@@ -122,4 +122,43 @@ describe("SQLite profile store", () => {
     );
     assert.equal(service.ensurePlayer(ALICE.uuid, ALICE.username).coins, 60);
   });
+
+  it("sells every paid frame and rejects unknown or unowned equips", () => {
+    const { clock, service } = openService();
+    const buyer = { uuid: "12121212-1212-4121-8121-121212121212", username: "FrameBuyer" };
+    service.ensurePlayer(buyer.uuid, buyer.username);
+    service.heartbeat(buyer, 90);
+    for (let i = 0; i < 100; i++) {
+      clock.advance(90_000);
+      service.heartbeat(buyer, 90);
+    }
+    assert.ok(service.ensurePlayer(buyer.uuid, buyer.username).coins >= 225);
+
+    const prices: Record<string, number> = {
+      mossy_forest: 40,
+      honey_oak: 50,
+      starry_sky: 60,
+      cherry_blossom: 75,
+    };
+    let coins = service.ensurePlayer(buyer.uuid, buyer.username).coins;
+    for (const [frameId, price] of Object.entries(prices)) {
+      const bought = service.buyFrame(buyer, frameId);
+      coins -= price;
+      assert.equal(bought.coins, coins);
+      assert.equal(bought.equippedFrame, frameId);
+      assert.ok(bought.ownedFrames.includes(frameId));
+      const equipped = service.equipFrame(buyer, frameId);
+      assert.equal(equipped.equippedFrame, frameId);
+    }
+
+    assert.throws(
+      () => service.buyFrame(buyer, "nether"),
+      (error: unknown) => error instanceof HttpError && error.code === "unknown_frame",
+    );
+    assert.throws(
+      () => service.equipFrame(BOB, "cherry_blossom"),
+      (error: unknown) => error instanceof HttpError && error.code === "not_owned",
+    );
+  });
 });
+
