@@ -4,12 +4,11 @@ import net.crossprofiles.core.CrossProfilesAddon;
 import net.crossprofiles.core.ui.ProfileActivity;
 import net.crossprofiles.core.ui.ProfileOpener;
 import net.labymod.api.Laby;
-import net.labymod.api.client.gui.screen.activity.Activity;
 import net.labymod.api.client.gui.screen.key.Key;
-import net.labymod.api.client.gui.window.Window;
 import net.labymod.api.event.Subscribe;
 import net.labymod.api.event.client.input.KeyEvent;
 
+/** Opens your own profile with the key from the settings, and closes it with the same key. */
 public class ProfileKeybindListener {
 
   private final CrossProfilesAddon addon;
@@ -20,37 +19,18 @@ public class ProfileKeybindListener {
 
   @Subscribe
   public void onKey(KeyEvent event) {
-    if (!this.addon.configuration().enabled().get()) {
-      return;
-    }
-    if (event.state() != KeyEvent.State.PRESS) {
-      return;
-    }
     Key bound = this.addon.configuration().openProfileKey().get();
-    if (bound == null || bound == Key.NONE || event.key() != bound) {
+    if (event.state() != KeyEvent.State.PRESS || bound == null || bound == Key.NONE || event.key() != bound
+        || !this.addon.configuration().enabled().get()) {
       return;
     }
-
-    Window window = Laby.labyAPI().minecraft().minecraftWindow();
-    ProfileActivity openProfile = this.findOpenProfile(window);
-    if (openProfile != null) {
-      if (!openProfile.isTyping()) {
-        ProfileOpener.close();
+    ProfileActivity open = ProfileOpener.openScreen();
+    if (open == null) {
+      if (!Laby.labyAPI().minecraft().minecraftWindow().isScreenOpened()) {
+        ProfileOpener.openOwn(this.addon);
       }
-      return;
+    } else if (!open.isTyping()) {
+      ProfileOpener.close();
     }
-    if (window.isScreenOpened()) {
-      return;
-    }
-    ProfileOpener.openOwn(this.addon);
-  }
-
-  private ProfileActivity findOpenProfile(Window window) {
-    for (Activity activity : window.getOpenActivities()) {
-      if (activity instanceof ProfileActivity profile) {
-        return profile;
-      }
-    }
-    return null;
   }
 }

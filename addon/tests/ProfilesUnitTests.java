@@ -1,0 +1,470 @@
+package net.crossprofiles.core;
+
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.UUID;
+import java.util.function.Consumer;
+import javax.imageio.ImageIO;
+import net.crossprofiles.core.client.CommentDate;
+import net.crossprofiles.core.shared.BadgeCatalog;
+import net.crossprofiles.core.shared.BioSanitizer;
+import net.crossprofiles.core.shared.Catalog;
+import net.crossprofiles.core.shared.CommentEconomy;
+import net.crossprofiles.core.shared.DailyStreak;
+import net.crossprofiles.core.shared.PlayerNames;
+import net.crossprofiles.core.shared.ProfileModels;
+import net.crossprofiles.core.shared.ProfileModels.Profile;
+import net.crossprofiles.core.shared.RankCatalog;
+import net.crossprofiles.core.shared.Shop;
+import net.crossprofiles.core.shared.ShopItem;
+import net.crossprofiles.core.ui.BioEditSession;
+import net.crossprofiles.core.ui.BioLayout;
+import net.crossprofiles.core.ui.GuiSlots;
+import net.crossprofiles.core.ui.Painter;
+import net.crossprofiles.core.ui.PlayerLookup;
+import net.crossprofiles.core.ui.ProfileEditState;
+import net.crossprofiles.core.ui.ProfilePalette;
+import net.crossprofiles.core.ui.ShopArt;
+import net.crossprofiles.core.ui.TextWrap;
+
+/**
+ * Headless unit tests for validation, ranks, bio wrapping, comment economy,
+ * streaks, and GUI slot math. These classes stay independent of LabyMod.
+ */
+public final class ProfilesUnitTests {
+
+  private static int passed;
+
+  public static void main(String[] args) {
+    ranks();
+    validation();
+    bioWrapping();
+    commentsAndEconomy();
+    streaks();
+    guiSlotsAndPalette();
+    badges();
+    textures();
+    catalogs();
+    shop();
+    editState();
+    playerLookup();
+    if (passed < 1) {
+      throw new AssertionError("no checks ran");
+    }
+  }
+
+  private static void ranks() {
+    check("OWNER".equals(RankCatalog.defaultRank("JoxoTV")), "JoxoTV defaults to OWNER");
+    check("VIP+".equals(RankCatalog.defaultRank("Don Spero")), "Don Spero defaults to VIP+");
+    check("VIP+".equals(RankCatalog.defaultRank("don_spero")), "underscored DonSpero defaults to VIP+");
+    check("VIP+".equals(RankCatalog.defaultRank("DonSpettro")), "DonSpettro defaults to VIP+");
+    check("MEMBER".equals(RankCatalog.defaultRank("Alice")), "unknown players default to MEMBER");
+    check("OWNER".equals(RankCatalog.canonical("FOUNDER", "Alice")), "FOUNDER maps to OWNER");
+    check("OWNER".equals(RankCatalog.canonical("ADMIN", "Alice")), "ADMIN maps to OWNER");
+    check("VIP".equals(RankCatalog.canonical("UNTERSTUETZER", "Alice")), "legacy supporter maps to VIP");
+    check("MEMBER".equals(RankCatalog.canonical("MITGLIED", "Alice")), "MITGLIED maps to MEMBER");
+    check("OWNER".equals(RankCatalog.canonical("MEMBER", "JoxoTV")), "MEMBER still upgrades JoxoTV");
+    check("VIP+".equals(RankCatalog.canonical("Mitglied", "DonSpero")), "legacy MEMBER still yields default VIP+");
+    check(RankCatalog.isFounderAccount("JoxoTV") && RankCatalog.isFounderAccount("joxotv"), "JoxoTV can manage ranks");
+    check(!RankCatalog.isFounderAccount("Alice") && !RankCatalog.isFounderAccount(null), "nobody else can manage ranks");
+    check(!RankCatalog.isFounderAccount("Joxo_TV") && "MEMBER".equals(RankCatalog.defaultRank("Joxo_TV")), "a similar name is a different player");
+    check(RankCatalog.isOwner("ADMIN", "Alice"), "legacy ADMIN counts as owner");
+    check("rank_founder.png".equals(RankCatalog.badgeFile("OWNER")), "owner shows the founder badge");
+    check("rank_vipplus.png".equals(RankCatalog.badgeFile("VIP+")), "vip+ badge file");
+    check("rank_member.png".equals(RankCatalog.badgeFile("unknown")), "unknown rank uses member badge");
+    check("TEAM".equals(RankCatalog.canonical("team", "Alice")) && "rank_team.png".equals(RankCatalog.badgeFile("TEAM")), "team members have their own rank");
+    check(!RankCatalog.isRank("King"), "unknown rank is rejected");
+  }
+
+  private static void validation() {
+    check("kleiner_Dino".equals(PlayerNames.lookupName("@kleiner_Dino")), "leading @ is stripped");
+    check("kleiner_Dino".equals(PlayerNames.lookupName("  @@kleiner_Dino  ")), "repeated @ and spaces are stripped");
+    check("JoxoTV".equals(PlayerNames.lookupName("JoxoTV")), "plain names stay unchanged");
+    check("".equals(PlayerNames.lookupName(null)), "null names become empty");
+
+    String leftover = "Lokale " + "Vorschau – " + "starte das " + "Backend für Cross-Server-Profile.";
+    check("".equals(BioSanitizer.clean(leftover)), "cached preview sentence becomes empty");
+    check("".equals(BioSanitizer.clean("Noch keine " + "Beschreibung.")), "empty-bio caption is cleared");
+    check("Hallo".equals(BioSanitizer.clean("Hallo")), "a real bio stays");
+    check(BioSanitizer.isPlaceholder(""), "blank bio is a placeholder");
+    check(!BioSanitizer.isPlaceholder("Hallo"), "real bio is not a placeholder");
+
+    check(ProfileModels.looksLikeUuid("11111111-1111-4111-8111-111111111111"), "dashed UUID is detected");
+    check(ProfileModels.looksLikeUuid("11111111111141118111111111111111"), "plain UUID is detected");
+    check(!ProfileModels.looksLikeUuid("Alice"), "player names are not UUIDs");
+    check(ProfileModels.realUuid("11111111-1111-4111-8111-111111111111") != null, "version 4 UUID is accepted");
+    check(ProfileModels.realUuid("11111111-1111-1111-8111-111111111111") == null, "non-v4 UUID is rejected");
+    check(!ProfileModels.looksLikeUuid(null) && !ProfileModels.looksLikeUuid("1-1-1-1-1"), "short forms are not UUIDs");
+    check(PlayerNames.isValid("kleiner_Dino") && !PlayerNames.isValid("bad-name") && !PlayerNames.isValid("this_name_is_too_long"), "only real player names are valid");
+  }
+
+  private static void bioWrapping() {
+    BioEditSession session = new BioEditSession();
+    session.begin("");
+    for (int i = 0; i < 100; i++) {
+      session.type('a', BioLayout.MAX_LENGTH);
+    }
+    session.type('b', BioLayout.MAX_LENGTH);
+    check(session.draft().length() == 100, "bio stops at 100 characters");
+
+    check(BioLayout.limit(0) == 100, "missing config uses the 100 character cap");
+    check(BioLayout.limit(40) == 40, "smaller configured caps stay in force");
+    check(BioLayout.limit(280) == 100, "larger configured caps stay at 100");
+
+    TextWrap.Width chars = text -> text.length();
+    List<String> oneLine = BioLayout.wrap("Hallo Welt", 40.0F, chars);
+    check(oneLine.size() == 1, "short bios stay on one line");
+
+    String fiveLines = "aaaa bbbb cccc dddd eeee ffff gggg hhhh iiii";
+    check(BioLayout.wrap(fiveLines, 9.0F, chars).size() == 5, "long bios wrap past four lines");
+    check(BioLayout.maxScroll(5) == 1 && BioLayout.maxScroll(4) == 0 && BioLayout.maxScroll(1) == 0, "only bios with more than four lines scroll");
+    check(fiveLines.equals(BioLayout.clamp(fiveLines, 100)), "saving keeps the lines below the box");
+    check(BioLayout.clamp("a".repeat(130), 100).length() == 100, "clamp keeps the 100 character cap");
+
+    List<String> paragraphs = BioLayout.wrap("Hi\nthere", 40.0F, chars);
+    check(paragraphs.size() == 2, "manual line breaks stay as separate lines");
+    check("Hi".equals(paragraphs.get(0)) && "there".equals(paragraphs.get(1)), "paragraph text is preserved");
+
+    String longWord = "fasfasasehasevhjsedfhasdfvhhsha";
+    List<String> broken = TextWrap.wrap(longWord, 10.0F, chars);
+    check(broken.size() > 1, "a long word wraps onto more than one line");
+    String joined = "";
+    for (int i = 0; i < broken.size(); i++) {
+      check(broken.get(i).length() <= 10, "wrapped piece stays inside the box");
+      joined = joined + broken.get(i);
+    }
+    check(longWord.equals(joined), "wrapping keeps every character");
+    check("Hallo".equals(TextWrap.ellipsize("Hallo", 5.0F, chars)), "short text is not cut");
+    check("Hal...".equals(TextWrap.ellipsize("Hallo Welt", 6.0F, chars)), "long text is cut with dots");
+  }
+
+  private static void commentsAndEconomy() {
+    ZoneId berlin = ZoneId.of("Europe/Berlin");
+    check("24.12.2026".equals(CommentDate.format(1798142870706L, berlin)), "comments show the day they were written");
+    check("25.12.2026".equals(CommentDate.format(1798153200000L, berlin)), "the day changes at midnight of the player");
+    check(CommentDate.format(0L, berlin).isEmpty(), "comments without a time show no date");
+
+    check(CommentEconomy.validTier(5), "5 coins is a valid comment tier");
+    check(CommentEconomy.validTier(500), "500 coins is a valid comment tier");
+    check(!CommentEconomy.validTier(7), "7 coins is not a valid comment tier");
+    check(CommentEconomy.repDelta(5, false) == 1, "5 coins grant 1 rep");
+    check(CommentEconomy.repDelta(20, false) == 4, "20 coins grant 4 rep");
+    check(CommentEconomy.repDelta(50, true) == -10, "50 coins can remove 10 rep");
+    check(CommentEconomy.repDelta(500, false) == 100, "500 coins grant 100 rep");
+    check(CommentEconomy.TIERS.length == 5, "UI still offers five comment tiers");
+    check(CommentEconomy.TIERS[0] == 5 && CommentEconomy.TIERS[4] == 500, "UI tiers match the economy");
+  }
+
+  private static void streaks() {
+    LocalDate today = LocalDate.of(2026, 12, 22);
+    check(DailyStreak.next(0, "", today) == 1, "first login starts at 1");
+    check(DailyStreak.next(1, "2026-12-21", today) == 2, "consecutive day increments");
+    check(DailyStreak.next(2, "2026-12-22", today) == 2, "same day stays unchanged");
+    check(DailyStreak.next(4, "2026-12-19", today) == 0, "missed day resets to 0");
+    check(DailyStreak.next(0, "2026-12-22", today) == 0, "reset streak stays 0 for the rest of that day");
+    check(DailyStreak.next(5, "2026-12-31", LocalDate.of(2027, 1, 1)) == 6, "the streak survives New Year");
+  }
+
+  private static void guiSlotsAndPalette() {
+    float[][] shared = {
+        GuiSlots.HEADER, GuiSlots.COIN, GuiSlots.CLOSE, GuiSlots.PORTRAIT, GuiSlots.FLAME, GuiSlots.REP,
+        GuiSlots.RANK, GuiSlots.BIO, GuiSlots.FAVORITE, GuiSlots.COMMENTS_TAB, GuiSlots.PAGER_PREV,
+        GuiSlots.PAGER_LABEL, GuiSlots.PAGER_NEXT
+    };
+    noOverlap("own profile", shared, GuiSlots.FRAMES_TAB, GuiSlots.DECO_TAB, GuiSlots.OWN_LIST);
+    noOverlap("visited profile", shared, GuiSlots.LIST, GuiSlots.INPUT, GuiSlots.SEND);
+    check(inside(GuiSlots.BIO_EDIT, GuiSlots.BIO), "bio edit button sits in the bio box");
+    check(inside(GuiSlots.FAVORITE_EDIT, GuiSlots.FAVORITE), "favorite edit button sits in the favorite box");
+    check(inside(GuiSlots.FAVORITE_FIELD, GuiSlots.FAVORITE), "favorite input sits in the favorite box");
+    check(inside(GuiSlots.COMMENT_FIELD, GuiSlots.INPUT) && inside(GuiSlots.SIGN_TOGGLE, GuiSlots.INPUT), "comment input and sign toggle sit in the comment bar");
+    check(GuiSlots.SIGN_TOGGLE[0] >= GuiSlots.COMMENT_FIELD[0] + GuiSlots.COMMENT_FIELD[2], "sign toggle does not cover the input");
+    check(BioLayout.TEXT_Y + BioLayout.VISIBLE_LINES * BioLayout.LINE_HEIGHT <= GuiSlots.BIO_EDIT[1], "bio text ends above the edit button");
+    check(inside(BioLayout.SCROLLBAR, GuiSlots.BIO) && BioLayout.SCROLLBAR[0] >= BioLayout.TEXT_X + BioLayout.TEXT_W, "bio scrollbar sits in the box next to the text");
+    check(GuiSlots.RANK[2] >= GuiSlots.BADGE_W && GuiSlots.RANK[3] >= GuiSlots.BADGE_H, "rank badge fits its slot");
+
+    for (boolean own : new boolean[] {true, false}) {
+      for (int row = 0; row < GuiSlots.commentsPerPage(own); row++) {
+        float[] slot = GuiSlots.commentRow(own, row);
+        check(inside(slot, GuiSlots.list(own)), "comment rows stay in the list");
+        check(inside(GuiSlots.deleteButton(own, row), slot), "delete buttons stay in their row");
+      }
+    }
+    for (Catalog shop : Catalog.values()) {
+      for (int i = 0; i < GuiSlots.itemsPerPage(shop); i++) {
+        check(inside(GuiSlots.shopCard(shop, i), GuiSlots.OWN_LIST), "shop cards stay in the list");
+        check(inside(GuiSlots.shopButton(shop, i), GuiSlots.shopCard(shop, i)), "shop buttons stay in their card");
+      }
+    }
+    for (int i = 0; i < GuiSlots.itemsPerPage(Catalog.DECORATIONS); i++) {
+      float[] preview = GuiSlots.decorationPreview(i);
+      check(inside(preview, GuiSlots.shopCard(Catalog.DECORATIONS, i)), "decoration pictures stay in their card");
+      check(preview[0] + preview[2] <= GuiSlots.shopButton(Catalog.DECORATIONS, i)[0], "decoration pictures do not touch the button");
+    }
+    for (float[] slot : new float[][] {GuiSlots.HEADER, GuiSlots.CLOSE, GuiSlots.PORTRAIT, GuiSlots.LIST, GuiSlots.OWN_LIST, GuiSlots.INPUT, GuiSlots.SEND}) {
+      check(inside(slot, new float[] {49, 30, 340, 220}), "every box keeps its distance to the frame border");
+    }
+    // The tier popup has to touch the send button, or it closes while the mouse moves over.
+    check(GuiSlots.TIER_POPUP[1] + GuiSlots.TIER_POPUP[3] == GuiSlots.SEND[1], "tier popup touches the send button");
+
+    check(GuiSlots.pages(6, GuiSlots.itemsPerPage(Catalog.FRAMES)) == 2, "six frames need two shop pages");
+    check(GuiSlots.pages(3, 3) == 1, "three frames stay on one page");
+    check(GuiSlots.pages(4, GuiSlots.commentsPerPage(true)) == 2, "the fourth comment opens a second page on the own profile");
+    check(GuiSlots.pages(3, GuiSlots.commentsPerPage(false)) == 2, "the third comment opens a second page for visitors");
+    check(GuiSlots.pages(0, 3) == 1, "an empty list still has one page");
+
+    check(ProfilePalette.of("default") == ProfilePalette.of("default_gray"), "legacy default uses the gray palette");
+    check(ProfilePalette.of("nether") == ProfilePalette.of("default_gray"), "unknown frames use the gray palette");
+    for (ShopItem frame : Catalog.FRAMES.items()) {
+      check("default_gray".equals(frame.id()) || ProfilePalette.of(frame.id()) != ProfilePalette.of("default_gray"), frame.id() + " has its own palette");
+    }
+
+    check(Painter.fitScale(640.0F, 360.0F, 3.0F) == 1.0F, "1080p at GUI scale 3 shows the frame in full size");
+    check(Painter.fitScale(480.0F, 270.0F, 4.0F) == 0.75F, "GUI scale 4 snaps to three monitor pixels per texture pixel");
+    check(Painter.fitScale(427.0F, 240.0F, 2.0F) > 0.7F, "small windows do not snap down to half size");
+  }
+
+  private static void badges() {
+    check(BadgeCatalog.known(" OG ") && !BadgeCatalog.known("king") && !BadgeCatalog.known(null), "only listed badges exist");
+    check(BadgeCatalog.clean(null, "JoxoTV").equals(List.of("og")), "the founder account always has OG");
+    check(BadgeCatalog.clean(List.of(), "Joxo_TV").isEmpty(), "a similar name does not get OG");
+    check(BadgeCatalog.clean(List.of("og", "king", "og"), "Alex").equals(List.of("og")), "unknown badges and duplicates are dropped");
+    check(BadgeCatalog.of(null).isEmpty(), "a profile without badges has an empty box");
+
+    Instant lastMoment = ZonedDateTime.of(2027, 3, 1, 23, 59, 59, 0, ZoneId.of("Europe/Berlin")).toInstant();
+    check(BadgeCatalog.available("OG", lastMoment), "OG is available through March 1, 2027");
+    check(!BadgeCatalog.available("og", lastMoment.plusSeconds(1)), "OG is gone from March 2, 2027 on");
+    check(!BadgeCatalog.available("king", lastMoment), "an unknown badge is never available");
+
+    BadgeCatalog.Badge small = new BadgeCatalog.Badge("small", 9.0F);
+    float room = GuiSlots.BADGES[2] - 8;
+    check(BadgeCatalog.fitting(Collections.nCopies(5, small), room) == 5, "five small badges fill the box");
+    List<BadgeCatalog.Badge> many = Collections.nCopies(7, small);
+    int shown = BadgeCatalog.fitting(many, room);
+    check(shown == 3 && BadgeCatalog.width(many, shown) + BadgeCatalog.GAP + BadgeCatalog.MORE_WIDTH <= room, "the rest becomes a +4 that still fits");
+
+    float decorationEnd = GuiSlots.DECORATION[1] + GuiSlots.DECORATION[3];
+    check(GuiSlots.BADGES[1] >= decorationEnd, "the head decoration does not cover the badges");
+    check(GuiSlots.BADGES[1] + GuiSlots.BADGES[3] <= GuiSlots.COMMENTS_TAB[1], "the badges end above the tabs");
+  }
+
+  private static void textures() {
+    String folder = System.getProperty("profiles.textures");
+    for (ShopItem frame : Catalog.FRAMES.items()) {
+      texture(folder, ShopArt.frame(frame.id(), true), GuiSlots.CANVAS_W, GuiSlots.CANVAS_H);
+      texture(folder, ShopArt.frame(frame.id(), false), GuiSlots.CANVAS_W, GuiSlots.CANVAS_H);
+      texture(folder, ShopArt.frameThumbnail(frame.id()), GuiSlots.THUMB_W, GuiSlots.THUMB_H);
+    }
+    for (ShopItem decoration : Catalog.DECORATIONS.items()) {
+      if (decoration.price() > 0) {
+        texture(folder, ShopArt.decoration(decoration.id()), ShopArt.DECORATION_SIZE * ShopArt.DECORATION_PICTURES, ShopArt.DECORATION_SIZE);
+      }
+    }
+    for (BadgeCatalog.Badge badge : BadgeCatalog.of(List.of("og"))) {
+      texture(folder, badge.file(), badge.width(), BadgeCatalog.HEIGHT);
+    }
+    for (String rank : RankCatalog.ALL) {
+      texture(folder, RankCatalog.badgeFile(rank), GuiSlots.BADGE_W, GuiSlots.BADGE_H);
+    }
+  }
+
+  private static void texture(String folder, String name, float width, float height) {
+    try {
+      BufferedImage image = ImageIO.read(new File(folder, name));
+      check(image.getWidth() == width && image.getHeight() == height, name + " has the size the layout expects");
+    } catch (IOException exception) {
+      throw new AssertionError("missing texture " + name, exception);
+    }
+  }
+
+  private static boolean inside(float[] inner, float[] outer) {
+    return inner[0] >= outer[0] && inner[1] >= outer[1]
+        && inner[0] + inner[2] <= outer[0] + outer[2] && inner[1] + inner[3] <= outer[1] + outer[3];
+  }
+
+  private static void noOverlap(String name, float[][] shared, float[]... extra) {
+    List<float[]> slots = new ArrayList<>(List.of(shared));
+    slots.addAll(List.of(extra));
+    for (int i = 0; i < slots.size(); i++) {
+      for (int j = i + 1; j < slots.size(); j++) {
+        float[] a = slots.get(i);
+        float[] b = slots.get(j);
+        boolean apart = a[0] + a[2] <= b[0] || b[0] + b[2] <= a[0] || a[1] + a[3] <= b[1] || b[1] + b[3] <= a[1];
+        check(apart, name + ": slots " + i + " and " + j + " overlap");
+      }
+    }
+  }
+
+  private static void catalogs() {
+    check(prices(Catalog.FRAMES).equals(
+        "default_gray 0, stone 100, honey_oak 2000, cherry_blossom 2000, starry_sky 5000, mossy_forest 10000"), "frames and their prices");
+    check(prices(Catalog.DECORATIONS).equals(
+        "none 0, leaves 500, autumn 1000, water 2500, kasa 4000, clouds 5000, terrarium 7500, suit 10000"), "decorations and their prices");
+    for (Catalog shop : Catalog.values()) {
+      for (int i = 1; i < shop.items().size(); i++) {
+        check(shop.items().get(i - 1).price() <= shop.items().get(i).price(), "every shop starts with the cheapest item");
+      }
+    }
+    check("default_gray".equals(Catalog.FRAMES.canonical("default")), "the old name of the gray frame still works");
+    check("stone".equals(Catalog.FRAMES.canonical("  stone  ")), "spaces around an id do not matter");
+    check("default_gray".equals(Catalog.FRAMES.canonical("nether")) && Catalog.FRAMES.find("nether") == null, "unknown frames count as gray");
+    check("none".equals(Catalog.DECORATIONS.canonical(null)) && "none".equals(Catalog.DECORATIONS.canonical("lava")), "unknown decorations count as none");
+    check(Catalog.DECORATIONS.cleanOwned(null).equals(List.of("none")), "old profiles own no decoration");
+    check(Catalog.DECORATIONS.cleanOwned(List.of("water", "lava", "water")).equals(List.of("none", "water")), "unknown and double items are dropped");
+    check(Catalog.FRAMES.cleanOwned(null, "JoxoTV").equals(Catalog.FRAMES.ids()), "the founder owns everything");
+    check(Catalog.FRAMES.cleanOwned(null, "Joxo_TV").size() == 1, "a similar name owns nothing");
+    check(ShopArt.decorationPicture(0L) == 0 && ShopArt.decorationPicture(140L) == 1 && ShopArt.decorationPicture(140L * 16) == 0, "the animation loops");
+  }
+
+  private static String prices(Catalog shop) {
+    List<String> prices = new ArrayList<>();
+    for (ShopItem item : shop.items()) {
+      prices.add(item.id() + " " + item.price());
+    }
+    return String.join(", ", prices);
+  }
+
+  private static void shop() {
+    List<String> gray = List.of("default_gray");
+    check("unknown_frame".equals(Shop.buy(Catalog.FRAMES, gray, 5000, "nether").error()), "buying something unknown is rejected");
+    check("insufficient_coins".equals(Shop.buy(Catalog.FRAMES, gray, 9999, "mossy_forest").error()), "buying without enough coins is rejected");
+    Shop.Outcome moss = Shop.buy(Catalog.FRAMES, gray, 12500, "mossy_forest");
+    check(moss.ok() && moss.coins() == 2500 && "mossy_forest".equals(moss.equipped()), "buying spends the coins and puts the item on");
+    check(moss.owned().equals(List.of("default_gray", "mossy_forest")) && gray.size() == 1, "the bought item is added to a copy");
+    Shop.Outcome again = Shop.buy(Catalog.FRAMES, moss.owned(), 50_000, "mossy_forest");
+    check("already_owned".equals(again.error()) && again.coins() == 50_000, "nothing is sold twice");
+
+    check("not_owned".equals(Shop.equip(Catalog.FRAMES, gray, 0, "honey_oak").error()), "only owned items can be worn");
+    check("unknown_frame".equals(Shop.equip(Catalog.DECORATIONS, null, 0, "lava").error()), "unknown items cannot be worn");
+    check("mossy_forest".equals(Shop.equip(Catalog.FRAMES, moss.owned(), 7, "mossy_forest").equipped()), "an owned item can be worn");
+    check("default_gray".equals(Shop.equip(Catalog.FRAMES, null, 0, "default").equipped()), "the gray frame can always be worn");
+    check("none".equals(Shop.equip(Catalog.DECORATIONS, null, 0, "none").equipped()), "a decoration can always be taken off");
+
+    Profile profile = new Profile();
+    profile.own(Catalog.DECORATIONS, List.of("none", "suit"));
+    profile.equip(Catalog.DECORATIONS, "suit");
+    check("suit".equals(profile.equippedDecoration) && "default_gray".equals(profile.equipped(Catalog.FRAMES)), "both shops are kept apart");
+  }
+
+  private static void editState() {
+    ProfileEditState edit = new ProfileEditState();
+    ProfileEditState.Limits limits = new ProfileEditState.Limits(10, 5);
+    check(!edit.isTyping(), "fresh state is not typing");
+
+    edit.startBio("Hi", 0L);
+    check(edit.focused == ProfileEditState.Focus.BIO && edit.isTyping(), "bio editing focuses the bio field");
+    edit.type('!', 100L, limits);
+    edit.type('!', 105L, limits);
+    check("Hi!".equals(edit.bioDraft), "one key press that arrives twice types one letter");
+    edit.type('!', 200L, limits);
+    check("Hi!!".equals(edit.bioDraft), "two real key presses type two letters");
+    edit.refresh("vom Server", "Alex");
+    check("Hi!!".equals(edit.bioDraft) && "Alex".equals(edit.favoriteDraft), "loading data keeps the open draft");
+    edit.selectAll();
+    edit.paste("Neu\r\nhier und noch mehr", limits);
+    check("Neu hier u".equals(edit.bioDraft), "pasting replaces the selection, joins lines, and respects the limit");
+    edit.backspace();
+    check("Neu hier ".equals(edit.bioDraft), "backspace removes one letter");
+    edit.stopEditing();
+    edit.refresh("vom Server", "Alex");
+    check("vom Server".equals(edit.bioDraft) && !edit.isTyping(), "escape drops the draft");
+
+    edit.startFavorite("");
+    edit.paste("kleiner Dino", limits);
+    check("kleinerDino".equals(edit.favoriteDraft), "player names have no spaces");
+    check(edit.bioDraft.equals("vom Server"), "typing a favorite leaves the bio alone");
+    edit.stopEditing();
+    edit.focused = ProfileEditState.Focus.COMMENT;
+    edit.paste("123456789", limits);
+    check("12345".equals(edit.commentDraft), "comments stop at the configured length");
+    edit.focused = ProfileEditState.Focus.NONE;
+    edit.type('x', 900L, limits);
+    check("12345".equals(edit.commentDraft), "typing without a focused field does nothing");
+
+    ProfileEditState bio = new ProfileEditState();
+    ProfileEditState.Limits hundred = new ProfileEditState.Limits(100, 5);
+    bio.startBio("", 0L);
+    bio.paste("w".repeat(120), hundred);
+    check(bio.bioDraft.length() == 100, "all 100 characters can be typed, no matter how many lines they need");
+    bio.clampBioScroll(7);
+    check(bio.bioScroll == 3, "the box follows the caret while typing");
+    bio.scrollBio(-1, 7);
+    bio.clampBioScroll(7);
+    check(bio.bioScroll == 2, "the mouse wheel scrolls away from the caret");
+    bio.scrollBio(-9, 7);
+    check(bio.bioScroll == 0, "scrolling stops at the first line");
+    bio.scrollBio(9, 7);
+    check(bio.bioScroll == 3, "scrolling stops at the last line");
+    bio.scrollBio(-3, 7);
+    bio.backspace();
+    bio.clampBioScroll(6);
+    check(bio.bioScroll == 2, "typing jumps back to the caret");
+    bio.stopEditing();
+    bio.clampBioScroll(6);
+    check(bio.bioScroll == 0, "closing the editor shows the start of the bio");
+
+    edit.showPage(4, 2);
+    check(edit.page() == 1, "the last page is the end");
+    edit.tab = ProfileEditState.Tab.DECORATIONS;
+    check(edit.page() == 0, "every tab has its own page");
+    edit.showPage(-1, 4);
+    check(edit.page() == 0, "the first page is the start");
+    edit.tab = ProfileEditState.Tab.COMMENTS;
+    check(edit.page() == 1, "a tab remembers its page");
+    edit.hoveredTier = 3;
+    check(edit.activeTierCoins() == 100, "hovered tier selects 100 coins");
+    edit.hoveredTier = -1;
+    check(edit.activeTierCoins() == 5, "the cheapest tier is the default");
+
+    BioEditSession session = new BioEditSession();
+    session.begin("Alt");
+    session.selectAll();
+    session.type('N', 280);
+    check("N".equals(session.draft()), "typing replaces a select-all draft");
+    session.cancel();
+    check("Alt".equals(session.draft()) && !session.editing(), "escape restores the saved bio");
+  }
+
+  private static void playerLookup() {
+    UUID alex = UUID.fromString("11111111-1111-4111-8111-111111111111");
+    UUID offline = UUID.nameUUIDFromBytes("OfflinePlayer:alex".getBytes(StandardCharsets.UTF_8));
+    int[] requests = {0};
+    List<Consumer<String>> pending = new ArrayList<>();
+    PlayerLookup lookup = new PlayerLookup(new PlayerLookup.Source() {
+      @Override
+      public void name(UUID uuid, Consumer<String> callback) {
+        requests[0]++;
+        pending.add(callback);
+      }
+
+      @Override
+      public void uuid(String name, Consumer<UUID> callback) {
+        requests[0]++;
+        callback.accept("steve".equals(name) ? offline : null);
+      }
+    });
+    check(lookup.nameOf(alex) == null && lookup.nameOf(alex) == null && requests[0] == 1, "an open request is not sent twice");
+    pending.get(0).accept("Alex");
+    check("Alex".equals(lookup.nameOf(alex)), "the answer is remembered");
+    check(alex.equals(lookup.uuidOf("@alex")) && requests[0] == 1, "a known name also answers the reverse lookup");
+    check(lookup.nameOf(offline) == null && lookup.nameOf(null) == null && requests[0] == 1, "made-up UUIDs are never requested");
+    check(lookup.uuidOf("Player") == null && lookup.uuidOf("") == null && requests[0] == 1, "placeholders are never requested");
+    check(lookup.uuidOf("Steve") == null && requests[0] == 2, "a made-up UUID is not accepted as an answer");
+    check(PlayerNames.isNobody("Niemand") && PlayerNames.isNobody(null) && !PlayerNames.isNobody("Alex"), "nobody is detected");
+  }
+
+  private static void check(boolean condition, String message) {
+    if (!condition) {
+      throw new AssertionError(message);
+    }
+    passed++;
+  }
+}

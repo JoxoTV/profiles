@@ -56,14 +56,6 @@ public final class BioEditSession {
     this.draft = this.draft.substring(0, this.draft.length() - 1);
   }
 
-  public void deleteForward() {
-    this.backspace();
-  }
-
-  public boolean selectedAll() {
-    return this.selectedAll;
-  }
-
   public String save() {
     if (!this.editing) {
       return this.saved;
@@ -94,9 +86,5 @@ public final class BioEditSession {
 
   public String draft() {
     return this.draft;
-  }
-
-  public String saved() {
-    return this.saved;
   }
 }

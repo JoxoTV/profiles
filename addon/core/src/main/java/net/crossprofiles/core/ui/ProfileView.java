@@ -9,11 +9,15 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Predicate;
 import net.crossprofiles.core.client.CommentDate;
-import net.crossprofiles.core.client.CommentEconomy;
-import net.crossprofiles.core.client.ProfileModels;
-import net.crossprofiles.core.client.ProfileModels.Comment;
-import net.crossprofiles.core.client.ProfileModels.FrameInfo;
-import net.crossprofiles.core.client.ProfileModels.Profile;
+import net.crossprofiles.core.shared.BadgeCatalog;
+import net.crossprofiles.core.shared.Catalog;
+import net.crossprofiles.core.shared.CommentEconomy;
+import net.crossprofiles.core.shared.ProfileModels;
+import net.crossprofiles.core.shared.ProfileModels.Comment;
+import net.crossprofiles.core.shared.ProfileModels.Profile;
+import net.crossprofiles.core.shared.ProfileModels.Wardrobe;
+import net.crossprofiles.core.shared.RankCatalog;
+import net.crossprofiles.core.shared.ShopItem;
 
 /**
  * Draws the profile card. It only reads a {@link Scene} and never changes state,
@@ -42,9 +46,8 @@ public final class ProfileView {
     public String bio = "";
     public int bioLimit = BioLayout.MAX_LENGTH;
     public int coins;
-    public List<FrameInfo> frames = List.of();
-    public List<String> ownedFrames = List.of();
-    public List<String> ownedDecorations = List.of();
+    /** Things that the player at this computer owns. */
+    public Wardrobe wardrobe = new Wardrobe();
     /** Clock for the animations, in milliseconds. */
     public long time;
     public Predicate<Comment> deletable = comment -> false;
@@ -113,19 +116,18 @@ public final class ProfileView {
       this.profile = this.scene.profile;
       this.edit = this.scene.edit;
       this.theme = ProfilePalette.of(this.profile.equippedFrame);
-      String frame = FrameCatalog.textureFile(this.profile.equippedFrame, this.scene.own);
+      String frame = ShopArt.frame(this.profile.equippedFrame, this.scene.own);
       this.p.texture(frame, 0, 0, GuiSlots.CANVAS_W, GuiSlots.CANVAS_H);
       this.drawTopRows();
       this.drawBadges();
       this.drawBio();
       this.drawFavorite();
       this.drawTabs();
-      if (this.tabOpen(ProfileEditState.Tab.FRAMES)) {
-        this.drawFrameShop();
-      } else if (this.tabOpen(ProfileEditState.Tab.DECORATIONS)) {
-        this.drawDecorationShop();
-      } else {
+      Catalog shop = this.openShop();
+      if (shop == null) {
         this.drawComments();
+      } else {
+        this.drawShop(shop);
       }
       if (!this.scene.own) {
         this.drawCommentBar();
@@ -181,20 +183,20 @@ public final class ProfileView {
 
       float[] rank = GuiSlots.RANK;
       this.p.texture(
-          RankCatalog.badgeFile(RankCatalog.display(this.profile.rank, this.scene.username)),
+          RankCatalog.badgeFile(RankCatalog.canonical(this.profile.rank, this.scene.username)),
           rank[0] + (rank[2] - GuiSlots.BADGE_W) / 2.0F,
           rank[1] + 3.0F,
           GuiSlots.BADGE_W,
           GuiSlots.BADGE_H
       );
       this.p.head(this.profile.uuid, this.scene.username, this.scene.own, GuiSlots.PORTRAIT[0] + 8, GuiSlots.PORTRAIT[1] + 8, 48);
-      this.decoration(DecorationCatalog.canonical(this.profile.equippedDecoration), GuiSlots.DECORATION);
+      this.decoration(this.profile.equipped(Catalog.DECORATIONS), GuiSlots.DECORATION);
     }
 
     private void decoration(String id, float[] slot) {
-      if (!DecorationCatalog.NONE.equals(id)) {
-        int picture = DecorationCatalog.frameAt(this.scene.time);
-        this.p.sprite(DecorationCatalog.sheetFile(id), picture, DecorationCatalog.FRAMES, slot[0], slot[1], slot[2]);
+      if (!Catalog.DECORATIONS.freeId().equals(id)) {
+        int picture = ShopArt.decorationPicture(this.scene.time);
+        this.p.sprite(ShopArt.decoration(id), picture, ShopArt.DECORATION_PICTURES, slot[0], slot[1], slot[2]);
       }
     }
 
@@ -281,19 +283,18 @@ public final class ProfileView {
     }
 
     private void drawTabs() {
-      boolean frames = this.tabOpen(ProfileEditState.Tab.FRAMES);
-      boolean decorations = this.tabOpen(ProfileEditState.Tab.DECORATIONS);
+      Catalog open = this.openShop();
       String comments = ProfileView.this.texts.get("profiles.ui.commentsTab", this.profile.commentCount);
-      this.tab(GuiSlots.COMMENTS_TAB, comments, !frames && !decorations);
+      this.tab(GuiSlots.COMMENTS_TAB, comments, open == null);
       if (this.scene.own) {
-        this.tab(GuiSlots.FRAMES_TAB, this.text("framesTab"), frames);
-        this.tab(GuiSlots.DECO_TAB, this.text("decorationsTab"), decorations);
+        this.tab(GuiSlots.FRAMES_TAB, this.text("framesTab"), open == Catalog.FRAMES);
+        this.tab(GuiSlots.DECO_TAB, this.text("decorationsTab"), open == Catalog.DECORATIONS);
       }
     }
 
-    /** The shops only exist on your own profile. */
-    private boolean tabOpen(ProfileEditState.Tab tab) {
-      return this.scene.own && this.edit.tab == tab;
+    /** The open shop, or null while the comments are open. Visitors only see the comments. */
+    private Catalog openShop() {
+      return this.scene.own ? this.edit.tab.shop() : null;
     }
 
     private void tab(float[] slot, String label, boolean active) {
@@ -311,7 +312,7 @@ public final class ProfileView {
         return;
       }
       int perPage = GuiSlots.commentsPerPage(this.scene.own);
-      int start = this.edit.commentPage * perPage;
+      int start = this.edit.page() * perPage;
       for (int row = 0; row < perPage && start + row < comments.size(); row++) {
         float[] slot = GuiSlots.commentRow(this.scene.own, row);
         if (row > 0) {
@@ -319,7 +320,7 @@ public final class ProfileView {
         }
         this.comment(comments.get(start + row), slot, GuiSlots.deleteButton(this.scene.own, row));
       }
-      this.drawPager(this.edit.commentPage, GuiSlots.pages(comments.size(), perPage));
+      this.drawPager(GuiSlots.pages(comments.size(), perPage));
     }
 
     private void comment(Comment comment, float[] row, float[] deleteButton) {
@@ -365,7 +366,8 @@ public final class ProfileView {
       return List.of(lines.get(0), TextWrap.ellipsize(lines.get(1) + " " + lines.get(2), width, measure));
     }
 
-    private void drawPager(int page, int pages) {
+    private void drawPager(int pages) {
+      int page = this.edit.page();
       if (pages <= 1) {
         return;
       }
@@ -407,13 +409,13 @@ public final class ProfileView {
         return;
       }
       this.p.card(GuiSlots.TIER_POPUP, this.theme.cardRim(), this.theme.cardFill());
-      for (int i = 0; i < GuiSlots.COMMENT_TIERS.length; i++) {
+      for (int i = 0; i < CommentEconomy.TIERS.length; i++) {
         float[] row = GuiSlots.tierRow(i);
         boolean active = i == this.edit.hoveredTier;
         if (active) {
           this.p.rect(row[0] + 2, row[1] + 1, row[2] - 4, row[3] - 2, this.theme.button().base());
         }
-        this.p.centered(this.tier(GuiSlots.COMMENT_TIERS[i]), row, active ? WHITE : this.theme.mutedText(), 1.0F);
+        this.p.centered(this.tier(CommentEconomy.TIERS[i]), row, active ? WHITE : this.theme.mutedText(), 1.0F);
       }
     }
 
@@ -421,48 +423,39 @@ public final class ProfileView {
       return coins + "c · " + (this.edit.negativeRep ? "-" : "+") + CommentEconomy.repDelta(coins, false) + " Rep";
     }
 
-    private void drawFrameShop() {
-      int start = this.edit.framePage * GuiSlots.FRAMES_PER_PAGE;
-      for (int i = 0; i < GuiSlots.FRAMES_PER_PAGE && start + i < this.scene.frames.size(); i++) {
-        FrameInfo frame = this.scene.frames.get(start + i);
-        float[] card = GuiSlots.frameCard(i);
-        boolean equipped = frame.id.equals(FrameCatalog.canonical(this.profile.equippedFrame));
-        this.shopCard(card, equipped);
-        this.p.texture(
-            FrameCatalog.thumbFile(frame.id),
-            card[0] + (float) Math.floor((card[2] - GuiSlots.THUMB_W) / 2.0F),
-            card[1] + 1,
-            GuiSlots.THUMB_W,
-            GuiSlots.THUMB_H
-        );
-        this.p.centered(ProfileView.this.texts.get("profiles.frame." + frame.id), card[0] + 2, card[1] + 45, card[2] - 4, 9, WHITE, 1.0F);
-        this.shopButton(GuiSlots.frameButton(i), frame.price, equipped, FrameCatalog.owns(this.scene.ownedFrames, frame.id));
+    private void drawShop(Catalog shop) {
+      List<ShopItem> items = shop.items();
+      int perPage = GuiSlots.itemsPerPage(shop);
+      int start = this.edit.page() * perPage;
+      for (int i = 0; i < perPage && start + i < items.size(); i++) {
+        ShopItem item = items.get(start + i);
+        float[] card = GuiSlots.shopCard(shop, i);
+        float[] button = GuiSlots.shopButton(shop, i);
+        boolean equipped = item.id().equals(this.profile.equipped(shop));
+        this.p.card(card, equipped ? GOLD : this.theme.cardRim(), this.theme.cardFill());
+        if (shop == Catalog.FRAMES) {
+          float x = card[0] + (float) Math.floor((card[2] - GuiSlots.THUMB_W) / 2.0F);
+          this.p.texture(ShopArt.frameThumbnail(item.id()), x, card[1] + 1, GuiSlots.THUMB_W, GuiSlots.THUMB_H);
+          this.p.centered(this.itemName("frame", item), card[0] + 2, card[1] + 45, card[2] - 4, 9, WHITE, 1.0F);
+        } else {
+          this.decorationOnHead(item.id(), GuiSlots.decorationPreview(i));
+          this.p.centered(this.itemName("decoration", item), button[0], card[1] + 20, button[2], 9, WHITE, 1.0F);
+        }
+        this.shopButton(button, item.price(), equipped, shop.owns(this.scene.wardrobe.owned(shop), item.id()));
       }
-      this.drawPager(this.edit.framePage, GuiSlots.pages(this.scene.frames.size(), GuiSlots.FRAMES_PER_PAGE));
+      this.drawPager(GuiSlots.pages(items.size(), perPage));
     }
 
-    private void drawDecorationShop() {
-      List<FrameInfo> decorations = DecorationCatalog.all();
-      int start = this.edit.decorationPage * GuiSlots.DECORATIONS_PER_PAGE;
-      for (int i = 0; i < GuiSlots.DECORATIONS_PER_PAGE && start + i < decorations.size(); i++) {
-        FrameInfo item = decorations.get(start + i);
-        float[] card = GuiSlots.decorationCard(i);
-        float[] button = GuiSlots.decorationButton(i);
-        boolean equipped = item.id.equals(DecorationCatalog.canonical(this.profile.equippedDecoration));
-        this.shopCard(card, equipped);
-        // Every card shows the decoration on your own head.
-        float[] preview = GuiSlots.decorationPreview(i);
-        float border = 14.0F * GuiSlots.DECO_PREVIEW_SCALE;
-        this.p.head(this.profile.uuid, this.scene.username, true, preview[0] + border, preview[1] + border, 48.0F * GuiSlots.DECO_PREVIEW_SCALE);
-        this.decoration(item.id, preview);
-        this.p.centered(ProfileView.this.texts.get("profiles.decoration." + item.id), button[0], card[1] + 20, button[2], 9, WHITE, 1.0F);
-        this.shopButton(button, item.price, equipped, DecorationCatalog.owns(this.scene.ownedDecorations, item.id));
-      }
-      this.drawPager(this.edit.decorationPage, GuiSlots.pages(decorations.size(), GuiSlots.DECORATIONS_PER_PAGE));
+    private String itemName(String kind, ShopItem item) {
+      return ProfileView.this.texts.get("profiles." + kind + "." + item.id());
     }
 
-    private void shopCard(float[] card, boolean equipped) {
-      this.p.card(card, equipped ? GOLD : this.theme.cardRim(), this.theme.cardFill());
+    /** Every card shows the decoration on your own head. */
+    private void decorationOnHead(String id, float[] preview) {
+      float border = 14.0F * GuiSlots.DECO_PREVIEW_SCALE;
+      float size = 48.0F * GuiSlots.DECO_PREVIEW_SCALE;
+      this.p.head(this.profile.uuid, this.scene.username, true, preview[0] + border, preview[1] + border, size);
+      this.decoration(id, preview);
     }
 
     private void shopButton(float[] button, int price, boolean equipped, boolean owned) {

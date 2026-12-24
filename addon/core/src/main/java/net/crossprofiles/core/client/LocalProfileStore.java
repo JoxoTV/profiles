@@ -1,0 +1,520 @@
+package net.crossprofiles.core.client;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+import net.crossprofiles.core.shared.BadgeCatalog;
+import net.crossprofiles.core.shared.BioSanitizer;
+import net.crossprofiles.core.shared.Catalog;
+import net.crossprofiles.core.shared.CommentEconomy;
+import net.crossprofiles.core.shared.DailyStreak;
+import net.crossprofiles.core.shared.PlayerNames;
+import net.crossprofiles.core.shared.ProfileModels;
+import net.crossprofiles.core.shared.ProfileModels.ActionResult;
+import net.crossprofiles.core.shared.ProfileModels.Comment;
+import net.crossprofiles.core.shared.ProfileModels.EconomyConfig;
+import net.crossprofiles.core.shared.ProfileModels.Profile;
+import net.crossprofiles.core.shared.ProfileModels.Viewer;
+import net.crossprofiles.core.shared.ProfileModels.Wardrobe;
+import net.crossprofiles.core.shared.RankCatalog;
+import net.crossprofiles.core.shared.Shop;
+import net.labymod.api.Laby;
+import net.labymod.api.util.logging.Logging;
+
+/**
+ * Keeps all profiles on this computer while there is no backend. Every action works here, too.
+ *
+ * <p>Addon Store guideline: this class writes {@code ~/.crossprofiles/preview-store.json}, because the addon must stay
+ * usable without the backend. It only stores profile data, never session identifiers or other files of the player.
+ */
+public final class LocalProfileStore implements ProfileGateway {
+
+  private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+  private static final int MAX_HEARTBEAT_SECONDS = 90;
+
+  private final Logging logger;
+  private final Path file = Path.of(System.getProperty("user.home"), ".crossprofiles", "preview-store.json");
+  private final EconomyConfig economy = new EconomyConfig();
+  private final Map<String, StoredPlayer> players = new HashMap<>();
+  private final List<StoredComment> comments = new ArrayList<>();
+
+  public LocalProfileStore(Logging logger) {
+    this.logger = logger;
+    this.load();
+  }
+
+  // --- reading ---
+
+  /** Profile of a player. Somebody who is not stored yet gets a new one. */
+  public synchronized Profile snapshot(String idOrName, String displayName) {
+    StoredPlayer player = this.find(idOrName);
+    if (player == null && !readable(displayName).isEmpty()) {
+      player = this.find(displayName);
+    }
+    String name = readable(displayName).isEmpty() ? readable(idOrName) : readable(displayName);
+    if (player == null) {
+      String username = name.isEmpty() ? PlayerNames.PLACEHOLDER : name;
+      UUID uuid = ProfileModels.realUuid(idOrName);
+      player = this.create(uuid == null ? offlineUuid(username) : uuid.toString(), username);
+    } else if (!name.isEmpty() && ProfileModels.looksLikeUuid(player.username)) {
+      player.username = name;
+      this.save();
+    }
+    return this.toProfile(player);
+  }
+
+  /** Replaces a placeholder with the real name once somebody found it. */
+  public synchronized void rememberUsername(String uuid, String username) {
+    StoredPlayer player = uuid == null ? null : this.find(uuid);
+    String name = readable(username);
+    if (player == null || name.isEmpty()) {
+      return;
+    }
+    if (ProfileModels.looksLikeUuid(player.username) || PlayerNames.isPlaceholder(player.username)) {
+      player.username = name;
+      this.save();
+    }
+  }
+
+  /** The name without decoration, or an empty text if it is missing or only a UUID. */
+  private static String readable(String name) {
+    String clean = PlayerNames.lookupName(name);
+    return ProfileModels.looksLikeUuid(clean) ? "" : clean;
+  }
+
+  // --- actions ---
+
+  /** Runs an action and reports its outcome on the render thread. */
+  private synchronized void answer(Consumer<ActionResult> callback, Supplier<ActionResult> action) {
+    ActionResult result = action.get();
+    if (result.ok) {
+      this.save();
+    }
+    Laby.labyAPI().minecraft().executeOnRenderThread(() -> callback.accept(result));
+  }
+
+  @Override
+  public void heartbeat(int seconds, Consumer<ActionResult> callback) {
+    this.answer(callback, () -> {
+      StoredPlayer self = this.self();
+      int credited = Math.max(0, Math.min(seconds, MAX_HEARTBEAT_SECONDS));
+      self.playtimeSeconds += credited;
+      self.uncreditedSeconds += credited;
+      self.coins += self.uncreditedSeconds / this.economy.playtimeIntervalSeconds * this.economy.coinsPerInterval;
+      self.uncreditedSeconds %= this.economy.playtimeIntervalSeconds;
+      return ActionResult.done();
+    });
+  }
+
+  @Override
+  public void postComment(String targetId, String message, int coinCost, boolean negative, Consumer<ActionResult> callback) {
+    this.answer(callback, () -> {
+      StoredPlayer self = this.self();
+      StoredPlayer target = this.findOrCreate(targetId);
+      String text = message == null ? "" : message.trim();
+      if (self == target) {
+        return ActionResult.failed("self_comment");
+      }
+      if (text.isEmpty()) {
+        return ActionResult.failed("empty_comment");
+      }
+      if (!CommentEconomy.validTier(coinCost)) {
+        return ActionResult.failed("invalid_coin_cost");
+      }
+      if (this.hasComment(self, target)) {
+        return ActionResult.failed("already_commented");
+      }
+      if (self.coins < coinCost) {
+        return ActionResult.failed("insufficient_coins");
+      }
+      StoredComment comment = new StoredComment();
+      comment.id = UUID.randomUUID().toString();
+      comment.profileUuid = target.uuid;
+      comment.authorUuid = self.uuid;
+      comment.authorName = self.username;
+      comment.message = text.substring(0, Math.min(text.length(), this.economy.commentMaxLength));
+      comment.createdAt = System.currentTimeMillis();
+      comment.coinCost = coinCost;
+      comment.repGranted = CommentEconomy.repDelta(coinCost, negative);
+      this.comments.add(0, comment);
+      self.coins -= coinCost;
+      target.rep += comment.repGranted;
+      return ActionResult.done();
+    });
+  }
+
+  private boolean hasComment(StoredPlayer author, StoredPlayer target) {
+    for (StoredComment comment : this.comments) {
+      if (comment.isFrom(author) && comment.isOn(target)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private StoredComment findComment(String id) {
+    for (StoredComment comment : this.comments) {
+      if (comment.id.equals(id)) {
+        return comment;
+      }
+    }
+    return null;
+  }
+
+  @Override
+  public void deleteComment(String commentId, Consumer<ActionResult> callback) {
+    this.answer(callback, () -> {
+      StoredPlayer self = this.self();
+      StoredComment comment = this.findComment(commentId);
+      if (comment == null) {
+        return ActionResult.failed("not_found");
+      }
+      if (!comment.isFrom(self) && !comment.isOn(self)) {
+        return ActionResult.failed("forbidden");
+      }
+      this.comments.remove(comment);
+      StoredPlayer target = this.players.get(comment.profileUuid);
+      if (target != null) {
+        target.rep -= comment.repGranted;
+      }
+      return ActionResult.done();
+    });
+  }
+
+  @Override
+  public void updateSelf(String bio, String favoriteName, Consumer<ActionResult> callback) {
+    this.answer(callback, () -> {
+      StoredPlayer self = this.self();
+      if (bio != null) {
+        String clean = BioSanitizer.clean(bio).trim();
+        self.bio = clean.substring(0, Math.min(clean.length(), this.economy.bioMaxLength));
+      }
+      if (favoriteName != null) {
+        this.setFavorite(self, PlayerNames.lookupName(favoriteName));
+      }
+      ActionResult result = ActionResult.done();
+      result.profile = this.toProfile(self);
+      return result;
+    });
+  }
+
+  private void setFavorite(StoredPlayer self, String name) {
+    self.favoriteUuid = null;
+    self.favoriteName = null;
+    if (PlayerNames.isNobody(name)) {
+      return;
+    }
+    StoredPlayer known = this.find(name);
+    UUID uuid = ProfileModels.realUuid(known == null ? name : known.uuid);
+    self.favoriteUuid = uuid == null ? null : uuid.toString();
+    if (!ProfileModels.looksLikeUuid(name)) {
+      self.favoriteName = known == null || ProfileModels.looksLikeUuid(known.username) ? name : known.username;
+    }
+  }
+
+  @Override
+  public void buy(Catalog catalog, String itemId, Consumer<ActionResult> callback) {
+    this.answer(callback, () -> {
+      StoredPlayer self = this.self();
+      return wear(self, catalog, Shop.buy(catalog, self.owned(catalog), self.coins, itemId));
+    });
+  }
+
+  @Override
+  public void equip(Catalog catalog, String itemId, Consumer<ActionResult> callback) {
+    this.answer(callback, () -> {
+      StoredPlayer self = this.self();
+      return wear(self, catalog, Shop.equip(catalog, self.owned(catalog), self.coins, itemId));
+    });
+  }
+
+  private static ActionResult wear(StoredPlayer self, Catalog catalog, Shop.Outcome outcome) {
+    if (!outcome.ok()) {
+      return ActionResult.failed(outcome.error());
+    }
+    self.coins = outcome.coins();
+    self.own(catalog, outcome.owned());
+    self.equip(catalog, outcome.equipped());
+    return ActionResult.done();
+  }
+
+  @Override
+  public void setCoins(int coins, Consumer<ActionResult> callback) {
+    this.answer(callback, () -> {
+      StoredPlayer self = this.self();
+      if (!RankCatalog.isOwner(self.rank, self.username)) {
+        return ActionResult.failed("forbidden");
+      }
+      if (coins < 0) {
+        return ActionResult.failed("invalid_coins");
+      }
+      self.coins = coins;
+      return ActionResult.done();
+    });
+  }
+
+  @Override
+  public void setRank(String targetId, String rank, Consumer<ActionResult> callback) {
+    this.answer(callback, () -> {
+      if (!RankCatalog.isFounderAccount(this.self().username)) {
+        return ActionResult.failed("forbidden");
+      }
+      if (!RankCatalog.isRank(rank)) {
+        return ActionResult.failed("invalid_rank");
+      }
+      StoredPlayer target = this.findOrCreate(targetId);
+      target.rank = RankCatalog.canonical(rank, target.username);
+      return ActionResult.done();
+    });
+  }
+
+  @Override
+  public void setBadge(String targetId, String badgeId, boolean given, Consumer<ActionResult> callback) {
+    this.answer(callback, () -> {
+      String badge = BadgeCatalog.canonical(badgeId);
+      if (!RankCatalog.isFounderAccount(this.self().username)) {
+        return ActionResult.failed("forbidden");
+      }
+      if (badge == null) {
+        return ActionResult.failed("unknown_badge");
+      }
+      if (given && !BadgeCatalog.available(badge, Instant.now())) {
+        return ActionResult.failed("badge_expired");
+      }
+      StoredPlayer target = this.findOrCreate(targetId);
+      target.badges.remove(badge);
+      target.takenBadges.remove(badge);
+      (given ? target.badges : target.takenBadges).add(badge);
+      return ActionResult.done();
+    });
+  }
+
+  // --- players ---
+
+  private StoredPlayer self() {
+    String name = SessionIdentity.name();
+    UUID uuid = SessionIdentity.uuid();
+    String id = uuid == null ? offlineUuid(name) : uuid.toString();
+    StoredPlayer player = this.players.get(id);
+    if (player == null) {
+      player = this.create(id, name);
+    }
+    player.username = name;
+    normalize(player);
+    LocalDate today = LocalDate.now(ZoneOffset.UTC);
+    if (!today.toString().equals(player.lastActiveDate)) {
+      player.streak = DailyStreak.next(player.streak, player.lastActiveDate, today);
+      player.lastActiveDate = today.toString();
+      this.save();
+    }
+    return player;
+  }
+
+  /** Looks for a UUID or a name. An empty text stands for yourself. */
+  private StoredPlayer find(String idOrName) {
+    String wanted = PlayerNames.lookupName(idOrName);
+    if (wanted.isEmpty() || wanted.equalsIgnoreCase(SessionIdentity.name())
+        || wanted.equalsIgnoreCase(Objects.toString(SessionIdentity.uuid(), null))) {
+      return this.self();
+    }
+    StoredPlayer byUuid = this.players.get(wanted.toLowerCase(Locale.ROOT));
+    if (byUuid != null) {
+      return byUuid;
+    }
+    for (StoredPlayer player : this.players.values()) {
+      if (player.username.equalsIgnoreCase(wanted)) {
+        return player;
+      }
+    }
+    return null;
+  }
+
+  private StoredPlayer findOrCreate(String idOrName) {
+    StoredPlayer player = this.find(idOrName);
+    String name = PlayerNames.lookupName(idOrName);
+    return player == null ? this.create(offlineUuid(name), name) : player;
+  }
+
+  private StoredPlayer create(String uuid, String username) {
+    StoredPlayer player = new StoredPlayer();
+    player.uuid = uuid.toLowerCase(Locale.ROOT);
+    player.username = username;
+    player.coins = this.economy.startingCoins;
+    player.streak = 1;
+    player.lastActiveDate = LocalDate.now(ZoneOffset.UTC).toString();
+    normalize(player);
+    this.players.put(player.uuid, player);
+    this.save();
+    return player;
+  }
+
+  /** Repairs values from older versions and gives everybody what belongs to them. */
+  private static void normalize(StoredPlayer player) {
+    player.bio = BioSanitizer.clean(player.bio);
+    player.rank = RankCatalog.canonical(player.rank, player.username);
+    player.copyFrom(player, player.username);
+    player.badges = player.badges == null ? new ArrayList<>() : player.badges;
+    player.takenBadges = player.takenBadges == null ? new ArrayList<>() : player.takenBadges;
+    // OG comes by itself as long as it is available, unless JoxoTV took it away.
+    boolean decided = player.badges.contains(BadgeCatalog.OG) || player.takenBadges.contains(BadgeCatalog.OG);
+    if (!decided && BadgeCatalog.available(BadgeCatalog.OG, Instant.now())) {
+      player.badges.add(BadgeCatalog.OG);
+    }
+  }
+
+  private static String offlineUuid(String name) {
+    String seed = "OfflinePlayer:" + name.toLowerCase(Locale.ROOT);
+    return UUID.nameUUIDFromBytes(seed.getBytes(StandardCharsets.UTF_8)).toString();
+  }
+
+  // --- conversion ---
+
+  private Profile toProfile(StoredPlayer player) {
+    StoredPlayer self = this.self();
+    Profile profile = new Profile();
+    profile.uuid = player.uuid;
+    profile.username = player.username;
+    profile.bio = BioSanitizer.clean(player.bio);
+    boolean named = !readable(player.favoriteName).isEmpty();
+    if (named || player.favoriteUuid != null) {
+      profile.favorite.uuid = player.favoriteUuid;
+      profile.favorite.username = named ? player.favoriteName : "";
+    }
+    profile.coins = player == self ? self.coins : null;
+    profile.rep = player.rep;
+    profile.streak = player.streak;
+    profile.rank = RankCatalog.canonical(player.rank, player.username);
+    profile.copyFrom(player, player.username);
+    profile.badges = BadgeCatalog.clean(player.badges, player.username);
+    profile.playtimeSeconds = player.playtimeSeconds;
+    for (StoredComment comment : this.comments) {
+      if (comment.isOn(player)) {
+        profile.comments.add(comment.toComment());
+      }
+    }
+    profile.commentCount = profile.comments.size();
+    profile.viewer = new Viewer();
+    profile.viewer.uuid = self.uuid;
+    profile.viewer.username = self.username;
+    profile.viewer.coins = self.coins;
+    profile.viewer.rank = RankCatalog.canonical(self.rank, self.username);
+    profile.viewer.copyFrom(self, self.username);
+    return profile;
+  }
+
+  // --- file ---
+
+  private void load() {
+    if (!Files.exists(this.file)) {
+      return;
+    }
+    try {
+      StoreFile stored = GSON.fromJson(Files.readString(this.file), StoreFile.class);
+      if (stored == null) {
+        return;
+      }
+      for (StoredPlayer player : stored.players) {
+        normalize(player);
+        if (!stored.forestGiftRemoved && player.hasOldGift()) {
+          player.copyFrom(new Wardrobe(), player.username);
+        }
+        this.players.put(player.uuid, player);
+      }
+      this.comments.addAll(stored.comments);
+    } catch (IOException | RuntimeException exception) {
+      // A broken file must not keep the game from starting.
+      this.logger.warn("Could not load the local profiles: {}", exception.getMessage());
+    }
+  }
+
+  private void save() {
+    StoreFile stored = new StoreFile();
+    stored.players.addAll(this.players.values());
+    stored.comments.addAll(this.comments);
+    stored.forestGiftRemoved = true;
+    Path temporary = this.file.resolveSibling("preview-store.json.tmp");
+    try {
+      Files.createDirectories(this.file.getParent());
+      Files.writeString(temporary, GSON.toJson(stored));
+      Files.move(temporary, this.file, StandardCopyOption.REPLACE_EXISTING);
+    } catch (IOException exception) {
+      this.logger.warn("Could not save the local profiles: {}", exception.getMessage());
+    }
+  }
+
+  private static final class StoreFile {
+    private final List<StoredPlayer> players = new ArrayList<>();
+    private final List<StoredComment> comments = new ArrayList<>();
+    private boolean forestGiftRemoved;
+  }
+
+  private static final class StoredPlayer extends Wardrobe {
+    private String uuid;
+    private String username;
+    private String bio = "";
+    private String favoriteUuid;
+    private String favoriteName;
+    private int coins;
+    private int rep;
+    private int streak;
+    private String rank;
+    private String lastActiveDate;
+    private List<String> badges = new ArrayList<>();
+    private List<String> takenBadges = new ArrayList<>();
+    private long playtimeSeconds;
+    private int uncreditedSeconds;
+
+    /** Early versions gave everybody the forest frame. Somebody who never played cannot have bought it. */
+    private boolean hasOldGift() {
+      return this.playtimeSeconds == 0L && this.ownedFrames.equals(List.of(Catalog.FRAMES.freeId(), "mossy_forest"));
+    }
+  }
+
+  private static final class StoredComment {
+    private String id;
+    private String profileUuid;
+    private String authorUuid;
+    private String authorName;
+    private String message;
+    private long createdAt;
+    private int coinCost;
+    private int repGranted;
+
+    private boolean isFrom(StoredPlayer player) {
+      return player.uuid.equalsIgnoreCase(this.authorUuid);
+    }
+
+    private boolean isOn(StoredPlayer player) {
+      return player.uuid.equalsIgnoreCase(this.profileUuid);
+    }
+
+    private Comment toComment() {
+      Comment comment = new Comment();
+      comment.id = this.id;
+      comment.authorUuid = this.authorUuid;
+      comment.authorName = this.authorName;
+      comment.message = this.message;
+      comment.createdAt = this.createdAt;
+      // Comments from early versions have no price.
+      comment.coinCost = this.coinCost <= 0 ? 5 : this.coinCost;
+      comment.repGranted = this.repGranted == 0 ? 1 : this.repGranted;
+      return comment;
+    }
+  }
+}

@@ -1,0 +1,34 @@
+package net.crossprofiles.core.ui;
+
+import net.crossprofiles.core.shared.Catalog;
+
+/** File names and sizes of the pictures that belong to the frames and decorations. tools/art draws them. */
+public final class ShopArt {
+
+  /** Pictures side by side in the sheet of one decoration. */
+  public static final int DECORATION_PICTURES = 16;
+  /** Width and height of one picture. The head covers the 48 pixels in its middle. */
+  public static final int DECORATION_SIZE = 76;
+  private static final long PICTURE_MS = 140L;
+
+  private ShopArt() {
+  }
+
+  /** The version for your own profile has the edit buttons, the shop tabs, and a taller list. */
+  public static String frame(String id, boolean ownProfile) {
+    return "frame_" + Catalog.FRAMES.canonical(id) + (ownProfile ? "_own.png" : ".png");
+  }
+
+  public static String frameThumbnail(String id) {
+    return "thumb_" + Catalog.FRAMES.canonical(id) + ".png";
+  }
+
+  public static String decoration(String id) {
+    return "deco_" + id + ".png";
+  }
+
+  /** Picture of the animation at this moment. */
+  public static int decorationPicture(long timeMs) {
+    return (int) (timeMs / PICTURE_MS % DECORATION_PICTURES);
+  }
+}

@@ -1,27 +1,18 @@
 package net.crossprofiles.core.listener;
 
 import net.crossprofiles.core.ui.ProfileActivity;
-import net.labymod.api.Laby;
-import net.labymod.api.client.gui.screen.activity.Activity;
+import net.crossprofiles.core.ui.ProfileOpener;
 import net.labymod.api.event.Subscribe;
 import net.labymod.api.event.client.input.CharacterTypedEvent;
 
-/**
- * Forwards typed characters to the open profile editor.
- * Bio editing used to miss keystrokes when the activity focus flag slipped.
- */
+/** Forwards typed characters to the open profile, because the screen itself misses some of them. */
 public class ProfileTypingListener {
 
   @Subscribe
   public void onCharacter(CharacterTypedEvent event) {
-    if (event == null) {
-      return;
-    }
-    for (Activity activity : Laby.labyAPI().minecraft().minecraftWindow().getOpenActivities()) {
-      if (activity instanceof ProfileActivity profile && profile.isTyping()) {
-        profile.typeCharacter(event.getCharacter());
-        return;
-      }
+    ProfileActivity profile = ProfileOpener.openScreen();
+    if (profile != null && profile.isTyping()) {
+      profile.typeCharacter(event.getCharacter());
     }
   }
 }

@@ -28,7 +28,7 @@ Press `P` to open yours, or look up somebody else on any server.
 | **Keep your streak** | Log in every day and watch the flame grow |
 | **Leave comments** | One comment per profile, with the date and a rep bonus or penalty that you pay for in coins |
 | **Collect frames** | Buy new frames in the shop and switch between them at any time |
-| **Decorate your head** | Animated leaves, water, clouds, and more around your player head |
+| **Decorate your head** | Animated leaves, water, hats, a suit, and more around your player head |
 | **Show badges** | Small awards below your head. Everybody who uses Profiles by March 1, 2027 gets the golden OG |
 
 ## Frames
@@ -44,10 +44,15 @@ Everyone starts with Standard Gray. The other five are in the shop:
 ## Decorations
 
 <p align="center">
-  <img src="assets/decorations.gif" alt="Jungle, Autumn, Water Ring, Star Clouds, and Terrarium" />
+  <img src="assets/decorations.gif" alt="Jungle, Autumn, Water Ring, Kasa Hat, Star Clouds, Terrarium, and Italian Suit" />
 </p>
 
-They move in the game, too. From left to right: **Jungle** (500 coins), **Autumn** (1,000), **Water Ring** (2,500), **Star Clouds** (5,000), and **Terrarium** (7,500).
+They move in the game, too:
+
+| | |
+| --- | --- |
+| **Top row** | Jungle (500 coins), Autumn (1,000), Water Ring (2,500), Kasa Hat (4,000) |
+| **Bottom row** | Star Clouds (5,000), Terrarium (7,500), Italian Suit (10,000) |
 
 ## Ranks
 
@@ -57,8 +62,8 @@ They move in the game, too. From left to right: **Jungle** (500 coins), **Autumn
 
 ## Installation
 
-**Windows:** close Minecraft and run [Profiles-Update.cmd](https://github.com/JoxoTV/profiles/releases/latest/download/Profiles-Update.cmd).
-It finds your LabyMod folders and installs the newest version. It can also create a desktop starter that updates Profiles before every start.
+**With the updater:** open [Profiles-Update.jar](https://github.com/JoxoTV/profiles/releases/latest/download/Profiles-Update.jar) with a double click.
+It finds your LabyMod folders and installs the newest version. On Windows, it can also keep Profiles up to date by itself. It needs Java.
 
 **By hand:**
 
@@ -76,9 +81,7 @@ It finds your LabyMod folders and installs the newest version. It can also creat
 ## Languages
 
 - **In the game:** English and German, switch with `/profile language <de|en>`
-- **Java** for the addon, built on the LabyMod 4 API
-- **TypeScript** for the backend, with Node.js, Express, and SQLite
-- **Python** for the pixel art: every frame, decoration, icon, and badge is generated from code
+- **In the code:** 100% **Java**. The addon, the backend, the updater, and even the pixel art: every frame, decoration, icon, and badge is drawn by Java code
 
 [DEVELOPMENT.md](DEVELOPMENT.md) explains how to build the addon, change the artwork, or run your own backend.
 

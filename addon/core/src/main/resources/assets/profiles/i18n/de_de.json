@@ -142,8 +142,10 @@
       "leaves": "Dschungel",
       "autumn": "Herbstlaub",
       "water": "Wasserring",
+      "kasa": "Japan-Hut",
       "clouds": "Sternwolken",
-      "terrarium": "Terrarium"
+      "terrarium": "Terrarium",
+      "suit": "Italien-Anzug"
     },
     "error": {
       "self_rep": "Du kannst dir selbst keine Reputation geben.",

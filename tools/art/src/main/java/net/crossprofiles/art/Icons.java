@@ -1,0 +1,100 @@
+package net.crossprofiles.art;
+
+import static net.crossprofiles.art.Palette.key;
+
+import java.util.Map;
+
+/** Small icons on the stat plates and the buttons. */
+final class Icons {
+
+  private static final String FLAME = """
+      ......k.......
+      .....krk......
+      .....krrk.....
+      ....krrrkk....
+      ...krrorrkk...
+      ..krrooorrrk..
+      .krrooyoorrk..
+      .kroooyyoorrk.
+      krroyyyyyoork.
+      kroyyYYyyyork.
+      kroyYYYYYyork.
+      krooyYWWYyork.
+      .krooYWWYork..
+      ..krrooooRk...
+      ...kkkkkkk....
+      """;
+
+  private static final String LOCK = """
+      ..kkkk..
+      .ksssSk.
+      .kSkksk.
+      kkkkkkkk
+      kyYYYYyk
+      kyYkkYyk
+      kyyokyyk
+      kddddddk
+      kkkkkkkk
+      """;
+
+  private static final String COIN = """
+      ..kkkkkkkk..
+      .kWWYYYYYyk.
+      kWYyooooyYyk
+      kYyWWYYYYyyk
+      kddyyyyyyddk
+      .kkkkkkkkkk.
+      """;
+
+  private static final String STAR = """
+      .......k.......
+      ......kwk......
+      ......kwk......
+      .....kwlbk.....
+      .....kwlbk.....
+      kkkkkkwlbkkkkkk
+      kwwwwwllbbbbbdk
+      .kllllllbbbbdk.
+      ..kkllllbbbkk..
+      ...kllllbbbk...
+      ...klllbbbdk...
+      ..kllbbkbbbdk..
+      ..klbkk.kkbdk..
+      .kbdk.....kbdk.
+      .kkk.......kkk.
+      """;
+
+  private static final String PENCIL = """
+      .....kk.
+      ....kPpk
+      ...kMPpk
+      ..kYyMk.
+      .kYyok..
+      kWyok...
+      klWk....
+      kkk.....
+      """;
+
+  private Icons() {
+  }
+
+  static Map<String, Canvas> all() {
+    return Map.of(
+        "icon_streak", Canvas.of(FLAME, key("krRoyYW", "3c0c08 d03c18 a82810 f47820 ffa830 ffdc60 fffce0")),
+        "icon_lock", Canvas.of(LOCK, key("ksSyYod", "2a1408 9aa0ac dce0e8 d88820 ffc848 a85c10 a86014")),
+        "icon_coins", coinStack(),
+        "icon_rep", Canvas.of(STAR, key("kwlbd", "5a2e0a fffbd8 ffe678 ffc632 e2901c")),
+        "icon_edit", Canvas.of(PENCIL, key("kPpMmYyoWl", "2a1408 ffb8c2 e0647e f2f5fa a4adbc ffe58a ffbe34 d67f1a f6d7a4 3a3040"))
+    );
+  }
+
+  /** Four loosely stacked coins. */
+  private static Canvas coinStack() {
+    Canvas c = new Canvas(16, 16);
+    int[] shifts = {2, 0, 3, 1};
+    for (int i = 0; i < shifts.length; i++) {
+      c.stamp(COIN, key("kWYyod", "4a2408 fff8c0 ffd848 f0a828 b86c14 b86c14"), shifts[i], 10 - i * 3);
+    }
+    return c;
+  }
+}

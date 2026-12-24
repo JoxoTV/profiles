@@ -26,7 +26,8 @@ public class PlaytimeHeartbeatListener {
 
   @Subscribe
   public void onWorldEnter(WorldEnterEvent event) {
-    this.addon.profiles().refreshBackendStatus(null);
+    this.addon.profiles().refreshStatus(online -> {
+    });
   }
 
   @Subscribe

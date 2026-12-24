@@ -1,8 +1,10 @@
 package net.crossprofiles.core.ui;
 
+import net.crossprofiles.core.shared.Catalog;
+
 /**
  * Colors for the parts that Java draws on top of a frame texture: shop cards, small buttons,
- * and secondary text. They match the palettes in addon/tools/art/themes.py.
+ * and secondary text. They match the palettes of the themes in tools/art.
  */
 public final class ProfilePalette {
 
@@ -35,7 +37,7 @@ public final class ProfilePalette {
   }
 
   public static Theme of(String frameId) {
-    return switch (FrameCatalog.canonical(frameId)) {
+    return switch (Catalog.FRAMES.canonical(frameId)) {
       case "stone" -> STONE;
       case "mossy_forest" -> MOSSY_FOREST;
       case "honey_oak" -> HONEY_OAK;

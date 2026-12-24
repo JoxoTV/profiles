@@ -1,15 +1,30 @@
 package net.crossprofiles.core.ui;
 
+import net.crossprofiles.core.shared.Catalog;
+import net.crossprofiles.core.shared.CommentEconomy;
+
 /**
  * Tabs, pages, and text drafts of one open profile. It has no LabyMod types, so every typing rule
  * is covered by the unit tests.
  */
 public final class ProfileEditState {
 
+  /** The three tabs of the list. Two of them are shops. */
   public enum Tab {
-    COMMENTS,
-    FRAMES,
-    DECORATIONS
+    COMMENTS(null),
+    FRAMES(Catalog.FRAMES),
+    DECORATIONS(Catalog.DECORATIONS);
+
+    private final Catalog shop;
+
+    Tab(Catalog shop) {
+      this.shop = shop;
+    }
+
+    /** What this tab sells, or null for the comments. */
+    public Catalog shop() {
+      return this.shop;
+    }
   }
 
   public enum Focus {
@@ -38,9 +53,8 @@ public final class ProfileEditState {
   public boolean pickerOpen;
   public int hoveredTier = -1;
   public int selectedTier;
-  public int commentPage;
-  public int framePage;
-  public int decorationPage;
+  /** Open page of every tab. */
+  private final int[] pages = new int[Tab.values().length];
   /** First visible line of the bio. */
   public int bioScroll;
   /** While typing, the box stays at the end of the text until the mouse wheel moves it. */
@@ -189,27 +203,18 @@ public final class ProfileEditState {
 
   // --- pages and comment price ---
 
-  public void clampCommentPage(int pages) {
-    this.commentPage = clampPage(this.commentPage, pages);
+  /** Open page of the current tab, starting with 0. */
+  public int page() {
+    return this.pages[this.tab.ordinal()];
   }
 
-  public void clampFramePage(int pages) {
-    this.framePage = clampPage(this.framePage, pages);
-  }
-
-  public void clampDecorationPage(int pages) {
-    this.decorationPage = clampPage(this.decorationPage, pages);
-  }
-
-  private static int clampPage(int page, int pages) {
-    return Math.max(0, Math.min(page, pages - 1));
+  /** Opens another page of the current tab. It stops at the first and at the last one. */
+  public void showPage(int page, int count) {
+    this.pages[this.tab.ordinal()] = Math.max(0, Math.min(page, count - 1));
   }
 
   public int activeTierCoins() {
-    int index = this.hoveredTier >= 0 ? this.hoveredTier : this.selectedTier;
-    if (index < 0 || index >= GuiSlots.COMMENT_TIERS.length) {
-      index = 0;
-    }
-    return GuiSlots.COMMENT_TIERS[index];
+    int tier = this.hoveredTier >= 0 ? this.hoveredTier : this.selectedTier;
+    return CommentEconomy.TIERS[tier];
   }
 }

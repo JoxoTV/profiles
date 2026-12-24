@@ -6,10 +6,14 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
 import net.crossprofiles.core.CrossProfilesAddon;
-import net.crossprofiles.core.client.ProfileModels.ActionResult;
-import net.crossprofiles.core.client.ProfileModels.EconomyConfig;
-import net.crossprofiles.core.client.ProfileModels.Profile;
-import net.crossprofiles.core.ui.RankCatalog;
+import net.crossprofiles.core.shared.BioSanitizer;
+import net.crossprofiles.core.shared.Catalog;
+import net.crossprofiles.core.shared.PlayerNames;
+import net.crossprofiles.core.shared.ProfileModels;
+import net.crossprofiles.core.shared.ProfileModels.ActionResult;
+import net.crossprofiles.core.shared.ProfileModels.EconomyConfig;
+import net.crossprofiles.core.shared.ProfileModels.Profile;
+import net.crossprofiles.core.shared.RankCatalog;
 
 /**
  * Decides where profile data comes from. While the backend answers, it is the only source of truth.
@@ -27,35 +31,45 @@ public final class ProfileService implements ProfileGateway {
 
   private final CrossProfilesAddon addon;
   private final HttpProfileGateway http;
-  private final LocalPreviewStore local;
+  private final LocalProfileStore local;
+  /** Loaded profiles by UUID and by name. Only used on the render thread. */
   private final Map<String, Profile> cache = new LinkedHashMap<>(32, 0.75F, true) {
     @Override
     protected boolean removeEldestEntry(Map.Entry<String, Profile> eldest) {
       return this.size() > MAX_CACHE_ENTRIES;
     }
   };
-  private volatile boolean backendOnline;
+  private volatile boolean online;
   private volatile long lastPingAt;
-  private volatile EconomyConfig economy = new EconomyConfig();
-  private volatile boolean economyLoaded;
+  private EconomyConfig economy = new EconomyConfig();
+  private boolean economyLoaded;
 
   public ProfileService(CrossProfilesAddon addon) {
     this.addon = addon;
     this.http = new HttpProfileGateway(addon);
-    this.local = new LocalPreviewStore(addon);
+    this.local = new LocalProfileStore(addon.logger());
   }
 
-  public void refreshBackendStatus(Consumer<Boolean> callback) {
-    this.http.ping(online -> {
-      this.backendOnline = online;
+  public void close() {
+    this.http.close();
+  }
+
+  // --- backend status ---
+
+  public boolean online() {
+    return this.online;
+  }
+
+  /** Asks the backend for a sign of life and calls back with the answer. */
+  public void refreshStatus(Consumer<Boolean> callback) {
+    this.http.ping(answered -> {
+      this.online = answered;
       this.lastPingAt = System.currentTimeMillis();
-      if (online && !this.economyLoaded) {
+      if (answered && !this.economyLoaded) {
         this.economyLoaded = true;
         this.http.loadConfig(config -> this.economy = config);
       }
-      if (callback != null) {
-        callback.accept(online);
-      }
+      callback.accept(answered);
     });
   }
 
@@ -64,106 +78,82 @@ public final class ProfileService implements ProfileGateway {
     return this.economy;
   }
 
+  private boolean localAllowed() {
+    return !Boolean.FALSE.equals(this.addon.configuration().offlinePreview().get());
+  }
+
+  // --- profiles ---
+
+  /** What is known about a player right now, without waiting for the backend. An empty id stands for yourself. */
   public Profile immediateProfile(String idOrName, String displayName) {
-    if (this.backendOnline) {
-      Profile cached = this.cached(idOrName);
-      if (cached != null) {
-        return cached;
-      }
+    Profile cached = this.online ? this.cache.get(key(idOrName.isEmpty() ? ownId() : idOrName)) : null;
+    if (cached != null) {
+      return cached;
     }
-    if (this.localFallbackEnabled()) {
-      return this.local.snapshot(idOrName, displayName);
-    }
-    return this.skeleton(idOrName, displayName);
+    return this.localAllowed() ? this.local.snapshot(idOrName, displayName) : emptyProfile(idOrName, displayName);
   }
 
-  public boolean localFallbackEnabled() {
-    Boolean enabled = this.addon.configuration().offlinePreview().get();
-    return enabled == null || enabled;
-  }
-
-  public void rememberResolvedName(String uuid, String username) {
-    this.local.rememberUsername(uuid, username);
-  }
-
-  public void close() {
-    this.http.close();
-    synchronized (this) {
-      this.cache.clear();
-    }
-  }
-
+  /** Loads the newest version from the backend. Without a backend, the local profile stays on the screen. */
   public void refreshLive(String idOrName, Consumer<Profile> success, Consumer<String> error) {
-    this.refreshBackendStatus(online -> {
-      if (!online) {
-        this.reportWithoutFallback("offline", error);
+    Consumer<String> failed = message -> {
+      if (!this.localAllowed()) {
+        error.accept(message);
+      }
+    };
+    this.refreshStatus(answered -> {
+      if (!answered) {
+        failed.accept("offline");
         return;
       }
-      this.http.loadProfile(idOrName, profile -> {
-        this.persistCleanBio(profile);
-        this.remember(idOrName, profile);
+      this.http.loadProfile(idOrName.isEmpty() ? ownId() : idOrName, profile -> {
+        this.cache.put(key(idOrName), profile);
+        this.cache.put(key(profile.uuid), profile);
+        this.cache.put(key(profile.username), profile);
         success.accept(profile);
-      }, message -> {
-        this.addon.logger().warn("Live profile refresh failed: {}", message);
-        this.reportWithoutFallback(message, error);
-      });
+      }, failed);
     });
   }
 
-  private void reportWithoutFallback(String message, Consumer<String> error) {
-    if (!this.localFallbackEnabled()) {
-      error.accept(message);
+  public void rememberUsername(String uuid, String username) {
+    this.local.rememberUsername(uuid, username);
+  }
+
+  private static String key(String idOrName) {
+    return idOrName.toLowerCase(Locale.ROOT);
+  }
+
+  private static String ownId() {
+    UUID uuid = SessionIdentity.uuid();
+    return uuid == null ? SessionIdentity.name() : uuid.toString();
+  }
+
+  private static Profile emptyProfile(String idOrName, String displayName) {
+    Profile profile = new Profile();
+    profile.username = PlayerNames.PLACEHOLDER;
+    for (String name : new String[] {idOrName, displayName}) {
+      String clean = PlayerNames.lookupName(name);
+      if (!clean.isEmpty() && !ProfileModels.looksLikeUuid(clean)) {
+        profile.username = clean;
+      }
     }
+    UUID uuid = ProfileModels.realUuid(idOrName);
+    profile.uuid = uuid == null ? null : uuid.toString();
+    profile.rank = RankCatalog.defaultRank(profile.username);
+    return profile;
   }
 
-  @Override
-  public boolean isOfflinePreview() {
-    return !this.backendOnline;
-  }
-
-  @Override
-  public void ping(Consumer<Boolean> callback) {
-    this.refreshBackendStatus(callback);
-  }
-
-  @Override
-  public void loadConfig(Consumer<EconomyConfig> callback) {
-    this.local.loadConfig(callback);
-    this.syncBackend(() -> this.http.loadConfig(callback));
-  }
-
-  @Override
-  public void loadProfile(String idOrName, Consumer<Profile> success, Consumer<String> error) {
-    Profile immediate = this.immediateProfile(idOrName, idOrName);
-    success.accept(immediate);
-    this.refreshLive(idOrName, success, error);
-  }
+  // --- actions ---
 
   @Override
   public void heartbeat(int seconds, Consumer<ActionResult> callback) {
     this.local.heartbeat(seconds, callback);
-    this.syncBackend(() -> this.http.heartbeat(seconds, ignored -> {
+    this.whenOnline(() -> this.http.heartbeat(seconds, ignored -> {
     }));
-  }
-
-  @Override
-  public void giveRep(String targetId, int amount, Consumer<ActionResult> callback) {
-    this.perform((gateway, done) -> gateway.giveRep(targetId, amount, done), callback);
   }
 
   @Override
   public void postComment(String targetId, String message, int coinCost, boolean negative, Consumer<ActionResult> callback) {
     this.perform((gateway, done) -> gateway.postComment(targetId, message, coinCost, negative, done), callback);
-  }
-
-  @Override
-  public void setRank(String targetId, String rank, Consumer<ActionResult> callback) {
-    this.perform((gateway, done) -> gateway.setRank(targetId, rank, done), callback);
-  }
-
-  @Override
-  public void setBadge(String targetId, String badgeId, boolean given, Consumer<ActionResult> callback) {
-    this.perform((gateway, done) -> gateway.setBadge(targetId, badgeId, given, done), callback);
   }
 
   @Override
@@ -179,28 +169,28 @@ public final class ProfileService implements ProfileGateway {
   }
 
   @Override
+  public void buy(Catalog catalog, String itemId, Consumer<ActionResult> callback) {
+    this.perform((gateway, done) -> gateway.buy(catalog, itemId, done), callback);
+  }
+
+  @Override
+  public void equip(Catalog catalog, String itemId, Consumer<ActionResult> callback) {
+    this.perform((gateway, done) -> gateway.equip(catalog, itemId, done), callback);
+  }
+
+  @Override
   public void setCoins(int coins, Consumer<ActionResult> callback) {
     this.perform((gateway, done) -> gateway.setCoins(coins, done), callback);
   }
 
   @Override
-  public void buyFrame(String frameId, Consumer<ActionResult> callback) {
-    this.perform((gateway, done) -> gateway.buyFrame(frameId, done), callback);
+  public void setRank(String targetId, String rank, Consumer<ActionResult> callback) {
+    this.perform((gateway, done) -> gateway.setRank(targetId, rank, done), callback);
   }
 
   @Override
-  public void equipFrame(String frameId, Consumer<ActionResult> callback) {
-    this.perform((gateway, done) -> gateway.equipFrame(frameId, done), callback);
-  }
-
-  @Override
-  public void buyDecoration(String decorationId, Consumer<ActionResult> callback) {
-    this.perform((gateway, done) -> gateway.buyDecoration(decorationId, done), callback);
-  }
-
-  @Override
-  public void equipDecoration(String decorationId, Consumer<ActionResult> callback) {
-    this.perform((gateway, done) -> gateway.equipDecoration(decorationId, done), callback);
+  public void setBadge(String targetId, String badgeId, boolean given, Consumer<ActionResult> callback) {
+    this.perform((gateway, done) -> gateway.setBadge(targetId, badgeId, given, done), callback);
   }
 
   /**
@@ -208,111 +198,36 @@ public final class ProfileService implements ProfileGateway {
    * If the backend drops out during the action, the local store finishes it.
    */
   private void perform(Action action, Consumer<ActionResult> callback) {
-    if (!this.backendOnline) {
+    if (!this.online) {
       action.run(this.local, callback);
-      this.syncBackend(() -> action.run(this.http, ignored -> {
+      this.whenOnline(() -> action.run(this.http, ignored -> {
       }));
       return;
     }
     action.run(this.http, result -> {
-      if (result.unreachable) {
-        this.backendOnline = false;
-        if (this.localFallbackEnabled()) {
-          action.run(this.local, callback);
-          return;
+      if (!result.unreachable) {
+        callback.accept(result);
+        return;
+      }
+      this.online = false;
+      if (this.localAllowed()) {
+        action.run(this.local, callback);
+      } else {
+        callback.accept(ActionResult.failed("offline"));
+      }
+    });
+  }
+
+  /** Runs the task if the backend answers. While it is offline, it is only asked again after a short pause. */
+  private void whenOnline(Runnable task) {
+    if (this.online) {
+      task.run();
+    } else if (System.currentTimeMillis() - this.lastPingAt >= PING_PAUSE_MS) {
+      this.refreshStatus(answered -> {
+        if (answered) {
+          task.run();
         }
-        result.code = "offline";
-      }
-      callback.accept(result);
-    });
-  }
-
-  public void resolveAndOpen(String idOrName, Consumer<String> openId, Consumer<String> error) {
-    if (idOrName == null || idOrName.isEmpty()) {
-      UUID self = SessionIdentity.uuid();
-      openId.accept(self == null ? SessionIdentity.name() : self.toString());
-      return;
+      });
     }
-    String lookup = PlayerNames.lookupName(idOrName);
-    openId.accept(lookup.isEmpty() ? idOrName : lookup);
-  }
-
-  private void syncBackend(Runnable action) {
-    if (this.backendOnline) {
-      action.run();
-      return;
-    }
-    long now = System.currentTimeMillis();
-    if (this.lastPingAt != 0L && now - this.lastPingAt < PING_PAUSE_MS) {
-      return;
-    }
-    this.refreshBackendStatus(online -> {
-      if (online) {
-        action.run();
-      }
-    });
-  }
-
-  private void persistCleanBio(Profile profile) {
-    if (profile == null) {
-      return;
-    }
-    String original = profile.bio;
-    profile.bio = BioSanitizer.clean(profile.bio);
-    if (original == null || original.equals(profile.bio) || !this.isOwn(profile)) {
-      return;
-    }
-    this.updateSelf(profile.bio, null, ignored -> {
-    });
-  }
-
-  private boolean isOwn(Profile profile) {
-    UUID self = SessionIdentity.uuid();
-    if (self != null && profile.uuid != null && self.toString().equalsIgnoreCase(profile.uuid)) {
-      return true;
-    }
-    return profile.username != null && profile.username.equalsIgnoreCase(SessionIdentity.name());
-  }
-
-  private synchronized void remember(String idOrName, Profile profile) {
-    if (profile == null) {
-      return;
-    }
-    if (idOrName != null) {
-      this.cache.put(idOrName.toLowerCase(Locale.ROOT), profile);
-    }
-    if (profile.uuid != null) {
-      this.cache.put(profile.uuid.toLowerCase(Locale.ROOT), profile);
-    }
-    if (profile.username != null) {
-      this.cache.put(profile.username.toLowerCase(Locale.ROOT), profile);
-    }
-  }
-
-  private Profile skeleton(String idOrName, String displayName) {
-    Profile profile = new Profile();
-    String readable = PlayerNames.lookupName(displayName);
-    if (readable.isEmpty() || ProfileModels.looksLikeUuid(readable)) {
-      readable = PlayerNames.lookupName(idOrName);
-    }
-    if (readable.isEmpty() || ProfileModels.looksLikeUuid(readable)) {
-      readable = PlayerNames.PLACEHOLDER;
-    }
-    profile.username = readable;
-    UUID uuid = ProfileModels.realUuid(idOrName);
-    profile.uuid = uuid == null ? null : uuid.toString();
-    profile.rank = RankCatalog.defaultRank(readable);
-    return profile;
-  }
-
-  private synchronized Profile cached(String idOrName) {
-    if (idOrName == null || idOrName.isEmpty()) {
-      UUID self = SessionIdentity.uuid();
-      if (self != null && this.cache.containsKey(self.toString().toLowerCase(Locale.ROOT))) {
-        return this.cache.get(self.toString().toLowerCase(Locale.ROOT));
-      }
-      return this.cache.get(SessionIdentity.name().toLowerCase(Locale.ROOT));
-    }
-    return this.cache.get(idOrName.toLowerCase(Locale.ROOT));
   }
 }
