@@ -5,6 +5,7 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import net.crossprofiles.core.CrossProfilesAddon;
 import net.crossprofiles.core.client.SessionIdentity;
+import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.BioSanitizer;
 import net.crossprofiles.core.shared.Catalog;
 import net.crossprofiles.core.shared.CommentEconomy;
@@ -245,9 +246,13 @@ public class ProfileActivity extends SimpleActivity {
     return true;
   }
 
-  /** The mouse wheel scrolls a long bio and turns the pages of the comments and of the frame shop. */
+  /** The mouse wheel scrolls a long bio and the badges, and turns the pages of the comments and of the frame shop. */
   @Override
   public boolean mouseScrolled(MutableMouse mouse, double delta) {
+    if (delta != 0.0D && this.hovering(GuiSlots.BADGES)) {
+      this.scrollBadges(delta > 0.0D ? -1 : 1);
+      return true;
+    }
     boolean overBio = this.hovering(GuiSlots.BIO);
     if (delta == 0.0D || !overBio && !this.hovering(GuiSlots.list(this.isOwnProfile()))) {
       return super.mouseScrolled(mouse, delta);
@@ -264,6 +269,10 @@ public class ProfileActivity extends SimpleActivity {
   private boolean handleClick() {
     if (this.clicked(GuiSlots.CLOSE)) {
       ProfileOpener.close();
+      return true;
+    }
+    if (this.hovering(GuiSlots.BADGES)) {
+      this.scrollBadges(this.hovering(GuiSlots.BADGES_LEFT) ? -1 : this.hovering(GuiSlots.BADGES_RIGHT) ? 1 : 0);
       return true;
     }
     boolean handled = this.isOwnProfile() ? this.handleOwnClick() : this.handleVisitorClick();
@@ -285,6 +294,10 @@ public class ProfileActivity extends SimpleActivity {
     Catalog shop = this.openShop();
     boolean listHandled = shop == null ? this.handleCommentClick() : this.handleShopClick(shop);
     return listHandled || this.hovering(CANVAS);
+  }
+
+  private void scrollBadges(int step) {
+    this.edit.scrollBadges(step, BadgeCatalog.of(this.profile.badges).size());
   }
 
   private boolean handleOwnClick() {

@@ -30,4 +30,7 @@ public interface ProfileGateway {
 
   /** Gives a badge to a player or takes it away. */
   void setBadge(String targetId, String badgeId, boolean given, Consumer<ActionResult> callback);
+
+  /** Counts bugs that a player has found. A negative amount takes some back. */
+  void addBugs(String targetId, int amount, Consumer<ActionResult> callback);
 }

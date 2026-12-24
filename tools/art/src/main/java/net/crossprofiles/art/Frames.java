@@ -5,7 +5,7 @@ import java.util.Set;
 
 /**
  * Puts one frame together. The slots must match GuiSlots.java in the addon. The version for your own
- * profile has the edit buttons, the two shop tabs, and the tall list. Visitors see the other one.
+ * profile has the coins, the edit buttons, the two shop tabs, and the tall list. Visitors see the other one.
  */
 final class Frames {
 
@@ -13,6 +13,8 @@ final class Frames {
   static final int HEIGHT = 283;
 
   private static final Slot HEADER = new Slot(49, 30, 240, 21);
+  /** Visitors do not see any coins, so the name gets their place, too. */
+  private static final Slot VISITOR_HEADER = new Slot(49, 30, 314, 21);
   private static final Slot COIN = new Slot(293, 30, 70, 21);
   private static final Slot CLOSE = new Slot(367, 30, 22, 21);
   private static final Slot PORTRAIT = new Slot(49, 55, 64, 64);
@@ -33,7 +35,7 @@ final class Frames {
 
   /** Decoration may cover the outer three pixels of these slots, so the text stays readable. */
   private static final Set<Slot> WIDE_RIM = Set.of(
-      HEADER, COIN, PORTRAIT, FLAME, REP, BIO, FAVORITE, LIST, OWN_LIST, INPUT, SEND);
+      PORTRAIT, FLAME, REP, BIO, FAVORITE, LIST, OWN_LIST, INPUT, SEND);
   private static final Set<Slot> SMALL_RIM = Set.of(RANK, COMMENTS_TAB, FRAMES_TAB, DECO_TAB);
   private static final Set<Slot> NO_RIM = Set.of(BIO_EDIT, FAVORITE_EDIT);
 
@@ -48,6 +50,7 @@ final class Frames {
     theme.panel(c, new ArtRandom(seed + 1));
     slots(c, new ArtRandom(seed + 2), theme, own);
     protect(c, WIDE_RIM, 3);
+    protect(c, own ? Set.of(HEADER, COIN) : Set.of(VISITOR_HEADER), 3);
     protect(c, SMALL_RIM, 2);
     protect(c, Set.of(CLOSE), 1);
     protect(c, NO_RIM, 0);
@@ -61,8 +64,10 @@ final class Frames {
     well(c, random, theme, BIO, theme.well);
     well(c, random, theme, FAVORITE, theme.well);
     well(c, random, theme, PORTRAIT, theme.darkWell);
-    plate(c, random, theme, HEADER, theme.header);
-    plate(c, random, theme, COIN, theme.gold);
+    plate(c, random, theme, own ? HEADER : VISITOR_HEADER, theme.header);
+    if (own) {
+      plate(c, random, theme, COIN, theme.gold);
+    }
     plate(c, random, theme, FLAME, theme.fire);
     plate(c, random, theme, REP, theme.water);
     plate(c, random, theme, RANK, theme.button);

@@ -3,7 +3,6 @@ package net.crossprofiles.core.ui;
 import net.crossprofiles.core.CrossProfilesAddon;
 import net.crossprofiles.core.client.SessionIdentity;
 import net.labymod.api.Laby;
-import net.labymod.api.client.gui.screen.activity.Activity;
 
 /** Opens, finds, and closes the profile screen. */
 public final class ProfileOpener {
@@ -28,11 +27,6 @@ public final class ProfileOpener {
 
   /** The open profile screen, or null. */
   public static ProfileActivity openScreen() {
-    for (Activity activity : Laby.labyAPI().minecraft().minecraftWindow().getOpenActivities()) {
-      if (activity instanceof ProfileActivity profile) {
-        return profile;
-      }
-    }
-    return null;
+    return (ProfileActivity) Laby.references().activityController().findOpenActivity(ProfileActivity.class::isInstance);
   }
 }

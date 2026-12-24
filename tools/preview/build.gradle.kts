@@ -11,11 +11,15 @@ sourceSets.main.get().java {
     }
 }
 
-tasks.register<JavaExec>("render") {
+// Both need -Pclient=<minecraft client jar>, which has the font and the skins.
+fun render(name: String, main: String, about: String, vararg outputs: File) = tasks.register<JavaExec>(name) {
     group = "profiles"
-    description = "Renders the profile screen to PNG files. Needs -Pclient=<minecraft client jar>, which has the font and the skins."
-    mainClass = "net.crossprofiles.preview.ProfilePreview"
+    description = about
+    mainClass = "net.crossprofiles.preview.$main"
     classpath = sourceSets.main.get().runtimeClasspath
-    args(file("../../addon/core/src/main/resources/assets/profiles"), providers.gradleProperty("client").getOrElse(""), layout.buildDirectory.dir("images").get().asFile)
+    args(file("../../addon/core/src/main/resources/assets/profiles"), providers.gradleProperty("client").getOrElse(""), *outputs)
     systemProperty("java.awt.headless", "true")
 }
+
+render("render", "ProfilePreview", "Renders the profile screen in many states.", layout.buildDirectory.dir("images").get().asFile)
+render("store", "StorePictures", "Draws the pictures for the LabyMod store and the README.", file("../../store"), file("../../assets"))

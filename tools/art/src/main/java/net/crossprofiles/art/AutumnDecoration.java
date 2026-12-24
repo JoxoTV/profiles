@@ -25,6 +25,9 @@ final class AutumnDecoration extends Decoration {
     Canvas c = new Canvas(SIZE, SIZE);
     double a = sway(frame, 4);
     double b = sway(frame, 4, 1.8);
+    // The falling leaves come first, so they disappear behind the others instead of flying through them.
+    this.falling(c, frame, 8, -8 + frame * 3.2, 0, RUST);
+    this.falling(c, frame, 70, 36 + (frame + 7) % FRAMES * 2.9, 2, GOLD);
     outlined(c, EDGE, layer -> leaf(layer, 13, 55, -110 + a, 23, 6.2, GOLD, LeafShape.OAK));
     outlined(c, EDGE, layer -> leaf(layer, 24, 66, 18 + b, 24, 6, GOLD, LeafShape.OAK));
     outlined(c, EDGE, layer -> maple(layer, 14, 62, 118 + a, 13, RED));
@@ -36,8 +39,6 @@ final class AutumnDecoration extends Decoration {
     for (int[] at : berries) {
       outlined(c, EDGE, layer -> berry(layer, at[0], at[1]));
     }
-    this.falling(c, frame, 7, 2 + frame * 2.9, 0, RUST);
-    this.falling(c, frame, 70, 38 + (frame + 7) % FRAMES * 2.3, 2, GOLD);
     int[][] lights = {{30, 72, 0}, {72, 30, 6}, {4, 44, 11}};
     for (int[] light : lights) {
       sparkle(c, light[0], light[1], Math.min(2, twinkle(frame, light[2])), rgb("fff4c0"), rgb("ffc468"));

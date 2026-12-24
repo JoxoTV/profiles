@@ -19,10 +19,6 @@ final class Installer {
   private static final Pattern NAMESPACE = Pattern.compile("\"namespace\"\\s*:\\s*\"profiles\"");
   private static final Pattern VERSION = Pattern.compile("\"version\"\\s*:\\s*\"([^\"]*)\"");
 
-  /** @param busy folders whose jar the running game does not let go */
-  record Result(List<Path> updated, List<Path> busy) {
-  }
-
   private final Path home;
   private final Path appData;
 
@@ -63,18 +59,17 @@ final class Installer {
     }
   }
 
-  Result install(Path newJar) throws IOException {
-    List<Path> updated = new ArrayList<>();
+  /** Puts the new version into the folders and returns the ones whose jar the running game does not let go. */
+  static List<Path> install(Path newJar, List<Path> folders) {
     List<Path> busy = new ArrayList<>();
-    for (Path folder : this.addonFolders()) {
+    for (Path folder : folders) {
       try {
         installInto(folder, newJar);
-        updated.add(folder);
       } catch (IOException inUse) {
         busy.add(folder);
       }
     }
-    return new Result(updated, busy);
+    return busy;
   }
 
   private static void installInto(Path folder, Path newJar) throws IOException {

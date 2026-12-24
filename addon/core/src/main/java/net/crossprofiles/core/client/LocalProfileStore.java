@@ -305,6 +305,21 @@ public final class LocalProfileStore implements ProfileGateway {
     });
   }
 
+  @Override
+  public void addBugs(String targetId, int amount, Consumer<ActionResult> callback) {
+    this.answer(callback, () -> {
+      if (!RankCatalog.isFounderAccount(this.self().username)) {
+        return ActionResult.failed("forbidden");
+      }
+      StoredPlayer target = this.findOrCreate(targetId);
+      target.bugs = Math.max(0, target.bugs + amount);
+      normalize(target);
+      ActionResult result = ActionResult.done();
+      result.bugs = target.bugs;
+      return result;
+    });
+  }
+
   // --- players ---
 
   private StoredPlayer self() {
@@ -376,6 +391,13 @@ public final class LocalProfileStore implements ProfileGateway {
     if (!decided && BadgeCatalog.available(BadgeCatalog.OG, Instant.now())) {
       player.badges.add(BadgeCatalog.OG);
     }
+    // Every badge remembers the day on which it showed up for the first time.
+    List<String> shown = player.shownBadges();
+    player.badgeDates = player.badgeDates == null ? new HashMap<>() : player.badgeDates;
+    player.badgeDates.keySet().retainAll(shown);
+    for (String badge : shown) {
+      player.badgeDates.putIfAbsent(badge, System.currentTimeMillis());
+    }
   }
 
   private static String offlineUuid(String name) {
@@ -387,6 +409,7 @@ public final class LocalProfileStore implements ProfileGateway {
 
   private Profile toProfile(StoredPlayer player) {
     StoredPlayer self = this.self();
+    normalize(player);
     Profile profile = new Profile();
     profile.uuid = player.uuid;
     profile.username = player.username;
@@ -401,7 +424,9 @@ public final class LocalProfileStore implements ProfileGateway {
     profile.streak = player.streak;
     profile.rank = RankCatalog.canonical(player.rank, player.username);
     profile.copyFrom(player, player.username);
-    profile.badges = BadgeCatalog.clean(player.badges, player.username);
+    profile.badges = player.shownBadges();
+    profile.badgeDates.putAll(player.badgeDates);
+    profile.bugs = BadgeCatalog.countedBugs(player.bugs, player.username);
     profile.playtimeSeconds = player.playtimeSeconds;
     for (StoredComment comment : this.comments) {
       if (comment.isOn(player)) {
@@ -477,8 +502,14 @@ public final class LocalProfileStore implements ProfileGateway {
     private String lastActiveDate;
     private List<String> badges = new ArrayList<>();
     private List<String> takenBadges = new ArrayList<>();
+    private Map<String, Long> badgeDates = new HashMap<>();
+    private int bugs;
     private long playtimeSeconds;
     private int uncreditedSeconds;
+
+    private List<String> shownBadges() {
+      return BadgeCatalog.shown(this.badges, this.username, this.rank, this.bugs);
+    }
 
     /** Early versions gave everybody the forest frame. Somebody who never played cannot have bought it. */
     private boolean hasOldGift() {

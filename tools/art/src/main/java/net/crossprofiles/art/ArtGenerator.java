@@ -4,6 +4,7 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -31,6 +32,13 @@ public final class ArtGenerator {
     Map<String, Decoration> decorations = Decoration.all();
     for (Map.Entry<String, Decoration> entry : decorations.entrySet()) {
       PictureFiles.png(textures.resolve("deco_" + entry.getKey() + ".png"), entry.getValue().sheet());
+      PictureFiles.png(readme.resolve("decoration-" + entry.getKey() + ".png"), ReadmePictures.decoration(entry.getValue()));
+    }
+    for (Map.Entry<String, Canvas> badge : Awards.all().entrySet()) {
+      PictureFiles.png(readme.resolve("badge-" + badge.getKey() + ".png"), ReadmePictures.scaled(badge.getValue().image(), 4));
+    }
+    for (Map.Entry<String, Canvas> sign : signs.entrySet()) {
+      PictureFiles.png(readme.resolve("rank-" + sign.getKey() + ".png"), ReadmePictures.ranks(List.of(sign.getValue())));
     }
     PictureFiles.png(readme.resolve("ranks.png"), ReadmePictures.ranks(signs.values()));
     PictureFiles.gif(readme.resolve("decorations.gif"), ReadmePictures.decorations(decorations), 14);

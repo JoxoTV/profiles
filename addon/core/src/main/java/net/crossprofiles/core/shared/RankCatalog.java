@@ -1,5 +1,6 @@
 package net.crossprofiles.core.shared;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -11,6 +12,7 @@ public final class RankCatalog {
   /** From the highest to the lowest rank. */
   public static final List<String> ALL = List.of(OWNER, "MOD", "TEAM", "LEGEND", "VIP+", "VIP", MEMBER);
 
+  private static final List<String> STAFF = List.of(OWNER, "MOD", "TEAM");
   private static final String FOUNDER_ACCOUNT = "JoxoTV";
   private static final List<String> EARLY_SUPPORTERS = List.of("donspero", "donspettro");
 
@@ -26,8 +28,20 @@ public final class RankCatalog {
     return OWNER.equals(parse(rank)) || isFounderAccount(username);
   }
 
+  /** Founder, moderators, and team members work for Profiles. */
+  public static boolean isStaff(String rank, String username) {
+    return STAFF.contains(canonical(rank, username));
+  }
+
   public static boolean isRank(String rank) {
     return parse(rank) != null;
+  }
+
+  /** The ranks as players know them. OWNER is called FOUNDER. */
+  public static List<String> typedNames() {
+    List<String> names = new ArrayList<>(ALL);
+    names.set(0, "FOUNDER");
+    return names;
   }
 
   /** Rank in its current form, or null for an unknown word. */

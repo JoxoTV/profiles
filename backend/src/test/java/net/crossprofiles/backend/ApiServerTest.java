@@ -14,6 +14,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.List;
 import java.util.Map;
 import net.crossprofiles.core.shared.ProfileModels.ActionResult;
 import net.crossprofiles.core.shared.ProfileModels.EconomyConfig;
@@ -116,6 +117,8 @@ class ApiServerTest {
     assertEquals("VIP", this.profile(BOB, null).rank);
     assertTrue(this.profile(BOB, null).badges.isEmpty());
     assertEquals(200, this.send("PUT", "/v1/profiles/Bob/badges/OG", FOUNDER, null).statusCode());
+    assertTrue(this.send("POST", "/v1/profiles/Bob/bugs", FOUNDER, "{\"amount\":5}").body().contains("\"bugs\":5"));
+    assertEquals(List.of("og", "bughunter2"), this.profile(BOB, null).badges);
     this.refused(403, "forbidden", this.send("POST", "/v1/profiles/Bob/rank", ALICE, "{\"rank\":\"VIP\"}"));
   }
 

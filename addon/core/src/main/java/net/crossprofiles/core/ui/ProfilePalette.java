@@ -1,5 +1,6 @@
 package net.crossprofiles.core.ui;
 
+import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.Catalog;
 
 /**
@@ -34,6 +35,17 @@ public final class ProfilePalette {
       new Tones(0xFF240F1C, 0xFF602A44, 0xFF9C5872, 0xFFD08CA0), 0xFFB06A80, 0xFF281020, 0xFF6C3C54, 0xFFF4C4D0);
 
   private ProfilePalette() {
+  }
+
+  public static int rarity(BadgeCatalog.Rarity rarity) {
+    return switch (rarity) {
+      case COMMON -> 0xFFC4C8D0;
+      case UNCOMMON -> 0xFF78E070;
+      case RARE -> 0xFF6CB8FF;
+      case EPIC -> 0xFFC890FF;
+      case LEGENDARY -> 0xFFFFC040;
+      case MYTHIC -> 0xFFFF8CE8;
+    };
   }
 
   public static Theme of(String frameId) {

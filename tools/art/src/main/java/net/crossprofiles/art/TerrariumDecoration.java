@@ -4,7 +4,7 @@ import static net.crossprofiles.art.Palette.key;
 import static net.crossprofiles.art.Palette.ramp;
 import static net.crossprofiles.art.Palette.rgb;
 
-/** Glass jar around the head with water, stones, plants, and fireflies. */
+/** Glass jar around the head with water, stones, plants, fireflies, and small stars. */
 final class TerrariumDecoration extends Decoration {
 
   private static final int[] GLASS = ramp("54708a 8cb0c8 c4e0ee ffffff");
@@ -39,6 +39,10 @@ final class TerrariumDecoration extends Decoration {
     }
     c.over(jar(frame));
     fireflies(c, frame);
+    int[][] stars = {{14, 20, 0}, {58, 12, 5}, {66, 27, 10}, {30, 9, 13}, {10, 33, 8}, {47, 67, 3}, {27, 68, 11}};
+    for (int[] star : stars) {
+      sparkle(c, star[0], star[1], Math.max(1, twinkle(frame, star[2])), rgb("ffffff"), rgb("bfe8ff"));
+    }
     return c;
   }
 

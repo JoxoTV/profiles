@@ -1,7 +1,9 @@
 package net.crossprofiles.core.shared;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /** The data that the backend sends to the addon. The field names are the names in the JSON. */
@@ -61,6 +63,10 @@ public final class ProfileModels {
     public int streak;
     public String rank = RankCatalog.MEMBER;
     public List<String> badges = new ArrayList<>();
+    /** When the player got each badge, in milliseconds. */
+    public Map<String, Long> badgeDates = new HashMap<>();
+    /** Bugs that this player has found. */
+    public int bugs;
     public int commentCount;
     public List<Comment> comments = new ArrayList<>();
     public long playtimeSeconds;
@@ -108,6 +114,8 @@ public final class ProfileModels {
     /** Short reason that the translations know, for example not_owned. */
     public String code;
     public String error;
+    /** Bugs that a player has found in total, if the action changed them. */
+    public int bugs;
     /** The changed profile, if the action changed your own one. */
     public Profile profile;
 

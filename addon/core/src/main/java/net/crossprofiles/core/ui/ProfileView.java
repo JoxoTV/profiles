@@ -137,46 +137,70 @@ public final class ProfileView {
       this.drawStatus();
     }
 
-    /** Box as wide as the head. Badges fill it from the left, and "+3" stands for the ones that do not fit. */
+    /** Box as wide as the head with up to five badges. If there are more, arrows and the mouse wheel show the others. */
     private void drawBadges() {
       this.hoveredBadge = null;
       float[] slot = GuiSlots.BADGES;
       this.p.card(slot, this.theme.cardRim(), this.theme.cardFill());
       List<BadgeCatalog.Badge> badges = BadgeCatalog.of(this.profile.badges);
-      int shown = BadgeCatalog.fitting(badges, slot[2] - 8);
-      float x = slot[0] + 4;
-      for (BadgeCatalog.Badge badge : badges.subList(0, shown)) {
-        float[] place = {x, slot[1] + 2, badge.width(), BadgeCatalog.HEIGHT};
+      int last = BadgeCatalog.maxScroll(badges.size());
+      int first = Math.min(this.edit.badgeScroll, last);
+      float x = slot[0] + 2;
+      if (last > 0) {
+        this.moreBadges(GuiSlots.BADGES_LEFT, false, first > 0);
+        this.moreBadges(GuiSlots.BADGES_RIGHT, true, first < last);
+        x = GuiSlots.BADGES_LEFT[0] + GuiSlots.BADGES_LEFT[2] + 1;
+      }
+      for (BadgeCatalog.Badge badge : badges.subList(first, Math.min(badges.size(), first + BadgeCatalog.VISIBLE))) {
+        // Full thirds of a pixel keep the picture sharp at the usual scale of three.
+        float top = (float) Math.floor((slot[3] - badge.height()) * 1.5F) / 3.0F;
+        float[] place = {x, slot[1] + top, badge.width(), badge.height()};
         this.p.texture(badge.file(), place[0], place[1], place[2], place[3]);
         if (this.hovered(place)) {
           this.hoveredBadge = badge;
         }
         x += badge.width() + BadgeCatalog.GAP;
       }
-      if (shown < badges.size()) {
-        this.p.centered("+" + (badges.size() - shown), x, slot[1], BadgeCatalog.MORE_WIDTH, slot[3], WHITE, 1.0F);
+    }
+
+    private void moreBadges(float[] slot, boolean right, boolean enabled) {
+      if (enabled) {
+        this.p.texture(right ? "icon_more_right.png" : "icon_more_left.png", slot[0] + (right ? 0 : 1), slot[1] + 2, 3, 5);
       }
     }
 
-    /** Name and meaning of the badge under the mouse. */
+    /** Big picture, name, and meaning of the badge under the mouse. */
     private void drawBadgeInfo() {
       if (this.hoveredBadge == null) {
         return;
       }
-      String name = ProfileView.this.texts.get("profiles.badge." + this.hoveredBadge.id() + ".name");
-      String info = ProfileView.this.texts.get("profiles.badge." + this.hoveredBadge.id() + ".info");
+      String key = "profiles.badge." + this.hoveredBadge.id();
+      String name = ProfileView.this.texts.get(key + ".name");
+      String info = ProfileView.this.texts.get(key + ".info", this.profile.bugs);
+      String rarity = ProfileView.this.texts.get("profiles.rarity." + this.hoveredBadge.rarity().name().toLowerCase(Locale.ROOT));
+      Long date = this.profile.badgeDates == null ? null : this.profile.badgeDates.get(this.hoveredBadge.id());
+      String since = date == null ? "" : " · " + this.text("badgeSince") + " " + CommentDate.format(date, ZoneId.systemDefault());
+      float picture = this.hoveredBadge.width() * 3;
+      float pictureH = this.hoveredBadge.height() * 3;
+      float text = Math.max(Math.max(this.p.textWidth(name, 1.0F), this.p.textWidth(info, 1.0F)), this.p.textWidth(rarity + since, SMALL));
       float[] box = GuiSlots.BADGES;
-      float width = Math.max(this.p.textWidth(name, 1.0F), this.p.textWidth(info, 1.0F)) + 12;
-      float[] card = {box[0], box[1] + box[3] + 2, width, 25};
+      float[] card = {box[0], box[1] + box[3] + 2, picture + text + 20, 35};
       this.p.card(card, this.theme.cardRim(), this.theme.cardFill());
-      this.p.text(name, card[0] + 6, card[1] + 4, GOLD, 1.0F);
-      this.p.text(info, card[0] + 6, card[1] + 14, WHITE, 1.0F);
+      this.p.texture(this.hoveredBadge.file(), card[0] + 7, card[1] + (float) Math.floor((card[3] - pictureH) / 2.0F), picture, pictureH);
+      float x = card[0] + picture + 14;
+      this.p.text(name, x, card[1] + 5, WHITE, 1.0F);
+      this.p.text(info, x, card[1] + 15, this.theme.mutedText(), 1.0F);
+      this.p.text(rarity, x, card[1] + 26, ProfilePalette.rarity(this.hoveredBadge.rarity()), SMALL);
+      this.p.text(since, x + this.p.textWidth(rarity, SMALL), card[1] + 26, this.theme.mutedText(), SMALL);
     }
 
     private void drawTopRows() {
-      this.plateText(GuiSlots.HEADER, ProfileView.this.texts.get("profiles.ui.title", this.scene.username.toUpperCase(Locale.ROOT)));
+      String title = ProfileView.this.texts.get("profiles.ui.title", this.scene.username.toUpperCase(Locale.ROOT));
+      this.plateText(this.scene.own ? GuiSlots.HEADER : GuiSlots.VISITOR_TITLE, title);
       this.hover(GuiSlots.CLOSE);
-      this.stat(GuiSlots.COIN, "icon_coins.png", 16, 16, 8, 0, ProfileView.this.numbers.format(this.scene.coins));
+      if (this.scene.own) {
+        this.stat(GuiSlots.COIN, "icon_coins.png", 16, 16, 8, 0, ProfileView.this.numbers.format(this.scene.coins));
+      }
       this.stat(GuiSlots.FLAME, "icon_streak.png", 14, 15, 9, 1, this.text("streak") + " " + this.profile.streak);
       String sign = this.profile.rep >= 0 ? "+" : "";
       this.stat(GuiSlots.REP, "icon_rep.png", 15, 15, 8, 0, this.text("rep") + " " + sign + ProfileView.this.numbers.format(this.profile.rep));
@@ -439,7 +463,7 @@ public final class ProfileView {
           this.p.centered(this.itemName("frame", item), card[0] + 2, card[1] + 45, card[2] - 4, 9, WHITE, 1.0F);
         } else {
           this.decorationOnHead(item.id(), GuiSlots.decorationPreview(i));
-          this.p.centered(this.itemName("decoration", item), button[0], card[1] + 20, button[2], 9, WHITE, 1.0F);
+          this.p.centered(this.itemName("decoration", item), card[0] + 2, button[1] - 10, card[2] - 4, 9, WHITE, 1.0F);
         }
         this.shopButton(button, item.price(), equipped, shop.owns(this.scene.wardrobe.owned(shop), item.id()));
       }
@@ -467,10 +491,11 @@ public final class ProfileView {
       } else {
         // Something that is still too expensive gets a quiet button, so affordable things stand out.
         boolean affordable = this.scene.coins >= price;
-        String label = ProfileView.this.texts.get("profiles.ui.buyPrice", ProfileView.this.numbers.format(price));
+        float iconY = button[1] + (float) Math.floor((button[3] - 9.0F) / 2.0F);
         this.p.button(button, affordable ? ProfilePalette.BUY : this.theme.button(), this.hovered(button));
-        this.p.texture("icon_lock.png", button[0] + 5, button[1] + 2, 8, 8);
-        this.p.centered(label, button[0] + 13, button[1], button[2] - 16, button[3] - 1, affordable ? WHITE : RED, 1.0F);
+        this.p.texture("icon_lock.png", button[0] + 5, iconY, 8, 8);
+        this.p.texture("icon_coin.png", button[0] + button[2] - 13, iconY, 8, 8);
+        this.p.centered(ProfileView.this.numbers.format(price), button[0] + 13, button[1], button[2] - 26, button[3] - 1, affordable ? WHITE : RED, 1.0F);
       }
     }
 

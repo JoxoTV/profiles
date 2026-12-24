@@ -43,6 +43,7 @@ final class Database implements AutoCloseable {
         total_playtime_seconds INTEGER NOT NULL DEFAULT 0,
         uncredited_seconds INTEGER NOT NULL DEFAULT 0,
         last_heartbeat_at INTEGER,
+        bugs INTEGER NOT NULL DEFAULT 0,
         created_at INTEGER NOT NULL,
         updated_at INTEGER NOT NULL
       )""",
@@ -115,12 +116,27 @@ final class Database implements AutoCloseable {
         for (String part : SCHEMA) {
           statement.execute(part);
         }
+        // Databases from before the bug hunter badge do not count bugs yet.
+        if (!hasColumn(statement, "bugs")) {
+          statement.execute("ALTER TABLE players ADD COLUMN bugs INTEGER NOT NULL DEFAULT 0");
+        }
       }
       return new Database(connection);
     } catch (IOException exception) {
       throw new UncheckedIOException(exception);
     } catch (SQLException exception) {
       throw new IllegalStateException("Could not open the database " + path, exception);
+    }
+  }
+
+  private static boolean hasColumn(Statement statement, String column) throws SQLException {
+    try (ResultSet columns = statement.executeQuery("PRAGMA table_info(players)")) {
+      while (columns.next()) {
+        if (columns.getString("name").equals(column)) {
+          return true;
+        }
+      }
+      return false;
     }
   }
 

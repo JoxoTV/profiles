@@ -9,6 +9,7 @@ Everything is written in Java. You need JDK 25, Gradle downloads the rest.
 | `tools/art` | Draws all textures |
 | `tools/preview` | Renders the profile screen without the game |
 | `tools/updater` | `Profiles-Update.jar` |
+| `store` | Pictures and texts for the LabyMod store |
 
 ## Addon
 
@@ -41,6 +42,7 @@ A new [release](https://github.com/JoxoTV/profiles/releases/latest) is published
 This draws all frames, icons, rank signs and decorations, and the pictures in the README. Never edit the PNG files by hand.
 
 - **New decoration:** write a class like `KasaDecoration`, add it to `Decoration.all()` and to `Catalog.DECORATIONS`, and translate its name.
+- **New badge:** draw it in `Awards.java`, add it to `BadgeCatalog`, and translate its name.
 - **New frame:** write a class like `StoneTheme`, add it to `Theme.all()` and to `Catalog.FRAMES`, and give it colors in `ProfilePalette`.
 
 Look at the result without starting the game. The font and the skins come from your own Minecraft jar:
@@ -50,6 +52,8 @@ Look at the result without starting the game. The font and the skins come from y
 ```
 
 The pictures end up in `tools/preview/build/images`.
+
+`./gradlew -p tools :preview:store -Pclient=<minecraft-client.jar>` draws the pictures for the LabyMod store and the frames in the README. The texts for the store are in [store/README.md](store/README.md).
 
 ## Backend
 

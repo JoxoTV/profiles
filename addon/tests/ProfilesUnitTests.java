@@ -9,12 +9,16 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
 import javax.imageio.ImageIO;
 import net.crossprofiles.core.client.CommentDate;
+import net.crossprofiles.core.command.CommandSuggestions;
+import net.crossprofiles.core.command.ProfileAction;
 import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.BioSanitizer;
 import net.crossprofiles.core.shared.Catalog;
@@ -55,6 +59,7 @@ public final class ProfilesUnitTests {
     textures();
     catalogs();
     shop();
+    commandSuggestions();
     editState();
     playerLookup();
     if (passed < 1) {
@@ -176,12 +181,12 @@ public final class ProfilesUnitTests {
 
   private static void guiSlotsAndPalette() {
     float[][] shared = {
-        GuiSlots.HEADER, GuiSlots.COIN, GuiSlots.CLOSE, GuiSlots.PORTRAIT, GuiSlots.FLAME, GuiSlots.REP,
+        GuiSlots.CLOSE, GuiSlots.PORTRAIT, GuiSlots.FLAME, GuiSlots.REP,
         GuiSlots.RANK, GuiSlots.BIO, GuiSlots.FAVORITE, GuiSlots.COMMENTS_TAB, GuiSlots.PAGER_PREV,
         GuiSlots.PAGER_LABEL, GuiSlots.PAGER_NEXT
     };
-    noOverlap("own profile", shared, GuiSlots.FRAMES_TAB, GuiSlots.DECO_TAB, GuiSlots.OWN_LIST);
-    noOverlap("visited profile", shared, GuiSlots.LIST, GuiSlots.INPUT, GuiSlots.SEND);
+    noOverlap("own profile", shared, GuiSlots.HEADER, GuiSlots.COIN, GuiSlots.FRAMES_TAB, GuiSlots.DECO_TAB, GuiSlots.OWN_LIST);
+    noOverlap("visited profile", shared, GuiSlots.VISITOR_HEADER, GuiSlots.LIST, GuiSlots.INPUT, GuiSlots.SEND);
     check(inside(GuiSlots.BIO_EDIT, GuiSlots.BIO), "bio edit button sits in the bio box");
     check(inside(GuiSlots.FAVORITE_EDIT, GuiSlots.FAVORITE), "favorite edit button sits in the favorite box");
     check(inside(GuiSlots.FAVORITE_FIELD, GuiSlots.FAVORITE), "favorite input sits in the favorite box");
@@ -207,11 +212,13 @@ public final class ProfilesUnitTests {
     for (int i = 0; i < GuiSlots.itemsPerPage(Catalog.DECORATIONS); i++) {
       float[] preview = GuiSlots.decorationPreview(i);
       check(inside(preview, GuiSlots.shopCard(Catalog.DECORATIONS, i)), "decoration pictures stay in their card");
-      check(preview[0] + preview[2] <= GuiSlots.shopButton(Catalog.DECORATIONS, i)[0], "decoration pictures do not touch the button");
+      check(preview[1] + preview[3] + 9 <= GuiSlots.shopButton(Catalog.DECORATIONS, i)[1], "the name fits between the decoration and the button");
     }
-    for (float[] slot : new float[][] {GuiSlots.HEADER, GuiSlots.CLOSE, GuiSlots.PORTRAIT, GuiSlots.LIST, GuiSlots.OWN_LIST, GuiSlots.INPUT, GuiSlots.SEND}) {
+    for (float[] slot : new float[][] {GuiSlots.HEADER, GuiSlots.VISITOR_HEADER, GuiSlots.CLOSE, GuiSlots.PORTRAIT, GuiSlots.LIST, GuiSlots.OWN_LIST, GuiSlots.INPUT, GuiSlots.SEND}) {
       check(inside(slot, new float[] {49, 30, 340, 220}), "every box keeps its distance to the frame border");
     }
+    float[] title = GuiSlots.VISITOR_TITLE;
+    check(inside(title, GuiSlots.VISITOR_HEADER) && title[0] + title[2] / 2 == GuiSlots.CANVAS_W / 2, "visitors see the name in the middle of the card");
     // The tier popup has to touch the send button, or it closes while the mouse moves over.
     check(GuiSlots.TIER_POPUP[1] + GuiSlots.TIER_POPUP[3] == GuiSlots.SEND[1], "tier popup touches the send button");
 
@@ -233,10 +240,21 @@ public final class ProfilesUnitTests {
   }
 
   private static void badges() {
-    check(BadgeCatalog.known(" OG ") && !BadgeCatalog.known("king") && !BadgeCatalog.known(null), "only listed badges exist");
-    check(BadgeCatalog.clean(null, "JoxoTV").equals(List.of("og")), "the founder account always has OG");
-    check(BadgeCatalog.clean(List.of(), "Joxo_TV").isEmpty(), "a similar name does not get OG");
-    check(BadgeCatalog.clean(List.of("og", "king", "og"), "Alex").equals(List.of("og")), "unknown badges and duplicates are dropped");
+    check("og".equals(BadgeCatalog.canonical(" OG ")) && BadgeCatalog.canonical("king") == null && BadgeCatalog.canonical(null) == null, "only listed badges exist");
+    check(BadgeCatalog.canonical("staff") == null, "nobody can give away the staff badge");
+    check(BadgeCatalog.shown(null, "JoxoTV", null, 0).equals(List.of("og", "staff", "bughunter1", "bughunter2", "bughunter3", "bughunter4")), "the founder wears every badge to check them");
+    check(BadgeCatalog.shown(List.of(), "Joxo_TV", "MEMBER", 0).isEmpty(), "a similar name gets nothing");
+    check(BadgeCatalog.shown(List.of("og", "king", "og"), "Alex", "VIP", 0).equals(List.of("og")), "unknown badges and duplicates are dropped");
+    for (String rank : RankCatalog.ALL) {
+      boolean staff = List.of("OWNER", "MOD", "TEAM").contains(rank);
+      check(BadgeCatalog.shown(null, "Alex", rank, 0).equals(staff ? List.of("staff") : List.of()), rank + " and the staff badge");
+    }
+    int[][] levels = {{0, 0}, {1, 1}, {4, 1}, {5, 2}, {9, 2}, {10, 3}, {19, 3}, {20, 4}, {500, 4}};
+    for (int[] level : levels) {
+      List<String> expected = level[1] == 0 ? List.of() : List.of("bughunter" + level[1]);
+      check(BadgeCatalog.shown(null, "Alex", null, level[0]).equals(expected), level[0] + " bugs give exactly one level");
+    }
+    check(BadgeCatalog.countedBugs(3, "JoxoTV") == 20 && BadgeCatalog.countedBugs(3, "Alex") == 3, "only the founder starts at the top");
     check(BadgeCatalog.of(null).isEmpty(), "a profile without badges has an empty box");
 
     Instant lastMoment = ZonedDateTime.of(2027, 3, 1, 23, 59, 59, 0, ZoneId.of("Europe/Berlin")).toInstant();
@@ -244,12 +262,24 @@ public final class ProfilesUnitTests {
     check(!BadgeCatalog.available("og", lastMoment.plusSeconds(1)), "OG is gone from March 2, 2027 on");
     check(!BadgeCatalog.available("king", lastMoment), "an unknown badge is never available");
 
-    BadgeCatalog.Badge small = new BadgeCatalog.Badge("small", 9.0F);
-    float room = GuiSlots.BADGES[2] - 8;
-    check(BadgeCatalog.fitting(Collections.nCopies(5, small), room) == 5, "five small badges fill the box");
-    List<BadgeCatalog.Badge> many = Collections.nCopies(7, small);
-    int shown = BadgeCatalog.fitting(many, room);
-    check(shown == 3 && BadgeCatalog.width(many, shown) + BadgeCatalog.GAP + BadgeCatalog.MORE_WIDTH <= room, "the rest becomes a +4 that still fits");
+    // The widest five badges have to fit between the arrows.
+    float[] widths = new float[BadgeCatalog.all().size()];
+    for (int i = 0; i < widths.length; i++) {
+      widths[i] = BadgeCatalog.all().get(i).width();
+    }
+    Arrays.sort(widths);
+    float widest = BadgeCatalog.GAP * (BadgeCatalog.VISIBLE - 1);
+    for (int i = 1; i <= BadgeCatalog.VISIBLE; i++) {
+      widest += widths[widths.length - i];
+    }
+    check(GuiSlots.BADGES_LEFT[0] + GuiSlots.BADGES_LEFT[2] + 1 + widest <= GuiSlots.BADGES_RIGHT[0], "five badges fit between the arrows");
+    check(inside(GuiSlots.BADGES_LEFT, GuiSlots.BADGES) && inside(GuiSlots.BADGES_RIGHT, GuiSlots.BADGES), "the arrows sit in the box");
+    check(BadgeCatalog.maxScroll(5) == 0 && BadgeCatalog.maxScroll(7) == 2, "only more than five badges scroll");
+    ProfileEditState edit = new ProfileEditState();
+    edit.scrollBadges(5, 7);
+    check(edit.badgeScroll == 2, "scrolling stops at the last badge");
+    edit.scrollBadges(-9, 7);
+    check(edit.badgeScroll == 0, "scrolling stops at the first badge");
 
     float decorationEnd = GuiSlots.DECORATION[1] + GuiSlots.DECORATION[3];
     check(GuiSlots.BADGES[1] >= decorationEnd, "the head decoration does not cover the badges");
@@ -268,8 +298,9 @@ public final class ProfilesUnitTests {
         texture(folder, ShopArt.decoration(decoration.id()), ShopArt.DECORATION_SIZE * ShopArt.DECORATION_PICTURES, ShopArt.DECORATION_SIZE);
       }
     }
-    for (BadgeCatalog.Badge badge : BadgeCatalog.of(List.of("og"))) {
-      texture(folder, badge.file(), badge.width(), BadgeCatalog.HEIGHT);
+    for (BadgeCatalog.Badge badge : BadgeCatalog.all()) {
+      texture(folder, badge.file(), badge.width() * 3, badge.height() * 3);
+      check(badge.height() <= GuiSlots.BADGES[3] - 2, badge.id() + " fits into the box");
     }
     for (String rank : RankCatalog.ALL) {
       texture(folder, RankCatalog.badgeFile(rank), GuiSlots.BADGE_W, GuiSlots.BADGE_H);
@@ -352,6 +383,29 @@ public final class ProfilesUnitTests {
     profile.own(Catalog.DECORATIONS, List.of("none", "suit"));
     profile.equip(Catalog.DECORATIONS, "suit");
     check("suit".equals(profile.equippedDecoration) && "default_gray".equals(profile.equipped(Catalog.FRAMES)), "both shops are kept apart");
+  }
+
+  private static void commandSuggestions() {
+    Map<ProfileAction, String> everybody = new EnumMap<>(Map.of(ProfileAction.HELP, "hilfe", ProfileAction.LANGUAGE, "sprache"));
+    Map<ProfileAction, String> founder = new EnumMap<>(everybody);
+    founder.putAll(Map.of(ProfileAction.RANK, "rang", ProfileAction.BADGE, "abzeichen", ProfileAction.BUG, "bug", ProfileAction.COINS, "coins"));
+    List<String> players = List.of("Alex", "JoxoTV");
+    CommandSuggestions player = new CommandSuggestions(everybody, "weg", players);
+    CommandSuggestions joxo = new CommandSuggestions(founder, "weg", players);
+
+    check(player.after(new String[] {""}).equals(List.of("hilfe", "sprache", "Alex", "JoxoTV")), "everybody sees the open commands and the players");
+    check(joxo.after(new String[] {"r"}).equals(List.of("hilfe", "sprache", "rang", "abzeichen", "bug", "coins", "Alex", "JoxoTV")), "the founder sees everything");
+    check(joxo.after(new String[] {"rang", ""}).equals(players), "a rank starts with the player");
+    check(joxo.after(new String[] {"RANK", "Alex", ""}).equals(List.of("FOUNDER", "MOD", "TEAM", "LEGEND", "VIP+", "VIP", "MEMBER")), "then all ranks are shown, also after the English word");
+    check(joxo.after(new String[] {"rang", "Alex", "VIP", ""}).isEmpty(), "nothing follows after the rank");
+    check(joxo.after(new String[] {"badge", "Alex", ""}).equals(List.of("OG")), "badges work the same way");
+    check(joxo.after(new String[] {"bug", ""}).equals(players) && joxo.after(new String[] {"bugs", "Alex", ""}).contains("1"), "bugs are counted for a player");
+    check(joxo.after(new String[] {"badge", "Alex", "OG", ""}).equals(List.of("weg")), "a badge can be taken away");
+    check(player.after(new String[] {"language", ""}).equals(List.of("deutsch", "english", "auto")), "both languages are shown");
+    check(player.after(new String[] {"rang", ""}).isEmpty() && player.after(new String[] {"Alex", ""}).isEmpty(), "nobody else gets help with ranks");
+    for (String rank : RankCatalog.typedNames()) {
+      check(RankCatalog.isRank(rank), rank + " can be typed");
+    }
   }
 
   private static void editState() {

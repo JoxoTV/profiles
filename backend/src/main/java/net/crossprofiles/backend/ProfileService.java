@@ -38,6 +38,9 @@ final class ProfileService {
   record RankReport(String uuid, String username, String rank) {
   }
 
+  record BugReport(String uuid, String username, int bugs) {
+  }
+
   record BadgeReport(String uuid, String username, List<String> badges) {
   }
 
@@ -92,7 +95,9 @@ final class ProfileService {
     profile.rep = row.rep();
     profile.streak = row.streak();
     profile.rank = RankCatalog.canonical(row.rank(), row.username());
-    profile.badges = this.players.badges(row);
+    profile.badgeDates = this.players.badges(row);
+    profile.badges = List.copyOf(profile.badgeDates.keySet());
+    profile.bugs = BadgeCatalog.countedBugs(row.bugs(), row.username());
     profile.comments = this.players.comments(row.uuid());
     profile.commentCount = profile.comments.size();
     profile.playtimeSeconds = row.playtimeSeconds();
@@ -296,7 +301,18 @@ final class ProfileService {
     }
     PlayerRow target = this.requireStored(targetId);
     this.players.setBadge(target.uuid(), badge, given);
-    return new BadgeReport(target.uuid(), target.username(), this.players.badges(target));
+    return new BadgeReport(target.uuid(), target.username(), List.copyOf(this.players.badges(target).keySet()));
+  }
+
+  /** Counts found bugs. The bug hunter badge follows from the total. */
+  BugReport addBugs(Player player, String targetId, int amount) {
+    this.requireFounder(player);
+    return this.database.transaction(() -> {
+      PlayerRow target = this.requireStored(targetId);
+      int bugs = Math.max(0, target.bugs() + amount);
+      this.players.setBugs(target.uuid(), bugs);
+      return new BugReport(target.uuid(), target.username(), bugs);
+    });
   }
 
   private void requireFounder(Player player) {

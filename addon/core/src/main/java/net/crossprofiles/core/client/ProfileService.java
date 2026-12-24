@@ -193,6 +193,11 @@ public final class ProfileService implements ProfileGateway {
     this.perform((gateway, done) -> gateway.setBadge(targetId, badgeId, given, done), callback);
   }
 
+  @Override
+  public void addBugs(String targetId, int amount, Consumer<ActionResult> callback) {
+    this.perform((gateway, done) -> gateway.addBugs(targetId, amount, done), callback);
+  }
+
   /**
    * Runs an action on the backend while it is online, otherwise on the local store.
    * If the backend drops out during the action, the local store finishes it.

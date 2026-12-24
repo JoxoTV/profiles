@@ -54,7 +54,7 @@
       "disabled": "Profiles is disabled.",
       "openingSelf": "Opening your profile...",
       "openingOther": "Opening profile of %s...",
-      "languageUsage": "Use /profile language <de|en|auto>.",
+      "languageUsage": "Use /profile language <deutsch|english|auto>.",
       "languageSet": "Profiles is now in English.",
       "coinsUsage": "Use /profile coins <amount>.",
       "coinsSet": "Coins set to %s.",
@@ -62,12 +62,35 @@
       "rankUsage": "Use /profile rank <Name> <FOUNDER|MOD|TEAM|LEGEND|VIP+|VIP|MEMBER>.",
       "rankSet": "%s now has the rank %s.",
       "rankForbidden": "Only JoxoTV can assign ranks.",
-      "badgeUsage": "Use /profile badge <Name> <OG>, and add remove at the end to take it away.",
+      "badgeUsage": "Use /profile badge <Name> OG, and add remove at the end to take it away.",
       "badgeGiven": "%s now has the badge %s.",
       "badgeRemoved": "%s no longer has the badge %s.",
       "badgeExpired": "This badge is no longer available.",
       "badgeForbidden": "Only JoxoTV can give out badges.",
-      "failed": "That did not work. Check the name and try again."
+      "failed": "That did not work. Check the name and try again.",
+      "words": {
+        "help": "help",
+        "language": "language",
+        "rank": "rank",
+        "badge": "badge",
+        "coins": "coins",
+        "remove": "remove",
+        "name": "Name",
+        "bug": "bug"
+      },
+      "help": {
+        "title": "This is what you can do with /profile:",
+        "click": "Click to put the command into the chat",
+        "own": "opens your profile",
+        "other": "opens the profile of somebody else",
+        "language": "switches between English and German",
+        "rank": "gives a player a rank",
+        "badge": "gives a player a badge",
+        "coins": "sets your coins",
+        "bug": "counts a found bug, which gives the Bug Hunter badge"
+      },
+      "bugUsage": "Use /profile bug <Name> [amount]. Without an amount, one bug is added.",
+      "bugsCounted": "%s has now found %s bugs."
     },
     "interaction": {
       "viewProfile": "View Profile"
@@ -89,7 +112,6 @@
       "favorite": "Favorite Person",
       "favoritePlaceholder": "Username",
       "save": "Save",
-      "buyPrice": "%s Coins",
       "edit": "Edit",
       "repMinus": "-",
       "repPlus": "+",
@@ -120,7 +142,8 @@
       "frameBought": "Frame purchased.",
       "frameEquipped": "Frame equipped.",
       "decorationBought": "Decoration bought.",
-      "decorationEquipped": "Decoration equipped."
+      "decorationEquipped": "Decoration equipped.",
+      "badgeSince": "since"
     },
     "frame": {
       "default": "Standard Gray",
@@ -135,7 +158,35 @@
       "og": {
         "name": "OG",
         "info": "Here from the very beginning"
+      },
+      "staff": {
+        "name": "Profiles Staff",
+        "info": "Part of the Profiles team"
+      },
+      "bughunter1": {
+        "name": "Gray Bug Hunter",
+        "info": "Bugs found: %s"
+      },
+      "bughunter2": {
+        "name": "Green Bug Hunter",
+        "info": "Bugs found: %s"
+      },
+      "bughunter3": {
+        "name": "Golden Bug Hunter",
+        "info": "Bugs found: %s"
+      },
+      "bughunter4": {
+        "name": "Rainbow Bug Hunter",
+        "info": "Bugs found: %s"
       }
+    },
+    "rarity": {
+      "common": "Common",
+      "uncommon": "Uncommon",
+      "rare": "Rare",
+      "epic": "Epic",
+      "legendary": "Legendary",
+      "mythic": "Mythic"
     },
     "decoration": {
       "none": "No decoration",

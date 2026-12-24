@@ -56,9 +56,31 @@ final class ReadmePictures {
     return row;
   }
 
+  static BufferedImage scaled(BufferedImage image, int scale) {
+    BufferedImage big = new BufferedImage(image.getWidth() * scale, image.getHeight() * scale, BufferedImage.TYPE_INT_ARGB);
+    Graphics2D g = big.createGraphics();
+    g.drawImage(image, 0, 0, big.getWidth(), big.getHeight(), null);
+    g.dispose();
+    return big;
+  }
+
+  /** One decoration on a head without a background, for the list in the README. */
+  static BufferedImage decoration(Decoration decoration) {
+    BufferedImage picture = new BufferedImage(Decoration.SIZE * 2, Decoration.SIZE * 2, BufferedImage.TYPE_INT_ARGB);
+    Graphics2D g = picture.createGraphics();
+    g.drawImage(head(), 28, 28, 96, 96, null);
+    g.drawImage(decoration.draw(4).image(), 0, 0, picture.getWidth(), picture.getHeight(), null);
+    g.dispose();
+    return picture;
+  }
+
+  private static BufferedImage head() {
+    return Canvas.of(FACE, key("hHsSwemc", "4a2c1c 5e3a26 b07850 c68c60 f4f0ec 2c4a7c 8c5038 bc7058")).image();
+  }
+
   /** One picture of the README animation for every picture of the loop. */
   static List<BufferedImage> decorations(Map<String, Decoration> decorations) {
-    BufferedImage head = Canvas.of(FACE, key("hHsSwemc", "4a2c1c 5e3a26 b07850 c68c60 f4f0ec 2c4a7c 8c5038 bc7058")).image();
+    BufferedImage head = head();
     int rows = (decorations.size() + PER_ROW - 1) / PER_ROW;
     List<BufferedImage> pictures = new ArrayList<>();
     for (int frame = 0; frame < Decoration.FRAMES; frame++) {

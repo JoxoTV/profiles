@@ -21,6 +21,10 @@ public final class GuiSlots {
   public static final float BADGE_H = 15.0F;
 
   public static final float[] HEADER = {49, 30, 240, 21};
+  /** Visitors do not see any coins, so the name gets their place, too. */
+  public static final float[] VISITOR_HEADER = {49, 30, 314, 21};
+  /** Place for the name in the visitor header. Its middle is the middle of the whole card. */
+  public static final float[] VISITOR_TITLE = {75, 30, 288, 21};
   public static final float[] COIN = {293, 30, 70, 21};
   public static final float[] CLOSE = {367, 30, 22, 21};
   public static final float[] PORTRAIT = {49, 55, 64, 64};
@@ -28,6 +32,9 @@ public final class GuiSlots {
   public static final float[] DECORATION = {43, 49, ShopArt.DECORATION_SIZE, ShopArt.DECORATION_SIZE};
   /** Box for the badges below the head. It starts right after the decoration. */
   public static final float[] BADGES = {49, 126, 64, 11};
+  /** Arrows in the badge box. They only show up if there are more badges than places. */
+  public static final float[] BADGES_LEFT = {50, 127, 4, 9};
+  public static final float[] BADGES_RIGHT = {108, 127, 4, 9};
   public static final float[] FLAME = {117, 55, 88, 23};
   public static final float[] REP = {209, 55, 88, 23};
   public static final float[] RANK = {301, 55, 88, 23};
@@ -55,16 +62,16 @@ public final class GuiSlots {
   private static final float[][] VISITOR_ROWS = rows(false);
   private static final float[][] OWN_DELETE = deleteButtons(OWN_ROWS);
   private static final float[][] VISITOR_DELETE = deleteButtons(VISITOR_ROWS);
-  private static final float[][] FRAME_CARDS = cards(3);
+  private static final float[][] FRAME_CARDS = cards(3, FRAME_GAP);
   private static final float[][] FRAME_BUTTONS = each(FRAME_CARDS.length, i -> new float[] {
       FRAME_CARDS[i][0] + 4.0F, FRAME_CARDS[i][1] + FRAME_CARDS[i][3] - 17.0F, FRAME_CARDS[i][2] - 8.0F, 14.0F
   });
-  private static final float[][] DECORATION_CARDS = cards(2);
+  private static final float[][] DECORATION_CARDS = cards(4, 2.0F);
   private static final float[][] DECORATION_BUTTONS = each(DECORATION_CARDS.length, i -> new float[] {
-      DECORATION_CARDS[i][0] + 63.0F, DECORATION_CARDS[i][1] + 37.0F, DECORATION_CARDS[i][2] - 69.0F, 14.0F
+      DECORATION_CARDS[i][0] + 4.0F, DECORATION_CARDS[i][1] + DECORATION_CARDS[i][3] - 14.0F, DECORATION_CARDS[i][2] - 8.0F, 12.0F
   });
   private static final float[][] DECORATION_PREVIEWS = each(DECORATION_CARDS.length, i -> new float[] {
-      DECORATION_CARDS[i][0] + 6.0F, DECORATION_CARDS[i][1] + 10.0F,
+      DECORATION_CARDS[i][0] + (DECORATION_CARDS[i][2] - ShopArt.DECORATION_SIZE * DECO_PREVIEW_SCALE) / 2.0F, DECORATION_CARDS[i][1] + 1.0F,
       ShopArt.DECORATION_SIZE * DECO_PREVIEW_SCALE, ShopArt.DECORATION_SIZE * DECO_PREVIEW_SCALE
   });
   private static final float[][] TIER_ROWS = each(CommentEconomy.TIERS.length, i -> new float[] {
@@ -103,7 +110,7 @@ public final class GuiSlots {
     return (shop == Catalog.FRAMES ? FRAME_BUTTONS : DECORATION_BUTTONS)[indexOnPage];
   }
 
-  /** Picture on the left side of a decoration card. */
+  /** Picture at the top of a decoration card. */
   public static float[] decorationPreview(int indexOnPage) {
     return DECORATION_PREVIEWS[indexOnPage];
   }
@@ -133,10 +140,11 @@ public final class GuiSlots {
     });
   }
 
-  private static float[][] cards(int perPage) {
+  /** Cards side by side. {@code edge} is the distance to the upper and lower edge of the list. */
+  private static float[][] cards(int perPage, float edge) {
     float width = (OWN_LIST[2] - FRAME_GAP * (perPage + 1)) / perPage;
     return each(perPage, i -> new float[] {
-        OWN_LIST[0] + FRAME_GAP + i * (width + FRAME_GAP), OWN_LIST[1] + FRAME_GAP, width, OWN_LIST[3] - FRAME_GAP * 2.0F
+        OWN_LIST[0] + FRAME_GAP + i * (width + FRAME_GAP), OWN_LIST[1] + edge, width, OWN_LIST[3] - edge * 2.0F
     });
   }
 
