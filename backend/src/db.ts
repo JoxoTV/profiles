@@ -13,6 +13,8 @@ export function openDatabase(databasePath: string): SqliteDatabase {
   const db = new Database(databasePath);
   db.pragma("journal_mode = WAL");
   db.pragma("foreign_keys = ON");
+  db.pragma("busy_timeout = 5000");
+  db.pragma("synchronous = NORMAL");
   migrate(db);
   return db;
 }
@@ -72,6 +74,16 @@ function migrate(db: SqliteDatabase): void {
     );
   `);
   migrateColumns(db);
+  db.exec(`
+    DELETE FROM comments
+    WHERE rowid NOT IN (
+      SELECT MAX(rowid) FROM comments GROUP BY profile_uuid, author_uuid
+    )
+  `);
+  db.exec(`
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_comments_one_per_author
+      ON comments(profile_uuid, author_uuid)
+  `);
 }
 
 function migrateColumns(db: SqliteDatabase): void {

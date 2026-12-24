@@ -2,6 +2,7 @@ package net.crossprofiles.core.client;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonSyntaxException;
 import com.google.gson.reflect.TypeToken;
 import java.net.URI;
 import java.net.URLEncoder;
@@ -14,6 +15,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.function.Consumer;
 import net.crossprofiles.core.CrossProfilesAddon;
 import net.crossprofiles.core.client.ProfileModels.ActionResult;
@@ -34,10 +36,13 @@ import net.labymod.api.Laby;
 public final class HttpProfileGateway implements ProfileGateway {
 
   private static final Gson GSON = new Gson();
+  private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(3);
+  private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(6);
 
   private final CrossProfilesAddon addon;
   private final HttpClient httpClient;
   private final ExecutorService executor;
+  private volatile boolean closed;
 
   public HttpProfileGateway(CrossProfilesAddon addon) {
     this.addon = addon;
@@ -46,10 +51,17 @@ public final class HttpProfileGateway implements ProfileGateway {
       thread.setDaemon(true);
       return thread;
     });
+    // HttpClient keeps its own threads. Sharing this executor with blocking send()
+    // can deadlock the two-thread pool when a callback tries to schedule more work.
     this.httpClient = HttpClient.newBuilder()
-        .connectTimeout(Duration.ofSeconds(3))
-        .executor(this.executor)
+        .connectTimeout(CONNECT_TIMEOUT)
+        .followRedirects(HttpClient.Redirect.NORMAL)
         .build();
+  }
+
+  public void close() {
+    this.closed = true;
+    this.executor.shutdownNow();
   }
 
   @Override
@@ -59,16 +71,16 @@ public final class HttpProfileGateway implements ProfileGateway {
 
   @Override
   public void ping(Consumer<Boolean> callback) {
-    this.executor.execute(() -> {
+    this.runAsync(() -> {
       boolean ok = false;
       try {
         HttpResponse<String> response = this.send("GET", "/health", null, false);
         ok = response.statusCode() >= 200 && response.statusCode() < 300;
-      } catch (Exception ignored) {
-        ok = false;
+      } catch (Exception exception) {
+        this.addon.logger().warn("Backend ping failed: {}", this.message(exception));
       }
       boolean result = ok;
-      Laby.labyAPI().minecraft().executeOnRenderThread(() -> callback.accept(result));
+      this.onRender(() -> callback.accept(result));
     });
   }
 
@@ -79,45 +91,47 @@ public final class HttpProfileGateway implements ProfileGateway {
 
   @Override
   public void loadFrames(Consumer<List<FrameInfo>> callback) {
-    this.executor.execute(() -> {
+    this.runAsync(() -> {
       List<FrameInfo> frames = FrameCatalogFallback.frames();
       try {
         HttpResponse<String> response = this.send("GET", "/v1/frames", null, false);
         if (response.statusCode() < 300) {
-          JsonObject object = GSON.fromJson(response.body(), JsonObject.class);
-          frames = net.crossprofiles.core.ui.FrameCatalog.onlyKnown(
-              GSON.fromJson(object.get("frames"), new TypeToken<List<FrameInfo>>() {
-              }.getType())
-          );
+          JsonObject object = this.parseObject(response.body());
+          if (object != null && object.has("frames")) {
+            frames = net.crossprofiles.core.ui.FrameCatalog.onlyKnown(
+                GSON.fromJson(object.get("frames"), new TypeToken<List<FrameInfo>>() {
+                }.getType())
+            );
+          }
         }
       } catch (Exception exception) {
-        this.addon.logger().warn("Failed to load frames: {}", exception.getMessage());
+        this.addon.logger().warn("Failed to load frames: {}", this.message(exception));
       }
       List<FrameInfo> result = frames;
-      Laby.labyAPI().minecraft().executeOnRenderThread(() -> callback.accept(result));
+      this.onRender(() -> callback.accept(result));
     });
   }
 
   @Override
   public void loadProfile(String idOrName, Consumer<Profile> success, Consumer<String> error) {
-    this.executor.execute(() -> {
+    this.runAsync(() -> {
       try {
-        String encoded = URLEncoder.encode(idOrName, StandardCharsets.UTF_8);
-        HttpResponse<String> response = this.send("GET", "/v1/profiles/" + encoded, null, true);
+        HttpResponse<String> response = this.send("GET", "/v1/profiles/" + encode(idOrName), null, true);
         if (response.statusCode() >= 300) {
           String message = this.errorMessage(response.body());
-          Laby.labyAPI().minecraft().executeOnRenderThread(() -> error.accept(message));
+          this.onRender(() -> error.accept(message));
           return;
         }
-        Profile profile = GSON.fromJson(response.body(), Profile.class);
-        if (profile != null) {
-          profile.bio = BioSanitizer.clean(profile.bio);
+        Profile profile = this.parse(response.body(), Profile.class);
+        if (profile == null) {
+          this.onRender(() -> error.accept("request_failed"));
+          return;
         }
-        Laby.labyAPI().minecraft().executeOnRenderThread(() -> success.accept(profile));
+        profile.bio = BioSanitizer.clean(profile.bio);
+        this.onRender(() -> success.accept(profile));
       } catch (Exception exception) {
-        Laby.labyAPI().minecraft().executeOnRenderThread(
-            () -> error.accept(exception.getMessage() == null ? "offline" : exception.getMessage())
-        );
+        this.addon.logger().warn("Failed to load profile: {}", this.message(exception));
+        this.onRender(() -> error.accept(this.message(exception)));
       }
     });
   }
@@ -161,17 +175,18 @@ public final class HttpProfileGateway implements ProfileGateway {
 
   @Override
   public void deleteComment(String commentId, Consumer<ActionResult> callback) {
-    this.executor.execute(() -> {
+    this.runAsync(() -> {
       ActionResult result = new ActionResult();
       try {
         HttpResponse<String> response = this.send("DELETE", "/v1/comments/" + encode(commentId), null, true);
         result = this.parseAction(response);
       } catch (Exception exception) {
         result.ok = false;
-        result.error = exception.getMessage();
+        result.error = this.message(exception);
+        this.addon.logger().warn("Failed to delete comment: {}", result.error);
       }
       ActionResult done = result;
-      Laby.labyAPI().minecraft().executeOnRenderThread(() -> callback.accept(done));
+      this.onRender(() -> callback.accept(done));
     });
   }
 
@@ -184,20 +199,21 @@ public final class HttpProfileGateway implements ProfileGateway {
     if (favoriteName != null) {
       body.addProperty("favoriteName", favoriteName);
     }
-    this.executor.execute(() -> {
+    this.runAsync(() -> {
       ActionResult result = new ActionResult();
       try {
-        HttpResponse<String> response = this.send("PUT", "/v1/me", GSON.toJson(body), true);
+        HttpResponse<String> response = this.send("PATCH", "/v1/me", GSON.toJson(body), true);
         result = this.parseAction(response);
         if (result.ok) {
-          result.profile = GSON.fromJson(response.body(), Profile.class);
+          result.profile = this.parse(response.body(), Profile.class);
         }
       } catch (Exception exception) {
         result.ok = false;
-        result.error = exception.getMessage();
+        result.error = this.message(exception);
+        this.addon.logger().warn("Failed to update profile: {}", result.error);
       }
       ActionResult done = result;
-      Laby.labyAPI().minecraft().executeOnRenderThread(() -> callback.accept(done));
+      this.onRender(() -> callback.accept(done));
     });
   }
 
@@ -205,20 +221,21 @@ public final class HttpProfileGateway implements ProfileGateway {
   public void setCoins(int coins, Consumer<ActionResult> callback) {
     JsonObject body = new JsonObject();
     body.addProperty("coins", coins);
-    this.executor.execute(() -> {
+    this.runAsync(() -> {
       ActionResult result = new ActionResult();
       try {
         HttpResponse<String> response = this.send("POST", "/v1/me/coins", GSON.toJson(body), true);
         result = this.parseAction(response);
         if (result.ok) {
-          result.profile = GSON.fromJson(response.body(), Profile.class);
+          result.profile = this.parse(response.body(), Profile.class);
         }
       } catch (Exception exception) {
         result.ok = false;
-        result.error = exception.getMessage();
+        result.error = this.message(exception);
+        this.addon.logger().warn("Failed to set coins: {}", result.error);
       }
       ActionResult done = result;
-      Laby.labyAPI().minecraft().executeOnRenderThread(() -> callback.accept(done));
+      this.onRender(() -> callback.accept(done));
     });
   }
 
@@ -233,44 +250,45 @@ public final class HttpProfileGateway implements ProfileGateway {
   }
 
   private void postAction(String path, JsonObject body, Consumer<ActionResult> callback) {
-    this.executor.execute(() -> {
+    this.runAsync(() -> {
       ActionResult result = new ActionResult();
       try {
         HttpResponse<String> response = this.send("POST", path, GSON.toJson(body), true);
         result = this.parseAction(response);
       } catch (Exception exception) {
         result.ok = false;
-        result.error = exception.getMessage();
+        result.error = this.message(exception);
+        this.addon.logger().warn("POST {} failed: {}", path, result.error);
       }
       ActionResult done = result;
-      Laby.labyAPI().minecraft().executeOnRenderThread(() -> callback.accept(done));
+      this.onRender(() -> callback.accept(done));
     });
   }
 
   private <T> void get(String path, Class<T> type, Consumer<T> callback, java.util.function.Supplier<T> fallback) {
-    this.executor.execute(() -> {
+    this.runAsync(() -> {
       T value = fallback.get();
       try {
         HttpResponse<String> response = this.send("GET", path, null, false);
         if (response.statusCode() < 300) {
-          value = GSON.fromJson(response.body(), type);
+          T parsed = this.parse(response.body(), type);
+          if (parsed != null) {
+            value = parsed;
+          }
         }
       } catch (Exception exception) {
-        this.addon.logger().warn("GET {} failed: {}", path, exception.getMessage());
+        this.addon.logger().warn("GET {} failed: {}", path, this.message(exception));
       }
       T result = value;
-      Laby.labyAPI().minecraft().executeOnRenderThread(() -> callback.accept(result));
+      this.onRender(() -> callback.accept(result));
     });
   }
 
   private HttpResponse<String> send(String method, String path, String body, boolean auth) throws Exception {
-    String base = this.addon.configuration().backendUrl().get();
-    if (base.endsWith("/")) {
-      base = base.substring(0, base.length() - 1);
-    }
+    String base = this.backendBase();
     HttpRequest.Builder builder = HttpRequest.newBuilder()
         .uri(URI.create(base + path))
-        .timeout(Duration.ofSeconds(6))
+        .timeout(REQUEST_TIMEOUT)
         .header("Accept", "application/json");
     if (auth) {
       UUID uuid = SessionIdentity.uuid();
@@ -284,16 +302,29 @@ public final class HttpProfileGateway implements ProfileGateway {
     if (body != null) {
       builder.header("Content-Type", "application/json");
       builder.method(method, HttpRequest.BodyPublishers.ofString(body));
-    } else if ("DELETE".equals(method) || "PATCH".equals(method) || "PUT".equals(method) || "POST".equals(method)) {
-      builder.method(method, HttpRequest.BodyPublishers.noBody());
     } else {
       builder.method(method, HttpRequest.BodyPublishers.noBody());
     }
     return this.httpClient.send(builder.build(), HttpResponse.BodyHandlers.ofString());
   }
 
+  private String backendBase() {
+    String base = this.addon.configuration().backendUrl().get();
+    if (base == null) {
+      base = "";
+    }
+    base = base.trim();
+    if (base.endsWith("/")) {
+      base = base.substring(0, base.length() - 1);
+    }
+    if (!base.startsWith("http://") && !base.startsWith("https://")) {
+      throw new IllegalArgumentException("Backend URL must start with http:// or https://");
+    }
+    return base;
+  }
+
   private ActionResult parseAction(HttpResponse<String> response) {
-    ActionResult result = GSON.fromJson(response.body(), ActionResult.class);
+    ActionResult result = this.parse(response.body(), ActionResult.class);
     if (result == null) {
       result = new ActionResult();
     }
@@ -305,19 +336,67 @@ public final class HttpProfileGateway implements ProfileGateway {
   }
 
   private String errorMessage(String body) {
-    try {
-      JsonObject object = GSON.fromJson(body, JsonObject.class);
-      if (object != null && object.has("error")) {
-        return object.get("error").getAsString();
-      }
-    } catch (Exception ignored) {
-      // Fall through to the raw body.
+    JsonObject object = this.parseObject(body);
+    if (object != null && object.has("error") && !object.get("error").isJsonNull()) {
+      return object.get("error").getAsString();
     }
     return body == null || body.isEmpty() ? "request_failed" : body;
   }
 
-  private static String encode(String value) {
-    return URLEncoder.encode(value, StandardCharsets.UTF_8);
+  private JsonObject parseObject(String body) {
+    if (body == null || body.isEmpty()) {
+      return null;
+    }
+    try {
+      return GSON.fromJson(body, JsonObject.class);
+    } catch (JsonSyntaxException exception) {
+      this.addon.logger().warn("Backend returned invalid JSON: {}", exception.getMessage());
+      return null;
+    }
+  }
+
+  private <T> T parse(String body, Class<T> type) {
+    if (body == null || body.isEmpty()) {
+      return null;
+    }
+    try {
+      return GSON.fromJson(body, type);
+    } catch (JsonSyntaxException exception) {
+      this.addon.logger().warn("Backend returned invalid JSON for {}: {}", type.getSimpleName(), exception.getMessage());
+      return null;
+    }
+  }
+
+  private void runAsync(Runnable task) {
+    if (this.closed) {
+      return;
+    }
+    try {
+      this.executor.execute(task);
+    } catch (RejectedExecutionException ignored) {
+      // The addon is shutting down.
+    }
+  }
+
+  private void onRender(Runnable task) {
+    if (this.closed) {
+      return;
+    }
+    Laby.labyAPI().minecraft().executeOnRenderThread(task);
+  }
+
+  private String message(Exception exception) {
+    if (exception.getMessage() == null || exception.getMessage().isEmpty()) {
+      return exception.getClass().getSimpleName();
+    }
+    return exception.getMessage();
+  }
+
+  static String encode(String value) {
+    if (value == null) {
+      return "";
+    }
+    return URLEncoder.encode(value, StandardCharsets.UTF_8).replace("+", "%20");
   }
 
   private static final class FrameCatalogFallback {

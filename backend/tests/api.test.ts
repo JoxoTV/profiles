@@ -430,4 +430,39 @@ describe("Cross Profiles API", () => {
     assert.equal(again.status, 201);
     assert.equal(again.json.comment.message, "Wieder erlaubt");
   });
+
+  it("strips control characters, rejects invalid JSON, and accepts @ targets", async () => {
+    const writer = { uuid: "dddddddd-dddd-4ddd-8ddd-dddddddddddd", name: "CleanWriter" };
+    const target = { uuid: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee", name: "CleanTarget" };
+    await heartbeat(writer, 10);
+    await heartbeat(target, 10);
+
+    const updated = await request("PATCH", "/v1/me", {
+      player: writer,
+      body: { bio: "Hallo\u0007Welt", favoriteName: "@CleanTarget" },
+    });
+    assert.equal(updated.status, 200);
+    assert.equal(updated.json.bio, "HalloWelt");
+    assert.equal(updated.json.favorite.username, "CleanTarget");
+
+    const posted = await request("POST", `/v1/profiles/${encodeURIComponent("@CleanTarget")}/comments`, {
+      player: writer,
+      body: { message: "Hi\u0001 there", coinCost: 5 },
+    });
+    assert.equal(posted.status, 201);
+    assert.equal(posted.json.comment.message, "Hi there");
+
+    const invalid = await fetch(`${baseUrl}/v1/me`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Player-UUID": writer.uuid,
+        "X-Player-Name": writer.name,
+      },
+      body: "{not-json",
+    });
+    assert.equal(invalid.status, 400);
+    const payload = await invalid.json();
+    assert.equal(payload.code, "invalid_json");
+  });
 });

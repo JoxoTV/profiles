@@ -78,7 +78,8 @@ public class ProfileCanvasWidget extends SimpleWidget {
       return;
     }
     Bounds bounds = this.bounds();
-    context.canvas().submitIcon(
+    GuiDraw.pixelIcon(
+        context,
         GuiTextures.icon(GuiTextures.frameFile(this.frameId)),
         bounds.getX(),
         bounds.getY(),

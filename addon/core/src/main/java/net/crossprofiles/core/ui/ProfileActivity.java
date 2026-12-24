@@ -2,10 +2,8 @@ package net.crossprofiles.core.ui;
 
 import java.text.NumberFormat;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.UUID;
 import net.crossprofiles.core.CrossProfilesAddon;
 import net.crossprofiles.core.client.BioSanitizer;
@@ -117,8 +115,10 @@ public class ProfileActivity extends SimpleActivity {
   private String avatarKey = "";
   private Icon favoriteIcon;
   private String favoriteKey = "";
-  private final Map<String, Icon> headCache = new HashMap<>();
+  private final HeadCache headCache = new HeadCache();
   private ScreenContext bioContext;
+  private volatile int viewGeneration;
+  private volatile boolean disposed;
 
   public ProfileActivity(CrossProfilesAddon addon, String targetId, String displayName) {
     this.addon = addon;
@@ -138,6 +138,8 @@ public class ProfileActivity extends SimpleActivity {
       this.favoriteDraft = this.favoriteDraftValue();
     }
     this.status = "";
+    this.disposed = false;
+    this.viewGeneration++;
     this.updateLayout();
     this.resolveFavoriteHead();
     this.resolveProfileHead();
@@ -146,6 +148,14 @@ public class ProfileActivity extends SimpleActivity {
       this.loadedLive = true;
       this.refreshLive();
     }
+  }
+
+  @Override
+  public void onCloseScreen() {
+    this.disposed = true;
+    this.viewGeneration++;
+    this.headCache.clear();
+    super.onCloseScreen();
   }
 
   @Override
@@ -306,7 +316,11 @@ public class ProfileActivity extends SimpleActivity {
 
   private void refreshLive() {
     int revision = this.localRevision;
+    int generation = this.viewGeneration;
     this.addon.profiles().refreshLive(this.targetId, loaded -> {
+      if (this.disposed || generation != this.viewGeneration) {
+        return;
+      }
       if (loaded == null || this.editingBio || this.editingFavorite || this.isTyping()) {
         return;
       }
@@ -333,13 +347,15 @@ public class ProfileActivity extends SimpleActivity {
     this.resolveProfileHead();
     this.resolveFavoriteHead();
     String frameId = FrameCatalog.canonical(this.profile.equippedFrame);
-    context.canvas().submitIcon(
+    GuiDraw.pixelIcon(
+        context,
         GuiTextures.icon(GuiTextures.frameFile(frameId)),
         this.originX,
         this.originY,
         MODAL_W * this.scale,
         MODAL_H * this.scale
     );
+    this.drawSlotBevels(context, frameId);
 
     String username = this.shownUsername();
     String rank = RankCatalog.display(this.profile.rank, username);
@@ -359,7 +375,7 @@ public class ProfileActivity extends SimpleActivity {
         -3.0F,
         -1.0F
     );
-    this.drawCentered(context, this.repLabel(), GuiSlots.REP, 0xFF96DCE6, 1.0F, 1.0F);
+    this.drawIconGroup(context, "icon_rep.png", 12.0F, 12.0F, this.repLabel(), GuiSlots.REP, 0xFF96DCE6, 0.9F);
     this.drawRankBadge(context, rank);
 
     this.drawHead(
@@ -374,11 +390,11 @@ public class ProfileActivity extends SimpleActivity {
     this.drawBioHeader(context);
     if (this.editingBio && own) {
       this.drawBioEditor(context);
-      this.drawButton(context, GuiSlots.BIO_EDIT, I18n.translate("profiles.ui.save"), true, false, 0.80F);
+      this.drawEditButton(context, GuiSlots.BIO_EDIT, I18n.translate("profiles.ui.save"));
     } else {
       this.drawBio(context);
       if (own) {
-        this.drawButton(context, GuiSlots.BIO_EDIT, I18n.translate("profiles.ui.edit"), true, false, 0.80F);
+        this.drawEditButton(context, GuiSlots.BIO_EDIT, I18n.translate("profiles.ui.edit"));
       } else {
         this.coverPill(context, this.hiddenEditCover(BIO_PILL), this.bioFill(frameId));
         this.restoreInnerBottomLine(context, BIO_PILL, frameId);
@@ -496,7 +512,7 @@ public class ProfileActivity extends SimpleActivity {
     );
     if (this.editingFavorite && own) {
       this.drawEditor(context, this.favoriteDraft, slot[0] + 8.0F, slot[1] + 22.0F, slot[2] - 16.0F, 16.0F, false, this.focused == Focus.FAVORITE);
-      this.drawButton(context, GuiSlots.FAVORITE_EDIT, I18n.translate("profiles.ui.save"), true, false, 0.80F);
+      this.drawEditButton(context, GuiSlots.FAVORITE_EDIT, I18n.translate("profiles.ui.save"));
       return;
     }
     String favoriteName = this.shownFavoriteName();
@@ -516,7 +532,7 @@ public class ProfileActivity extends SimpleActivity {
         0.75F
     );
     if (own) {
-      this.drawButton(context, GuiSlots.FAVORITE_EDIT, I18n.translate("profiles.ui.edit"), true, false, 0.80F);
+      this.drawEditButton(context, GuiSlots.FAVORITE_EDIT, I18n.translate("profiles.ui.edit"));
     } else {
       String frameId = FrameCatalog.canonical(this.profile.equippedFrame);
       this.coverPill(context, this.hiddenEditCover(FAVORITE_PILL), this.favoriteFill(frameId));
@@ -613,9 +629,9 @@ public class ProfileActivity extends SimpleActivity {
     float[] prev = this.pagerPrevSlot();
     float[] label = this.pagerLabelSlot();
     float[] next = this.pagerNextSlot();
-    this.drawButton(context, prev, "<", this.commentPage > 0, false);
+    this.drawPagerButton(context, prev, "<", this.commentPage > 0);
     this.drawCentered(context, (this.commentPage + 1) + "/" + pages, label, 0xFFFFFFFF, 0.7F);
-    this.drawButton(context, next, ">", this.commentPage < pages - 1, false);
+    this.drawPagerButton(context, next, ">", this.commentPage < pages - 1);
   }
 
   private void drawCommentBar(ScreenContext context, boolean own) {
@@ -647,15 +663,8 @@ public class ProfileActivity extends SimpleActivity {
     float y = this.screenY(slot[1]);
     float w = slot[2] * this.scale;
     float h = slot[3] * this.scale;
-    int border = 0xFF0E0E12;
-    int fill = 0xFF2C2C32;
-    int light = 0xFF4A4A52;
-    int shade = 0xFF16161A;
     int mark = this.negativeRep ? 0xFFD07070 : 0xFF7DCEA0;
-    GuiDraw.rect(context, x, y, w, h, border);
-    GuiDraw.rect(context, x + this.scale, y + this.scale, w - 2.0F * this.scale, h - 2.0F * this.scale, fill);
-    GuiDraw.rect(context, x + this.scale, y + this.scale, w - 2.0F * this.scale, Math.max(1.0F, this.scale), light);
-    GuiDraw.rect(context, x + this.scale, y + h - 2.0F * this.scale, w - 2.0F * this.scale, Math.max(1.0F, this.scale), shade);
+    GuiDraw.raisedBevel(context, x, y, w, h, 0xFF2C2C32, 0xFF4A4A52, 0xFF16161A, 0xFF0E0E12, this.scale);
     GuiDraw.centered(context, this.negativeRep ? "-" : "+", x, y, w, h, mark, 0.85F * this.scale);
   }
 
@@ -709,11 +718,7 @@ public class ProfileActivity extends SimpleActivity {
       float sy = this.screenY(y);
       float sw = cardW * this.scale;
       float sh = cardH * this.scale;
-      GuiDraw.rect(context, sx, sy, sw, sh, 0x66101010);
-      GuiDraw.rect(context, sx, sy, sw, 1.0F, 0xFF3A3A3A);
-      GuiDraw.rect(context, sx, sy + sh - 1.0F, sw, 1.0F, 0xFF3A3A3A);
-      GuiDraw.rect(context, sx, sy, 1.0F, sh, 0xFF3A3A3A);
-      GuiDraw.rect(context, sx + sw - 1.0F, sy, 1.0F, sh, 0xFF3A3A3A);
+      GuiDraw.insetBevel(context, sx, sy, sw, sh, 0xCC101010, 0xFF5A5A62, 0xFF1A1A1E, 0xFF0A0A0C, this.scale);
       float thumbH = Math.max(18.0F, cardH - 28.0F);
       float thumbW = thumbH * (GuiSlots.CANVAS_W / GuiSlots.CANVAS_H);
       if (thumbW > cardW - 8.0F) {
@@ -722,7 +727,8 @@ public class ProfileActivity extends SimpleActivity {
       }
       float thumbX = x + (cardW - thumbW) / 2.0F;
       float thumbY = y + 2.0F;
-      context.canvas().submitIcon(
+      GuiDraw.pixelIcon(
+          context,
           GuiTextures.icon(GuiTextures.frameFile(frame.id)),
           this.screenX(thumbX),
           this.screenY(thumbY),
@@ -747,7 +753,7 @@ public class ProfileActivity extends SimpleActivity {
       } else if (isOwned) {
         this.drawButton(context, button, I18n.translate("profiles.ui.equip"), true, false);
       } else {
-        this.drawButton(context, button, I18n.translate("profiles.ui.buyPrice", frame.price), true, false);
+        this.drawBuyButton(context, button, I18n.translate("profiles.ui.buyPrice", frame.price));
       }
     }
   }
@@ -820,14 +826,13 @@ public class ProfileActivity extends SimpleActivity {
     }
     icon.setHoverOffset(0, 0);
     // hovered=false: a mouse-over must not swap the skin for a placeholder figure.
-    context.canvas().submitIcon(
+    GuiDraw.pixelIcon(
+        context,
         icon,
         this.screenX(localX),
         this.screenY(localY),
         width * this.scale,
-        height * this.scale,
-        false,
-        0xFFFFFFFF
+        height * this.scale
     );
   }
 
@@ -840,6 +845,7 @@ public class ProfileActivity extends SimpleActivity {
     }
     Icon created = this.createHead(uuid, username, preferSelf);
     if (created != null) {
+      created.setHoverOffset(0, 0);
       this.headCache.put(key, created);
     }
     if (preferSelf) {
@@ -909,11 +915,7 @@ public class ProfileActivity extends SimpleActivity {
     float x = this.screenX(localX);
     float y = this.screenY(localY);
     float size = FAVORITE_HEAD * this.scale;
-    GuiDraw.rect(context, x, y, size, size, 0xFF0E0E12);
-    GuiDraw.rect(context, x, y, size, 1.0F * this.scale, 0xFF1A1A1E);
-    GuiDraw.rect(context, x, y + size - 1.0F * this.scale, size, 1.0F * this.scale, 0xFF1A1A1E);
-    GuiDraw.rect(context, x, y, 1.0F * this.scale, size, 0xFF1A1A1E);
-    GuiDraw.rect(context, x + size - 1.0F * this.scale, y, 1.0F * this.scale, size, 0xFF1A1A1E);
+    GuiDraw.insetBevel(context, x, y, size, size, 0xFF0E0E12, 0xFF2A2A30, 0xFF050508, 0xFF050508, this.scale);
   }
 
   private void drawDeleteButton(ScreenContext context, float[] slot) {
@@ -921,11 +923,7 @@ public class ProfileActivity extends SimpleActivity {
     float y = this.screenY(slot[1]);
     float w = slot[2] * this.scale;
     float h = slot[3] * this.scale;
-    GuiDraw.rect(context, x, y, w, h, 0xFF942B2B);
-    GuiDraw.rect(context, x, y, w, 1.0F * this.scale, 0xFF5A1515);
-    GuiDraw.rect(context, x, y + h - 1.0F * this.scale, w, 1.0F * this.scale, 0xFF5A1515);
-    GuiDraw.rect(context, x, y, 1.0F * this.scale, h, 0xFF5A1515);
-    GuiDraw.rect(context, x + w - 1.0F * this.scale, y, 1.0F * this.scale, h, 0xFF5A1515);
+    GuiDraw.raisedBevel(context, x, y, w, h, 0xFF942B2B, 0xFFC45454, 0xFF5A1515, 0xFF2A0A0A, this.scale);
     GuiDraw.centered(context, "X", x, y, w, h, 0xFFFFFFFF, 0.7F * this.scale);
   }
 
@@ -934,13 +932,7 @@ public class ProfileActivity extends SimpleActivity {
     float y = this.screenY(slot[1]);
     float w = slot[2] * this.scale;
     float h = slot[3] * this.scale;
-    float edge = Math.max(1.0F, this.scale);
-    GuiDraw.rect(context, x, y, w, h, 0xFF2E7D4B);
-    GuiDraw.rect(context, x + edge, y + edge, Math.max(1.0F, w - 2.0F * edge), Math.max(1.0F, h - 2.0F * edge), 0xFF1F5A34);
-    GuiDraw.rect(context, x + edge, y + edge, Math.max(1.0F, w - 2.0F * edge), edge, 0xFF3E8F5C);
-    GuiDraw.rect(context, x + edge, y + edge, edge, Math.max(1.0F, h - 2.0F * edge), 0xFF3E8F5C);
-    GuiDraw.rect(context, x + edge, y + h - 2.0F * edge, Math.max(1.0F, w - 2.0F * edge), edge, 0xFF143D24);
-    GuiDraw.rect(context, x + w - 2.0F * edge, y + edge, edge, Math.max(1.0F, h - 2.0F * edge), 0xFF143D24);
+    GuiDraw.raisedBevel(context, x, y, w, h, 0xFF1F5A34, 0xFF3E8F5C, 0xFF143D24, 0xFF0C2414, this.scale);
     GuiDraw.centered(
         context,
         I18n.translate("profiles.ui.equipped"),
@@ -961,6 +953,91 @@ public class ProfileActivity extends SimpleActivity {
     // Active tabs stay pure white. Inactive tabs stay light gray. Hover and focus add no green.
     int color = active ? 0xFFFFFFFF : 0xFFE6E6E6;
     GuiDraw.centered(context, label, x + xNudge * this.scale, y, w, h, color, this.scale);
+  }
+
+  private void drawSlotBevels(ScreenContext context, String frameId) {
+    int outline = 0xFF0A0A0C;
+    int insetHi = "default_gray".equals(frameId) ? 0xFF8A8994 : 0xFF8A7058;
+    int insetSh = "default_gray".equals(frameId) ? 0xFF1A191D : 0xFF120E0A;
+    this.overlayInset(context, GuiSlots.BIO, this.bioFill(frameId), insetHi, insetSh, outline);
+    this.overlayInset(context, GuiSlots.FAVORITE, this.favoriteFill(frameId), insetHi, insetSh, outline);
+    this.overlayInset(context, new float[] {49.0F, 55.0F, 63.0F, 67.0F}, 0xFF0E0E12, insetHi, insetSh, outline);
+    this.overlayRaised(context, GuiSlots.HEADER, 0x00000000, 0xFF8A8994, 0xFF2A2A30, outline);
+    this.overlayRaised(context, GuiSlots.COIN, 0x00000000, 0xFFE8C460, 0xFF6A4A18, outline);
+    this.overlayRaised(context, GuiSlots.FLAME, 0x00000000, 0xFFE8C460, 0xFF6A4A18, outline);
+    this.overlayRaised(context, GuiSlots.REP, 0x00000000, 0xFF7EC8D4, 0xFF245868, outline);
+    this.overlayRaised(context, GuiSlots.RANK, 0x00000000, 0xFF6FCF78, 0xFF1E5A28, outline);
+    this.overlayRaised(context, GuiSlots.COMMENTS_TAB, 0x00000000, 0xFF7EB0D4, 0xFF2A4A68, outline);
+    if (this.isOwnProfile()) {
+      this.overlayRaised(context, GuiSlots.FRAMES_TAB, 0x00000000, 0xFFC4A070, 0xFF5A4030, outline);
+      this.overlayRaised(context, GuiSlots.BIO_EDIT, 0x00000000, 0xFF6A6A74, 0xFF2A2A30, outline);
+      this.overlayRaised(context, GuiSlots.FAVORITE_EDIT, 0x00000000, 0xFF6A6A74, 0xFF2A2A30, outline);
+    } else {
+      this.overlayInset(context, GuiSlots.LIST, this.listFill(frameId), insetHi, insetSh, outline);
+      this.overlayInset(context, GuiSlots.INPUT, 0xFF1A1A1E, insetHi, insetSh, outline);
+      this.overlayRaised(context, this.sendSlot(), 0x00000000, 0xFF6FCF78, 0xFF1E5A28, outline);
+    }
+    this.overlayRaised(context, GuiSlots.closeSlot(frameId), 0x00000000, 0xFFC45454, 0xFF5A1515, outline);
+  }
+
+  private void overlayInset(ScreenContext context, float[] slot, int fill, int highlight, int shadow, int outline) {
+    GuiDraw.insetBevel(
+        context,
+        this.screenX(slot[0]),
+        this.screenY(slot[1]),
+        slot[2] * this.scale,
+        slot[3] * this.scale,
+        0,
+        highlight,
+        shadow,
+        outline,
+        this.scale
+    );
+  }
+
+  private void overlayRaised(ScreenContext context, float[] slot, int fill, int highlight, int shadow, int outline) {
+    GuiDraw.raisedBevel(
+        context,
+        this.screenX(slot[0]),
+        this.screenY(slot[1]),
+        slot[2] * this.scale,
+        slot[3] * this.scale,
+        fill,
+        highlight,
+        shadow,
+        outline,
+        this.scale
+    );
+  }
+
+  private void drawEditButton(ScreenContext context, float[] slot, String label) {
+    float x = this.screenX(slot[0]);
+    float y = this.screenY(slot[1]);
+    float w = slot[2] * this.scale;
+    float h = slot[3] * this.scale;
+    float icon = 7.0F * this.scale;
+    GuiDraw.pixelIcon(context, GuiTextures.icon("icon_edit.png"), x + 2.0F * this.scale, y + (h - icon) / 2.0F, icon, icon);
+    GuiDraw.centered(context, label, x + 7.0F * this.scale, y, w - 8.0F * this.scale, h, 0xFFFFFFFF, 0.72F * this.scale);
+  }
+
+  private void drawBuyButton(ScreenContext context, float[] slot, String label) {
+    float x = this.screenX(slot[0]);
+    float y = this.screenY(slot[1]);
+    float w = slot[2] * this.scale;
+    float h = slot[3] * this.scale;
+    GuiDraw.raisedBevel(context, x, y, w, h, 0xFF3A3A42, 0xFF6A6A74, 0xFF1A1A1E, 0xFF0A0A0C, this.scale);
+    float icon = 8.0F * this.scale;
+    GuiDraw.pixelIcon(context, GuiTextures.icon("icon_lock.png"), x + 3.0F * this.scale, y + (h - icon) / 2.0F, icon, icon);
+    GuiDraw.centered(context, label, x + 8.0F * this.scale, y, w - 10.0F * this.scale, h, 0xFFFFFFFF, 0.72F * this.scale);
+  }
+
+  private void drawPagerButton(ScreenContext context, float[] slot, String label, boolean enabled) {
+    float x = this.screenX(slot[0]);
+    float y = this.screenY(slot[1]);
+    float w = slot[2] * this.scale;
+    float h = slot[3] * this.scale;
+    GuiDraw.raisedBevel(context, x, y, w, h, 0xFF2C2C32, 0xFF4A4A52, 0xFF16161A, 0xFF0E0E12, this.scale);
+    GuiDraw.centered(context, label, x, y, w, h, enabled ? 0xFFFFFFFF : 0xFFC8C8C8, 0.7F * this.scale);
   }
 
   private void drawButton(ScreenContext context, float[] slot, String label, boolean enabled, boolean active) {
@@ -1012,11 +1089,7 @@ public class ProfileActivity extends SimpleActivity {
     float y = this.screenY(GuiSlots.LIST[1]);
     float w = GuiSlots.LIST[2] * this.scale;
     float h = 78.0F * this.scale;
-    GuiDraw.rect(context, x + 2.0F * this.scale, y + 2.0F * this.scale, w - 4.0F * this.scale, h - 4.0F * this.scale, fill);
-    GuiDraw.rect(context, x, y, w, 1.0F * this.scale, border);
-    GuiDraw.rect(context, x, y + h - 1.0F * this.scale, w, 1.0F * this.scale, border);
-    GuiDraw.rect(context, x, y, 1.0F * this.scale, h, border);
-    GuiDraw.rect(context, x + w - 1.0F * this.scale, y, 1.0F * this.scale, h, border);
+    GuiDraw.insetBevel(context, x, y, w, h, fill, border, this.panelFill(frameId), 0xFF0A0A0C, this.scale);
   }
 
   private float[] hiddenEditCover(float[] pill) {
@@ -1136,7 +1209,11 @@ public class ProfileActivity extends SimpleActivity {
       return;
     }
     this.nameLookupSent = true;
+    int generation = this.viewGeneration;
     Laby.labyAPI().labyNetController().loadNameByUniqueId(uuid, result -> {
+      if (this.disposed || generation != this.viewGeneration) {
+        return;
+      }
       if (result.hasException() || !result.isPresent() || result.get() == null || this.profile == null) {
         return;
       }
@@ -1282,14 +1359,13 @@ public class ProfileActivity extends SimpleActivity {
     float groupW = icon + gap + textW;
     float x = slot[0] + Math.max(2.0F, (slot[2] - groupW) / 2.0F);
     float iconY = slot[1] + (slot[3] - icon) / 2.0F;
-    context.canvas().submitIcon(
+    GuiDraw.pixelIcon(
+        context,
         GuiTextures.icon(RankCatalog.badgeFile(rank)),
         this.screenX(x),
         this.screenY(iconY),
         icon * this.scale,
-        icon * this.scale,
-        false,
-        0xFFFFFFFF
+        icon * this.scale
     );
     float textX = this.screenX(x + icon + gap);
     float textH = GuiDraw.lineHeight(context) * textScale * this.scale;
@@ -1340,7 +1416,7 @@ public class ProfileActivity extends SimpleActivity {
     float textWidth = context.canvas().getTextWidth(this.status);
     float x = this.originX + (MODAL_W * this.scale - textWidth) / 2.0F;
     float y = Math.max(4.0F, this.originY - 14.0F);
-    GuiDraw.rect(context, x - 6.0F, y - 2.0F, textWidth + 12.0F, 12.0F, 0xAA1A140E);
+    GuiDraw.raisedBevel(context, x - 6.0F, y - 2.0F, textWidth + 12.0F, 12.0F, 0xEE1A140E, 0xFF3A3228, 0xFF0C0A08, 0xFF050504, 1.0F);
     context.canvas().submitText(this.status, x, y, 0xFFFFD660, FontFlags.SHADOW);
   }
 
@@ -1353,11 +1429,7 @@ public class ProfileActivity extends SimpleActivity {
     float y = this.originY + popup[1] * this.scale;
     float w = popup[2] * this.scale;
     float h = popup[3] * this.scale;
-    GuiDraw.rect(context, x, y, w, h, 0xF01C160E);
-    GuiDraw.rect(context, x, y, w, 1.0F, 0xFFE8C460);
-    GuiDraw.rect(context, x, y + h - 1.0F, w, 1.0F, 0xFFE8C460);
-    GuiDraw.rect(context, x, y, 1.0F, h, 0xFFE8C460);
-    GuiDraw.rect(context, x + w - 1.0F, y, 1.0F, h, 0xFFE8C460);
+    GuiDraw.raisedBevel(context, x, y, w, h, 0xF01C160E, 0xFFE8C460, 0xFF6A5420, 0xFF0E0A06, this.scale);
     float rowH = h / COMMENT_TIERS.length;
     for (int i = 0; i < COMMENT_TIERS.length; i++) {
       float rowY = y + i * rowH;
@@ -1604,7 +1676,11 @@ public class ProfileActivity extends SimpleActivity {
       return;
     }
     this.pickerOpen = false;
+    int generation = this.viewGeneration;
     this.addon.profiles().postComment(this.profile.uuid, this.commentDraft, coinCost, this.negativeRep, result -> {
+      if (this.disposed || generation != this.viewGeneration) {
+        return;
+      }
       if (result.ok) {
         this.commentDraft = "";
         this.focused = Focus.NONE;
@@ -1770,7 +1846,11 @@ public class ProfileActivity extends SimpleActivity {
       return;
     }
     this.favoriteNameLookupSent = true;
+    int generation = this.viewGeneration;
     Laby.labyAPI().labyNetController().loadNameByUniqueId(uuid, result -> {
+      if (this.disposed || generation != this.viewGeneration) {
+        return;
+      }
       if (result.hasException() || !result.isPresent() || result.get() == null || this.profile == null
           || this.profile.favorite == null) {
         return;
@@ -1825,7 +1905,11 @@ public class ProfileActivity extends SimpleActivity {
       return;
     }
     this.favoriteHeadLookupSent = true;
+    int generation = this.viewGeneration;
     Laby.labyAPI().labyNetController().loadUniqueIdByName(name, result -> {
+      if (this.disposed || generation != this.viewGeneration) {
+        return;
+      }
       if (result.hasException() || !result.isPresent() || result.get() == null || this.profile == null || this.profile.favorite == null) {
         this.favoriteHeadLookupSent = false;
         return;
@@ -1856,7 +1940,11 @@ public class ProfileActivity extends SimpleActivity {
     }
     this.profileHeadLookupSent = true;
     final String lookup = name;
+    int generation = this.viewGeneration;
     Laby.labyAPI().labyNetController().loadUniqueIdByName(lookup, result -> {
+      if (this.disposed || generation != this.viewGeneration) {
+        return;
+      }
       if (result.hasException() || !result.isPresent() || result.get() == null || this.profile == null) {
         this.profileHeadLookupSent = false;
         return;

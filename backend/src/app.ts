@@ -113,6 +113,9 @@ export function createApp(
   app.delete("/v1/comments/:commentId", (req, res, next) => {
     try {
       const auth = readAuth(req, config, true)!;
+      if (!limiter.allow(`del:${auth.uuid}`, 20, 60_000)) {
+        throw new HttpError(429, "Too many comment deletions", "rate_limited");
+      }
       res.json(service.deleteComment(auth, req.params.commentId));
     } catch (error) {
       next(error);
@@ -122,6 +125,9 @@ export function createApp(
   const updateMe = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const auth = readAuth(req, config, true)!;
+      if (!limiter.allow(`me:${auth.uuid}`, 20, 60_000)) {
+        throw new HttpError(429, "Too many profile updates", "rate_limited");
+      }
       const bio = req.body?.bio;
       const favoriteName = req.body?.favoriteName;
       res.json(
@@ -163,6 +169,9 @@ export function createApp(
   app.post("/v1/frames/:frameId/buy", (req, res, next) => {
     try {
       const auth = readAuth(req, config, true)!;
+      if (!limiter.allow(`buy:${auth.uuid}`, 10, 60_000)) {
+        throw new HttpError(429, "Too many frame purchases", "rate_limited");
+      }
       res.json(service.buyFrame(auth, req.params.frameId));
     } catch (error) {
       next(error);
@@ -172,6 +181,9 @@ export function createApp(
   app.post("/v1/frames/:frameId/equip", (req, res, next) => {
     try {
       const auth = readAuth(req, config, true)!;
+      if (!limiter.allow(`eq:${auth.uuid}`, 20, 60_000)) {
+        throw new HttpError(429, "Too many frame equips", "rate_limited");
+      }
       res.json(service.equipFrame(auth, req.params.frameId));
     } catch (error) {
       next(error);
@@ -181,6 +193,10 @@ export function createApp(
   app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
     if (error instanceof HttpError) {
       res.status(error.status).json({ error: error.message, code: error.code });
+      return;
+    }
+    if (error instanceof SyntaxError) {
+      res.status(400).json({ error: "Invalid JSON body", code: "invalid_json" });
       return;
     }
     console.error(error);

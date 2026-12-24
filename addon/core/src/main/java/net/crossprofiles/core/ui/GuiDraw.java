@@ -126,7 +126,7 @@ public final class GuiDraw {
     float iconX = x + inset + iconShiftX;
     float iconY = y + (height - iconHeight) / 2.0F + iconShiftY;
     if (icon != null) {
-      context.canvas().submitIcon(icon, iconX, iconY, iconWidth, iconHeight);
+      pixelIcon(context, icon, iconX, iconY, iconWidth, iconHeight);
     }
     // Text layout stays independent of icon-only shifts.
     float textX = x + inset + iconWidth + Math.max(3.0F, gap) + textShiftX;
@@ -165,5 +165,98 @@ public final class GuiDraw {
     // Passing width/height makes right=width and bottom=height, which stretches
     // a 1px edge from the widget back to the top-left of the screen.
     context.canvas().submitAbsoluteRect(x, y, x + width, y + height, color);
+  }
+
+  /**
+   * Snap GUI coordinates to whole pixels so 1px bevels stay sharp after scaling.
+   */
+  public static float snap(float value) {
+    return Math.round(value);
+  }
+
+  /**
+   * Raised Minecraft button bevel: dark outline, top/left highlight, bottom/right shadow,
+   * and 1px stepped corners.
+   */
+  public static void raisedBevel(
+      ScreenContext context,
+      float x,
+      float y,
+      float width,
+      float height,
+      int fill,
+      int highlight,
+      int shadow,
+      int outline,
+      float unit
+  ) {
+    bevel(context, x, y, width, height, fill, highlight, shadow, outline, unit, false);
+  }
+
+  /**
+   * Recessed Minecraft panel bevel: dark outline, top/left shadow, bottom/right highlight,
+   * and 1px stepped corners.
+   */
+  public static void insetBevel(
+      ScreenContext context,
+      float x,
+      float y,
+      float width,
+      float height,
+      int fill,
+      int highlight,
+      int shadow,
+      int outline,
+      float unit
+  ) {
+    bevel(context, x, y, width, height, fill, highlight, shadow, outline, unit, true);
+  }
+
+  public static void bevel(
+      ScreenContext context,
+      float x,
+      float y,
+      float width,
+      float height,
+      int fill,
+      int highlight,
+      int shadow,
+      int outline,
+      float unit,
+      boolean inset
+  ) {
+    float px = Math.max(1.0F, snap(unit));
+    float left = snap(x);
+    float top = snap(y);
+    float w = Math.max(px * 4.0F, snap(width));
+    float h = Math.max(px * 4.0F, snap(height));
+    if (fill != 0) {
+      rect(context, left, top, w, h, fill);
+    }
+    int topLeft = inset ? shadow : highlight;
+    int bottomRight = inset ? highlight : shadow;
+    rect(context, left + px, top, w - px * 2.0F, px, outline);
+    rect(context, left + px, top + h - px, w - px * 2.0F, px, outline);
+    rect(context, left, top + px, px, h - px * 2.0F, outline);
+    rect(context, left + w - px, top + px, px, h - px * 2.0F, outline);
+    rect(context, left + px, top + px, w - px * 2.0F, px, topLeft);
+    rect(context, left + px, top + px, px, h - px * 2.0F, topLeft);
+    rect(context, left + px, top + h - px * 2.0F, w - px * 2.0F, px, bottomRight);
+    rect(context, left + w - px * 2.0F, top + px, px, h - px * 2.0F, bottomRight);
+  }
+
+  public static void pixelIcon(
+      ScreenContext context,
+      net.labymod.api.client.gui.icon.Icon icon,
+      float x,
+      float y,
+      float width,
+      float height
+  ) {
+    if (icon == null || width <= 0.0F || height <= 0.0F) {
+      return;
+    }
+    icon.setHoverOffset(0, 0);
+    context.canvas().submitIcon(icon, snap(x), snap(y), snap(width), snap(height), false, 0xFFFFFFFF);
   }
 }
