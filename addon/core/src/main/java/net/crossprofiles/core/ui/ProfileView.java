@@ -145,12 +145,10 @@ public final class ProfileView {
       List<BadgeCatalog.Badge> badges = BadgeCatalog.of(this.profile.badges);
       int last = BadgeCatalog.maxScroll(badges.size());
       int first = Math.min(this.edit.badgeScroll, last);
-      float x = slot[0] + 2;
-      if (last > 0) {
-        this.moreBadges(GuiSlots.BADGES_LEFT, false, first > 0);
-        this.moreBadges(GuiSlots.BADGES_RIGHT, true, first < last);
-        x = GuiSlots.BADGES_LEFT[0] + GuiSlots.BADGES_LEFT[2] + 1;
-      }
+      this.moreBadges(GuiSlots.BADGES_LEFT, false, first > 0);
+      this.moreBadges(GuiSlots.BADGES_RIGHT, true, first < last);
+      // The left arrow only takes up space while it is there.
+      float x = first > 0 ? GuiSlots.BADGES_LEFT[0] + GuiSlots.BADGES_LEFT[2] + 1 : slot[0] + 2;
       for (BadgeCatalog.Badge badge : badges.subList(first, Math.min(badges.size(), first + BadgeCatalog.VISIBLE))) {
         // Full thirds of a pixel keep the picture sharp at the usual scale of three.
         float top = (float) Math.floor((slot[3] - badge.height()) * 1.5F) / 3.0F;
@@ -233,7 +231,7 @@ public final class ProfileView {
 
     private void drawBio() {
       float[] slot = GuiSlots.BIO;
-      this.p.centered(this.text("bioTitle"), slot[0], slot[1] + 4, slot[2], 9, this.theme.mutedText(), 1.0F);
+      this.p.centered(this.text("bioTitle"), slot[0], slot[1] + 3, slot[2], 9, this.theme.mutedText(), 1.0F);
       boolean editing = this.scene.own && this.edit.editingBio;
       String bio = editing ? this.edit.bioDraft : this.scene.bio;
       List<String> lines = ProfileView.this.bioLines(this.p, bio);
@@ -247,7 +245,7 @@ public final class ProfileView {
         if (end == lines.size()) {
           this.caret(BioLayout.TEXT_X + this.bioWidth(lines.get(end - 1)), bioLineY(end - 1 - first));
         }
-        this.p.left(bio.length() + "/" + this.scene.bioLimit, BioLayout.TEXT_X, GuiSlots.BIO_EDIT[1], 14, this.theme.mutedText(), 1.0F);
+        this.p.left(bio.length() + "/" + this.scene.bioLimit, BioLayout.TEXT_X, GuiSlots.BIO_EDIT[1], GuiSlots.BIO_EDIT[3], this.theme.mutedText(), 1.0F);
       }
       this.editButton(GuiSlots.BIO_EDIT, editing);
     }
@@ -273,21 +271,23 @@ public final class ProfileView {
 
     private void drawFavorite() {
       float[] slot = GuiSlots.FAVORITE;
-      this.p.centered(this.text("favorite"), slot[0] + 2, slot[1] + 4, slot[2] - 4, 9, this.theme.mutedText(), 1.0F);
+      this.p.centered(this.text("favorite"), slot[0] + 2, slot[1] + 3, slot[2] - 4, 9, this.theme.mutedText(), 1.0F);
       boolean editing = this.scene.own && this.edit.editingFavorite;
       if (editing) {
         float[] field = GuiSlots.FAVORITE_FIELD;
         this.p.card(field, this.theme.cardRim(), this.theme.cardFill());
         this.field(this.edit.favoriteDraft, field, true);
       } else {
-        float size = 24.0F;
-        float x = slot[0] + (slot[2] - size) / 2.0F;
-        this.p.card(new float[] {x - 1, slot[1] + 14, size + 2, size + 2}, this.theme.cardRim(), this.theme.cardFill());
+        // Visitors have no edit button, so the head gets its place. Both sizes are full monitor pixels at the usual scale of three.
+        float size = this.scene.own ? 88.0F / 3.0F : 112.0F / 3.0F;
+        float x = slot[0] + (float) Math.floor((slot[2] - size) * 1.5F) / 3.0F;
+        float y = slot[1] + 13;
+        this.p.card(new float[] {x - 1, y - 1, size + 2, size + 2}, this.theme.cardRim(), this.theme.cardFill());
         UUID uuid = this.scene.favoriteUuid;
         if (uuid != null || !this.scene.favoriteName.isEmpty()) {
-          this.p.head(uuid == null ? null : uuid.toString(), this.scene.favoriteName, false, x, slot[1] + 15, size);
+          this.p.head(uuid == null ? null : uuid.toString(), this.scene.favoriteName, false, x, y, size);
         }
-        this.p.centered(this.scene.favoriteLabel, slot[0] + 3, slot[1] + 41, slot[2] - 6, 9, WHITE, 1.0F);
+        this.p.centered(this.scene.favoriteLabel, slot[0] + 3, y + size + 1, slot[2] - 6, 9, WHITE, 1.0F);
       }
       this.editButton(GuiSlots.FAVORITE_EDIT, editing);
     }

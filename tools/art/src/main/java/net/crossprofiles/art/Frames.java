@@ -23,8 +23,8 @@ final class Frames {
   private static final Slot RANK = new Slot(301, 55, 88, 23);
   private static final Slot BIO = new Slot(117, 82, 176, 67);
   private static final Slot FAVORITE = new Slot(297, 82, 92, 67);
-  private static final Slot BIO_EDIT = new Slot(229, 133, 58, 14);
-  private static final Slot FAVORITE_EDIT = new Slot(314, 133, 58, 14);
+  private static final Slot BIO_EDIT = new Slot(229, 135, 58, 12);
+  private static final Slot FAVORITE_EDIT = new Slot(314, 135, 58, 12);
   private static final Slot COMMENTS_TAB = new Slot(49, 153, 110, 17);
   private static final Slot FRAMES_TAB = new Slot(163, 153, 66, 17);
   private static final Slot DECO_TAB = new Slot(233, 153, 66, 17);
