@@ -27,6 +27,10 @@ function openService(now = Date.UTC(2026, 0, 10, 12, 0, 0)) {
   return { clock, db, service: new ProfileService(db, config, clock) };
 }
 
+function giveCoins(db: ReturnType<typeof openDatabase>, uuid: string, coins: number) {
+  db.prepare("UPDATE players SET coins = ? WHERE uuid = ?").run(coins, uuid);
+}
+
 describe("SQLite profile store", () => {
   it("creates players inside a transaction and awards playtime coins", () => {
     const { clock, service } = openService();
@@ -111,34 +115,35 @@ describe("SQLite profile store", () => {
   });
 
   it("buys a frame once and refuses a second purchase of the same frame", () => {
-    const { service } = openService();
+    const { db, service } = openService();
     service.ensurePlayer(ALICE.uuid, ALICE.username);
+    assert.throws(
+      () => service.buyFrame(ALICE, "mossy_forest"),
+      (error: unknown) => error instanceof HttpError && error.code === "insufficient_coins",
+    );
+    giveCoins(db, ALICE.uuid, 300);
     const bought = service.buyFrame(ALICE, "mossy_forest");
     assert.equal(bought.equippedFrame, "mossy_forest");
-    assert.equal(bought.coins, 60);
+    assert.equal(bought.coins, 50);
     assert.throws(
       () => service.buyFrame(ALICE, "mossy_forest"),
       (error: unknown) => error instanceof HttpError && error.code === "already_owned",
     );
-    assert.equal(service.ensurePlayer(ALICE.uuid, ALICE.username).coins, 60);
+    assert.equal(service.ensurePlayer(ALICE.uuid, ALICE.username).coins, 50);
   });
 
   it("sells every paid frame and rejects unknown or unowned equips", () => {
-    const { clock, service } = openService();
+    const { db, service } = openService();
     const buyer = { uuid: "12121212-1212-4121-8121-121212121212", username: "FrameBuyer" };
     service.ensurePlayer(buyer.uuid, buyer.username);
-    service.heartbeat(buyer, 90);
-    for (let i = 0; i < 100; i++) {
-      clock.advance(90_000);
-      service.heartbeat(buyer, 90);
-    }
-    assert.ok(service.ensurePlayer(buyer.uuid, buyer.username).coins >= 225);
+    giveCoins(db, buyer.uuid, 5000);
 
     const prices: Record<string, number> = {
-      mossy_forest: 40,
-      honey_oak: 50,
-      starry_sky: 60,
-      cherry_blossom: 75,
+      stone: 150,
+      mossy_forest: 250,
+      honey_oak: 400,
+      starry_sky: 600,
+      cherry_blossom: 800,
     };
     let coins = service.ensurePlayer(buyer.uuid, buyer.username).coins;
     for (const [frameId, price] of Object.entries(prices)) {

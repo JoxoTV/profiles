@@ -4,7 +4,7 @@ import { after, before, describe, it } from "node:test";
 import { createApp } from "../src/app.js";
 import { FakeClock } from "../src/clock.js";
 import { loadConfig } from "../src/config.js";
-import { openDatabase } from "../src/db.js";
+import { openDatabase, type SqliteDatabase } from "../src/db.js";
 import { defaultRankFor } from "../src/ranks.js";
 
 const ALICE = {
@@ -20,6 +20,7 @@ describe("Profiles API", () => {
   let server: Server;
   let baseUrl = "";
   let clock: FakeClock;
+  let db: SqliteDatabase;
 
   before(async () => {
     clock = new FakeClock(Date.UTC(2026, 0, 10, 12, 0, 0));
@@ -35,7 +36,7 @@ describe("Profiles API", () => {
       disableMojangLookup: true,
       apiToken: "",
     });
-    const db = openDatabase(":memory:");
+    db = openDatabase(":memory:");
     const { app } = createApp(config, clock, db);
     server = createServer(app);
     await new Promise<void>((resolve) => {
@@ -53,6 +54,10 @@ describe("Profiles API", () => {
       server.close((error) => (error ? reject(error) : resolve()));
     });
   });
+
+  function giveCoins(uuid: string, coins: number) {
+    db.prepare("UPDATE players SET coins = ? WHERE uuid = ?").run(coins, uuid);
+  }
 
   async function request(
     method: string,
@@ -205,6 +210,7 @@ describe("Profiles API", () => {
   });
 
   it("buys and equips a frame", async () => {
+    giveCoins(ALICE.uuid, 300);
     const bought = await request("POST", "/v1/frames/mossy_forest/buy", { player: ALICE });
     assert.equal(bought.status, 200);
     assert.ok(bought.json.ownedFrames.includes("mossy_forest"));
@@ -228,11 +234,11 @@ describe("Profiles API", () => {
     const ids = frames.json.frames.map((frame: { id: string }) => frame.id);
     assert.deepEqual(ids, ["default_gray", "stone", "mossy_forest", "honey_oak", "starry_sky", "cherry_blossom"]);
     assert.equal(frames.json.frames[0].price, 0);
-    assert.equal(frames.json.frames[1].price, 30);
-    assert.equal(frames.json.frames[2].price, 40);
-    assert.equal(frames.json.frames[3].price, 50);
-    assert.equal(frames.json.frames[4].price, 60);
-    assert.equal(frames.json.frames[5].price, 75);
+    assert.equal(frames.json.frames[1].price, 150);
+    assert.equal(frames.json.frames[2].price, 250);
+    assert.equal(frames.json.frames[3].price, 400);
+    assert.equal(frames.json.frames[4].price, 600);
+    assert.equal(frames.json.frames[5].price, 800);
     assert.equal(frames.json.frames[3].name, "Honig & Blumen");
     assert.equal(frames.json.frames[4].name, "Sternenhimmel");
     assert.equal(frames.json.frames[5].name, "Kirschblüte");
@@ -245,13 +251,9 @@ describe("Profiles API", () => {
   it("buys, equips, and rejects unknown or unowned frames", async () => {
     const buyer = { uuid: "12121212-1212-4121-8121-121212121212", name: "FrameBuyer" };
     await heartbeat(buyer, 90);
-    for (let i = 0; i < 100; i++) {
-      await heartbeat(buyer, 90);
-    }
-    const before = await request("GET", `/v1/profiles/${buyer.uuid}`, { player: buyer });
-    assert.ok(before.json.coins >= 225);
+    giveCoins(buyer.uuid, 5000);
 
-    for (const frameId of ["mossy_forest", "honey_oak", "starry_sky", "cherry_blossom"]) {
+    for (const frameId of ["stone", "mossy_forest", "honey_oak", "starry_sky", "cherry_blossom"]) {
       const bought = await request("POST", `/v1/frames/${frameId}/buy`, { player: buyer });
       assert.equal(bought.status, 200);
       assert.ok(bought.json.ownedFrames.includes(frameId));

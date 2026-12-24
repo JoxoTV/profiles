@@ -11,6 +11,7 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -83,7 +84,7 @@ public final class LocalPreviewStore implements ProfileGateway {
     if (player == null) {
       UUID real = ProfileModels.realUuid(idOrName);
       String uuid = real == null ? this.offlineUuid(readable.isEmpty() ? "player" : readable) : real.toString();
-      player = this.createPlayer(uuid, readable.isEmpty() ? "Player" : readable, false);
+      player = this.createPlayer(uuid, readable.isEmpty() ? "Player" : readable);
     } else if (!readable.isEmpty() && ProfileModels.looksLikeUuid(player.username)) {
       player.username = readable;
       this.save();
@@ -164,11 +165,6 @@ public final class LocalPreviewStore implements ProfileGateway {
   }
 
   @Override
-  public synchronized void postComment(String targetId, String message, int coinCost, Consumer<ActionResult> callback) {
-    this.postComment(targetId, message, coinCost, false, callback);
-  }
-
-  @Override
   public synchronized void postComment(String targetId, String message, int coinCost, boolean negative, Consumer<ActionResult> callback) {
     StoredPlayer self = this.self();
     StoredPlayer target = this.resolve(targetId, true);
@@ -192,7 +188,7 @@ public final class LocalPreviewStore implements ProfileGateway {
     } else if (this.hasCommentFrom(self.uuid, target.uuid)) {
       result.ok = false;
       result.code = "already_commented";
-      result.error = "Du hast hier schon kommentiert.";
+      result.error = "already_commented";
     } else if (self.coins < cost) {
       result.ok = false;
       result.code = "insufficient_coins";
@@ -395,7 +391,7 @@ public final class LocalPreviewStore implements ProfileGateway {
     String id = uuid == null ? this.offlineUuid(name) : uuid.toString();
     StoredPlayer player = this.players.get(id);
     if (player == null) {
-      player = this.createPlayer(id, name, true);
+      player = this.createPlayer(id, name);
     } else if (!player.username.equals(name)) {
       player.username = name;
     }
@@ -437,13 +433,13 @@ public final class LocalPreviewStore implements ProfileGateway {
     player.rank = RankCatalog.canonical(player.rank, player.username);
     player.equippedFrame = FrameCatalog.canonical(player.equippedFrame);
     if (!FrameCatalog.known(player.equippedFrame)) {
-      player.equippedFrame = "default_gray";
+      player.equippedFrame = FrameCatalog.DEFAULT_ID;
     }
     if (player.ownedFrames == null) {
       player.ownedFrames = new ArrayList<>();
     }
     List<String> owned = new ArrayList<>();
-    owned.add("default_gray");
+    owned.add(FrameCatalog.DEFAULT_ID);
     for (String frameId : player.ownedFrames) {
       String canonical = FrameCatalog.canonical(frameId);
       if (FrameCatalog.known(canonical) && !owned.contains(canonical)) {
@@ -461,7 +457,7 @@ public final class LocalPreviewStore implements ProfileGateway {
     if (clean.isEmpty()) {
       return;
     }
-    StoredPlayer player = this.players.get(uuid.toLowerCase());
+    StoredPlayer player = this.players.get(uuid.toLowerCase(Locale.ROOT));
     if (player == null) {
       player = this.resolve(uuid, false);
     }
@@ -486,7 +482,7 @@ public final class LocalPreviewStore implements ProfileGateway {
     if (idOrName.isEmpty()) {
       return this.self();
     }
-    StoredPlayer byUuid = this.players.get(idOrName.toLowerCase());
+    StoredPlayer byUuid = this.players.get(idOrName.toLowerCase(Locale.ROOT));
     if (byUuid != null) {
       return byUuid;
     }
@@ -503,25 +499,21 @@ public final class LocalPreviewStore implements ProfileGateway {
     if (!createMissing) {
       return null;
     }
-    return this.createPlayer(this.offlineUuid(idOrName), idOrName, false);
+    return this.createPlayer(this.offlineUuid(idOrName), idOrName);
   }
 
-  private StoredPlayer createPlayer(String uuid, String username, boolean self) {
+  private StoredPlayer createPlayer(String uuid, String username) {
     StoredPlayer player = new StoredPlayer();
-    player.uuid = uuid.toLowerCase();
+    player.uuid = uuid.toLowerCase(Locale.ROOT);
     player.username = username;
     player.bio = "";
     // New profiles start with an empty bio.
-    player.coins = self ? 500 : this.config.startingCoins;
+    player.coins = this.config.startingCoins;
     player.rep = 0;
-    player.streak = self ? 3 : 1;
+    player.streak = 1;
     player.rank = RankCatalog.defaultRank(username);
-    player.equippedFrame = self ? "default_gray" : "mossy_forest";
-    player.ownedFrames = new ArrayList<>();
-    player.ownedFrames.add("default_gray");
-    if (!self) {
-      player.ownedFrames.add("mossy_forest");
-    }
+    player.equippedFrame = FrameCatalog.DEFAULT_ID;
+    player.ownedFrames = new ArrayList<>(List.of(FrameCatalog.DEFAULT_ID));
     player.lastActiveDate = this.today();
     this.players.put(player.uuid, player);
     this.save();
@@ -530,7 +522,7 @@ public final class LocalPreviewStore implements ProfileGateway {
 
   private void seedPlaceholders() {
     if (!this.players.containsKey(this.offlineUuid("PreviewAlex"))) {
-      StoredPlayer alex = this.createPlayer(this.offlineUuid("PreviewAlex"), "PreviewAlex", false);
+      StoredPlayer alex = this.createPlayer(this.offlineUuid("PreviewAlex"), "PreviewAlex");
       alex.bio = "Hey! Das ist ein Beispielprofil im Offline-Modus.";
       alex.rep = 0;
       alex.equippedFrame = "honey_oak";
@@ -546,7 +538,7 @@ public final class LocalPreviewStore implements ProfileGateway {
       this.comments.add(comment);
     }
     if (!this.players.containsKey(this.offlineUuid("PreviewSteve"))) {
-      this.createPlayer(this.offlineUuid("PreviewSteve"), "PreviewSteve", false);
+      this.createPlayer(this.offlineUuid("PreviewSteve"), "PreviewSteve");
     }
     this.save();
   }
@@ -618,7 +610,7 @@ public final class LocalPreviewStore implements ProfileGateway {
   }
 
   private String offlineUuid(String name) {
-    return UUID.nameUUIDFromBytes(("OfflinePlayer:" + name.toLowerCase()).getBytes(StandardCharsets.UTF_8))
+    return UUID.nameUUIDFromBytes(("OfflinePlayer:" + name.toLowerCase(Locale.ROOT)).getBytes(StandardCharsets.UTF_8))
         .toString();
   }
 
@@ -703,7 +695,7 @@ public final class LocalPreviewStore implements ProfileGateway {
     private int streak;
     private String rank = "MEMBER";
     private String lastActiveDate;
-    private String equippedFrame = "default_gray";
+    private String equippedFrame = FrameCatalog.DEFAULT_ID;
     private List<String> ownedFrames = new ArrayList<>();
     private long playtimeSeconds;
     private int uncreditedSeconds;

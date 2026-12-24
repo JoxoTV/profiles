@@ -75,6 +75,8 @@ public final class ProfileModels {
   }
 
   public static final class ActionResult {
+    /** True when the backend did not answer at all. Never part of the JSON. */
+    public transient boolean unreachable;
     public boolean ok;
     public String error;
     public String code;

@@ -12,7 +12,7 @@ public final class BioLayout {
   public static final int MAX_LINES = 4;
   public static final int MAX_LENGTH = 100;
   public static final float TEXT_X = GuiSlots.BIO[0] + 8.0F;
-  public static final float TEXT_Y = 96.0F;
+  public static final float TEXT_Y = GuiSlots.BIO[1] + 14.0F;
   public static final float TEXT_W = GuiSlots.BIO[2] - 16.0F;
   public static final float TEXT_SCALE = 1.0F;
   public static final float LINE_HEIGHT = 9.0F;
