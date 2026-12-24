@@ -450,6 +450,22 @@ def sample_head(size: int) -> Image.Image:
     return face.resize((size, size), Image.Resampling.NEAREST)
 
 
+def draw_pixel_bevel(draw: ImageDraw.ImageDraw, x: int, y: int, w: int, h: int, fill, highlight, shadow, outline, inset: bool) -> None:
+    if w < 4 or h < 4:
+        return
+    draw.rectangle((x, y, x + w - 1, y + h - 1), fill=fill)
+    top_left = shadow if inset else highlight
+    bottom_right = highlight if inset else shadow
+    draw.line((x + 1, y, x + w - 2, y), fill=outline)
+    draw.line((x + 1, y + h - 1, x + w - 2, y + h - 1), fill=outline)
+    draw.line((x, y + 1, x, y + h - 2), fill=outline)
+    draw.line((x + w - 1, y + 1, x + w - 1, y + h - 2), fill=outline)
+    draw.line((x + 1, y + 1, x + w - 2, y + 1), fill=top_left)
+    draw.line((x + 1, y + 1, x + 1, y + h - 2), fill=top_left)
+    draw.line((x + 1, y + h - 2, x + w - 2, y + h - 2), fill=bottom_right)
+    draw.line((x + w - 2, y + 1, x + w - 2, y + h - 2), fill=bottom_right)
+
+
 def draw_centered(draw: ImageDraw.ImageDraw, text: str, box: Tuple[int, int, int, int], fill, size: int, nudge: int = 0, nudge_x: int = 0) -> None:
     x, y, w, h = box
     draw.text((x + w / 2 + nudge_x, y + h / 2 + nudge), text, font=font(size), fill=fill, anchor="mm")
@@ -550,7 +566,9 @@ def compose_preview(
     flame_icon = flame.resize((flame.width * scale, flame.height * scale), Image.Resampling.NEAREST)
     draw_icon_group(canvas, draw, coin_icon, "500", box("coin"), gold, px(14), 5 * scale, 1 * scale, 0, -5 * scale, px(3) - scale)
     draw_icon_group(canvas, draw, flame_icon, "STREAK 3", box("flame"), gold, px(13), 5 * scale, 0, 0, -3 * scale, -scale)
-    draw_centered(draw, "REP +0", box("rep"), aqua, px(14), scale)
+    rep_icon = Image.open(os.path.join(OUT_DIR, "icon_rep.png")).convert("RGBA")
+    rep_icon = rep_icon.resize((12 * scale, 12 * scale), Image.Resampling.NEAREST)
+    draw_icon_group(canvas, draw, rep_icon, "REP +0", box("rep"), aqua, px(13), 5 * scale, 0, 0, 0, scale)
     rank_label = "VIP+" if other_profile else "OWNER"
     icon_name = "icon_rank_vipplus.png" if other_profile else "icon_rank_owner.png"
     rank_icon = Image.open(os.path.join(OUT_DIR, icon_name)).convert("RGBA")
@@ -572,7 +590,10 @@ def compose_preview(
     if other_profile:
         draw.text((122 * scale, top + 113 * scale), "Baue gerade am Spawn.", font=font(px(12)), fill=(230, 230, 230, 255))
     if not other_profile:
-        draw_centered(draw, "Edit", (245 * scale, top + 134 * scale, 34 * scale, 14 * scale), white, px(9))
+        pencil = Image.open(os.path.join(OUT_DIR, "icon_edit.png")).convert("RGBA")
+        pencil = pencil.resize((7 * scale, 7 * scale), Image.Resampling.NEAREST)
+        canvas.alpha_composite(pencil, (247 * scale, top + 137 * scale))
+        draw_centered(draw, "Edit", (252 * scale, top + 134 * scale, 26 * scale, 14 * scale), white, px(9))
 
     fav = box("favorite")
     draw_centered(draw, "Lieblingsperson", (fav[0] + 8, top + 98 * scale, fav[2] - 16, 9 * scale), header, px(10))
@@ -582,7 +603,10 @@ def compose_preview(
     draw.rectangle((fav_x, fav_y, fav_x + fav_size - 1, fav_y + fav_size - 1), fill=(14, 14, 18, 255), outline=(26, 26, 30, 255))
     draw_centered(draw, "Niemand", (fav[0] + 8, top + 128 * scale, fav[2] - 16, 6 * scale), (210, 210, 210, 255), px(10))
     if not other_profile:
-        draw_centered(draw, "Edit", (320 * scale, top + 134 * scale, 37 * scale, 14 * scale), white, px(9))
+        pencil = Image.open(os.path.join(OUT_DIR, "icon_edit.png")).convert("RGBA")
+        pencil = pencil.resize((7 * scale, 7 * scale), Image.Resampling.NEAREST)
+        canvas.alpha_composite(pencil, (322 * scale, top + 137 * scale))
+        draw_centered(draw, "Edit", (327 * scale, top + 134 * scale, 28 * scale, 14 * scale), white, px(9))
 
     comments_label = "Kommentare (+4)" if other_profile else "Kommentare (+0)"
     draw_centered(draw, comments_label, box("commentsTab"), white, px(12), 0)
@@ -686,10 +710,7 @@ def draw_other_comment_bar(draw: ImageDraw.ImageDraw, scale: int, top: int) -> N
     toggle_y = top + (224 + 7) * scale
     toggle_w = 14 * scale
     toggle_h = 16 * scale
-    draw.rectangle((toggle_x, toggle_y, toggle_x + toggle_w - 1, toggle_y + toggle_h - 1), fill=(14, 14, 18, 255))
-    draw.rectangle((toggle_x + scale, toggle_y + scale, toggle_x + toggle_w - 1 - scale, toggle_y + toggle_h - 1 - scale), fill=(44, 44, 50, 255))
-    draw.line((toggle_x + scale, toggle_y + scale, toggle_x + toggle_w - 2 - scale, toggle_y + scale), fill=(74, 74, 82, 255))
-    draw.line((toggle_x + scale, toggle_y + toggle_h - 2 * scale, toggle_x + toggle_w - 2 - scale, toggle_y + toggle_h - 2 * scale), fill=(22, 22, 26, 255))
+    draw_pixel_bevel(draw, toggle_x, toggle_y, toggle_w, toggle_h, (44, 44, 50, 255), (74, 74, 82, 255), (22, 22, 26, 255), (14, 14, 18, 255), inset=False)
     draw_centered(draw, "+", (toggle_x, toggle_y, toggle_w, toggle_h), (125, 206, 160, 255), max(8, int(round(11 * scale / 2))))
     send_x = 308 * scale
     send_y = top + (229 + 1) * scale
@@ -719,7 +740,7 @@ def draw_frame_cards(
     for index, (frame_id, name, equipped) in enumerate(cards):
         x = well[0] + gap + index * (card_w + gap)
         y = well[1] + gap
-        draw.rectangle((x, y, x + card_w - 1, y + card_h - 1), fill=(22, 22, 26, 255), outline=(58, 58, 58, 255))
+        draw_pixel_bevel(draw, int(x), int(y), int(card_w), int(card_h), (16, 16, 20, 255), (90, 90, 98, 255), (26, 26, 30, 255), (10, 10, 12, 255), inset=True)
         thumb_h = max(18 * scale, card_h - 28 * scale)
         thumb_w = thumb_h * (438 / 283)
         if thumb_w > card_w - 8 * scale:
@@ -761,7 +782,11 @@ def draw_frame_cards(
             )
             label = "Ausgerüstet"
         else:
-            label = "Ausrüsten"
+            label = "Kaufen (40c)" if frame_id == "mossy_forest" else "Kaufen (50c)"
+            draw_pixel_bevel(draw, int(button_x), int(button_y), int(button_w), int(button_h), (58, 58, 66, 255), (106, 106, 116, 255), (26, 26, 30, 255), (10, 10, 12, 255), inset=False)
+            lock = Image.open(os.path.join(OUT_DIR, "icon_lock.png")).convert("RGBA")
+            lock = lock.resize((8 * scale, 8 * scale), Image.Resampling.NEAREST)
+            canvas.alpha_composite(lock, (int(button_x + 3 * scale), int(button_y + 3 * scale)))
         draw_centered(
             draw,
             label,

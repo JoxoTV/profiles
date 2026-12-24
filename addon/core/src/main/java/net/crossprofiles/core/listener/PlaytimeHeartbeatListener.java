@@ -18,7 +18,7 @@ public class PlaytimeHeartbeatListener {
   private final CrossProfilesAddon addon;
   private int tickCounter;
   private int pendingSeconds;
-  private boolean sending;
+  private volatile boolean sending;
 
   public PlaytimeHeartbeatListener(CrossProfilesAddon addon) {
     this.addon = addon;

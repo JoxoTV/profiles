@@ -1,9 +1,9 @@
 package net.crossprofiles.core.client;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import net.crossprofiles.core.CrossProfilesAddon;
 import net.crossprofiles.core.client.SessionIdentity;
@@ -19,7 +19,7 @@ public final class ProfileService implements ProfileGateway {
   private final CrossProfilesAddon addon;
   private final HttpProfileGateway http;
   private final LocalPreviewStore local;
-  private final Map<String, Profile> cache = new HashMap<>();
+  private final Map<String, Profile> cache = new ConcurrentHashMap<>();
   private volatile boolean backendOnline;
   private volatile long lastPingAt;
 
@@ -47,6 +47,10 @@ public final class ProfileService implements ProfileGateway {
     this.local.rememberUsername(uuid, username);
   }
 
+  public void close() {
+    this.http.close();
+  }
+
   public void refreshLive(String idOrName, Consumer<Profile> success) {
     this.http.ping(online -> {
       this.backendOnline = online;
@@ -64,8 +68,7 @@ public final class ProfileService implements ProfileGateway {
         if (success != null) {
           success.accept(profile);
         }
-      }, error -> {
-      });
+      }, error -> this.addon.logger().warn("Live profile refresh failed: {}", error));
     });
   }
 
@@ -236,7 +239,7 @@ public final class ProfileService implements ProfileGateway {
     if (original == null || original.equals(profile.bio) || !this.isOwn(profile)) {
       return;
     }
-    this.updateSelf("", null, ignored -> {
+    this.updateSelf(profile.bio, null, ignored -> {
     });
   }
 

@@ -43,6 +43,10 @@ export class ProfileService {
   }
 
   ensurePlayer(uuid: string, username: string): PlayerRow {
+    return this.db.transaction(() => this.ensurePlayerLocked(uuid, username))();
+  }
+
+  private ensurePlayerLocked(uuid: string, username: string): PlayerRow {
     const existing = this.getPlayerByUuid(uuid);
     const now = this.clock.now();
     if (existing) {
@@ -162,7 +166,11 @@ export class ProfileService {
   }
 
   heartbeat(auth: AuthPlayer, reportedSeconds: number) {
-    const player = this.ensurePlayer(auth.uuid, auth.username);
+    return this.db.transaction(() => this.heartbeatLocked(auth, reportedSeconds))();
+  }
+
+  private heartbeatLocked(auth: AuthPlayer, reportedSeconds: number) {
+    const player = this.ensurePlayerLocked(auth.uuid, auth.username);
     const now = this.clock.now();
 
     if (
@@ -301,12 +309,20 @@ export class ProfileService {
       this.db
         .prepare("UPDATE players SET rep = rep + ?, updated_at = ? WHERE uuid = ?")
         .run(repGranted, now, target.uuid);
-      this.db
-        .prepare(
-          `INSERT INTO comments (id, profile_uuid, author_uuid, author_name, message, created_at, coin_cost, rep_granted)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-        )
-        .run(id, target.uuid, actor.uuid, actor.username, clean, now, cost, repGranted);
+      try {
+        this.db
+          .prepare(
+            `INSERT INTO comments (id, profile_uuid, author_uuid, author_name, message, created_at, coin_cost, rep_granted)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+          )
+          .run(id, target.uuid, actor.uuid, actor.username, clean, now, cost, repGranted);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "";
+        if (message.includes("UNIQUE")) {
+          throw new HttpError(409, "Du hast hier schon kommentiert.", "already_commented");
+        }
+        throw error;
+      }
       this.ledger(actor.uuid, -cost, `comment:${target.uuid}`);
       const stored = this.getComment(id);
       return {
@@ -327,12 +343,15 @@ export class ProfileService {
     if (!Number.isInteger(coins) || coins < 0 || coins > 1_000_000) {
       throw new HttpError(400, "Invalid coin amount", "invalid_coins");
     }
-    const delta = coins - actor.coins;
-    this.db
-      .prepare("UPDATE players SET coins = ?, updated_at = ? WHERE uuid = ?")
-      .run(coins, this.clock.now(), actor.uuid);
-    this.ledger(actor.uuid, delta, "founder_set_coins");
-    return this.getProfilePayload(this.requirePlayer(actor.uuid), auth);
+    return this.db.transaction(() => {
+      const fresh = this.requirePlayer(actor.uuid);
+      const delta = coins - fresh.coins;
+      this.db
+        .prepare("UPDATE players SET coins = ?, updated_at = ? WHERE uuid = ?")
+        .run(coins, this.clock.now(), actor.uuid);
+      this.ledger(actor.uuid, delta, "founder_set_coins");
+      return this.getProfilePayload(this.requirePlayer(actor.uuid), auth);
+    })();
   }
 
   setRank(auth: AuthPlayer, targetId: string, rank: string) {
@@ -364,9 +383,13 @@ export class ProfileService {
       throw new HttpError(403, "You cannot delete this comment", "forbidden");
     }
     const removed = this.db.transaction(() => {
+      const fresh = this.getComment(commentId);
+      if (!fresh) {
+        throw new HttpError(404, "Comment not found", "not_found");
+      }
       this.db
         .prepare("UPDATE players SET rep = rep - ?, updated_at = ? WHERE uuid = ?")
-        .run(comment.rep_granted, this.clock.now(), comment.profile_uuid);
+        .run(fresh.rep_granted, this.clock.now(), fresh.profile_uuid);
       this.db.prepare("DELETE FROM comments WHERE id = ?").run(commentId);
       return {
         deleted: true,
@@ -479,7 +502,7 @@ export class ProfileService {
   }
 
   private requireResolvedSync(targetId: string): PlayerRow {
-    const raw = targetId.trim();
+    const raw = lookupName(targetId);
     if (isUuid(raw)) {
       const existing = this.getPlayerByUuid(normalizeUuid(raw));
       if (!existing) {
