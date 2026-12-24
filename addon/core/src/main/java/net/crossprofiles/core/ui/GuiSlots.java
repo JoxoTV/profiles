@@ -3,13 +3,14 @@ package net.crossprofiles.core.ui;
 /**
  * Shared canvas coordinates for every aligned profile frame.
  * Switching frames must not move a slot by even one pixel.
+ * Values match the baked slots on the original 438x283 frame PNGs.
  */
 public final class GuiSlots {
 
   public static final float CANVAS_W = 438.0F;
   public static final float CANVAS_H = 283.0F;
   public static final int COMMENTS_PER_PAGE = 2;
-  public static final int[] COMMENT_TIERS = {5, 20, 50, 100, 500};
+  public static final int[] COMMENT_TIERS = net.crossprofiles.core.client.CommentEconomy.TIERS;
   public static final float SEND_NUDGE_Y = 1.0F;
   public static final float INNER_BOTTOM_LINE = 147.0F;
 

@@ -7,6 +7,7 @@ import java.util.Locale;
 import java.util.UUID;
 import net.crossprofiles.core.CrossProfilesAddon;
 import net.crossprofiles.core.client.BioSanitizer;
+import net.crossprofiles.core.client.CommentEconomy;
 import net.crossprofiles.core.client.PlayerNames;
 import net.crossprofiles.core.client.ProfileModels;
 import net.crossprofiles.core.client.ProfileModels.Comment;
@@ -46,12 +47,11 @@ public class ProfileActivity extends SimpleActivity {
   private static final float FONT_NUDGE = 1.5F;
   private static final float COMMENT_HEAD = 14.0F;
   private static final float COMMENT_TEXT_SCALE = 0.76F;
-  private static final float BIO_TEXT_X = GuiSlots.BIO[0] + 8.0F;
-  private static final float BIO_TEXT_Y = 113.0F;
-  private static final float BIO_TEXT_W = GuiSlots.BIO[2] - 14.0F;
-  private static final float BIO_TEXT_SCALE = 0.85F;
-  private static final int BIO_MAX_LINES = 3;
-  private static final int BIO_MAX_LENGTH = 100;
+  private static final float BIO_TEXT_X = BioLayout.TEXT_X;
+  private static final float BIO_TEXT_Y = BioLayout.TEXT_Y;
+  private static final float BIO_TEXT_W = BioLayout.TEXT_W;
+  private static final float BIO_TEXT_SCALE = BioLayout.TEXT_SCALE;
+  private static final int BIO_MAX_LINES = BioLayout.MAX_LINES;
 
   private final CrossProfilesAddon addon;
   private final String targetId;
@@ -567,7 +567,7 @@ public class ProfileActivity extends SimpleActivity {
     if (ProfileModels.looksLikeUuid(author)) {
       author = "";
     }
-    int rep = comment.repGranted == 0 ? Math.max(1, comment.coinCost / 5) : comment.repGranted;
+    int rep = comment.repGranted == 0 ? Math.max(1, CommentEconomy.repDelta(comment.coinCost, false)) : comment.repGranted;
     String badge = (rep > 0 ? "+" : "") + rep + " Rep";
     int badgeColor = rep < 0 ? 0xFFFF6B6B : 0xFFFFD660;
     float textX = x + head + 7.0F;
@@ -614,32 +614,6 @@ public class ProfileActivity extends SimpleActivity {
   }
 
   private void drawCommentBar(ScreenContext context, boolean own) {
-    String frameId = FrameCatalog.canonical(this.profile.equippedFrame);
-    GuiDraw.insetBevel(
-        context,
-        this.screenX(GuiSlots.INPUT[0]),
-        this.screenY(GuiSlots.INPUT[1]),
-        GuiSlots.INPUT[2] * this.scale,
-        GuiSlots.INPUT[3] * this.scale,
-        0xFF1A1A1E,
-        ProfilePalette.insetHighlight(frameId),
-        ProfilePalette.insetShadow(frameId),
-        0xFF0A0A0C,
-        this.scale
-    );
-    float[] send = GuiSlots.sendSlot();
-    GuiDraw.raisedBevel(
-        context,
-        this.screenX(send[0]),
-        this.screenY(send[1]),
-        send[2] * this.scale,
-        send[3] * this.scale,
-        0xFF2A7A34,
-        0xFF6FCF78,
-        0xFF1E5A28,
-        0xFF0A0A0C,
-        this.scale
-    );
     boolean empty = this.edit.commentDraft.isEmpty();
     String shown = empty && this.edit.focused != ProfileEditState.Focus.COMMENT
         ? I18n.translate("profiles.ui.commentPlaceholder")
@@ -692,7 +666,7 @@ public class ProfileActivity extends SimpleActivity {
     float w = slot[2] * this.scale;
     float h = slot[3] * this.scale;
     int tier = this.activeTierCoins();
-    int delta = tier / 5;
+    int delta = CommentEconomy.repDelta(tier, false);
     float nudge = 2.0F * this.scale;
     if (this.inside(this.mouseX, this.mouseY, slot)) {
       GuiDraw.rect(context, x + this.scale, y + this.scale, w - 2.0F * this.scale, h - 2.0F * this.scale, 0x22FFFFFF);
@@ -1007,6 +981,8 @@ public class ProfileActivity extends SimpleActivity {
       this.overlayRaised(context, GuiSlots.FAVORITE_EDIT, 0x00000000, 0xFF6A6A74, 0xFF2A2A30, outline);
     } else {
       this.overlayInset(context, GuiSlots.LIST, ProfilePalette.listFill(frameId), insetHi, insetSh, outline);
+      this.overlayInset(context, GuiSlots.INPUT, 0xFF1A1A1E, insetHi, insetSh, outline);
+      this.overlayRaised(context, GuiSlots.sendSlot(), 0x00000000, 0xFF6FCF78, 0xFF1E5A28, outline);
     }
     this.overlayRaised(context, GuiSlots.closeSlot(), 0x00000000, 0xFFC45454, 0xFF5A1515, outline);
   }
@@ -1423,7 +1399,7 @@ public class ProfileActivity extends SimpleActivity {
       if (i == this.edit.hoveredTier) {
         GuiDraw.rect(context, x + 2.0F, rowY + 1.0F, w - 4.0F, rowH - 2.0F, 0xAA483418);
       }
-      int delta = GuiSlots.COMMENT_TIERS[i] / 5;
+      int delta = CommentEconomy.repDelta(GuiSlots.COMMENT_TIERS[i], false);
       String label = GuiSlots.COMMENT_TIERS[i] + "c (" + (this.edit.negativeRep ? "-" : "+") + delta + " Rep)";
       GuiDraw.centered(context, label, x, rowY, w, rowH, 0xFFFFFFFF, 0.8F * this.scale);
     }
@@ -1702,10 +1678,7 @@ public class ProfileActivity extends SimpleActivity {
       this.edit.bioEdit.begin(this.edit.bioDraft == null ? "" : this.edit.bioDraft);
     }
     String cleaned = BioSanitizer.clean(this.edit.bioEdit.save()).trim();
-    if (cleaned.length() > this.bioLimit()) {
-      cleaned = cleaned.substring(0, this.bioLimit());
-    }
-    cleaned = this.clampBioLines(cleaned);
+    cleaned = BioLayout.clamp(cleaned, this.bioLimit(), BIO_TEXT_W * this.scale, this::bioWidth);
     final String bio = cleaned;
     this.edit.bioDraft = bio;
     this.edit.editingBio = false;
@@ -2068,8 +2041,7 @@ public class ProfileActivity extends SimpleActivity {
   }
 
   private int bioLimit() {
-    int configured = this.economy.bioMaxLength <= 0 ? BIO_MAX_LENGTH : this.economy.bioMaxLength;
-    return Math.min(configured, BIO_MAX_LENGTH);
+    return BioLayout.limit(this.economy.bioMaxLength);
   }
 
   private float bioWidth(String text) {
@@ -2089,39 +2061,11 @@ public class ProfileActivity extends SimpleActivity {
   }
 
   private List<String> wrapBio(String text, float maxWidth) {
-    List<String> lines = new ArrayList<>();
-    if (text == null || text.isEmpty()) {
-      lines.add("");
-      return lines;
-    }
-    String normalized = text.replace("\r\n", "\n").replace('\r', '\n');
-    String[] paragraphs = normalized.split("\n", -1);
-    for (int i = 0; i < paragraphs.length; i++) {
-      List<String> wrapped = TextWrap.wrap(paragraphs[i], maxWidth, this::bioWidth);
-      for (int line = 0; line < wrapped.size(); line++) {
-        lines.add(wrapped.get(line));
-      }
-    }
-    if (lines.isEmpty()) {
-      lines.add("");
-    }
-    return lines;
+    return BioLayout.wrap(text, maxWidth, this::bioWidth);
   }
 
   private boolean bioFits(String text) {
-    String value = text == null ? "" : text;
-    if (value.length() > this.bioLimit()) {
-      return false;
-    }
-    return this.wrapBio(value, BIO_TEXT_W * this.scale).size() <= BIO_MAX_LINES;
-  }
-
-  private String clampBioLines(String text) {
-    String value = text == null ? "" : text;
-    while (!value.isEmpty() && !this.bioFits(value)) {
-      value = value.substring(0, value.length() - 1);
-    }
-    return value;
+    return BioLayout.fits(text, this.bioLimit(), BIO_TEXT_W * this.scale, this::bioWidth);
   }
 
   private boolean alreadyCommentedHere() {
