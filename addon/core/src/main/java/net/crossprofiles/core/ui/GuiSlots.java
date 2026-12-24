@@ -40,8 +40,8 @@ public final class GuiSlots {
   public static final float[] RANK = {301, 55, 88, 23};
   public static final float[] BIO = {117, 82, 176, 67};
   public static final float[] FAVORITE = {297, 82, 92, 67};
-  public static final float[] BIO_EDIT = {229, 133, 58, 14};
-  public static final float[] FAVORITE_EDIT = {314, 133, 58, 14};
+  public static final float[] BIO_EDIT = {229, 135, 58, 12};
+  public static final float[] FAVORITE_EDIT = {314, 135, 58, 12};
   public static final float[] FAVORITE_FIELD = {304, 105, 78, 16};
   public static final float[] COMMENTS_TAB = {49, 153, 110, 17};
   public static final float[] FRAMES_TAB = {163, 153, 66, 17};

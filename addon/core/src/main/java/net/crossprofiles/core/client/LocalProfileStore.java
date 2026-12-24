@@ -155,6 +155,8 @@ public final class LocalProfileStore implements ProfileGateway {
       this.comments.add(0, comment);
       self.coins -= coinCost;
       target.rep += comment.repGranted;
+      this.normalize(self);
+      this.normalize(target);
       return ActionResult.done();
     });
   }
@@ -166,6 +168,15 @@ public final class LocalProfileStore implements ProfileGateway {
       }
     }
     return false;
+  }
+
+  /** Everybody can only write one comment on each profile. */
+  private int commentedProfiles(StoredPlayer author) {
+    int count = 0;
+    for (StoredComment comment : this.comments) {
+      count += comment.isFrom(author) ? 1 : 0;
+    }
+    return count;
   }
 
   private StoredComment findComment(String id) {
@@ -313,7 +324,7 @@ public final class LocalProfileStore implements ProfileGateway {
       }
       StoredPlayer target = this.findOrCreate(targetId);
       target.bugs = Math.max(0, target.bugs + amount);
-      normalize(target);
+      this.normalize(target);
       ActionResult result = ActionResult.done();
       result.bugs = target.bugs;
       return result;
@@ -331,7 +342,7 @@ public final class LocalProfileStore implements ProfileGateway {
       player = this.create(id, name);
     }
     player.username = name;
-    normalize(player);
+    this.normalize(player);
     LocalDate today = LocalDate.now(ZoneOffset.UTC);
     if (!today.toString().equals(player.lastActiveDate)) {
       player.streak = DailyStreak.next(player.streak, player.lastActiveDate, today);
@@ -373,14 +384,14 @@ public final class LocalProfileStore implements ProfileGateway {
     player.coins = this.economy.startingCoins;
     player.streak = 1;
     player.lastActiveDate = LocalDate.now(ZoneOffset.UTC).toString();
-    normalize(player);
+    this.normalize(player);
     this.players.put(player.uuid, player);
     this.save();
     return player;
   }
 
   /** Repairs values from older versions and gives everybody what belongs to them. */
-  private static void normalize(StoredPlayer player) {
+  private void normalize(StoredPlayer player) {
     player.bio = BioSanitizer.clean(player.bio);
     player.rank = RankCatalog.canonical(player.rank, player.username);
     player.copyFrom(player, player.username);
@@ -390,6 +401,11 @@ public final class LocalProfileStore implements ProfileGateway {
     boolean decided = player.badges.contains(BadgeCatalog.OG) || player.takenBadges.contains(BadgeCatalog.OG);
     if (!decided && BadgeCatalog.available(BadgeCatalog.OG, Instant.now())) {
       player.badges.add(BadgeCatalog.OG);
+    }
+    for (String badge : BadgeCatalog.earned(this.commentedProfiles(player), player.streak, player.rep)) {
+      if (!player.badges.contains(badge)) {
+        player.badges.add(badge);
+      }
     }
     // Every badge remembers the day on which it showed up for the first time.
     List<String> shown = player.shownBadges();
@@ -409,7 +425,7 @@ public final class LocalProfileStore implements ProfileGateway {
 
   private Profile toProfile(StoredPlayer player) {
     StoredPlayer self = this.self();
-    normalize(player);
+    this.normalize(player);
     Profile profile = new Profile();
     profile.uuid = player.uuid;
     profile.username = player.username;
@@ -454,14 +470,14 @@ public final class LocalProfileStore implements ProfileGateway {
       if (stored == null) {
         return;
       }
+      this.comments.addAll(stored.comments);
       for (StoredPlayer player : stored.players) {
-        normalize(player);
+        this.normalize(player);
         if (!stored.forestGiftRemoved && player.hasOldGift()) {
           player.copyFrom(new Wardrobe(), player.username);
         }
         this.players.put(player.uuid, player);
       }
-      this.comments.addAll(stored.comments);
     } catch (IOException | RuntimeException exception) {
       // A broken file must not keep the game from starting.
       this.logger.warn("Could not load the local profiles: {}", exception.getMessage());

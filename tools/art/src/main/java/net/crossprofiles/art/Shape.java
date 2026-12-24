@@ -1,0 +1,75 @@
+package net.crossprofiles.art;
+
+/** An area of a picture that can be filled with many small tones. */
+interface Shape {
+
+  boolean contains(double x, double y);
+
+  default Shape and(Shape other) {
+    return (x, y) -> this.contains(x, y) || other.contains(x, y);
+  }
+
+  default Shape without(Shape other) {
+    return (x, y) -> this.contains(x, y) && !other.contains(x, y);
+  }
+
+  /** Picks a tone from the ramp of a shape, where 0 is the darkest. */
+  interface Tone {
+    double at(int x, int y);
+  }
+
+  static Shape ellipse(double cx, double cy, double rx, double ry) {
+    return (x, y) -> Math.pow((x - cx) / rx, 2) + Math.pow((y - cy) / ry, 2) <= 1;
+  }
+
+  static Shape line(double x0, double y0, double x1, double y1, double width) {
+    double length = Math.pow(x1 - x0, 2) + Math.pow(y1 - y0, 2);
+    return (x, y) -> {
+      double t = Math.max(0, Math.min(1, ((x - x0) * (x1 - x0) + (y - y0) * (y1 - y0)) / length));
+      return Math.hypot(x - x0 - (x1 - x0) * t, y - y0 - (y1 - y0) * t) <= width / 2;
+    };
+  }
+
+  static Shape roundBox(double left, double top, double right, double bottom, double radius) {
+    return (x, y) -> {
+      double dx = Math.max(0, Math.max(left + radius - x, x - right + radius));
+      double dy = Math.max(0, Math.max(top + radius - y, y - bottom + radius));
+      return x >= left && x <= right && y >= top && y <= bottom && Math.hypot(dx, dy) <= radius;
+    };
+  }
+
+  /** Starts with a tip at the top and is widest at the bottom. */
+  static Shape cone(double cx, double top, double bottom, double half) {
+    return (x, y) -> y >= top && y <= bottom && Math.abs(x - cx) <= half * (y - top) / (bottom - top) + .3;
+  }
+
+  /** Triangle that points to the right, like the button that starts a video. */
+  static Shape play(double left, double cy, double size) {
+    return (x, y) -> x >= left && x <= left + size && Math.abs(y - cy) <= (left + size - x) * .6 + .3;
+  }
+
+  /**
+   * Fills a shape with many small pixels, like the leaves around the forest frame. Its upper left edge catches the
+   * light, and the lower right edge lies in the shadow.
+   */
+  static void fill(Canvas c, Shape shape, int[] tones, Tone tone) {
+    ArtRandom random = new ArtRandom(7);
+    for (int y = 0; y < c.height; y++) {
+      for (int x = 0; x < c.width; x++) {
+        double grain = grain(random);
+        if (shape.contains(x, y)) {
+          double light = tone.at(x, y) + grain;
+          light += !shape.contains(x - 1, y - 1) ? 1 : 0;
+          light -= !shape.contains(x + 1, y + 1) ? 1 : 0;
+          c.px(x, y, tones[Math.max(0, Math.min(tones.length - 1, (int) Math.floor(light)))]);
+        }
+      }
+    }
+  }
+
+  /** Small change of the light that is different for every pixel. */
+  static double grain(ArtRandom random) {
+    double value = random.next();
+    return value < .12 ? -1.1 : value > .9 ? 1.1 : (value - .5) * .9;
+  }
+}

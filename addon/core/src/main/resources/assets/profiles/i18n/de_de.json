@@ -62,7 +62,7 @@
       "rankUsage": "Nutze /profile rang <Name> <FOUNDER|MOD|TEAM|LEGEND|VIP+|VIP|MEMBER>.",
       "rankSet": "%s hat jetzt den Rang %s.",
       "rankForbidden": "Nur JoxoTV kann Ränge vergeben.",
-      "badgeUsage": "Nutze /profile abzeichen <Name> OG, zum Wegnehmen mit weg am Ende.",
+      "badgeUsage": "Nutze /profile abzeichen <Name> <OG|Beta|Creator|Designer|Champion>, zum Wegnehmen mit weg am Ende.",
       "badgeGiven": "%s hat jetzt das Abzeichen %s.",
       "badgeRemoved": "%s hat das Abzeichen %s nicht mehr.",
       "badgeExpired": "Dieses Abzeichen gibt es nicht mehr.",
@@ -162,6 +162,34 @@
       "staff": {
         "name": "Profiles-Mitarbeiter",
         "info": "Gehört zum Team von Profiles"
+      },
+      "champion": {
+        "name": "Champion",
+        "info": "Hat ein Event von JoxoTV gewonnen"
+      },
+      "designer": {
+        "name": "Designer",
+        "info": "Hat eine Idee ins Addon gebracht"
+      },
+      "creator": {
+        "name": "Creator",
+        "info": "Zeigt Profiles in Videos und Streams"
+      },
+      "beta": {
+        "name": "Beta-Tester",
+        "info": "Hat in der Beta beim Entwickeln geholfen"
+      },
+      "favorite": {
+        "name": "Publikumsliebling",
+        "info": "1.000 Reputation gesammelt"
+      },
+      "flame": {
+        "name": "Dauerbrenner",
+        "info": "30 Tage am Stück dabei"
+      },
+      "chatterbox": {
+        "name": "Plaudertasche",
+        "info": "100 Profile kommentiert"
       },
       "bughunter1": {
         "name": "Bug Hunter Grau",

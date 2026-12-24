@@ -183,7 +183,7 @@ public class ProfileCommand extends Command {
     }
     String last = arguments.length == 4 ? arguments[3].toLowerCase(Locale.ROOT) : "";
     boolean remove = last.equals("remove") || last.equals("weg");
-    if (arguments.length < 3 || arguments.length == 4 && !remove || BadgeCatalog.canonical(arguments[2]) == null) {
+    if (arguments.length < 3 || arguments.length == 4 && !remove || BadgeCatalog.typedName(arguments[2]) == null) {
       this.reply("badgeUsage", NamedTextColor.GRAY);
       return;
     }
@@ -191,7 +191,7 @@ public class ProfileCommand extends Command {
       this.reply("badgeExpired", NamedTextColor.RED);
       return;
     }
-    String badge = arguments[2].toUpperCase(Locale.ROOT);
+    String badge = BadgeCatalog.typedName(arguments[2]);
     this.addon.profiles().setBadge(arguments[1], BadgeCatalog.canonical(badge), !remove,
         result -> this.report(result, remove ? "badgeRemoved" : "badgeGiven", arguments[1], badge));
   }

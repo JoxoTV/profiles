@@ -2,6 +2,11 @@ package net.crossprofiles.art;
 
 import static net.crossprofiles.art.Palette.ramp;
 import static net.crossprofiles.art.Palette.rgb;
+import static net.crossprofiles.art.Shape.ellipse;
+import static net.crossprofiles.art.Shape.fill;
+import static net.crossprofiles.art.Shape.grain;
+import static net.crossprofiles.art.Shape.line;
+import static net.crossprofiles.art.Shape.roundBox;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -15,24 +20,6 @@ final class Awards {
   private static final int SIZE = 24;
   private static final double MID = (SIZE - 1) / 2.0;
 
-  /** An area of the picture. */
-  private interface Shape {
-    boolean contains(double x, double y);
-
-    default Shape and(Shape other) {
-      return (x, y) -> this.contains(x, y) || other.contains(x, y);
-    }
-
-    default Shape without(Shape other) {
-      return (x, y) -> this.contains(x, y) && !other.contains(x, y);
-    }
-  }
-
-  /** Picks a tone from the ramp of a shape, where 0 is the darkest. */
-  private interface Tone {
-    double at(int x, int y);
-  }
-
   private Awards() {
   }
 
@@ -40,58 +27,18 @@ final class Awards {
     Map<String, Canvas> all = new LinkedHashMap<>();
     all.put("og", og());
     all.put("staff", tools());
+    all.put("champion", PlayerAwards.trophy());
+    all.put("designer", PlayerAwards.palette());
+    all.put("creator", PlayerAwards.clapperboard());
+    all.put("beta", PlayerAwards.flask());
+    all.put("favorite", PlayerAwards.heart());
+    all.put("flame", PlayerAwards.flame());
+    all.put("chatterbox", PlayerAwards.chatterbox());
     all.put("bughunter1", beetle("14161a", "565c66 8a919c b8bec8", "767c87", "767c87", "767c87", "767c87", "767c87", "767c87"));
     all.put("bughunter2", beetle("0a200e", "1f6c30 38a048 7cd880", "3cb048", "3cb048", "3cb048", "3cb048", "3cb048", "3cb048"));
     all.put("bughunter3", beetle("2a1602", "9a5c10 d8942c ffdc78", "f0a820", "f0a820", "f0a820", "f0a820", "f0a820", "f0a820"));
     all.put("bughunter4", beetle("171029", "6a5ca8 a89ce0 e8e2ff", "f04848", "f88830", "f4d030", "40cc60", "3c9cf4", "a858f0"));
     return all;
-  }
-
-  // --- shapes ---
-
-  private static Shape ellipse(double cx, double cy, double rx, double ry) {
-    return (x, y) -> Math.pow((x - cx) / rx, 2) + Math.pow((y - cy) / ry, 2) <= 1;
-  }
-
-  private static Shape line(double x0, double y0, double x1, double y1, double width) {
-    double length = Math.pow(x1 - x0, 2) + Math.pow(y1 - y0, 2);
-    return (x, y) -> {
-      double t = Math.max(0, Math.min(1, ((x - x0) * (x1 - x0) + (y - y0) * (y1 - y0)) / length));
-      return Math.hypot(x - x0 - (x1 - x0) * t, y - y0 - (y1 - y0) * t) <= width / 2;
-    };
-  }
-
-  private static Shape roundBox(double left, double top, double right, double bottom, double radius) {
-    return (x, y) -> {
-      double dx = Math.max(0, Math.max(left + radius - x, x - right + radius));
-      double dy = Math.max(0, Math.max(top + radius - y, y - bottom + radius));
-      return x >= left && x <= right && y >= top && y <= bottom && Math.hypot(dx, dy) <= radius;
-    };
-  }
-
-  /**
-   * Fills a shape with many small pixels, like the leaves around the forest frame. Its upper left edge catches the
-   * light, and the lower right edge lies in the shadow.
-   */
-  private static void fill(Canvas c, Shape shape, int[] tones, Tone tone) {
-    ArtRandom random = new ArtRandom(7);
-    for (int y = 0; y < c.height; y++) {
-      for (int x = 0; x < c.width; x++) {
-        double grain = grain(random);
-        if (shape.contains(x, y)) {
-          double light = tone.at(x, y) + grain;
-          light += !shape.contains(x - 1, y - 1) ? 1 : 0;
-          light -= !shape.contains(x + 1, y + 1) ? 1 : 0;
-          c.px(x, y, tones[Math.max(0, Math.min(tones.length - 1, (int) Math.floor(light)))]);
-        }
-      }
-    }
-  }
-
-  /** Small change of the light that is different for every pixel. */
-  private static double grain(ArtRandom random) {
-    double value = random.next();
-    return value < .12 ? -1.1 : value > .9 ? 1.1 : (value - .5) * .9;
   }
 
   // --- OG ---
@@ -104,7 +51,7 @@ final class Awards {
     Shape o = roundBox(1, 2, 16, 18, 6).without(roundBox(6.6, 7.4, 10.4, 12.6, 1.8));
     Shape g = roundBox(19, 2, 34, 18, 6).without(roundBox(24.6, 7.4, 28.4, 12.6, 1.8)).without((x, y) -> x > 27 && y > 7.4 && y < 9.6)
         .and((x, y) -> x >= 27 && x <= 34 && y >= 9.6 && y <= 13);
-    Tone polished = (x, y) -> {
+    Shape.Tone polished = (x, y) -> {
       double band = x + y * .8;
       boolean shine = band > 13.5 && band < 16.5 || band > 31 && band < 34 || band > 36 && band < 37.5;
       return 5.4 - (y - 2) / 4.2 + (shine ? 1.5 : 0);
