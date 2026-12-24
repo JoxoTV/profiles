@@ -93,9 +93,9 @@ Your rank stands next to your streak and your reputation. Everybody starts as Me
 | | Rarity | What it stands for | When you get it |
 | :---: | --- | --- | --- |
 | <img src="assets/rank-member.png" alt="Member" height="30" /> | Common | You use Profiles | At once, with your first profile |
-| <img src="assets/rank-vip.png" alt="VIP" height="30" /> | Rare | You are a good friend of JoxoTV | When JoxoTV gives it to you |
-| <img src="assets/rank-vipplus.png" alt="VIP+" height="30" /> | Epic | You are a streamer or famous | When JoxoTV gives it to you |
-| <img src="assets/rank-legend.png" alt="Legend" height="30" /> | Legendary | You are a legend, a very special person | When JoxoTV gives it to you |
+| <img src="assets/rank-vip.png" alt="VIP" height="30" /> | Rare | Unknown | When JoxoTV gives it to you |
+| <img src="assets/rank-vipplus.png" alt="VIP+" height="30" /> | Epic | Unknown | When JoxoTV gives it to you |
+| <img src="assets/rank-legend.png" alt="Legend" height="30" /> | Legendary | Unknown | When JoxoTV gives it to you |
 | <img src="assets/rank-team.png" alt="Team" height="30" /> | Legendary | You work on Profiles | When you join the team |
 | <img src="assets/rank-mod.png" alt="Mod" height="30" /> | Legendary | You look after the players | When you become a moderator |
 | <img src="assets/rank-founder.png" alt="Founder" height="30" /> | Mythic | You are JoxoTV | There is only one |
