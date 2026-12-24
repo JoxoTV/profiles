@@ -96,10 +96,6 @@ public final class RankCatalog {
     return "icon_rank_member.png";
   }
 
-  public static String crestFile(String rank) {
-    return badgeFile(rank);
-  }
-
   public static String display(String rank, String username) {
     return canonical(rank, username);
   }

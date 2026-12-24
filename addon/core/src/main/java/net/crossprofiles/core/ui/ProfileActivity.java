@@ -38,39 +38,20 @@ public class ProfileActivity extends SimpleActivity {
 
   private static final float MODAL_W = GuiSlots.CANVAS_W;
   private static final float MODAL_H = GuiSlots.CANVAS_H;
-  private static final int[] COMMENT_TIERS = {5, 20, 50, 100, 500};
-  private static final int COMMENTS_PER_PAGE = 2;
   private static final float FAVORITE_HEAD = 20.0F;
   private static final float COIN_ICON_W = 16.0F;
   private static final float COIN_ICON_H = 17.0F;
   private static final float FLAME_ICON_W = 18.0F;
   private static final float FLAME_ICON_H = 21.0F;
-  private static final float CREST_ICON_W = 15.0F;
-  private static final float CREST_ICON_H = 19.0F;
   private static final float FONT_NUDGE = 1.5F;
   private static final float COMMENT_HEAD = 14.0F;
   private static final float COMMENT_TEXT_SCALE = 0.76F;
-  private static final float SEND_NUDGE_Y = 1.0F;
-  private static final float[] BIO_PILL = {246.0F, 134.0F, 34.0F, 14.0F};
-  private static final float[] FAVORITE_PILL = {320.0F, 134.0F, 38.0F, 14.0F};
   private static final float BIO_TEXT_X = GuiSlots.BIO[0] + 8.0F;
   private static final float BIO_TEXT_Y = 113.0F;
   private static final float BIO_TEXT_W = GuiSlots.BIO[2] - 14.0F;
   private static final float BIO_TEXT_SCALE = 0.85F;
   private static final int BIO_MAX_LINES = 3;
   private static final int BIO_MAX_LENGTH = 100;
-
-  private enum Tab {
-    COMMENTS,
-    FRAMES
-  }
-
-  private enum Focus {
-    NONE,
-    BIO,
-    FAVORITE,
-    COMMENT
-  }
 
   private final CrossProfilesAddon addon;
   private final String targetId;
@@ -80,30 +61,14 @@ public class ProfileActivity extends SimpleActivity {
   private Profile profile;
   private EconomyConfig economy = new EconomyConfig();
   private List<FrameInfo> frames = FrameCatalog.all();
-  private Tab tab = Tab.COMMENTS;
-  private Focus focused = Focus.NONE;
+  private final ProfileEditState edit = new ProfileEditState();
   private String status = "";
-  private boolean editingBio;
-  private boolean editingFavorite;
-  private final BioEditSession bioEdit = new BioEditSession();
-  private String bioDraft = "";
-  private long bioEditStartedAt;
-  private String favoriteDraft = "";
-  private String commentDraft = "";
-  private boolean negativeRep;
   private String resolvedName = "";
   private boolean nameLookupSent;
   private boolean profileHeadLookupSent;
   private String resolvedFavoriteName = "";
   private boolean favoriteNameLookupSent;
   private boolean favoriteHeadLookupSent;
-  private boolean pickerOpen;
-  private int hoveredTier = -1;
-  private int selectedTier;
-  private int commentPage;
-  private char lastTyped;
-  private long lastTypedAt;
-  private boolean controlHeld;
   private float mouseX;
   private float mouseY;
   private int localRevision;
@@ -133,9 +98,9 @@ public class ProfileActivity extends SimpleActivity {
     super.initialize(parent);
     if (this.profile == null) {
       this.profile = this.addon.profiles().immediateProfile(this.targetId, this.displayName);
-      this.bioDraft = this.editableBio(this.profile.bio);
-      this.bioEdit.refresh(this.bioDraft);
-      this.favoriteDraft = this.favoriteDraftValue();
+      this.edit.bioDraft = this.editableBio(this.profile.bio);
+      this.edit.bioEdit.refresh(this.edit.bioDraft);
+      this.edit.favoriteDraft = this.favoriteDraftValue();
     }
     this.status = "";
     this.disposed = false;
@@ -163,12 +128,12 @@ public class ProfileActivity extends SimpleActivity {
     super.tick();
     this.updateLayout();
     if (!this.isOwnProfile()) {
-      this.tab = Tab.COMMENTS;
-      this.editingBio = false;
-      this.bioEdit.cancel();
-      this.editingFavorite = false;
-      if (this.focused == Focus.BIO || this.focused == Focus.FAVORITE) {
-        this.focused = Focus.NONE;
+      this.edit.tab = ProfileEditState.Tab.COMMENTS;
+      this.edit.editingBio = false;
+      this.edit.bioEdit.cancel();
+      this.edit.editingFavorite = false;
+      if (this.edit.focused == ProfileEditState.Focus.BIO || this.edit.focused == ProfileEditState.Focus.FAVORITE) {
+        this.edit.focused = ProfileEditState.Focus.NONE;
       }
     }
     this.clampCommentPage();
@@ -186,19 +151,19 @@ public class ProfileActivity extends SimpleActivity {
   public boolean keyPressed(Key key, InputType type) {
     this.syncEditFocus();
     if (key == Key.L_CONTROL || key == Key.R_CONTROL) {
-      this.controlHeld = true;
+      this.edit.controlHeld = true;
     }
-    if (this.focused != Focus.NONE && key != null) {
+    if (this.edit.focused != ProfileEditState.Focus.NONE && key != null) {
       if (key == Key.ESCAPE) {
         this.cancelEdit();
         return true;
       }
       if (key == Key.ENTER || key == Key.NUMPAD_ENTER) {
-        if (this.focused == Focus.BIO || this.editingBio) {
+        if (this.edit.focused == ProfileEditState.Focus.BIO || this.edit.editingBio) {
           this.saveBio();
-        } else if (this.focused == Focus.FAVORITE || this.editingFavorite) {
+        } else if (this.edit.focused == ProfileEditState.Focus.FAVORITE || this.edit.editingFavorite) {
           this.saveFavorite();
-        } else if (this.focused == Focus.COMMENT && !this.isOwnProfile()) {
+        } else if (this.edit.focused == ProfileEditState.Focus.COMMENT && !this.isOwnProfile()) {
           this.sendComment(this.activeTierCoins());
         }
         return true;
@@ -207,15 +172,15 @@ public class ProfileActivity extends SimpleActivity {
         this.backspace();
         return true;
       }
-      if ((this.focused == Focus.BIO || this.editingBio) && key == Key.DELETE) {
+      if ((this.edit.focused == ProfileEditState.Focus.BIO || this.edit.editingBio) && key == Key.DELETE) {
         this.deleteBioForward();
         return true;
       }
-      if ((this.focused == Focus.BIO || this.editingBio) && key == Key.A && this.controlHeld) {
-        if (!this.bioEdit.editing()) {
-          this.bioEdit.begin(this.bioDraft == null ? "" : this.bioDraft);
+      if ((this.edit.focused == ProfileEditState.Focus.BIO || this.edit.editingBio) && key == Key.A && this.edit.controlHeld) {
+        if (!this.edit.bioEdit.editing()) {
+          this.edit.bioEdit.begin(this.edit.bioDraft == null ? "" : this.edit.bioDraft);
         }
-        this.bioEdit.selectAll();
+        this.edit.bioEdit.selectAll();
         return true;
       }
       return true;
@@ -231,7 +196,7 @@ public class ProfileActivity extends SimpleActivity {
   @Override
   public boolean keyReleased(Key key, InputType type) {
     if (key == Key.L_CONTROL || key == Key.R_CONTROL) {
-      this.controlHeld = false;
+      this.edit.controlHeld = false;
     }
     return super.keyReleased(key, type);
   }
@@ -239,7 +204,7 @@ public class ProfileActivity extends SimpleActivity {
   @Override
   public boolean charTyped(Key key, char character) {
     this.syncEditFocus();
-    if (this.focused == Focus.NONE) {
+    if (this.edit.focused == ProfileEditState.Focus.NONE) {
       return super.charTyped(key, character);
     }
     this.typeCharacter(character);
@@ -248,31 +213,27 @@ public class ProfileActivity extends SimpleActivity {
 
   public void typeCharacter(char character) {
     this.syncEditFocus();
-    if (character == 1 && (this.focused == Focus.BIO || this.editingBio)) {
-      if (!this.bioEdit.editing()) {
-        this.bioEdit.begin(this.bioDraft == null ? "" : this.bioDraft);
+    if (character == 1 && (this.edit.focused == ProfileEditState.Focus.BIO || this.edit.editingBio)) {
+      if (!this.edit.bioEdit.editing()) {
+        this.edit.bioEdit.begin(this.edit.bioDraft == null ? "" : this.edit.bioDraft);
       }
-      this.bioEdit.selectAll();
+      this.edit.bioEdit.selectAll();
       return;
     }
-    if (this.focused == Focus.NONE || character < 32 || character == 127) {
+    if (this.edit.focused == ProfileEditState.Focus.NONE || character < 32 || character == 127) {
       return;
     }
     long now = System.currentTimeMillis();
-    if (character == this.lastTyped && now - this.lastTypedAt < 20L) {
+    if (character == this.edit.lastTyped && now - this.edit.lastTypedAt < 20L) {
       return;
     }
-    this.lastTyped = character;
-    this.lastTypedAt = now;
+    this.edit.lastTyped = character;
+    this.edit.lastTypedAt = now;
     this.append(character);
   }
 
   private void syncEditFocus() {
-    if (this.editingBio) {
-      this.focused = Focus.BIO;
-    } else if (this.editingFavorite) {
-      this.focused = Focus.FAVORITE;
-    }
+    this.edit.syncEditFocus();
   }
 
   @Override
@@ -287,8 +248,8 @@ public class ProfileActivity extends SimpleActivity {
       this.syncEditFocus();
       return true;
     }
-    if (!this.editingBio && !this.editingFavorite) {
-      this.focused = Focus.NONE;
+    if (!this.edit.editingBio && !this.edit.editingFavorite) {
+      this.edit.focused = ProfileEditState.Focus.NONE;
     }
     return true;
   }
@@ -313,7 +274,7 @@ public class ProfileActivity extends SimpleActivity {
   }
 
   public boolean isTyping() {
-    return this.focused != Focus.NONE || this.editingBio || this.editingFavorite;
+    return this.edit.isTyping();
   }
 
   private void refreshLive() {
@@ -323,16 +284,16 @@ public class ProfileActivity extends SimpleActivity {
       if (this.disposed || generation != this.viewGeneration) {
         return;
       }
-      if (loaded == null || this.editingBio || this.editingFavorite || this.isTyping()) {
+      if (loaded == null || this.edit.editingBio || this.edit.editingFavorite || this.isTyping()) {
         return;
       }
       if (revision != this.localRevision) {
         return;
       }
       this.profile = loaded;
-      this.bioDraft = this.editableBio(loaded.bio);
-      this.bioEdit.refresh(this.bioDraft);
-      this.favoriteDraft = this.favoriteDraftValue();
+      this.edit.bioDraft = this.editableBio(loaded.bio);
+      this.edit.bioEdit.refresh(this.edit.bioDraft);
+      this.edit.favoriteDraft = this.favoriteDraftValue();
       this.clampCommentPage();
       this.resolveFavoriteHead();
       this.resolveProfileHead();
@@ -395,7 +356,7 @@ public class ProfileActivity extends SimpleActivity {
 
     boolean own = this.isOwnProfile();
     this.drawBioHeader(context);
-    if (this.editingBio && own) {
+    if (this.edit.editingBio && own) {
       this.drawBioEditor(context);
       this.drawEditButton(context, GuiSlots.BIO_EDIT, I18n.translate("profiles.ui.save"));
     } else {
@@ -403,8 +364,8 @@ public class ProfileActivity extends SimpleActivity {
       if (own) {
         this.drawEditButton(context, GuiSlots.BIO_EDIT, I18n.translate("profiles.ui.edit"));
       } else {
-        this.coverPill(context, this.hiddenEditCover(BIO_PILL), this.bioFill(frameId));
-        this.restoreInnerBottomLine(context, BIO_PILL, frameId);
+        this.coverPill(context, GuiSlots.hiddenEditCover(GuiSlots.BIO_PILL), ProfilePalette.bioFill(frameId));
+        this.restoreInnerBottomLine(context, GuiSlots.BIO_PILL, frameId);
       }
     }
 
@@ -414,20 +375,20 @@ public class ProfileActivity extends SimpleActivity {
         context,
         GuiSlots.COMMENTS_TAB,
         I18n.translate("profiles.ui.commentsTab", this.profile.commentCount),
-        this.tab == Tab.COMMENTS,
+        this.edit.tab == ProfileEditState.Tab.COMMENTS,
         0.0F
     );
     if (own) {
-      this.drawTab(context, GuiSlots.FRAMES_TAB, I18n.translate("profiles.ui.framesTab"), this.tab == Tab.FRAMES, -3.0F);
+      this.drawTab(context, GuiSlots.FRAMES_TAB, I18n.translate("profiles.ui.framesTab"), this.edit.tab == ProfileEditState.Tab.FRAMES, -3.0F);
     } else {
       // Other players only get Kommentare. Paint the whole baked Frames shell, including border and bevel.
-      this.coverPill(context, this.framesTabCoverSlot(), this.framesTabCover(frameId));
+      this.coverPill(context, GuiSlots.framesTabCoverSlot(), ProfilePalette.framesTabCover(frameId));
     }
 
     if (own) {
       this.drawOwnLowerWell(context, frameId);
     }
-    if (this.tab == Tab.FRAMES && own) {
+    if (this.edit.tab == ProfileEditState.Tab.FRAMES && own) {
       this.drawFrameCards(context);
     } else {
       this.drawComments(context);
@@ -436,7 +397,7 @@ public class ProfileActivity extends SimpleActivity {
       }
     }
 
-    this.drawButton(context, GuiSlots.closeSlot(frameId), "", true, false);
+    this.drawButton(context, GuiSlots.closeSlot(), "", true, false);
     this.drawCommentPicker(context);
   }
 
@@ -459,9 +420,9 @@ public class ProfileActivity extends SimpleActivity {
 
   private void drawBioEditor(ScreenContext context) {
     // Same coordinates, scale, and scissor as the saved bio, which already renders in-game.
-    this.drawBioText(context, this.bioDraft == null ? "" : this.bioDraft, true);
+    this.drawBioText(context, this.edit.bioDraft == null ? "" : this.edit.bioDraft, true);
     int limit = this.bioLimit();
-    String counter = (this.bioDraft == null ? 0 : this.bioDraft.length()) + "/" + limit;
+    String counter = (this.edit.bioDraft == null ? 0 : this.edit.bioDraft.length()) + "/" + limit;
     GuiDraw.left(
         context,
         counter,
@@ -517,8 +478,8 @@ public class ProfileActivity extends SimpleActivity {
         0xFFC8CDD6,
         0.7F
     );
-    if (this.editingFavorite && own) {
-      this.drawEditor(context, this.favoriteDraft, slot[0] + 8.0F, slot[1] + 22.0F, slot[2] - 16.0F, 16.0F, false, this.focused == Focus.FAVORITE);
+    if (this.edit.editingFavorite && own) {
+      this.drawEditor(context, this.edit.favoriteDraft, slot[0] + 8.0F, slot[1] + 22.0F, slot[2] - 16.0F, 16.0F, false, this.edit.focused == ProfileEditState.Focus.FAVORITE);
       this.drawEditButton(context, GuiSlots.FAVORITE_EDIT, I18n.translate("profiles.ui.save"));
       return;
     }
@@ -542,37 +503,37 @@ public class ProfileActivity extends SimpleActivity {
       this.drawEditButton(context, GuiSlots.FAVORITE_EDIT, I18n.translate("profiles.ui.edit"));
     } else {
       String frameId = FrameCatalog.canonical(this.profile.equippedFrame);
-      this.coverPill(context, this.hiddenEditCover(FAVORITE_PILL), this.favoriteFill(frameId));
-      this.restoreInnerBottomLine(context, FAVORITE_PILL, frameId);
+      this.coverPill(context, GuiSlots.hiddenEditCover(GuiSlots.FAVORITE_PILL), ProfilePalette.favoriteFill(frameId));
+      this.restoreInnerBottomLine(context, GuiSlots.FAVORITE_PILL, frameId);
     }
   }
 
   private void drawComments(ScreenContext context) {
     List<Comment> comments = this.profile.comments == null ? new ArrayList<>() : this.profile.comments;
-    float[] well = this.commentWell();
+    float[] well = GuiSlots.commentWell(this.isOwnProfile());
     if (comments.isEmpty()) {
       this.drawCentered(context, I18n.translate("profiles.ui.noComments"), well, 0xFFD2D2D2, 0.9F);
       return;
     }
     int pages = this.commentPages();
     boolean pager = pages > 1;
-    float[] layout = this.commentListLayout(pager);
+    float[] layout = GuiSlots.commentListLayout(this.isOwnProfile(), pager);
     float listX = layout[0];
     float listY = layout[1];
     float listW = layout[2];
     float listH = layout[3];
     float rowH = layout[4];
-    int start = this.commentPage * COMMENTS_PER_PAGE;
+    int start = this.edit.commentPage * GuiSlots.COMMENTS_PER_PAGE;
     context.canvas().scissor().push(this.screenX(listX), this.screenY(listY), listW * this.scale, listH * this.scale);
-    for (int row = 0; row < COMMENTS_PER_PAGE; row++) {
+    for (int row = 0; row < GuiSlots.COMMENTS_PER_PAGE; row++) {
       int index = start + row;
       if (index >= comments.size()) {
         break;
       }
       // Page 2 uses the same local row index, so 2/2 sits on the exact Y of 1/2.
-      this.drawCommentRow(context, comments.get(index), listX, this.commentRowY(listY, rowH, row), listW, rowH);
+      this.drawCommentRow(context, comments.get(index), listX, GuiSlots.commentRowY(listY, rowH, row), listW, rowH);
       if (row == 0 && index + 1 < comments.size()) {
-        float splitY = this.screenY(this.commentRowY(listY, rowH, row) + rowH - 1.0F);
+        float splitY = this.screenY(GuiSlots.commentRowY(listY, rowH, row) + rowH - 1.0F);
         GuiDraw.rect(
             context,
             this.screenX(listX),
@@ -638,34 +599,60 @@ public class ProfileActivity extends SimpleActivity {
         messageScale * this.scale
     );
     if (this.isOwnProfile() || this.isSelf(comment.authorUuid)) {
-      float[] delete = this.deleteSlot(x, y, width, height);
+      float[] delete = GuiSlots.deleteSlot(x, y, width, height);
       this.drawDeleteButton(context, delete);
     }
   }
 
   private void drawPager(ScreenContext context, int pages) {
-    float[] prev = this.pagerPrevSlot();
-    float[] label = this.pagerLabelSlot();
-    float[] next = this.pagerNextSlot();
-    this.drawPagerButton(context, prev, "<", this.commentPage > 0);
-    this.drawCentered(context, (this.commentPage + 1) + "/" + pages, label, 0xFFFFFFFF, 0.7F);
-    this.drawPagerButton(context, next, ">", this.commentPage < pages - 1);
+    float[] prev = GuiSlots.pagerPrevSlot(this.isOwnProfile());
+    float[] label = GuiSlots.pagerLabelSlot(this.isOwnProfile());
+    float[] next = GuiSlots.pagerNextSlot(this.isOwnProfile());
+    this.drawPagerButton(context, prev, "<", this.edit.commentPage > 0);
+    this.drawCentered(context, (this.edit.commentPage + 1) + "/" + pages, label, 0xFFFFFFFF, 0.7F);
+    this.drawPagerButton(context, next, ">", this.edit.commentPage < pages - 1);
   }
 
   private void drawCommentBar(ScreenContext context, boolean own) {
-    boolean empty = this.commentDraft.isEmpty();
-    String shown = empty && this.focused != Focus.COMMENT
+    String frameId = FrameCatalog.canonical(this.profile.equippedFrame);
+    GuiDraw.insetBevel(
+        context,
+        this.screenX(GuiSlots.INPUT[0]),
+        this.screenY(GuiSlots.INPUT[1]),
+        GuiSlots.INPUT[2] * this.scale,
+        GuiSlots.INPUT[3] * this.scale,
+        0xFF1A1A1E,
+        ProfilePalette.insetHighlight(frameId),
+        ProfilePalette.insetShadow(frameId),
+        0xFF0A0A0C,
+        this.scale
+    );
+    float[] send = GuiSlots.sendSlot();
+    GuiDraw.raisedBevel(
+        context,
+        this.screenX(send[0]),
+        this.screenY(send[1]),
+        send[2] * this.scale,
+        send[3] * this.scale,
+        0xFF2A7A34,
+        0xFF6FCF78,
+        0xFF1E5A28,
+        0xFF0A0A0C,
+        this.scale
+    );
+    boolean empty = this.edit.commentDraft.isEmpty();
+    String shown = empty && this.edit.focused != ProfileEditState.Focus.COMMENT
         ? I18n.translate("profiles.ui.commentPlaceholder")
-        : this.commentDraft;
-    int color = empty && this.focused != Focus.COMMENT ? 0xFF9A9A9A : 0xFFFFFFFF;
+        : this.edit.commentDraft;
+    int color = empty && this.edit.focused != ProfileEditState.Focus.COMMENT ? 0xFF9A9A9A : 0xFFFFFFFF;
     float fieldX = GuiSlots.INPUT[0] + 6.0F;
     float fieldY = GuiSlots.INPUT[1] + 4.0F;
     float fieldW = GuiSlots.INPUT[2] - 12.0F - 22.0F;
     float fieldH = GuiSlots.INPUT[3] - 8.0F;
     context.canvas().scissor().push(this.screenX(fieldX), this.screenY(fieldY), fieldW * this.scale, fieldH * this.scale);
     GuiDraw.left(context, shown, this.screenX(fieldX + 2.0F), this.screenY(fieldY), fieldH * this.scale, color, this.scale);
-    if (this.focused == Focus.COMMENT && this.caretVisible()) {
-      float caretX = this.screenX(fieldX + 2.0F) + context.canvas().getTextWidth(this.commentDraft) * this.scale;
+    if (this.edit.focused == ProfileEditState.Focus.COMMENT && this.caretVisible()) {
+      float caretX = this.screenX(fieldX + 2.0F) + context.canvas().getTextWidth(this.edit.commentDraft) * this.scale;
       float line = GuiDraw.lineHeight(context) * this.scale;
       float caretY = this.screenY(fieldY) + (fieldH * this.scale - line) / 2.0F;
       GuiDraw.rect(context, caretX, caretY, 1.0F, line, 0xFFFFFFFF);
@@ -676,13 +663,13 @@ public class ProfileActivity extends SimpleActivity {
   }
 
   private void drawSignToggle(ScreenContext context) {
-    float[] slot = this.signToggleSlot();
+    float[] slot = GuiSlots.signToggleSlot();
     float x = this.screenX(slot[0]);
     float y = this.screenY(slot[1]);
     float w = slot[2] * this.scale;
     float h = slot[3] * this.scale;
     boolean hovered = this.inside(this.mouseX, this.mouseY, slot);
-    int mark = this.negativeRep ? 0xFFD07070 : 0xFF7DCEA0;
+    int mark = this.edit.negativeRep ? 0xFFD07070 : 0xFF7DCEA0;
     GuiDraw.raisedBevel(
         context,
         x,
@@ -695,11 +682,11 @@ public class ProfileActivity extends SimpleActivity {
         0xFF0E0E12,
         this.scale
     );
-    GuiDraw.centered(context, this.negativeRep ? "-" : "+", x, y, w, h, mark, 0.85F * this.scale);
+    GuiDraw.centered(context, this.edit.negativeRep ? "-" : "+", x, y, w, h, mark, 0.85F * this.scale);
   }
 
   private void drawSendButton(ScreenContext context) {
-    float[] slot = this.sendSlot();
+    float[] slot = GuiSlots.sendSlot();
     float x = this.screenX(slot[0]);
     float y = this.screenY(slot[1]);
     float w = slot[2] * this.scale;
@@ -710,7 +697,7 @@ public class ProfileActivity extends SimpleActivity {
     if (this.inside(this.mouseX, this.mouseY, slot)) {
       GuiDraw.rect(context, x + this.scale, y + this.scale, w - 2.0F * this.scale, h - 2.0F * this.scale, 0x22FFFFFF);
     }
-    if (this.negativeRep) {
+    if (this.edit.negativeRep) {
       GuiDraw.rect(context, x + this.scale, y + this.scale, w - 2.0F * this.scale, h - 2.0F * this.scale, 0x66A33A3A);
     }
     GuiDraw.centered(
@@ -725,12 +712,12 @@ public class ProfileActivity extends SimpleActivity {
     );
     GuiDraw.centered(
         context,
-        tier + "c · " + (this.negativeRep ? "-" : "+") + delta + " Rep",
+        tier + "c · " + (this.edit.negativeRep ? "-" : "+") + delta + " Rep",
         x,
         y + h * 0.42F + nudge,
         w,
         h * 0.52F,
-        this.negativeRep ? 0xFFFFD0D0 : 0xFFE8FFE8,
+        this.edit.negativeRep ? 0xFFFFD0D0 : 0xFFE8FFE8,
         0.62F * this.scale
     );
   }
@@ -738,7 +725,7 @@ public class ProfileActivity extends SimpleActivity {
   private void drawFrameCards(ScreenContext context) {
     List<FrameInfo> visible = FrameCatalog.onlyKnown(this.frames);
     float gap = 4.0F;
-    float[] well = this.commentWell();
+    float[] well = GuiSlots.commentWell(this.isOwnProfile());
     float cardW = (well[2] - gap * (visible.size() + 1)) / Math.max(1, visible.size());
     float cardH = well[3] - gap * 2.0F;
     List<String> owned = this.viewerOwnedFrames();
@@ -780,7 +767,7 @@ public class ProfileActivity extends SimpleActivity {
       );
       boolean isOwned = this.ownsFrame(owned, frame.id) || frame.price <= 0;
       boolean isEquipped = FrameCatalog.canonical(frame.id).equals(equipped);
-      float[] button = this.frameButtonSlot(i, visible.size());
+      float[] button = GuiSlots.frameButtonSlot(this.isOwnProfile(), i, visible.size());
       if (isEquipped) {
         this.drawEquippedBadge(context, button);
       } else if (isOwned) {
@@ -1003,11 +990,11 @@ public class ProfileActivity extends SimpleActivity {
 
   private void drawSlotBevels(ScreenContext context, String frameId) {
     int outline = 0xFF0A0A0C;
-    int insetHi = "default_gray".equals(frameId) ? 0xFF8A8994 : 0xFF8A7058;
-    int insetSh = "default_gray".equals(frameId) ? 0xFF1A191D : 0xFF120E0A;
-    this.overlayInset(context, GuiSlots.BIO, this.bioFill(frameId), insetHi, insetSh, outline);
-    this.overlayInset(context, GuiSlots.FAVORITE, this.favoriteFill(frameId), insetHi, insetSh, outline);
-    this.overlayInset(context, new float[] {49.0F, 55.0F, 63.0F, 67.0F}, 0xFF0E0E12, insetHi, insetSh, outline);
+    int insetHi = ProfilePalette.insetHighlight(frameId);
+    int insetSh = ProfilePalette.insetShadow(frameId);
+    this.overlayInset(context, GuiSlots.BIO, ProfilePalette.bioFill(frameId), insetHi, insetSh, outline);
+    this.overlayInset(context, GuiSlots.FAVORITE, ProfilePalette.favoriteFill(frameId), insetHi, insetSh, outline);
+    this.overlayInset(context, GuiSlots.PORTRAIT, 0xFF0E0E12, insetHi, insetSh, outline);
     this.overlayRaised(context, GuiSlots.HEADER, 0x00000000, 0xFF8A8994, 0xFF2A2A30, outline);
     this.overlayRaised(context, GuiSlots.COIN, 0x00000000, 0xFFE8C460, 0xFF6A4A18, outline);
     this.overlayRaised(context, GuiSlots.FLAME, 0x00000000, 0xFFE8C460, 0xFF6A4A18, outline);
@@ -1019,11 +1006,9 @@ public class ProfileActivity extends SimpleActivity {
       this.overlayRaised(context, GuiSlots.BIO_EDIT, 0x00000000, 0xFF6A6A74, 0xFF2A2A30, outline);
       this.overlayRaised(context, GuiSlots.FAVORITE_EDIT, 0x00000000, 0xFF6A6A74, 0xFF2A2A30, outline);
     } else {
-      this.overlayInset(context, GuiSlots.LIST, this.listFill(frameId), insetHi, insetSh, outline);
-      this.overlayInset(context, GuiSlots.INPUT, 0xFF1A1A1E, insetHi, insetSh, outline);
-      this.overlayRaised(context, this.sendSlot(), 0x00000000, 0xFF6FCF78, 0xFF1E5A28, outline);
+      this.overlayInset(context, GuiSlots.LIST, ProfilePalette.listFill(frameId), insetHi, insetSh, outline);
     }
-    this.overlayRaised(context, GuiSlots.closeSlot(frameId), 0x00000000, 0xFFC45454, 0xFF5A1515, outline);
+    this.overlayRaised(context, GuiSlots.closeSlot(), 0x00000000, 0xFFC45454, 0xFF5A1515, outline);
   }
 
   private void overlayInset(ScreenContext context, float[] slot, int fill, int highlight, int shadow, int outline) {
@@ -1145,62 +1130,31 @@ public class ProfileActivity extends SimpleActivity {
   }
 
   private int activeTierCoins() {
-    int index = this.hoveredTier >= 0 ? this.hoveredTier : this.selectedTier;
-    if (index < 0 || index >= COMMENT_TIERS.length) {
-      index = 0;
-    }
-    return COMMENT_TIERS[index];
-  }
-
-  private float[] commentWell() {
-    if (this.isOwnProfile()) {
-      return new float[] {GuiSlots.LIST[0], GuiSlots.LIST[1], GuiSlots.LIST[2], 78.0F};
-    }
-    return GuiSlots.LIST;
+    return this.edit.activeTierCoins();
   }
 
   private void drawOwnLowerWell(ScreenContext context, String frameId) {
-    int fill = this.listFill(frameId);
-    int border = this.listBorder(frameId);
-    int panel = this.panelFill(frameId);
-    // Cover the baked comment field and Senden button, then extend the list box down.
+    int fill = ProfilePalette.listFill(frameId);
+    int border = ProfilePalette.listBorder(frameId);
+    int panel = ProfilePalette.panelFill(frameId);
+    // Own profiles hide the comment composer. Extend the comments well over the lower panel.
     GuiDraw.rect(context, this.screenX(46.0F), this.screenY(222.0F), 344.0F * this.scale, 32.0F * this.scale, panel);
     float x = this.screenX(GuiSlots.LIST[0]);
     float y = this.screenY(GuiSlots.LIST[1]);
     float w = GuiSlots.LIST[2] * this.scale;
     float h = 78.0F * this.scale;
-    GuiDraw.insetBevel(context, x, y, w, h, fill, border, this.panelFill(frameId), 0xFF0A0A0C, this.scale);
-  }
-
-  private float[] hiddenEditCover(float[] pill) {
-    // Cover the baked Edit pill, stopping above the dark inner bottom line at y=147.
-    return new float[] {pill[0], pill[1], pill[2], 147.0F - pill[1]};
+    GuiDraw.insetBevel(context, x, y, w, h, fill, border, ProfilePalette.panelFill(frameId), 0xFF0A0A0C, this.scale);
   }
 
   private void restoreInnerBottomLine(ScreenContext context, float[] pill, String frameId) {
-    // The baked Edit pill sits on the inner bottom line. Repaint only that span.
-    int color = ("mossy_forest".equals(frameId) || "honey_oak".equals(frameId)) ? 0xFF120E0A : 0xFF1A191D;
     GuiDraw.rect(
         context,
         this.screenX(pill[0]),
-        this.screenY(147.0F),
+        this.screenY(GuiSlots.INNER_BOTTOM_LINE),
         pill[2] * this.scale,
         Math.max(1.0F, this.scale),
-        color
+        ProfilePalette.innerLine(frameId)
     );
-  }
-
-  private float[] signToggleSlot() {
-    return new float[] {
-        GuiSlots.INPUT[0] + GuiSlots.INPUT[2] - 20.0F,
-        GuiSlots.INPUT[1] + 7.0F,
-        14.0F,
-        16.0F
-    };
-  }
-
-  private float[] commentFieldSlot() {
-    return new float[] {GuiSlots.INPUT[0], GuiSlots.INPUT[1], GuiSlots.INPUT[2] - 22.0F, GuiSlots.INPUT[3]};
   }
 
   private String shownUsername() {
@@ -1323,53 +1277,6 @@ public class ProfileActivity extends SimpleActivity {
         slot[3] * this.scale,
         color
     );
-  }
-
-  private int bioFill(String frameId) {
-    if ("mossy_forest".equals(frameId)) {
-      return 0xFF2A231E;
-    }
-    if ("honey_oak".equals(frameId)) {
-      return 0xFF32251A;
-    }
-    return 0xFF313139;
-  }
-
-  private int favoriteFill(String frameId) {
-    if ("mossy_forest".equals(frameId)) {
-      return 0xFF2B231E;
-    }
-    if ("honey_oak".equals(frameId)) {
-      return 0xFF33261A;
-    }
-    return 0xFF323239;
-  }
-
-  private int listFill(String frameId) {
-    if ("mossy_forest".equals(frameId)) {
-      return 0xFF2C241F;
-    }
-    if ("honey_oak".equals(frameId)) {
-      return 0xFF34261B;
-    }
-    return 0xFF33333A;
-  }
-
-  private int listBorder(String frameId) {
-    if ("mossy_forest".equals(frameId)) {
-      return 0xFF605044;
-    }
-    if ("honey_oak".equals(frameId)) {
-      return 0xFF73553C;
-    }
-    return 0xFF87868F;
-  }
-
-  private int panelFill(String frameId) {
-    if ("mossy_forest".equals(frameId) || "honey_oak".equals(frameId)) {
-      return 0xFF120E0A;
-    }
-    return 0xFF1B1A1E;
   }
 
   private void drawIconGroup(
@@ -1501,75 +1408,75 @@ public class ProfileActivity extends SimpleActivity {
   }
 
   private void drawCommentPicker(ScreenContext context) {
-    if (!this.pickerOpen || this.isOwnProfile() || this.tab != Tab.COMMENTS) {
+    if (!this.edit.pickerOpen || this.isOwnProfile() || this.edit.tab != ProfileEditState.Tab.COMMENTS) {
       return;
     }
-    float[] popup = this.popupSlot();
+    float[] popup = GuiSlots.popupSlot();
     float x = this.originX + popup[0] * this.scale;
     float y = this.originY + popup[1] * this.scale;
     float w = popup[2] * this.scale;
     float h = popup[3] * this.scale;
     GuiDraw.raisedBevel(context, x, y, w, h, 0xF01C160E, 0xFFE8C460, 0xFF6A5420, 0xFF0E0A06, this.scale);
-    float rowH = h / COMMENT_TIERS.length;
-    for (int i = 0; i < COMMENT_TIERS.length; i++) {
+    float rowH = h / GuiSlots.COMMENT_TIERS.length;
+    for (int i = 0; i < GuiSlots.COMMENT_TIERS.length; i++) {
       float rowY = y + i * rowH;
-      if (i == this.hoveredTier) {
+      if (i == this.edit.hoveredTier) {
         GuiDraw.rect(context, x + 2.0F, rowY + 1.0F, w - 4.0F, rowH - 2.0F, 0xAA483418);
       }
-      int delta = COMMENT_TIERS[i] / 5;
-      String label = COMMENT_TIERS[i] + "c (" + (this.negativeRep ? "-" : "+") + delta + " Rep)";
+      int delta = GuiSlots.COMMENT_TIERS[i] / 5;
+      String label = GuiSlots.COMMENT_TIERS[i] + "c (" + (this.edit.negativeRep ? "-" : "+") + delta + " Rep)";
       GuiDraw.centered(context, label, x, rowY, w, rowH, 0xFFFFFFFF, 0.8F * this.scale);
     }
   }
 
   private boolean handleClick() {
-    if (this.inside(this.mouseX, this.mouseY, GuiSlots.closeSlot(this.profile == null ? "default_gray" : this.profile.equippedFrame))) {
+    if (this.inside(this.mouseX, this.mouseY, GuiSlots.closeSlot())) {
       this.clickSound();
       ProfileOpener.close();
       return true;
     }
-    if (this.pickerOpen && this.hoveredTier >= 0 && !this.isOwnProfile()) {
+    if (this.edit.pickerOpen && this.edit.hoveredTier >= 0 && !this.isOwnProfile()) {
       this.clickSound();
-      this.selectedTier = this.hoveredTier;
-      this.sendComment(COMMENT_TIERS[this.selectedTier]);
+      this.edit.selectedTier = this.edit.hoveredTier;
+      this.sendComment(GuiSlots.COMMENT_TIERS[this.edit.selectedTier]);
       return true;
     }
     boolean own = this.isOwnProfile();
     if (own && this.inside(this.mouseX, this.mouseY, GuiSlots.BIO_EDIT)) {
       this.clickSound();
-      if (this.editingBio) {
+      if (this.edit.editingBio) {
         // A second click delivery right after Edit must not save and close the editor.
-        if (System.currentTimeMillis() - this.bioEditStartedAt >= 250L) {
+        if (System.currentTimeMillis() - this.edit.bioEditStartedAt >= 250L) {
           this.saveBio();
         }
       } else {
-        this.editingBio = true;
-        this.editingFavorite = false;
-        this.focused = Focus.BIO;
-        this.bioEdit.begin(this.editableBio(this.profile.bio));
-        this.bioDraft = this.bioEdit.draft();
-        this.bioEditStartedAt = System.currentTimeMillis();
+        this.edit.editingBio = true;
+        this.edit.editingFavorite = false;
+        this.edit.focused = ProfileEditState.Focus.BIO;
+        this.edit.bioEdit.begin(this.editableBio(this.profile.bio));
+        this.edit.bioDraft = this.edit.bioEdit.draft();
+        this.edit.bioEditStartedAt = System.currentTimeMillis();
       }
       return true;
     }
-    if (own && this.editingBio && this.inside(this.mouseX, this.mouseY, GuiSlots.BIO)) {
-      this.focused = Focus.BIO;
+    if (own && this.edit.editingBio && this.inside(this.mouseX, this.mouseY, GuiSlots.BIO)) {
+      this.edit.focused = ProfileEditState.Focus.BIO;
       return true;
     }
     if (own && this.inside(this.mouseX, this.mouseY, GuiSlots.FAVORITE_EDIT)) {
       this.clickSound();
-      if (this.editingFavorite) {
+      if (this.edit.editingFavorite) {
         this.saveFavorite();
       } else {
-        this.editingFavorite = true;
-        this.editingBio = false;
-        this.bioEdit.cancel();
-        this.focused = Focus.FAVORITE;
-        this.favoriteDraft = this.favoriteDraftValue();
+        this.edit.editingFavorite = true;
+        this.edit.editingBio = false;
+        this.edit.bioEdit.cancel();
+        this.edit.focused = ProfileEditState.Focus.FAVORITE;
+        this.edit.favoriteDraft = this.favoriteDraftValue();
       }
       return true;
     }
-    if (own && this.editingFavorite && this.insideLocal(
+    if (own && this.edit.editingFavorite && this.insideLocal(
         this.mouseX,
         this.mouseY,
         GuiSlots.FAVORITE[0] + 8.0F,
@@ -1577,41 +1484,41 @@ public class ProfileActivity extends SimpleActivity {
         GuiSlots.FAVORITE[2] - 16.0F,
         16.0F
     )) {
-      this.focused = Focus.FAVORITE;
+      this.edit.focused = ProfileEditState.Focus.FAVORITE;
       return true;
     }
     if (this.inside(this.mouseX, this.mouseY, GuiSlots.COMMENTS_TAB)) {
       this.clickSound();
-      this.tab = Tab.COMMENTS;
-      this.pickerOpen = false;
+      this.edit.tab = ProfileEditState.Tab.COMMENTS;
+      this.edit.pickerOpen = false;
       return true;
     }
     if (own && this.inside(this.mouseX, this.mouseY, GuiSlots.FRAMES_TAB)) {
       this.clickSound();
-      this.tab = Tab.FRAMES;
-      this.pickerOpen = false;
-      this.editingBio = false;
-      this.bioEdit.cancel();
-      this.editingFavorite = false;
-      this.focused = Focus.NONE;
+      this.edit.tab = ProfileEditState.Tab.FRAMES;
+      this.edit.pickerOpen = false;
+      this.edit.editingBio = false;
+      this.edit.bioEdit.cancel();
+      this.edit.editingFavorite = false;
+      this.edit.focused = ProfileEditState.Focus.NONE;
       return true;
     }
-    if (this.tab == Tab.FRAMES && own) {
+    if (this.edit.tab == ProfileEditState.Tab.FRAMES && own) {
       return this.handleFrameClick();
     }
     if (this.handleCommentClick()) {
       return true;
     }
-    if (!own && this.inside(this.mouseX, this.mouseY, this.signToggleSlot())) {
+    if (!own && this.inside(this.mouseX, this.mouseY, GuiSlots.signToggleSlot())) {
       this.clickSound();
-      this.negativeRep = !this.negativeRep;
+      this.edit.negativeRep = !this.edit.negativeRep;
       return true;
     }
-    if (!own && this.inside(this.mouseX, this.mouseY, this.commentFieldSlot())) {
-      this.focused = Focus.COMMENT;
+    if (!own && this.inside(this.mouseX, this.mouseY, GuiSlots.commentFieldSlot())) {
+      this.edit.focused = ProfileEditState.Focus.COMMENT;
       return true;
     }
-    if (!own && this.inside(this.mouseX, this.mouseY, this.sendSlot())) {
+    if (!own && this.inside(this.mouseX, this.mouseY, GuiSlots.sendSlot())) {
       this.clickSound();
       this.sendComment(this.activeTierCoins());
       return true;
@@ -1624,7 +1531,7 @@ public class ProfileActivity extends SimpleActivity {
     List<String> owned = this.viewerOwnedFrames();
     String equipped = FrameCatalog.canonical(this.profile.equippedFrame);
     for (int i = 0; i < visible.size(); i++) {
-      float[] button = this.frameButtonSlot(i, visible.size());
+      float[] button = GuiSlots.frameButtonSlot(this.isOwnProfile(), i, visible.size());
       if (!this.inside(this.mouseX, this.mouseY, button)) {
         continue;
       }
@@ -1642,21 +1549,21 @@ public class ProfileActivity extends SimpleActivity {
       }
       return true;
     }
-    return this.inside(this.mouseX, this.mouseY, this.commentWell());
+    return this.inside(this.mouseX, this.mouseY, GuiSlots.commentWell(this.isOwnProfile()));
   }
 
   private boolean handleCommentClick() {
     List<Comment> comments = this.profile.comments == null ? new ArrayList<>() : this.profile.comments;
     int pages = this.commentPages();
     if (pages > 1) {
-      if (this.inside(this.mouseX, this.mouseY, this.pagerPrevSlot()) && this.commentPage > 0) {
+      if (this.inside(this.mouseX, this.mouseY, GuiSlots.pagerPrevSlot(this.isOwnProfile())) && this.edit.commentPage > 0) {
         this.clickSound();
-        this.commentPage--;
+        this.edit.commentPage--;
         return true;
       }
-      if (this.inside(this.mouseX, this.mouseY, this.pagerNextSlot()) && this.commentPage < pages - 1) {
+      if (this.inside(this.mouseX, this.mouseY, GuiSlots.pagerNextSlot(this.isOwnProfile())) && this.edit.commentPage < pages - 1) {
         this.clickSound();
-        this.commentPage++;
+        this.edit.commentPage++;
         return true;
       }
     }
@@ -1664,13 +1571,13 @@ public class ProfileActivity extends SimpleActivity {
       return false;
     }
     boolean pager = pages > 1;
-    float[] layout = this.commentListLayout(pager);
+    float[] layout = GuiSlots.commentListLayout(this.isOwnProfile(), pager);
     float listX = layout[0];
     float listY = layout[1];
     float listW = layout[2];
     float rowH = layout[4];
-    int start = this.commentPage * COMMENTS_PER_PAGE;
-    for (int row = 0; row < COMMENTS_PER_PAGE; row++) {
+    int start = this.edit.commentPage * GuiSlots.COMMENTS_PER_PAGE;
+    for (int row = 0; row < GuiSlots.COMMENTS_PER_PAGE; row++) {
       int index = start + row;
       if (index >= comments.size()) {
         break;
@@ -1679,7 +1586,7 @@ public class ProfileActivity extends SimpleActivity {
       if (!(this.isOwnProfile() || this.isSelf(comment.authorUuid))) {
         continue;
       }
-      float[] delete = this.deleteSlot(listX, this.commentRowY(listY, rowH, row), listW, rowH);
+      float[] delete = GuiSlots.deleteSlot(listX, GuiSlots.commentRowY(listY, rowH, row), listW, rowH);
       if (this.inside(this.mouseX, this.mouseY, delete)) {
         this.clickSound();
         this.deleteComment(comment.id);
@@ -1690,86 +1597,86 @@ public class ProfileActivity extends SimpleActivity {
   }
 
   private void append(char character) {
-    if (this.focused == Focus.BIO || this.editingBio) {
-      if (!this.bioEdit.editing()) {
-        this.bioEdit.begin(this.bioDraft == null ? "" : this.bioDraft);
+    if (this.edit.focused == ProfileEditState.Focus.BIO || this.edit.editingBio) {
+      if (!this.edit.bioEdit.editing()) {
+        this.edit.bioEdit.begin(this.edit.bioDraft == null ? "" : this.edit.bioDraft);
       }
-      String before = this.bioEdit.draft();
-      boolean selected = this.bioEdit.selectedAll();
-      this.bioEdit.type(character, this.bioLimit());
-      if (!this.bioFits(this.bioEdit.draft())) {
-        this.bioEdit.setDraft(before);
+      String before = this.edit.bioEdit.draft();
+      boolean selected = this.edit.bioEdit.selectedAll();
+      this.edit.bioEdit.type(character, this.bioLimit());
+      if (!this.bioFits(this.edit.bioEdit.draft())) {
+        this.edit.bioEdit.setDraft(before);
         if (selected) {
-          this.bioEdit.selectAll();
+          this.edit.bioEdit.selectAll();
         }
       }
-      this.bioDraft = this.bioEdit.draft();
-    } else if (this.focused == Focus.FAVORITE) {
-      if (this.favoriteDraft.length() < 17) {
-        this.favoriteDraft = this.favoriteDraft + character;
+      this.edit.bioDraft = this.edit.bioEdit.draft();
+    } else if (this.edit.focused == ProfileEditState.Focus.FAVORITE) {
+      if (this.edit.favoriteDraft.length() < 17) {
+        this.edit.favoriteDraft = this.edit.favoriteDraft + character;
       }
-    } else if (this.focused == Focus.COMMENT && !this.isOwnProfile()) {
-      if (this.commentDraft.length() < this.economy.commentMaxLength) {
-        this.commentDraft = this.commentDraft + character;
-        if (this.commentDraft.length() > this.economy.commentMaxLength) {
-          this.commentDraft = this.commentDraft.substring(0, this.economy.commentMaxLength);
+    } else if (this.edit.focused == ProfileEditState.Focus.COMMENT && !this.isOwnProfile()) {
+      if (this.edit.commentDraft.length() < this.economy.commentMaxLength) {
+        this.edit.commentDraft = this.edit.commentDraft + character;
+        if (this.edit.commentDraft.length() > this.economy.commentMaxLength) {
+          this.edit.commentDraft = this.edit.commentDraft.substring(0, this.economy.commentMaxLength);
         }
       }
     }
   }
 
   private void backspace() {
-    if (this.focused == Focus.BIO || this.editingBio) {
-      if (!this.bioEdit.editing()) {
-        this.bioEdit.begin(this.bioDraft == null ? "" : this.bioDraft);
+    if (this.edit.focused == ProfileEditState.Focus.BIO || this.edit.editingBio) {
+      if (!this.edit.bioEdit.editing()) {
+        this.edit.bioEdit.begin(this.edit.bioDraft == null ? "" : this.edit.bioDraft);
       }
-      this.bioEdit.backspace();
-      this.bioDraft = this.bioEdit.draft();
-    } else if (this.focused == Focus.FAVORITE && !this.favoriteDraft.isEmpty()) {
-      this.favoriteDraft = this.favoriteDraft.substring(0, this.favoriteDraft.length() - 1);
-    } else if (this.focused == Focus.COMMENT && !this.commentDraft.isEmpty()) {
-      this.commentDraft = this.commentDraft.substring(0, this.commentDraft.length() - 1);
+      this.edit.bioEdit.backspace();
+      this.edit.bioDraft = this.edit.bioEdit.draft();
+    } else if (this.edit.focused == ProfileEditState.Focus.FAVORITE && !this.edit.favoriteDraft.isEmpty()) {
+      this.edit.favoriteDraft = this.edit.favoriteDraft.substring(0, this.edit.favoriteDraft.length() - 1);
+    } else if (this.edit.focused == ProfileEditState.Focus.COMMENT && !this.edit.commentDraft.isEmpty()) {
+      this.edit.commentDraft = this.edit.commentDraft.substring(0, this.edit.commentDraft.length() - 1);
     }
   }
 
   private void cancelEdit() {
-    this.editingBio = false;
-    this.editingFavorite = false;
-    this.focused = Focus.NONE;
-    this.bioEdit.cancel();
+    this.edit.editingBio = false;
+    this.edit.editingFavorite = false;
+    this.edit.focused = ProfileEditState.Focus.NONE;
+    this.edit.bioEdit.cancel();
     if (this.profile != null) {
-      this.bioDraft = this.editableBio(this.profile.bio);
-      this.bioEdit.refresh(this.bioDraft);
-      this.favoriteDraft = this.favoriteDraftValue();
+      this.edit.bioDraft = this.editableBio(this.profile.bio);
+      this.edit.bioEdit.refresh(this.edit.bioDraft);
+      this.edit.favoriteDraft = this.favoriteDraftValue();
     }
   }
 
   private void sendComment(int coinCost) {
     if (this.profile == null || this.profile.uuid == null || this.isOwnProfile()) {
       this.status = I18n.translate("profiles.ui.selfComment");
-      this.pickerOpen = false;
+      this.edit.pickerOpen = false;
       return;
     }
-    if (this.commentDraft == null || this.commentDraft.trim().isEmpty()) {
+    if (this.edit.commentDraft == null || this.edit.commentDraft.trim().isEmpty()) {
       this.status = I18n.translate("profiles.error.empty_comment");
-      this.pickerOpen = false;
+      this.edit.pickerOpen = false;
       return;
     }
     if (this.alreadyCommentedHere()) {
       this.status = I18n.translate("profiles.error.already_commented");
-      this.pickerOpen = false;
+      this.edit.pickerOpen = false;
       return;
     }
-    this.pickerOpen = false;
+    this.edit.pickerOpen = false;
     int generation = this.viewGeneration;
-    this.addon.profiles().postComment(this.profile.uuid, this.commentDraft, coinCost, this.negativeRep, result -> {
+    this.addon.profiles().postComment(this.profile.uuid, this.edit.commentDraft, coinCost, this.edit.negativeRep, result -> {
       if (this.disposed || generation != this.viewGeneration) {
         return;
       }
       if (result.ok) {
-        this.commentDraft = "";
-        this.focused = Focus.NONE;
-        this.commentPage = 0;
+        this.edit.commentDraft = "";
+        this.edit.focused = ProfileEditState.Focus.NONE;
+        this.edit.commentPage = 0;
         this.status = I18n.translate("profiles.ui.commentSent");
       } else {
         this.status = this.errorText(result);
@@ -1788,21 +1695,21 @@ public class ProfileActivity extends SimpleActivity {
   }
 
   private void saveBio() {
-    if (!this.editingBio) {
+    if (!this.edit.editingBio) {
       return;
     }
-    if (!this.bioEdit.editing()) {
-      this.bioEdit.begin(this.bioDraft == null ? "" : this.bioDraft);
+    if (!this.edit.bioEdit.editing()) {
+      this.edit.bioEdit.begin(this.edit.bioDraft == null ? "" : this.edit.bioDraft);
     }
-    String cleaned = BioSanitizer.clean(this.bioEdit.save()).trim();
+    String cleaned = BioSanitizer.clean(this.edit.bioEdit.save()).trim();
     if (cleaned.length() > this.bioLimit()) {
       cleaned = cleaned.substring(0, this.bioLimit());
     }
     cleaned = this.clampBioLines(cleaned);
     final String bio = cleaned;
-    this.bioDraft = bio;
-    this.editingBio = false;
-    this.focused = Focus.NONE;
+    this.edit.bioDraft = bio;
+    this.edit.editingBio = false;
+    this.edit.focused = ProfileEditState.Focus.NONE;
     if (this.profile != null) {
       this.profile.bio = bio;
     }
@@ -1819,12 +1726,12 @@ public class ProfileActivity extends SimpleActivity {
   }
 
   private void saveFavorite() {
-    if (!this.editingFavorite) {
+    if (!this.edit.editingFavorite) {
       return;
     }
-    this.editingFavorite = false;
-    this.focused = Focus.NONE;
-    String typed = PlayerNames.lookupName(this.favoriteDraft);
+    this.edit.editingFavorite = false;
+    this.edit.focused = ProfileEditState.Focus.NONE;
+    String typed = PlayerNames.lookupName(this.edit.favoriteDraft);
     String name = typed.isEmpty() ? "Nobody" : typed;
     this.addon.profiles().updateSelf(null, name, result -> {
       if (result.ok) {
@@ -1899,12 +1806,12 @@ public class ProfileActivity extends SimpleActivity {
     Profile local = this.addon.profiles().immediateProfile(this.targetId, this.displayName);
     if (local != null) {
       this.profile = local;
-      if (!this.editingBio) {
-        this.bioDraft = this.editableBio(local.bio);
-        this.bioEdit.refresh(this.bioDraft);
+      if (!this.edit.editingBio) {
+        this.edit.bioDraft = this.editableBio(local.bio);
+        this.edit.bioEdit.refresh(this.edit.bioDraft);
       }
-      if (!this.editingFavorite) {
-        this.favoriteDraft = this.favoriteDraftValue();
+      if (!this.edit.editingFavorite) {
+        this.edit.favoriteDraft = this.favoriteDraftValue();
       }
       this.clampCommentPage();
     }
@@ -2042,27 +1949,27 @@ public class ProfileActivity extends SimpleActivity {
   }
 
   private void updatePickerHover() {
-    this.hoveredTier = -1;
-    if (this.isOwnProfile() || this.tab != Tab.COMMENTS) {
-      this.pickerOpen = false;
+    this.edit.hoveredTier = -1;
+    if (this.isOwnProfile() || this.edit.tab != ProfileEditState.Tab.COMMENTS) {
+      this.edit.pickerOpen = false;
       return;
     }
-    boolean overSend = this.inside(this.mouseX, this.mouseY, this.sendSlot());
-    float[] popup = this.popupSlot();
-    boolean overPopup = this.pickerOpen && this.inside(this.mouseX, this.mouseY, popup);
-    this.pickerOpen = overSend || overPopup;
-    if (!this.pickerOpen) {
+    boolean overSend = this.inside(this.mouseX, this.mouseY, GuiSlots.sendSlot());
+    float[] popup = GuiSlots.popupSlot();
+    boolean overPopup = this.edit.pickerOpen && this.inside(this.mouseX, this.mouseY, popup);
+    this.edit.pickerOpen = overSend || overPopup;
+    if (!this.edit.pickerOpen) {
       return;
     }
-    float rowH = popup[3] / COMMENT_TIERS.length;
-    for (int i = 0; i < COMMENT_TIERS.length; i++) {
+    float rowH = popup[3] / GuiSlots.COMMENT_TIERS.length;
+    for (int i = 0; i < GuiSlots.COMMENT_TIERS.length; i++) {
       float rowY = popup[1] + i * rowH;
       if (this.mouseX >= this.originX + popup[0] * this.scale
           && this.mouseX <= this.originX + (popup[0] + popup[2]) * this.scale
           && this.mouseY >= this.originY + rowY * this.scale
           && this.mouseY <= this.originY + (rowY + rowH) * this.scale) {
-        this.hoveredTier = i;
-        this.selectedTier = i;
+        this.edit.hoveredTier = i;
+        this.edit.selectedTier = i;
         return;
       }
     }
@@ -2084,94 +1991,16 @@ public class ProfileActivity extends SimpleActivity {
     this.originY = (screenH - modalH) / 2.0F + 8.0F;
   }
 
-  private float[] popupSlot() {
-    float width = 118.0F;
-    float height = 70.0F;
-    float[] send = this.sendSlot();
-    float x = send[0] + send[2] - width;
-    float y = send[1] - height;
-    return new float[] {x, y, width, height};
-  }
-
-  private float[] commentListLayout(boolean pager) {
-    float[] well = this.commentWell();
-    float listX = well[0] + 10.0F;
-    float listY = well[1] + 8.0F;
-    float listW = well[2] - 14.0F;
-    float listH = well[3] - 12.0F - (pager ? 16.0F : 0.0F);
-    float rowH = listH / COMMENTS_PER_PAGE;
-    return new float[] {listX, listY, listW, listH, rowH};
-  }
-
-  private float commentRowY(float listY, float rowH, int row) {
-    return listY + row * rowH;
-  }
-
-  private float[] framesTabCoverSlot() {
-    // Full baked Frames shell: top outline y=156, sides x=162..276, bottom bevel y=174.
-    // Height stops at 175 so the comments-box top border stays visible.
-    return new float[] {162.0F, 156.0F, 115.0F, 19.0F};
-  }
-
-  private int framesTabCover(String frameId) {
-    // Panel pixel sampled beside the baked Frames tab on each original frame PNG.
-    if ("mossy_forest".equals(frameId)) {
-      return 0xFF3E342C;
-    }
-    if ("honey_oak".equals(frameId)) {
-      return 0xFF4B3727;
-    }
-    return 0xFF4A4952;
-  }
-
-  private float[] sendSlot() {
-    return new float[] {GuiSlots.SEND[0], GuiSlots.SEND[1] + SEND_NUDGE_Y, GuiSlots.SEND[2], GuiSlots.SEND[3]};
-  }
-
-  private float[] pagerPrevSlot() {
-    float[] well = this.commentWell();
-    return new float[] {well[0] + well[2] - 52.0F, well[1] + well[3] - 19.0F, 12.0F, 10.0F};
-  }
-
-  private float[] pagerLabelSlot() {
-    float[] well = this.commentWell();
-    return new float[] {well[0] + well[2] - 40.0F, well[1] + well[3] - 19.0F, 22.0F, 10.0F};
-  }
-
-  private float[] pagerNextSlot() {
-    float[] well = this.commentWell();
-    return new float[] {well[0] + well[2] - 18.0F, well[1] + well[3] - 19.0F, 12.0F, 10.0F};
-  }
-
-  private float[] deleteSlot(float x, float y, float width, float height) {
-    return new float[] {x + width - 19.0F, y + 1.0F, 10.0F, Math.min(10.0F, height - 2.0F)};
-  }
-
-  private float[] frameButtonSlot(int index, int count) {
-    float gap = 4.0F;
-    float[] well = this.commentWell();
-    float cardW = (well[2] - gap * (count + 1)) / Math.max(1, count);
-    float x = well[0] + gap + index * (cardW + gap) + 6.0F;
-    float y = well[1] + well[3] - 18.0F;
-    return new float[] {x, y, cardW - 12.0F, 14.0F};
-  }
-
   private int commentPages() {
     int count = this.profile == null || this.profile.comments == null ? 0 : this.profile.comments.size();
     if (count <= 0) {
       return 1;
     }
-    return (count + COMMENTS_PER_PAGE - 1) / COMMENTS_PER_PAGE;
+    return (count + GuiSlots.COMMENTS_PER_PAGE - 1) / GuiSlots.COMMENTS_PER_PAGE;
   }
 
   private void clampCommentPage() {
-    int pages = this.commentPages();
-    if (this.commentPage < 0) {
-      this.commentPage = 0;
-    }
-    if (this.commentPage > pages - 1) {
-      this.commentPage = pages - 1;
-    }
+    this.edit.clampCommentPage(this.commentPages());
   }
 
   private boolean inside(float mouseX, float mouseY, float[] slot) {
@@ -2377,11 +2206,11 @@ public class ProfileActivity extends SimpleActivity {
   }
 
   private void deleteBioForward() {
-    if (!this.bioEdit.editing()) {
-      this.bioEdit.begin(this.bioDraft == null ? "" : this.bioDraft);
+    if (!this.edit.bioEdit.editing()) {
+      this.edit.bioEdit.begin(this.edit.bioDraft == null ? "" : this.edit.bioDraft);
     }
-    this.bioEdit.deleteForward();
-    this.bioDraft = this.bioEdit.draft();
+    this.edit.bioEdit.deleteForward();
+    this.edit.bioDraft = this.edit.bioEdit.draft();
   }
 
   private boolean isOwnProfile() {

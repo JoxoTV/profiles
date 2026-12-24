@@ -35,7 +35,12 @@ export class RateLimiter {
     this.lastPrune = now;
     const windowStart = now - windowMs;
     for (const [key, stamps] of this.hits) {
-      const recent = stamps.filter((stamp) => stamp >= windowStart);
+      const recent: number[] = [];
+      for (const stamp of stamps) {
+        if (stamp >= windowStart) {
+          recent.push(stamp);
+        }
+      }
       if (recent.length === 0) {
         this.hits.delete(key);
       } else {

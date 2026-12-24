@@ -128,11 +128,3 @@ function remember(key: string, profile: ResolvedProfile | null, ttlMs: number): 
   }
   cache.set(key, { profile, expiresAt: Date.now() + ttlMs });
 }
-
-/** @deprecated Use lookupPlayerProfile. Kept so older imports keep compiling. */
-export async function lookupMojangProfile(
-  username: string,
-  disabled: boolean,
-): Promise<ResolvedProfile | null> {
-  return lookupPlayerProfile(username, disabled);
-}

@@ -24,8 +24,4 @@ public final class GuiTextures {
     }
     return "frame_default_gray.png";
   }
-
-  public static boolean darkInk(String frameId) {
-    return false;
-  }
 }
