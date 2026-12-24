@@ -332,19 +332,15 @@ describe("Profiles API", () => {
     const badges = async (uuid: string) => (await request("GET", `/v1/profiles/${uuid}`)).json.badges;
     await heartbeat(BOB, 10);
     await heartbeat(founder, 10);
-    assert.deepEqual(await badges(BOB.uuid), []);
-    assert.deepEqual(await badges(founder.uuid), ["og"]);
-
-    assert.equal((await request("PUT", badge, { player: ALICE })).status, 403);
-    assert.equal((await request("PUT", `/v1/profiles/${BOB.uuid}/badges/king`, { player: founder })).status, 404);
-    assert.deepEqual(await badges(BOB.uuid), []);
-
-    assert.deepEqual((await request("PUT", badge, { player: founder })).json.badges, ["og"]);
-    assert.equal((await request("PUT", badge, { player: founder })).status, 200);
     assert.deepEqual(await badges(BOB.uuid), ["og"]);
 
+    assert.equal((await request("DELETE", badge, { player: ALICE })).status, 403);
+    assert.equal((await request("PUT", `/v1/profiles/${BOB.uuid}/badges/king`, { player: founder })).status, 404);
+
     assert.equal((await request("DELETE", badge, { player: founder })).status, 200);
+    await heartbeat(BOB, 10);
     assert.deepEqual(await badges(BOB.uuid), []);
+    assert.deepEqual((await request("PUT", badge, { player: founder })).json.badges, ["og"]);
   });
 
   it("charges comment coin tiers and awards coins/5 rep", async () => {

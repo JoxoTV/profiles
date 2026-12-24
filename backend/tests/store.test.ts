@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { OG_ENDS } from "../src/badges.js";
 import { FakeClock } from "../src/clock.js";
 import { loadConfig } from "../src/config.js";
 import { openDatabase } from "../src/db.js";
@@ -163,6 +164,40 @@ describe("SQLite profile store", () => {
     assert.throws(
       () => service.equipFrame(BOB, "cherry_blossom"),
       (error: unknown) => error instanceof HttpError && error.code === "not_owned",
+    );
+  });
+
+  it("lets the founder account try on everything for free", () => {
+    const { service } = openService();
+    const founder = { uuid: "33333333-3333-4333-8333-333333333333", username: "JoxoTV" };
+    const coins = service.ensurePlayer(founder.uuid, founder.username).coins;
+    assert.equal(service.equipFrame(founder, "mossy_forest").equippedFrame, "mossy_forest");
+    service.equipDecoration(founder, "terrarium");
+    const after = service.ensurePlayer(founder.uuid, founder.username);
+    assert.equal(after.equipped_decoration, "terrarium");
+    assert.equal(after.coins, coins);
+    const similar = { uuid: "55555555-5555-4555-8555-555555555555", username: "Joxo_TV" };
+    service.ensurePlayer(similar.uuid, similar.username);
+    assert.throws(() => service.equipFrame(similar, "mossy_forest"), HttpError);
+  });
+
+  it("gives OG to everybody who uses the addon through March 1, 2027, and to nobody later", () => {
+    const { clock, service } = openService(OG_ENDS - 1_000);
+    const badges = (player: typeof ALICE) =>
+      service.getProfilePayload(service.ensurePlayer(player.uuid, player.username), null).badges;
+    service.heartbeat(ALICE, 10);
+    assert.deepEqual(badges(ALICE), ["og"]);
+    assert.deepEqual(badges(BOB), [], "a profile that was only looked up has no badge");
+
+    clock.advance(1_000);
+    service.heartbeat(BOB, 10);
+    service.heartbeat(ALICE, 10);
+    assert.deepEqual(badges(BOB), []);
+    assert.deepEqual(badges(ALICE), ["og"], "early players keep OG");
+    const founder = { uuid: "33333333-3333-4333-8333-333333333333", username: "JoxoTV" };
+    assert.throws(
+      () => service.setBadge(founder, BOB.uuid, "og", true),
+      (error: unknown) => error instanceof HttpError && error.code === "badge_expired",
     );
   });
 });

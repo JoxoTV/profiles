@@ -21,7 +21,6 @@ import net.labymod.api.client.gui.screen.activity.types.SimpleActivity;
 import net.labymod.api.client.gui.screen.key.InputType;
 import net.labymod.api.client.gui.screen.key.Key;
 import net.labymod.api.client.gui.screen.key.MouseButton;
-import net.labymod.api.util.I18n;
 
 /**
  * Profile screen: loads data and handles clicks, typing, and saving.
@@ -40,7 +39,7 @@ public class ProfileActivity extends SimpleActivity {
   private final CrossProfilesAddon addon;
   private final String targetId;
   private final String displayName;
-  private final ProfileView view = new ProfileView(I18n::translate);
+  private final ProfileView view;
   private final ProfileEditState edit = new ProfileEditState();
   private final PlayerHeads heads = new PlayerHeads(LOOKUP);
   private final LabySurface surface = new LabySurface(this.heads);
@@ -66,6 +65,7 @@ public class ProfileActivity extends SimpleActivity {
 
   public ProfileActivity(CrossProfilesAddon addon, String targetId, String displayName) {
     this.addon = addon;
+    this.view = new ProfileView(addon.texts());
     String cleanedTarget = PlayerNames.lookupName(targetId);
     this.targetId = cleanedTarget.isEmpty() ? targetId : cleanedTarget;
     String cleanedDisplay = PlayerNames.lookupName(displayName);
@@ -121,7 +121,7 @@ public class ProfileActivity extends SimpleActivity {
     }
     context.canvas().submitAbsoluteRect(0.0F, 0.0F, this.screenWidth(), this.screenHeight(), 0x99000000);
     super.render(context);
-    this.view.draw(this.painter, this.scene());
+    this.surface.drawWithPixelFont(() -> this.view.draw(this.painter, this.scene()));
   }
 
   /** Updates everything the view shows in this render pass. */
@@ -557,17 +557,17 @@ public class ProfileActivity extends SimpleActivity {
   }
 
   private void showStatus(String key, Object... arguments) {
-    this.status = I18n.translate(key, arguments);
+    this.status = this.addon.texts().get(key, arguments);
     this.statusUntil = System.currentTimeMillis() + STATUS_VISIBLE_MS;
   }
 
   private String errorText(ActionResult result) {
     for (String key : new String[] {result.code, result.error}) {
-      if (key != null && I18n.has("profiles.error." + key)) {
-        return I18n.translate("profiles.error." + key);
+      if (key != null && this.addon.texts().has("profiles.error." + key)) {
+        return this.addon.texts().get("profiles.error." + key);
       }
     }
-    return I18n.translate("profiles.ui.actionFailed");
+    return this.addon.texts().get("profiles.ui.actionFailed");
   }
 
   /** Drops the callback if the screen was closed or reopened in the meantime. */
@@ -694,7 +694,7 @@ public class ProfileActivity extends SimpleActivity {
     if (!name.isEmpty()) {
       return "@" + name;
     }
-    return this.favoriteUuid() == null ? I18n.translate("profiles.ui.nobody") : "...";
+    return this.favoriteUuid() == null ? this.addon.texts().get("profiles.ui.nobody") : "...";
   }
 
   private boolean isOwnProfile() {

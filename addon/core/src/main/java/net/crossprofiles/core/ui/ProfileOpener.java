@@ -11,11 +11,11 @@ public final class ProfileOpener {
   }
 
   public static void openOwn(CrossProfilesAddon addon) {
-    addon.profiles().resolveAndOpen("", id -> open(addon, id, SessionName.own()), ProfileOpener::showError);
+    addon.profiles().resolveAndOpen("", id -> open(addon, id, SessionName.own()), message -> showError(addon));
   }
 
   public static void openNamed(CrossProfilesAddon addon, String nameOrUuid) {
-    addon.profiles().resolveAndOpen(nameOrUuid, id -> open(addon, id, nameOrUuid), ProfileOpener::showError);
+    addon.profiles().resolveAndOpen(nameOrUuid, id -> open(addon, id, nameOrUuid), message -> showError(addon));
   }
 
   public static void open(CrossProfilesAddon addon, String idOrName, String displayName) {
@@ -40,10 +40,10 @@ public final class ProfileOpener {
     return false;
   }
 
-  private static void showError(String message) {
+  private static void showError(CrossProfilesAddon addon) {
     Laby.labyAPI().minecraft().executeOnRenderThread(() ->
         Laby.labyAPI().minecraft().chatExecutor().displayClientMessage(
-            Component.translatable("profiles.ui.loadError", NamedTextColor.RED)
+            Component.text(addon.texts().get("profiles.ui.loadError"), NamedTextColor.RED)
         )
     );
   }

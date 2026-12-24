@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { canonicalBadgeId, shownBadges } from "./badges.js";
+import { canonicalBadgeId, isBadgeAvailable, shownBadges } from "./badges.js";
 import type { Clock } from "./clock.js";
 import type { AppConfig } from "./config.js";
 import type { SqliteDatabase } from "./db.js";
@@ -180,6 +180,7 @@ export class ProfileService {
   }
 
   heartbeat(auth: AuthPlayer, reportedSeconds: number) {
+    this.welcome(auth);
     return this.db.transaction(() => this.heartbeatLocked(auth, reportedSeconds))();
   }
 
@@ -400,18 +401,34 @@ export class ProfileService {
       throw new HttpError(403, "Only JoxoTV can give out badges", "forbidden");
     }
     const target = this.requireResolvedSync(targetId);
-    if (given) {
-      this.db
-        .prepare("INSERT OR IGNORE INTO player_badges (uuid, badge_id, given_at) VALUES (?, ?, ?)")
-        .run(target.uuid, badge, this.clock.now());
-    } else {
-      this.db.prepare("DELETE FROM player_badges WHERE uuid = ? AND badge_id = ?").run(target.uuid, badge);
+    const now = this.clock.now();
+    if (given && !isBadgeAvailable(badge, now)) {
+      throw new HttpError(410, "This badge is no longer available", "badge_expired");
     }
+    // A taken badge keeps its row, so OG does not come back by itself.
+    this.db
+      .prepare(
+        `INSERT INTO player_badges (uuid, badge_id, given_at, taken) VALUES (?, ?, ?, ?)
+         ON CONFLICT(uuid, badge_id) DO UPDATE SET given_at = excluded.given_at, taken = excluded.taken`,
+      )
+      .run(target.uuid, badge, now, given ? 0 : 1);
     return { uuid: target.uuid, username: target.username, badges: this.badges(target) };
   }
 
+  /** Called for players who use the addon themselves, not for profiles that somebody only looked up. */
+  welcome(auth: AuthPlayer): PlayerRow {
+    const player = this.ensurePlayer(auth.uuid, auth.username);
+    const now = this.clock.now();
+    if (isBadgeAvailable("og", now)) {
+      this.db
+        .prepare("INSERT OR IGNORE INTO player_badges (uuid, badge_id, given_at) VALUES (?, 'og', ?)")
+        .run(player.uuid, now);
+    }
+    return player;
+  }
+
   private badges(player: PlayerRow): string[] {
-    const rows = this.db.prepare("SELECT badge_id FROM player_badges WHERE uuid = ?").all(player.uuid) as { badge_id: string }[];
+    const rows = this.db.prepare("SELECT badge_id FROM player_badges WHERE uuid = ? AND taken = 0").all(player.uuid) as { badge_id: string }[];
     return shownBadges(rows.map((row) => row.badge_id), player.username);
   }
 
@@ -589,7 +606,15 @@ export class ProfileService {
   }
 
   /** Everyone owns "none", so a decoration can always be taken off. */
+  /** The founder can try on everything without buying it. */
+  private ownsEverything(uuid: string): boolean {
+    return isFounderAccount(this.requirePlayer(uuid).username);
+  }
+
   private ownedDecorations(uuid: string): string[] {
+    if (this.ownsEverything(uuid)) {
+      return DECORATION_CATALOG.map((decoration) => decoration.id);
+    }
     const rows = this.db
       .prepare("SELECT decoration_id FROM owned_decorations WHERE uuid = ? ORDER BY purchased_at ASC")
       .all(uuid) as { decoration_id: string }[];
@@ -662,6 +687,9 @@ export class ProfileService {
   }
 
   private ownedFrames(uuid: string): string[] {
+    if (this.ownsEverything(uuid)) {
+      return FRAME_CATALOG.map((frame) => frame.id);
+    }
     const rows = this.db
       .prepare("SELECT frame_id FROM owned_frames WHERE uuid = ? ORDER BY purchased_at ASC")
       .all(uuid) as { frame_id: string }[];
@@ -680,7 +708,7 @@ export class ProfileService {
 
   private ownsFrame(uuid: string, frameId: string): boolean {
     const canonical = canonicalFrameId(frameId);
-    if (canonical === "default_gray") {
+    if (canonical === "default_gray" || this.ownsEverything(uuid)) {
       return true;
     }
     const row = this.db
