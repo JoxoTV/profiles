@@ -1,0 +1,66 @@
+package net.crossprofiles.core.ui;
+
+import net.labymod.api.client.gfx.pipeline.renderer.text.FontFlags;
+import net.labymod.api.client.gui.icon.Icon;
+import net.labymod.api.client.gui.screen.ScreenContext;
+
+/** Draws the profile through LabyMod's screen canvas. */
+final class LabySurface implements Surface {
+
+  interface Heads {
+    Icon icon(String uuid, String username, boolean self);
+  }
+
+  private final ScreenContext context;
+  private final Heads heads;
+
+  LabySurface(ScreenContext context, Heads heads) {
+    this.context = context;
+    this.heads = heads;
+  }
+
+  @Override
+  public void texture(String file, float x, float y, float width, float height) {
+    this.icon(GuiTextures.icon(file), x, y, width, height);
+  }
+
+  @Override
+  public void head(String uuid, String username, boolean self, float x, float y, float width, float height) {
+    this.icon(this.heads.icon(uuid, username, self), x, y, width, height);
+  }
+
+  private void icon(Icon icon, float x, float y, float width, float height) {
+    if (icon == null) {
+      return;
+    }
+    // hovered=false and no hover offset: a mouse-over must never swap the texture.
+    icon.setHoverOffset(0, 0);
+    this.context.canvas().submitIcon(icon, x, y, width, height, false, 0xFFFFFFFF);
+  }
+
+  @Override
+  public void rect(float x, float y, float width, float height, int color) {
+    // submitAbsoluteRect takes left, top, right, bottom.
+    this.context.canvas().submitAbsoluteRect(x, y, x + width, y + height, color);
+  }
+
+  @Override
+  public void text(String text, float x, float y, int color, float scale) {
+    this.context.canvas().submitText(text, x, y, color, scale, FontFlags.SHADOW);
+  }
+
+  @Override
+  public float textWidth(String text) {
+    return this.context.canvas().getTextWidth(text);
+  }
+
+  @Override
+  public void pushClip(float x, float y, float width, float height) {
+    this.context.canvas().scissor().push(x, y, width, height);
+  }
+
+  @Override
+  public void popClip() {
+    this.context.canvas().scissor().pop();
+  }
+}

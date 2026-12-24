@@ -32,6 +32,12 @@
 
 Point the addon at your backend under **Mods → Profiles → Advanced**.
 
+### Automatic updates (Windows)
+
+Every change on `main` is published as a [release](https://github.com/JoxoTV/profiles/releases/latest).
+Download `Profiles-Update.cmd` from there and run it while Minecraft is closed. It installs the newest JAR and
+can run by itself at every Windows start.
+
 ## Build
 
 Requires JDK 25.
@@ -42,6 +48,21 @@ Requires JDK 25.
 ```
 
 The client JAR is `build/libs/profiles-release.jar`.
+
+## Artwork
+
+All frames, icons, and rank badges are generated from code, so every pixel can be changed in one place.
+
+```bash
+pip install pillow numpy
+python3 addon/tools/art/generate.py
+```
+
+- `addon/tools/art/themes.py`: colors and decoration of the five frames
+- `addon/tools/art/badges.py`: rank badges and icons
+- `addon/tools/art/sprites.py`: hand-placed sprites
+
+`addon/tools/preview/run.sh <minecraft-client.jar>` renders the real profile screen to PNG files without starting the game.
 
 ## Backend
 

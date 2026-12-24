@@ -20,3 +20,6 @@ addon/access_widener_index.json
 # OS
 .DS_Store
 Thumbs.db
+
+# Art tools
+__pycache__/

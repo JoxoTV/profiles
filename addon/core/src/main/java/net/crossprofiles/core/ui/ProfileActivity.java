@@ -1,13 +1,10 @@
 package net.crossprofiles.core.ui;
 
-import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.UUID;
 import net.crossprofiles.core.CrossProfilesAddon;
 import net.crossprofiles.core.client.BioSanitizer;
-import net.crossprofiles.core.client.CommentEconomy;
 import net.crossprofiles.core.client.PlayerNames;
 import net.crossprofiles.core.client.ProfileModels;
 import net.crossprofiles.core.client.ProfileModels.Comment;
@@ -18,7 +15,6 @@ import net.crossprofiles.core.client.ProfileModels.Profile;
 import net.crossprofiles.core.client.SessionIdentity;
 import net.labymod.api.Laby;
 import net.labymod.api.client.entity.player.ClientPlayer;
-import net.labymod.api.client.gfx.pipeline.renderer.text.FontFlags;
 import net.labymod.api.client.gui.icon.Icon;
 import net.labymod.api.client.gui.mouse.MutableMouse;
 import net.labymod.api.client.gui.screen.Parent;
@@ -31,32 +27,18 @@ import net.labymod.api.client.gui.screen.key.MouseButton;
 import net.labymod.api.util.I18n;
 
 /**
- * Centered pixel-art profile modal drawn in one render pass.
- * Clicks and typing are handled here, so opening Edit never rebuilds the screen.
+ * Profile screen: loads data and handles clicks, typing, and saving.
+ * {@link ProfileView} does the drawing.
  */
 @AutoActivity
 public class ProfileActivity extends SimpleActivity {
 
-  private static final float MODAL_W = GuiSlots.CANVAS_W;
-  private static final float MODAL_H = GuiSlots.CANVAS_H;
-  private static final float FAVORITE_HEAD = 20.0F;
-  private static final float COIN_ICON_W = 16.0F;
-  private static final float COIN_ICON_H = 17.0F;
-  private static final float FLAME_ICON_W = 18.0F;
-  private static final float FLAME_ICON_H = 21.0F;
-  private static final float FONT_NUDGE = 1.5F;
-  private static final float COMMENT_HEAD = 14.0F;
-  private static final float COMMENT_TEXT_SCALE = 0.76F;
-  private static final float BIO_TEXT_X = BioLayout.TEXT_X;
-  private static final float BIO_TEXT_Y = BioLayout.TEXT_Y;
-  private static final float BIO_TEXT_W = BioLayout.TEXT_W;
-  private static final float BIO_TEXT_SCALE = BioLayout.TEXT_SCALE;
-  private static final int BIO_MAX_LINES = BioLayout.MAX_LINES;
+  private static final float[] CANVAS = {0.0F, 0.0F, GuiSlots.CANVAS_W, GuiSlots.CANVAS_H};
 
   private final CrossProfilesAddon addon;
   private final String targetId;
   private final String displayName;
-  private final NumberFormat numbers = NumberFormat.getIntegerInstance(Locale.GERMANY);
+  private final ProfileView view = new ProfileView(I18n::translate);
 
   private Profile profile;
   private EconomyConfig economy = new EconomyConfig();
@@ -76,12 +58,8 @@ public class ProfileActivity extends SimpleActivity {
   private float originX;
   private float originY;
   private float scale = 1.0F;
-  private Icon avatarIcon;
-  private String avatarKey = "";
-  private Icon favoriteIcon;
-  private String favoriteKey = "";
   private final HeadCache headCache = new HeadCache();
-  private ScreenContext bioContext;
+  private Painter painter;
   private volatile int viewGeneration;
   private volatile boolean disposed;
 
@@ -242,8 +220,8 @@ public class ProfileActivity extends SimpleActivity {
     if (button == null || !button.isLeft() || mouse == null) {
       return super.mouseClicked(mouse, button);
     }
-    this.mouseX = mouse.getX();
-    this.mouseY = mouse.getY();
+    this.updateLayout();
+    this.moveMouse(mouse.getX(), mouse.getY());
     this.updatePickerHover();
     if (this.handleClick()) {
       this.syncEditFocus();
@@ -258,20 +236,30 @@ public class ProfileActivity extends SimpleActivity {
   @Override
   public void render(ScreenContext context) {
     this.updateLayout();
-    this.bioContext = context;
+    this.painter = new Painter(
+        new LabySurface(context, this::portraitIcon),
+        this.originX,
+        this.originY,
+        this.scale,
+        this.guiScale()
+    );
     if (context.mouse() != null) {
-      this.mouseX = context.mouse().getX();
-      this.mouseY = context.mouse().getY();
+      this.moveMouse(context.mouse().getX(), context.mouse().getY());
     }
     this.updatePickerHover();
     // A focused activity document draws LabyMod's green focus rectangle. The profile handles its own clicks.
     if (this.document() != null && this.document().isFocused()) {
       this.document().setFocused(false);
     }
-    GuiDraw.rect(context, 0, 0, this.screenWidth(), this.screenHeight(), 0x99000000);
+    context.canvas().submitAbsoluteRect(0.0F, 0.0F, this.screenWidth(), this.screenHeight(), 0x99000000);
     super.render(context);
-    this.drawProfile(context);
-    this.drawToast(context);
+    if (this.profile != null) {
+      this.resolveDisplayedName();
+      this.resolveFavoriteName();
+      this.resolveProfileHead();
+      this.resolveFavoriteHead();
+      this.view.draw(this.painter, this.scene());
+    }
   }
 
   public boolean isTyping() {
@@ -308,539 +296,39 @@ public class ProfileActivity extends SimpleActivity {
     });
   }
 
-  private void drawProfile(ScreenContext context) {
-    if (this.profile == null) {
-      return;
-    }
-    this.resolveDisplayedName();
-    this.resolveFavoriteName();
-    this.resolveProfileHead();
-    this.resolveFavoriteHead();
-    String frameId = FrameCatalog.canonical(this.profile.equippedFrame);
-    GuiDraw.pixelIcon(
-        context,
-        GuiTextures.icon(GuiTextures.frameFile(frameId)),
-        this.originX,
-        this.originY,
-        MODAL_W * this.scale,
-        MODAL_H * this.scale
-    );
-    this.drawSlotBevels(context, frameId);
-
-    String username = this.shownUsername();
-    String rank = RankCatalog.display(this.profile.rank, username);
-    this.drawHeader(context, I18n.translate("profiles.ui.title", username.toUpperCase(Locale.ROOT)));
-    this.drawIconGroup(context, "icon_coins.png", COIN_ICON_W, COIN_ICON_H, this.numbers.format(this.viewerCoins()), GuiSlots.COIN, 0xFFFFD660, 1.0F, 1.0F, 0.0F, -4.5F, 0.5F);
-    this.drawIconGroup(
-        context,
-        "icon_streak.png",
-        FLAME_ICON_W,
-        FLAME_ICON_H,
-        I18n.translate("profiles.ui.streak") + " " + this.profile.streak,
-        GuiSlots.FLAME,
-        0xFFFFD660,
-        0.9F,
-        0.0F,
-        0.0F,
-        -3.0F,
-        -1.0F
-    );
-    this.drawIconGroup(context, "icon_rep.png", 12.0F, 12.0F, this.repLabel(), GuiSlots.REP, 0xFF96DCE6, 0.9F);
-    this.drawRankBadge(context, rank);
-
-    this.drawHead(
-        context,
-        ProfileModels.parseUuid(this.profile.uuid),
-        username,
-        this.isOwnProfile(),
-        GuiSlots.PORTRAIT_HEAD
-    );
-
-    boolean own = this.isOwnProfile();
-    this.drawBioHeader(context);
-    if (this.edit.editingBio && own) {
-      this.drawBioEditor(context);
-      this.drawEditButton(context, GuiSlots.BIO_EDIT, I18n.translate("profiles.ui.save"));
-    } else {
-      this.drawBio(context);
-      if (own) {
-        this.drawEditButton(context, GuiSlots.BIO_EDIT, I18n.translate("profiles.ui.edit"));
-      } else {
-        this.coverPill(context, GuiSlots.hiddenEditCover(GuiSlots.BIO_PILL), ProfilePalette.bioFill(frameId));
-        this.restoreInnerBottomLine(context, GuiSlots.BIO_PILL, frameId);
-      }
-    }
-
-    this.drawFavorite(context, own);
-
-    this.drawTab(
-        context,
-        GuiSlots.COMMENTS_TAB,
-        I18n.translate("profiles.ui.commentsTab", this.profile.commentCount),
-        this.edit.tab == ProfileEditState.Tab.COMMENTS,
-        0.0F
-    );
-    if (own) {
-      this.drawTab(context, GuiSlots.FRAMES_TAB, I18n.translate("profiles.ui.framesTab"), this.edit.tab == ProfileEditState.Tab.FRAMES, -3.0F);
-    } else {
-      // Other players only get Kommentare. Paint the whole baked Frames shell, including border and bevel.
-      this.coverPill(context, GuiSlots.framesTabCoverSlot(), ProfilePalette.framesTabCover(frameId));
-    }
-
-    if (own) {
-      this.drawOwnLowerWell(context, frameId);
-    }
-    if (this.edit.tab == ProfileEditState.Tab.FRAMES && own) {
-      this.drawFrameCards(context);
-    } else {
-      this.drawComments(context);
-      if (!own) {
-        this.drawCommentBar(context, false);
-      }
-    }
-
-    this.drawButton(context, GuiSlots.closeSlot(), "", true, false);
-    this.drawCommentPicker(context);
+  /** Snapshot of everything the view shows in this render pass. */
+  private ProfileView.Scene scene() {
+    ProfileView.Scene scene = new ProfileView.Scene();
+    scene.profile = this.profile;
+    scene.edit = this.edit;
+    scene.own = this.isOwnProfile();
+    scene.username = this.shownUsername();
+    scene.favoriteName = this.emptyFavorite() ? "" : this.shownFavoriteName();
+    scene.favoriteLabel = this.favoriteLabel();
+    scene.bio = this.editableBio(this.profile.bio);
+    scene.bioLimit = this.bioLimit();
+    scene.coins = this.viewerCoins();
+    scene.frames = FrameCatalog.onlyKnown(this.frames);
+    scene.ownedFrames = this.viewerOwnedFrames();
+    scene.deletable = this::canDelete;
+    scene.status = this.status;
+    scene.caretVisible = this.caretVisible();
+    scene.mouseX = this.mouseX;
+    scene.mouseY = this.mouseY;
+    return scene;
   }
 
-  private void drawBioHeader(ScreenContext context) {
-    this.drawCentered(
-        context,
-        I18n.translate("profiles.ui.bioTitle"),
-        new float[] {GuiSlots.BIO[0] + 6.0F, GuiSlots.BIO[1] + 9.0F, GuiSlots.BIO[2] - 12.0F, 9.0F},
-        0xFFC8CDD6,
-        0.7F
-    );
+  private boolean canDelete(Comment comment) {
+    return this.isOwnProfile() || this.isSelf(comment.authorUuid);
   }
 
-  private void drawBio(ScreenContext context) {
-    if (this.isBlankBio(this.profile.bio)) {
-      return;
-    }
-    this.drawBioText(context, this.profile.bio, false);
+  private void moveMouse(float screenX, float screenY) {
+    this.mouseX = (screenX - this.originX) / this.scale;
+    this.mouseY = (screenY - this.originY) / this.scale;
   }
 
-  private void drawBioEditor(ScreenContext context) {
-    // Same coordinates, scale, and scissor as the saved bio, which already renders in-game.
-    this.drawBioText(context, this.edit.bioDraft == null ? "" : this.edit.bioDraft, true);
-    int limit = this.bioLimit();
-    String counter = (this.edit.bioDraft == null ? 0 : this.edit.bioDraft.length()) + "/" + limit;
-    GuiDraw.left(
-        context,
-        counter,
-        this.screenX(GuiSlots.BIO[0] + 6.0F),
-        this.screenY(GuiSlots.BIO[1] + GuiSlots.BIO[3] - 12.0F),
-        8.0F * this.scale,
-        0xFFB0B4BE,
-        0.62F * this.scale
-    );
-  }
-
-  private void drawBioText(ScreenContext context, String bio, boolean editing) {
-    float textX = BIO_TEXT_X;
-    float textY = BIO_TEXT_Y;
-    float textW = BIO_TEXT_W;
-    float textScale = BIO_TEXT_SCALE;
-    float natural = GuiDraw.lineHeight(context) * textScale * this.scale;
-    float area = (GuiSlots.BIO_EDIT[1] - 1.0F - textY) * this.scale;
-    float lineHeight = Math.min(natural, area / BIO_MAX_LINES);
-    float top = this.screenY(textY);
-    List<String> lines = this.wrapBio(bio == null ? "" : bio, textW * this.scale);
-    context.canvas().scissor().push(
-        this.screenX(textX),
-        this.screenY(textY),
-        textW * this.scale,
-        area
-    );
-    int drawn = 0;
-    for (String line : lines) {
-      if (drawn >= BIO_MAX_LINES) {
-        break;
-      }
-      if (line != null && !line.isEmpty()) {
-        context.canvas().submitText(line, this.screenX(textX), top + drawn * lineHeight, 0xFFFFFFFF, textScale * this.scale, FontFlags.SHADOW);
-      }
-      drawn++;
-    }
-    if (editing && this.caretVisible()) {
-      String last = lines.isEmpty() ? "" : lines.get(Math.min(Math.max(drawn, 1), lines.size()) - 1);
-      float caretX = this.screenX(textX) + this.bioWidth(last);
-      float caretY = top + Math.max(0, drawn - 1) * lineHeight;
-      context.canvas().submitText("|", caretX, caretY, 0xFFFFFFFF, textScale * this.scale, FontFlags.SHADOW);
-    }
-    context.canvas().scissor().pop();
-  }
-
-  private void drawFavorite(ScreenContext context, boolean own) {
-    float[] slot = GuiSlots.FAVORITE;
-    this.drawCentered(
-        context,
-        I18n.translate("profiles.ui.favorite"),
-        new float[] {slot[0] + 6.0F, slot[1] + 8.0F, slot[2] - 12.0F, 9.0F},
-        0xFFC8CDD6,
-        0.7F
-    );
-    if (this.edit.editingFavorite && own) {
-      this.drawEditor(context, this.edit.favoriteDraft, slot[0] + 8.0F, slot[1] + 22.0F, slot[2] - 16.0F, 16.0F, false, this.edit.focused == ProfileEditState.Focus.FAVORITE);
-      this.drawEditButton(context, GuiSlots.FAVORITE_EDIT, I18n.translate("profiles.ui.save"));
-      return;
-    }
-    String favoriteName = this.shownFavoriteName();
-    UUID favoriteUuid = this.favoriteUuid();
-    float headX = slot[0] + (slot[2] - FAVORITE_HEAD) / 2.0F;
-    float headY = slot[1] + 17.0F;
-    if (this.emptyFavorite()) {
-      this.drawEmptyFavorite(context, headX, headY);
-    } else {
-      this.drawHeadAt(context, favoriteUuid, favoriteName, false, headX, headY, FAVORITE_HEAD, FAVORITE_HEAD);
-    }
-    this.drawCentered(
-        context,
-        this.favoriteLabel(),
-        new float[] {slot[0] + 6.0F, slot[1] + 38.0F, slot[2] - 12.0F, 6.0F},
-        0xFFD2D2D2,
-        0.75F
-    );
-    if (own) {
-      this.drawEditButton(context, GuiSlots.FAVORITE_EDIT, I18n.translate("profiles.ui.edit"));
-    } else {
-      String frameId = FrameCatalog.canonical(this.profile.equippedFrame);
-      this.coverPill(context, GuiSlots.hiddenEditCover(GuiSlots.FAVORITE_PILL), ProfilePalette.favoriteFill(frameId));
-      this.restoreInnerBottomLine(context, GuiSlots.FAVORITE_PILL, frameId);
-    }
-  }
-
-  private void drawComments(ScreenContext context) {
-    List<Comment> comments = this.profile.comments == null ? new ArrayList<>() : this.profile.comments;
-    float[] well = GuiSlots.commentWell(this.isOwnProfile());
-    if (comments.isEmpty()) {
-      this.drawCentered(context, I18n.translate("profiles.ui.noComments"), well, 0xFFD2D2D2, 0.9F);
-      return;
-    }
-    int pages = this.commentPages();
-    boolean pager = pages > 1;
-    float[] layout = GuiSlots.commentListLayout(this.isOwnProfile(), pager);
-    float listX = layout[0];
-    float listY = layout[1];
-    float listW = layout[2];
-    float listH = layout[3];
-    float rowH = layout[4];
-    int start = this.edit.commentPage * GuiSlots.COMMENTS_PER_PAGE;
-    context.canvas().scissor().push(this.screenX(listX), this.screenY(listY), listW * this.scale, listH * this.scale);
-    for (int row = 0; row < GuiSlots.COMMENTS_PER_PAGE; row++) {
-      int index = start + row;
-      if (index >= comments.size()) {
-        break;
-      }
-      // Page 2 uses the same local row index, so 2/2 sits on the exact Y of 1/2.
-      this.drawCommentRow(context, comments.get(index), listX, GuiSlots.commentRowY(listY, rowH, row), listW, rowH);
-      if (row == 0 && index + 1 < comments.size()) {
-        float splitY = this.screenY(GuiSlots.commentRowY(listY, rowH, row) + rowH - 1.0F);
-        GuiDraw.rect(
-            context,
-            this.screenX(listX),
-            splitY,
-            listW * this.scale,
-            Math.max(1.0F, this.scale),
-            0x332A2A32
-        );
-      }
-    }
-    context.canvas().scissor().pop();
-    if (pager) {
-      this.drawPager(context, this.edit.commentPage, pages);
-    }
-  }
-
-  private void drawCommentRow(ScreenContext context, Comment comment, float x, float y, float width, float height) {
-    float head = Math.min(COMMENT_HEAD, height - 2.0F);
-    float headY = y + Math.max(1.0F, (height - head) / 2.0F);
-    this.drawHeadAt(
-        context,
-        ProfileModels.parseUuid(comment.authorUuid),
-        comment.authorName,
-        false,
-        x + 1.0F,
-        headY,
-        head,
-        head
-    );
-    String author = comment.authorName == null ? "" : comment.authorName.trim();
-    if (ProfileModels.looksLikeUuid(author)) {
-      author = "";
-    }
-    int rep = comment.repGranted == 0 ? Math.max(1, CommentEconomy.repDelta(comment.coinCost, false)) : comment.repGranted;
-    String badge = (rep > 0 ? "+" : "") + rep + " Rep";
-    int badgeColor = rep < 0 ? 0xFFFF6B6B : 0xFFFFD660;
-    float textX = x + head + 7.0F;
-    float textW = width - head - 26.0F;
-    float lineH = Math.max(7.0F, height / 2.0F);
-    float nameY = y + 1.0F;
-    GuiDraw.left(context, author, this.screenX(textX), this.screenY(nameY), lineH * this.scale, 0xFFFFFFFF, COMMENT_TEXT_SCALE * this.scale);
-    float nameW = context.canvas().getTextWidth(author) * COMMENT_TEXT_SCALE * this.scale;
-    GuiDraw.left(
-        context,
-        badge,
-        this.screenX(textX) + nameW + 4.0F * this.scale,
-        this.screenY(nameY),
-        lineH * this.scale,
-        badgeColor,
-        COMMENT_TEXT_SCALE * this.scale
-    );
-    String message = comment.message == null ? "" : comment.message;
-    float messageScale = COMMENT_TEXT_SCALE;
-    List<String> lines = this.wrap(context, message, textW * this.scale, messageScale * this.scale);
-    String shown = lines.isEmpty() ? "" : lines.get(0);
-    GuiDraw.left(
-        context,
-        shown,
-        this.screenX(textX),
-        this.screenY(y + lineH - 1.0F),
-        lineH * this.scale,
-        0xFFD2D2D2,
-        messageScale * this.scale
-    );
-    if (this.isOwnProfile() || this.isSelf(comment.authorUuid)) {
-      float[] delete = GuiSlots.deleteSlot(x, y, width, height);
-      this.drawDeleteButton(context, delete);
-    }
-  }
-
-  private void drawPager(ScreenContext context, int page, int pages) {
-    float[] prev = GuiSlots.pagerPrevSlot(this.isOwnProfile());
-    float[] label = GuiSlots.pagerLabelSlot(this.isOwnProfile());
-    float[] next = GuiSlots.pagerNextSlot(this.isOwnProfile());
-    this.drawPagerButton(context, prev, "<", page > 0);
-    this.drawCentered(context, (page + 1) + "/" + pages, label, 0xFFFFFFFF, 0.7F);
-    this.drawPagerButton(context, next, ">", page < pages - 1);
-  }
-
-  private void drawCommentBar(ScreenContext context, boolean own) {
-    boolean empty = this.edit.commentDraft.isEmpty();
-    String shown = empty && this.edit.focused != ProfileEditState.Focus.COMMENT
-        ? I18n.translate("profiles.ui.commentPlaceholder")
-        : this.edit.commentDraft;
-    int color = empty && this.edit.focused != ProfileEditState.Focus.COMMENT ? 0xFF9A9A9A : 0xFFFFFFFF;
-    float fieldX = GuiSlots.INPUT[0] + 6.0F;
-    float fieldY = GuiSlots.INPUT[1] + 4.0F;
-    float fieldW = GuiSlots.INPUT[2] - 12.0F - 22.0F;
-    float fieldH = GuiSlots.INPUT[3] - 8.0F;
-    context.canvas().scissor().push(this.screenX(fieldX), this.screenY(fieldY), fieldW * this.scale, fieldH * this.scale);
-    GuiDraw.left(context, shown, this.screenX(fieldX + 2.0F), this.screenY(fieldY), fieldH * this.scale, color, this.scale);
-    if (this.edit.focused == ProfileEditState.Focus.COMMENT && this.caretVisible()) {
-      float caretX = this.screenX(fieldX + 2.0F) + context.canvas().getTextWidth(this.edit.commentDraft) * this.scale;
-      float line = GuiDraw.lineHeight(context) * this.scale;
-      float caretY = this.screenY(fieldY) + (fieldH * this.scale - line) / 2.0F;
-      GuiDraw.rect(context, caretX, caretY, 1.0F, line, 0xFFFFFFFF);
-    }
-    context.canvas().scissor().pop();
-    this.drawSignToggle(context);
-    this.drawSendButton(context);
-  }
-
-  private void drawSignToggle(ScreenContext context) {
-    float[] slot = GuiSlots.signToggleSlot();
-    float x = this.screenX(slot[0]);
-    float y = this.screenY(slot[1]);
-    float w = slot[2] * this.scale;
-    float h = slot[3] * this.scale;
-    boolean hovered = this.inside(this.mouseX, this.mouseY, slot);
-    int mark = this.edit.negativeRep ? 0xFFD07070 : 0xFF7DCEA0;
-    GuiDraw.raisedBevel(
-        context,
-        x,
-        y,
-        w,
-        h,
-        hovered ? 0xFF3C3C46 : 0xFF2C2C32,
-        hovered ? 0xFF6A6A76 : 0xFF4A4A52,
-        0xFF16161A,
-        0xFF0E0E12,
-        this.scale
-    );
-    GuiDraw.centered(context, this.edit.negativeRep ? "-" : "+", x, y, w, h, mark, 0.85F * this.scale);
-  }
-
-  private void drawSendButton(ScreenContext context) {
-    float[] slot = GuiSlots.sendSlot();
-    float x = this.screenX(slot[0]);
-    float y = this.screenY(slot[1]);
-    float w = slot[2] * this.scale;
-    float h = slot[3] * this.scale;
-    int tier = this.activeTierCoins();
-    int delta = CommentEconomy.repDelta(tier, false);
-    float nudge = 2.0F * this.scale;
-    if (this.inside(this.mouseX, this.mouseY, slot)) {
-      GuiDraw.rect(context, x + this.scale, y + this.scale, w - 2.0F * this.scale, h - 2.0F * this.scale, 0x22FFFFFF);
-    }
-    if (this.edit.negativeRep) {
-      GuiDraw.rect(context, x + this.scale, y + this.scale, w - 2.0F * this.scale, h - 2.0F * this.scale, 0x66A33A3A);
-    }
-    GuiDraw.centered(
-        context,
-        I18n.translate("profiles.ui.sendComment"),
-        x,
-        y + 1.0F * this.scale + nudge,
-        w,
-        h * 0.52F,
-        0xFFFFFFFF,
-        0.85F * this.scale
-    );
-    GuiDraw.centered(
-        context,
-        tier + "c · " + (this.edit.negativeRep ? "-" : "+") + delta + " Rep",
-        x,
-        y + h * 0.42F + nudge,
-        w,
-        h * 0.52F,
-        this.edit.negativeRep ? 0xFFFFD0D0 : 0xFFE8FFE8,
-        0.62F * this.scale
-    );
-  }
-
-  private void drawFrameCards(ScreenContext context) {
-    List<FrameInfo> visible = FrameCatalog.onlyKnown(this.frames);
-    int pages = GuiSlots.framePages(visible.size());
-    this.edit.clampFramePage(pages);
-    boolean pager = pages > 1;
-    int start = GuiSlots.framePageStart(this.edit.framePage);
-    int end = Math.min(visible.size(), start + GuiSlots.FRAMES_PER_PAGE);
-    List<String> owned = this.viewerOwnedFrames();
-    String equipped = FrameCatalog.canonical(this.profile.equippedFrame);
-    for (int i = start; i < end; i++) {
-      FrameInfo frame = visible.get(i);
-      int slot = i - start;
-      float[] card = GuiSlots.frameCardSlot(this.isOwnProfile(), slot, pager);
-      float x = card[0];
-      float y = card[1];
-      float cardW = card[2];
-      float cardH = card[3];
-      float sx = this.screenX(x);
-      float sy = this.screenY(y);
-      float sw = cardW * this.scale;
-      float sh = cardH * this.scale;
-      GuiDraw.insetBevel(context, sx, sy, sw, sh, 0xCC101010, 0xFF5A5A62, 0xFF1A1A1E, 0xFF0A0A0C, this.scale);
-      float thumbH = Math.max(18.0F, cardH - 28.0F);
-      float thumbW = thumbH * (GuiSlots.CANVAS_W / GuiSlots.CANVAS_H);
-      if (thumbW > cardW - 8.0F) {
-        thumbW = cardW - 8.0F;
-        thumbH = thumbW * (GuiSlots.CANVAS_H / GuiSlots.CANVAS_W);
-      }
-      float thumbX = x + (cardW - thumbW) / 2.0F;
-      float thumbY = y + 2.0F;
-      GuiDraw.pixelIcon(
-          context,
-          GuiTextures.icon(GuiTextures.frameFile(frame.id)),
-          this.screenX(thumbX),
-          this.screenY(thumbY),
-          thumbW * this.scale,
-          thumbH * this.scale
-      );
-      GuiDraw.centered(
-          context,
-          this.frameName(frame),
-          sx + 2.0F,
-          this.screenY(thumbY + thumbH),
-          sw - 4.0F,
-          10.0F * this.scale,
-          0xFFFFFFFF,
-          0.7F * this.scale
-      );
-      boolean isOwned = this.ownsFrame(owned, frame.id) || frame.price <= 0;
-      boolean isEquipped = FrameCatalog.canonical(frame.id).equals(equipped);
-      float[] button = GuiSlots.frameButtonSlot(this.isOwnProfile(), slot, pager);
-      if (isEquipped) {
-        this.drawEquippedBadge(context, button);
-      } else if (isOwned) {
-        this.drawButton(context, button, I18n.translate("profiles.ui.equip"), true, false);
-      } else {
-        this.drawBuyButton(context, button, I18n.translate("profiles.ui.buyPrice", frame.price));
-      }
-    }
-    if (pager) {
-      this.drawPager(context, this.edit.framePage, pages);
-    }
-  }
-
-  private void drawEditor(
-      ScreenContext context,
-      String text,
-      float x,
-      float y,
-      float width,
-      float height,
-      boolean multiline,
-      boolean focused
-  ) {
-    float sx = this.screenX(x);
-    float sy = this.screenY(y);
-    float sw = width * this.scale;
-    float sh = height * this.scale;
-    context.canvas().scissor().push(sx, sy, sw, sh);
-    String shown = text == null ? "" : text;
-    if (multiline) {
-      float line = GuiDraw.lineHeight(context) * this.scale;
-      List<String> lines = this.wrap(context, shown, sw - 4.0F, this.scale);
-      int maxLines = Math.max(1, (int) ((sh - 2.0F) / line));
-      int drawn = 0;
-      for (String row : lines) {
-        if (drawn >= maxLines) {
-          break;
-        }
-        context.canvas().submitText(row, sx + 2.0F, sy + 1.0F + drawn * line, 0xFFFFFFFF, this.scale, FontFlags.SHADOW);
-        drawn++;
-      }
-      if (focused && this.caretVisible() && drawn > 0) {
-        String last = lines.get(Math.min(drawn, lines.size()) - 1);
-        float caretX = sx + 2.0F + context.canvas().getTextWidth(last) * this.scale;
-        float caretY = sy + 1.0F + (drawn - 1) * line;
-        GuiDraw.rect(context, caretX, caretY, 1.0F, line, 0xFFFFFFFF);
-      }
-    } else {
-      GuiDraw.left(context, shown, sx + 2.0F, sy, sh, 0xFFFFFFFF, this.scale);
-      if (focused && this.caretVisible()) {
-        float caretX = sx + 2.0F + context.canvas().getTextWidth(shown) * this.scale;
-        float line = GuiDraw.lineHeight(context) * this.scale;
-        GuiDraw.rect(context, caretX, sy + (sh - line) / 2.0F, 1.0F, line, 0xFFFFFFFF);
-      }
-    }
-    context.canvas().scissor().pop();
-  }
-
-  private void drawHead(ScreenContext context, UUID uuid, String username, boolean self, float[] slot) {
-    float size = Math.min(slot[2], slot[3]) - 2.0F;
-    float x = slot[0] + (slot[2] - size) / 2.0F;
-    float y = slot[1] + (slot[3] - size) / 2.0F;
-    this.drawHeadAt(context, uuid, username, self, x, y, size, size);
-  }
-
-  private void drawHeadAt(
-      ScreenContext context,
-      UUID uuid,
-      String username,
-      boolean self,
-      float localX,
-      float localY,
-      float width,
-      float height
-  ) {
-    Icon icon = this.portraitIcon(uuid, username, self);
-    if (icon == null) {
-      return;
-    }
-    icon.setHoverOffset(0, 0);
-    // hovered=false: a mouse-over must not swap the skin for a placeholder figure.
-    GuiDraw.pixelIcon(
-        context,
-        icon,
-        this.screenX(localX),
-        this.screenY(localY),
-        width * this.scale,
-        height * this.scale
-    );
-  }
-
-  private Icon portraitIcon(UUID uuid, String username, boolean preferSelf) {
+  private Icon portraitIcon(String rawUuid, String username, boolean preferSelf) {
+    UUID uuid = ProfileModels.parseUuid(rawUuid);
     UUID real = ProfileModels.realUuid(uuid);
     String key = (preferSelf ? "self" : (real == null ? "" : real.toString())) + "|" + (username == null ? "" : username);
     Icon cached = this.headCache.get(key);
@@ -848,19 +336,7 @@ public class ProfileActivity extends SimpleActivity {
       return cached;
     }
     Icon created = this.createHead(uuid, username, preferSelf);
-    if (created != null) {
-      created.setHoverOffset(0, 0);
-      this.headCache.put(key, created);
-    }
-    if (preferSelf) {
-      this.avatarIcon = created;
-      this.avatarKey = key;
-    }
-    if (this.profile != null && this.profile.favorite != null && username != null
-        && username.equalsIgnoreCase(this.profile.favorite.username)) {
-      this.favoriteIcon = created;
-      this.favoriteKey = key;
-    }
+    this.headCache.put(key, created);
     return created;
   }
 
@@ -915,232 +391,8 @@ public class ProfileActivity extends SimpleActivity {
     return trimmed;
   }
 
-  private void drawEmptyFavorite(ScreenContext context, float localX, float localY) {
-    float x = this.screenX(localX);
-    float y = this.screenY(localY);
-    float size = FAVORITE_HEAD * this.scale;
-    GuiDraw.insetBevel(context, x, y, size, size, 0xFF0E0E12, 0xFF2A2A30, 0xFF050508, 0xFF050508, this.scale);
-  }
-
-  private void drawDeleteButton(ScreenContext context, float[] slot) {
-    float x = this.screenX(slot[0]);
-    float y = this.screenY(slot[1]);
-    float w = slot[2] * this.scale;
-    float h = slot[3] * this.scale;
-    boolean hovered = this.inside(this.mouseX, this.mouseY, slot);
-    GuiDraw.raisedBevel(
-        context,
-        x,
-        y,
-        w,
-        h,
-        hovered ? 0xFFB03838 : 0xFF942B2B,
-        hovered ? 0xFFE07070 : 0xFFC45454,
-        0xFF5A1515,
-        0xFF2A0A0A,
-        this.scale
-    );
-    GuiDraw.centered(context, "X", x, y, w, h, 0xFFFFFFFF, 0.7F * this.scale);
-  }
-
-  private void drawEquippedBadge(ScreenContext context, float[] slot) {
-    float x = this.screenX(slot[0]);
-    float y = this.screenY(slot[1]);
-    float w = slot[2] * this.scale;
-    float h = slot[3] * this.scale;
-    GuiDraw.raisedBevel(context, x, y, w, h, 0xFF1F5A34, 0xFF3E8F5C, 0xFF143D24, 0xFF0C2414, this.scale);
-    GuiDraw.centered(
-        context,
-        I18n.translate("profiles.ui.equipped"),
-        x,
-        y,
-        w,
-        h,
-        0xFFFFFFFF,
-        0.72F * this.scale
-    );
-  }
-
-  private void drawTab(ScreenContext context, float[] slot, String label, boolean active, float xNudge) {
-    float x = this.screenX(slot[0]);
-    float y = this.screenY(slot[1]);
-    float w = slot[2] * this.scale;
-    float h = slot[3] * this.scale;
-    // Active tabs stay pure white. Inactive tabs stay light gray. Hover never adds a green tint.
-    boolean hovered = this.inside(this.mouseX, this.mouseY, slot);
-    int color = active || hovered ? 0xFFFFFFFF : 0xFFE6E6E6;
-    GuiDraw.centered(context, label, x + xNudge * this.scale, y, w, h, color, this.scale);
-  }
-
-  private void drawSlotBevels(ScreenContext context, String frameId) {
-    int outline = 0xFF0A0A0C;
-    int insetHi = ProfilePalette.insetHighlight(frameId);
-    int insetSh = ProfilePalette.insetShadow(frameId);
-    this.overlayInset(context, GuiSlots.BIO, ProfilePalette.bioFill(frameId), insetHi, insetSh, outline);
-    this.overlayInset(context, GuiSlots.FAVORITE, ProfilePalette.favoriteFill(frameId), insetHi, insetSh, outline);
-    this.overlayInset(context, GuiSlots.PORTRAIT, 0xFF0E0E12, insetHi, insetSh, outline);
-    this.overlayRaised(context, GuiSlots.HEADER, 0x00000000, 0xFF8A8994, 0xFF2A2A30, outline);
-    this.overlayRaised(context, GuiSlots.COIN, 0x00000000, 0xFFE8C460, 0xFF6A4A18, outline);
-    this.overlayRaised(context, GuiSlots.FLAME, 0x00000000, 0xFFE8C460, 0xFF6A4A18, outline);
-    this.overlayRaised(context, GuiSlots.REP, 0x00000000, 0xFF7EC8D4, 0xFF245868, outline);
-    this.overlayRaised(context, GuiSlots.RANK, 0x00000000, 0xFF6FCF78, 0xFF1E5A28, outline);
-    this.overlayRaised(context, GuiSlots.COMMENTS_TAB, 0x00000000, 0xFF7EB0D4, 0xFF2A4A68, outline);
-    if (this.isOwnProfile()) {
-      this.overlayRaised(context, GuiSlots.FRAMES_TAB, 0x00000000, 0xFFC4A070, 0xFF5A4030, outline);
-      this.overlayRaised(context, GuiSlots.BIO_EDIT, 0x00000000, 0xFF6A6A74, 0xFF2A2A30, outline);
-      this.overlayRaised(context, GuiSlots.FAVORITE_EDIT, 0x00000000, 0xFF6A6A74, 0xFF2A2A30, outline);
-    } else {
-      this.overlayInset(context, GuiSlots.LIST, ProfilePalette.listFill(frameId), insetHi, insetSh, outline);
-      this.overlayInset(context, GuiSlots.INPUT, 0xFF1A1A1E, insetHi, insetSh, outline);
-      this.overlayRaised(context, GuiSlots.sendSlot(), 0x00000000, 0xFF6FCF78, 0xFF1E5A28, outline);
-    }
-    this.overlayRaised(context, GuiSlots.closeSlot(), 0x00000000, 0xFFC45454, 0xFF5A1515, outline);
-  }
-
-  private void overlayInset(ScreenContext context, float[] slot, int fill, int highlight, int shadow, int outline) {
-    GuiDraw.insetBevel(
-        context,
-        this.screenX(slot[0]),
-        this.screenY(slot[1]),
-        slot[2] * this.scale,
-        slot[3] * this.scale,
-        0,
-        highlight,
-        shadow,
-        outline,
-        this.scale
-    );
-  }
-
-  private void overlayRaised(ScreenContext context, float[] slot, int fill, int highlight, int shadow, int outline) {
-    GuiDraw.raisedBevel(
-        context,
-        this.screenX(slot[0]),
-        this.screenY(slot[1]),
-        slot[2] * this.scale,
-        slot[3] * this.scale,
-        fill,
-        highlight,
-        shadow,
-        outline,
-        this.scale
-    );
-  }
-
-  private void drawEditButton(ScreenContext context, float[] slot, String label) {
-    float x = this.screenX(slot[0]);
-    float y = this.screenY(slot[1]);
-    float w = slot[2] * this.scale;
-    float h = slot[3] * this.scale;
-    float icon = 7.0F * this.scale;
-    boolean hovered = this.inside(this.mouseX, this.mouseY, slot);
-    GuiDraw.pixelIcon(context, GuiTextures.icon("icon_edit.png"), x + 2.0F * this.scale, y + (h - icon) / 2.0F, icon, icon);
-    GuiDraw.centered(
-        context,
-        label,
-        x + 7.0F * this.scale,
-        y,
-        w - 8.0F * this.scale,
-        h,
-        hovered ? 0xFFFFF4C2 : 0xFFFFFFFF,
-        0.72F * this.scale
-    );
-  }
-
-  private void drawBuyButton(ScreenContext context, float[] slot, String label) {
-    float x = this.screenX(slot[0]);
-    float y = this.screenY(slot[1]);
-    float w = slot[2] * this.scale;
-    float h = slot[3] * this.scale;
-    boolean hovered = this.inside(this.mouseX, this.mouseY, slot);
-    GuiDraw.raisedBevel(
-        context,
-        x,
-        y,
-        w,
-        h,
-        hovered ? 0xFF4A4A54 : 0xFF3A3A42,
-        hovered ? 0xFF8A8A96 : 0xFF6A6A74,
-        0xFF1A1A1E,
-        0xFF0A0A0C,
-        this.scale
-    );
-    float icon = 8.0F * this.scale;
-    GuiDraw.pixelIcon(context, GuiTextures.icon("icon_lock.png"), x + 3.0F * this.scale, y + (h - icon) / 2.0F, icon, icon);
-    GuiDraw.centered(context, label, x + 8.0F * this.scale, y, w - 10.0F * this.scale, h, 0xFFFFFFFF, 0.72F * this.scale);
-  }
-
-  private void drawPagerButton(ScreenContext context, float[] slot, String label, boolean enabled) {
-    float x = this.screenX(slot[0]);
-    float y = this.screenY(slot[1]);
-    float w = slot[2] * this.scale;
-    float h = slot[3] * this.scale;
-    boolean hovered = enabled && this.inside(this.mouseX, this.mouseY, slot);
-    GuiDraw.raisedBevel(
-        context,
-        x,
-        y,
-        w,
-        h,
-        hovered ? 0xFF3C3C46 : 0xFF2C2C32,
-        hovered ? 0xFF6A6A76 : 0xFF4A4A52,
-        0xFF16161A,
-        0xFF0E0E12,
-        this.scale
-    );
-    GuiDraw.centered(context, label, x, y, w, h, enabled ? 0xFFFFFFFF : 0xFFC8C8C8, 0.7F * this.scale);
-  }
-
-  private void drawButton(ScreenContext context, float[] slot, String label, boolean enabled, boolean active) {
-    this.drawButton(context, slot, label, enabled, active, 1.0F);
-  }
-
-  private void drawButton(ScreenContext context, float[] slot, String label, boolean enabled, boolean active, float textScale) {
-    this.drawButton(context, slot, label, enabled, active, textScale, 0.0F);
-  }
-
-  private void drawButton(ScreenContext context, float[] slot, String label, boolean enabled, boolean active, float textScale, float yNudge) {
-    this.drawButton(context, slot, label, enabled, active, textScale, yNudge, 0.0F);
-  }
-
-  private void drawButton(ScreenContext context, float[] slot, String label, boolean enabled, boolean active, float textScale, float yNudge, float xNudge) {
-    float x = this.screenX(slot[0]);
-    float y = this.screenY(slot[1]);
-    float w = slot[2] * this.scale;
-    float h = slot[3] * this.scale;
-    // Tabs and buttons draw no hover fill, tint, border, or green active highlight.
-    if (label != null && !label.isEmpty()) {
-      int color = enabled || active ? 0xFFFFFFFF : 0xFFC8C8C8;
-      GuiDraw.centered(context, label, x + xNudge * this.scale, y, w, h, color, textScale * this.scale, yNudge * this.scale);
-    }
-  }
-
   private int activeTierCoins() {
     return this.edit.activeTierCoins();
-  }
-
-  private void drawOwnLowerWell(ScreenContext context, String frameId) {
-    int fill = ProfilePalette.listFill(frameId);
-    int border = ProfilePalette.listBorder(frameId);
-    int panel = ProfilePalette.panelFill(frameId);
-    // Own profiles hide the comment composer. Extend the comments well over the lower panel.
-    GuiDraw.rect(context, this.screenX(46.0F), this.screenY(222.0F), 344.0F * this.scale, 32.0F * this.scale, panel);
-    float x = this.screenX(GuiSlots.LIST[0]);
-    float y = this.screenY(GuiSlots.LIST[1]);
-    float w = GuiSlots.LIST[2] * this.scale;
-    float h = 78.0F * this.scale;
-    GuiDraw.insetBevel(context, x, y, w, h, fill, border, ProfilePalette.panelFill(frameId), 0xFF0A0A0C, this.scale);
-  }
-
-  private void restoreInnerBottomLine(ScreenContext context, float[] pill, String frameId) {
-    GuiDraw.rect(
-        context,
-        this.screenX(pill[0]),
-        this.screenY(GuiSlots.INNER_BOTTOM_LINE),
-        pill[2] * this.scale,
-        Math.max(1.0F, this.scale),
-        ProfilePalette.innerLine(frameId)
-    );
   }
 
   private String shownUsername() {
@@ -1182,17 +434,6 @@ public class ProfileActivity extends SimpleActivity {
     boolean placeholder = ProfileModels.looksLikeUuid(this.displayName) || ProfileModels.looksLikeUuid(this.targetId);
     boolean betterName = this.isReadablePlayerName(this.displayName) && !"Player".equals(this.displayName.trim());
     return !placeholder && !betterName;
-  }
-
-  private String repLabel() {
-    int rep = this.profile.rep;
-    if (rep > 0) {
-      return I18n.translate("profiles.ui.rep") + " +" + this.numbers.format(rep);
-    }
-    if (rep < 0) {
-      return I18n.translate("profiles.ui.rep") + " " + this.numbers.format(rep);
-    }
-    return I18n.translate("profiles.ui.rep") + " +0";
   }
 
   private void resolveDisplayedName() {
@@ -1242,7 +483,6 @@ public class ProfileActivity extends SimpleActivity {
         return;
       }
       this.adoptResolvedName(name);
-      this.avatarKey = "";
     });
   }
 
@@ -1254,169 +494,8 @@ public class ProfileActivity extends SimpleActivity {
     }
   }
 
-  private void coverPill(ScreenContext context, float[] slot, int color) {
-    GuiDraw.rect(
-        context,
-        this.screenX(slot[0]),
-        this.screenY(slot[1]),
-        slot[2] * this.scale,
-        slot[3] * this.scale,
-        color
-    );
-  }
-
-  private void drawIconGroup(
-      ScreenContext context,
-      String iconFile,
-      float iconWidth,
-      float iconHeight,
-      String text,
-      float[] slot,
-      int color,
-      float textScale
-  ) {
-    this.drawIconGroup(context, iconFile, iconWidth, iconHeight, text, slot, color, textScale, 0.0F, 0.0F, 0.0F, FONT_NUDGE);
-  }
-
-  private void drawIconGroup(
-      ScreenContext context,
-      String iconFile,
-      float iconWidth,
-      float iconHeight,
-      String text,
-      float[] slot,
-      int color,
-      float textScale,
-      float iconShiftX,
-      float iconShiftY,
-      float textShiftX,
-      float textShiftY
-  ) {
-    GuiDraw.iconText(
-        context,
-        GuiTextures.icon(iconFile),
-        iconWidth * this.scale,
-        iconHeight * this.scale,
-        text,
-        this.screenX(slot[0]),
-        this.screenY(slot[1]),
-        slot[2] * this.scale,
-        slot[3] * this.scale,
-        color,
-        textScale * this.scale,
-        5.0F * this.scale,
-        iconShiftX * this.scale,
-        iconShiftY * this.scale,
-        textShiftX * this.scale,
-        textShiftY * this.scale
-    );
-  }
-
-  private void drawHeader(ScreenContext context, String title) {
-    float[] slot = GuiSlots.HEADER;
-    float maxWidth = (slot[2] - 10.0F) * this.scale;
-    float textScale = 1.0F;
-    while (textScale > 0.45F && context.canvas().getTextWidth(title) * textScale * this.scale > maxWidth) {
-      textScale -= 0.05F;
-    }
-    // Run #22 sat 1.5px high. Center the title in the header bar.
-    this.drawBoldCentered(context, title, slot, 0xFFFFFFFF, textScale, 0.0F);
-  }
-
-  private void drawRankBadge(ScreenContext context, String rank) {
-    float[] slot = GuiSlots.RANK;
-    float icon = 12.0F;
-    float gap = 4.0F;
-    float textScale = 0.85F;
-    float textW = context.canvas().getTextWidth(rank) * textScale;
-    float groupW = icon + gap + textW;
-    float x = slot[0] + Math.max(2.0F, (slot[2] - groupW) / 2.0F);
-    float iconY = slot[1] + (slot[3] - icon) / 2.0F;
-    GuiDraw.pixelIcon(
-        context,
-        GuiTextures.icon(RankCatalog.badgeFile(rank)),
-        this.screenX(x),
-        this.screenY(iconY),
-        icon * this.scale,
-        icon * this.scale
-    );
-    float textX = this.screenX(x + icon + gap);
-    float textH = GuiDraw.lineHeight(context) * textScale * this.scale;
-    float textY = this.screenY(slot[1]) + (slot[3] * this.scale - textH) / 2.0F;
-    this.drawBold(context, rank, textX, textY, 0xFFFFFFFF, textScale * this.scale);
-  }
-
-  private void drawBoldCentered(ScreenContext context, String text, float[] slot, int color, float textScale, float yNudge) {
-    float fitted = textScale;
-    float maxWidth = (slot[2] - 8.0F) * this.scale;
-    while (fitted > 0.45F && context.canvas().getTextWidth(text) * fitted * this.scale > maxWidth) {
-      fitted -= 0.05F;
-    }
-    float textWidth = context.canvas().getTextWidth(text) * fitted * this.scale;
-    float textHeight = GuiDraw.lineHeight(context) * fitted * this.scale;
-    float textX = this.screenX(slot[0]) + Math.max(0.0F, (slot[2] * this.scale - textWidth) / 2.0F);
-    float textY = this.screenY(slot[1]) + (slot[3] * this.scale - textHeight) / 2.0F + yNudge * this.scale;
-    this.drawBold(context, text, textX, textY, color, fitted * this.scale);
-  }
-
-  private void drawBold(ScreenContext context, String text, float x, float y, int color, float textScale) {
-    context.canvas().submitText(text, x, y, color, textScale, net.labymod.api.client.gfx.pipeline.renderer.text.FontFlags.SHADOW);
-    context.canvas().submitText(text, x + 0.6F * this.scale, y, color, textScale, net.labymod.api.client.gfx.pipeline.renderer.text.FontFlags.SHADOW);
-  }
-
-  private void drawCentered(ScreenContext context, String text, float[] slot, int color, float textScale) {
-    this.drawCentered(context, text, slot, color, textScale, 0.0F);
-  }
-
-  private void drawCentered(ScreenContext context, String text, float[] slot, int color, float textScale, float yNudge) {
-    GuiDraw.centered(
-        context,
-        text,
-        this.screenX(slot[0]),
-        this.screenY(slot[1]),
-        slot[2] * this.scale,
-        slot[3] * this.scale,
-        color,
-        textScale * this.scale,
-        yNudge * this.scale
-    );
-  }
-
-  private void drawToast(ScreenContext context) {
-    if (this.status == null || this.status.isEmpty()) {
-      return;
-    }
-    float textWidth = context.canvas().getTextWidth(this.status);
-    float x = this.originX + (MODAL_W * this.scale - textWidth) / 2.0F;
-    float y = Math.max(4.0F, this.originY - 14.0F);
-    GuiDraw.raisedBevel(context, x - 6.0F, y - 2.0F, textWidth + 12.0F, 12.0F, 0xEE1A140E, 0xFF3A3228, 0xFF0C0A08, 0xFF050504, 1.0F);
-    context.canvas().submitText(this.status, x, y, 0xFFFFD660, FontFlags.SHADOW);
-  }
-
-  private void drawCommentPicker(ScreenContext context) {
-    if (!this.edit.pickerOpen || this.isOwnProfile() || this.edit.tab != ProfileEditState.Tab.COMMENTS) {
-      return;
-    }
-    float[] popup = GuiSlots.popupSlot();
-    float x = this.originX + popup[0] * this.scale;
-    float y = this.originY + popup[1] * this.scale;
-    float w = popup[2] * this.scale;
-    float h = popup[3] * this.scale;
-    GuiDraw.raisedBevel(context, x, y, w, h, 0xF01C160E, 0xFFE8C460, 0xFF6A5420, 0xFF0E0A06, this.scale);
-    float rowH = h / GuiSlots.COMMENT_TIERS.length;
-    for (int i = 0; i < GuiSlots.COMMENT_TIERS.length; i++) {
-      float rowY = y + i * rowH;
-      if (i == this.edit.hoveredTier) {
-        GuiDraw.rect(context, x + 2.0F, rowY + 1.0F, w - 4.0F, rowH - 2.0F, 0xAA483418);
-      }
-      int delta = CommentEconomy.repDelta(GuiSlots.COMMENT_TIERS[i], false);
-      String label = GuiSlots.COMMENT_TIERS[i] + "c (" + (this.edit.negativeRep ? "-" : "+") + delta + " Rep)";
-      GuiDraw.centered(context, label, x, rowY, w, rowH, 0xFFFFFFFF, 0.8F * this.scale);
-    }
-  }
-
   private boolean handleClick() {
-    if (this.inside(this.mouseX, this.mouseY, GuiSlots.closeSlot())) {
+    if (this.hovering(GuiSlots.CLOSE)) {
       this.clickSound();
       ProfileOpener.close();
       return true;
@@ -1428,7 +507,7 @@ public class ProfileActivity extends SimpleActivity {
       return true;
     }
     boolean own = this.isOwnProfile();
-    if (own && this.inside(this.mouseX, this.mouseY, GuiSlots.BIO_EDIT)) {
+    if (own && this.hovering(GuiSlots.BIO_EDIT)) {
       this.clickSound();
       if (this.edit.editingBio) {
         // A second click delivery right after Edit must not save and close the editor.
@@ -1445,11 +524,11 @@ public class ProfileActivity extends SimpleActivity {
       }
       return true;
     }
-    if (own && this.edit.editingBio && this.inside(this.mouseX, this.mouseY, GuiSlots.BIO)) {
+    if (own && this.edit.editingBio && this.hovering(GuiSlots.BIO)) {
       this.edit.focused = ProfileEditState.Focus.BIO;
       return true;
     }
-    if (own && this.inside(this.mouseX, this.mouseY, GuiSlots.FAVORITE_EDIT)) {
+    if (own && this.hovering(GuiSlots.FAVORITE_EDIT)) {
       this.clickSound();
       if (this.edit.editingFavorite) {
         this.saveFavorite();
@@ -1462,24 +541,17 @@ public class ProfileActivity extends SimpleActivity {
       }
       return true;
     }
-    if (own && this.edit.editingFavorite && this.insideLocal(
-        this.mouseX,
-        this.mouseY,
-        GuiSlots.FAVORITE[0] + 8.0F,
-        GuiSlots.FAVORITE[1] + 22.0F,
-        GuiSlots.FAVORITE[2] - 16.0F,
-        16.0F
-    )) {
+    if (own && this.edit.editingFavorite && this.hovering(GuiSlots.FAVORITE_FIELD)) {
       this.edit.focused = ProfileEditState.Focus.FAVORITE;
       return true;
     }
-    if (this.inside(this.mouseX, this.mouseY, GuiSlots.COMMENTS_TAB)) {
+    if (this.hovering(GuiSlots.COMMENTS_TAB)) {
       this.clickSound();
       this.edit.tab = ProfileEditState.Tab.COMMENTS;
       this.edit.pickerOpen = false;
       return true;
     }
-    if (own && this.inside(this.mouseX, this.mouseY, GuiSlots.FRAMES_TAB)) {
+    if (own && this.hovering(GuiSlots.FRAMES_TAB)) {
       this.clickSound();
       this.edit.tab = ProfileEditState.Tab.FRAMES;
       this.edit.pickerOpen = false;
@@ -1495,103 +567,72 @@ public class ProfileActivity extends SimpleActivity {
     if (this.handleCommentClick()) {
       return true;
     }
-    if (!own && this.inside(this.mouseX, this.mouseY, GuiSlots.signToggleSlot())) {
+    if (!own && this.hovering(GuiSlots.SIGN_TOGGLE)) {
       this.clickSound();
       this.edit.negativeRep = !this.edit.negativeRep;
       return true;
     }
-    if (!own && this.inside(this.mouseX, this.mouseY, GuiSlots.commentFieldSlot())) {
+    if (!own && this.hovering(GuiSlots.COMMENT_FIELD)) {
       this.edit.focused = ProfileEditState.Focus.COMMENT;
       return true;
     }
-    if (!own && this.inside(this.mouseX, this.mouseY, GuiSlots.sendSlot())) {
+    if (!own && this.hovering(GuiSlots.SEND)) {
       this.clickSound();
       this.sendComment(this.activeTierCoins());
       return true;
     }
-    return this.insideModal();
+    return this.hovering(CANVAS);
   }
 
   private boolean handleFrameClick() {
     List<FrameInfo> visible = FrameCatalog.onlyKnown(this.frames);
-    int pages = GuiSlots.framePages(visible.size());
-    this.edit.clampFramePage(pages);
-    if (pages > 1) {
-      if (this.inside(this.mouseX, this.mouseY, GuiSlots.pagerPrevSlot(this.isOwnProfile())) && this.edit.framePage > 0) {
-        this.clickSound();
-        this.edit.framePage--;
-        return true;
-      }
-      if (this.inside(this.mouseX, this.mouseY, GuiSlots.pagerNextSlot(this.isOwnProfile())) && this.edit.framePage < pages - 1) {
-        this.clickSound();
-        this.edit.framePage++;
-        return true;
-      }
-    }
-    List<String> owned = this.viewerOwnedFrames();
-    String equipped = FrameCatalog.canonical(this.profile.equippedFrame);
-    boolean pager = pages > 1;
-    int start = GuiSlots.framePageStart(this.edit.framePage);
-    int end = Math.min(visible.size(), start + GuiSlots.FRAMES_PER_PAGE);
-    for (int i = start; i < end; i++) {
-      int slot = i - start;
-      float[] button = GuiSlots.frameButtonSlot(this.isOwnProfile(), slot, pager);
-      if (!this.inside(this.mouseX, this.mouseY, button)) {
+    this.edit.framePage = this.turnPage(this.edit.framePage, GuiSlots.pages(visible.size(), GuiSlots.FRAMES_PER_PAGE));
+    int start = this.edit.framePage * GuiSlots.FRAMES_PER_PAGE;
+    for (int i = 0; i < GuiSlots.FRAMES_PER_PAGE && start + i < visible.size(); i++) {
+      if (!this.hovering(GuiSlots.frameButton(i))) {
         continue;
       }
-      FrameInfo frame = visible.get(i);
-      boolean isOwned = this.ownsFrame(owned, frame.id) || frame.price <= 0;
-      boolean isEquipped = FrameCatalog.canonical(frame.id).equals(equipped);
-      if (isEquipped) {
+      String frameId = FrameCatalog.canonical(visible.get(start + i).id);
+      if (frameId.equals(FrameCatalog.canonical(this.profile.equippedFrame))) {
         return true;
       }
       this.clickSound();
-      if (isOwned) {
-        this.equipFrame(frame.id);
+      if (FrameCatalog.owns(this.viewerOwnedFrames(), frameId)) {
+        this.equipFrame(frameId);
       } else {
-        this.buyFrame(frame.id);
+        this.buyFrame(frameId);
       }
       return true;
     }
-    return this.inside(this.mouseX, this.mouseY, GuiSlots.commentWell(this.isOwnProfile()));
+    return true;
+  }
+
+  /** Returns the page after a click on the pager, or the same page if the pager was not hit. */
+  private int turnPage(int page, int pages) {
+    if (page > 0 && this.hovering(GuiSlots.PAGER_PREV)) {
+      this.clickSound();
+      return page - 1;
+    }
+    if (page < pages - 1 && this.hovering(GuiSlots.PAGER_NEXT)) {
+      this.clickSound();
+      return page + 1;
+    }
+    return page;
   }
 
   private boolean handleCommentClick() {
-    List<Comment> comments = this.profile.comments == null ? new ArrayList<>() : this.profile.comments;
-    int pages = this.commentPages();
-    if (pages > 1) {
-      if (this.inside(this.mouseX, this.mouseY, GuiSlots.pagerPrevSlot(this.isOwnProfile())) && this.edit.commentPage > 0) {
-        this.clickSound();
-        this.edit.commentPage--;
-        return true;
-      }
-      if (this.inside(this.mouseX, this.mouseY, GuiSlots.pagerNextSlot(this.isOwnProfile())) && this.edit.commentPage < pages - 1) {
-        this.clickSound();
-        this.edit.commentPage++;
-        return true;
-      }
+    List<Comment> comments = this.profile.comments == null ? List.of() : this.profile.comments;
+    int page = this.turnPage(this.edit.commentPage, this.commentPages());
+    if (page != this.edit.commentPage) {
+      this.edit.commentPage = page;
+      return true;
     }
-    if (comments.isEmpty()) {
-      return false;
-    }
-    boolean pager = pages > 1;
-    float[] layout = GuiSlots.commentListLayout(this.isOwnProfile(), pager);
-    float listX = layout[0];
-    float listY = layout[1];
-    float listW = layout[2];
-    float rowH = layout[4];
-    int start = this.edit.commentPage * GuiSlots.COMMENTS_PER_PAGE;
-    for (int row = 0; row < GuiSlots.COMMENTS_PER_PAGE; row++) {
-      int index = start + row;
-      if (index >= comments.size()) {
-        break;
-      }
-      Comment comment = comments.get(index);
-      if (!(this.isOwnProfile() || this.isSelf(comment.authorUuid))) {
-        continue;
-      }
-      float[] delete = GuiSlots.deleteSlot(listX, GuiSlots.commentRowY(listY, rowH, row), listW, rowH);
-      if (this.inside(this.mouseX, this.mouseY, delete)) {
+    boolean own = this.isOwnProfile();
+    int perPage = GuiSlots.commentsPerPage(own);
+    int start = page * perPage;
+    for (int row = 0; row < perPage && start + row < comments.size(); row++) {
+      Comment comment = comments.get(start + row);
+      if (this.canDelete(comment) && this.hovering(GuiSlots.deleteButton(GuiSlots.commentRow(own, row)))) {
         this.clickSound();
         this.deleteComment(comment.id);
         return true;
@@ -1706,7 +747,7 @@ public class ProfileActivity extends SimpleActivity {
       this.edit.bioEdit.begin(this.edit.bioDraft == null ? "" : this.edit.bioDraft);
     }
     String cleaned = BioSanitizer.clean(this.edit.bioEdit.save()).trim();
-    cleaned = BioLayout.clamp(cleaned, this.bioLimit(), BIO_TEXT_W * this.scale, this::bioWidth);
+    cleaned = BioLayout.clamp(cleaned, this.bioLimit(), BioLayout.TEXT_W, this::bioWidth);
     final String bio = cleaned;
     this.edit.bioDraft = bio;
     this.edit.editingBio = false;
@@ -1745,8 +786,6 @@ public class ProfileActivity extends SimpleActivity {
           this.profile.favorite.username = name;
           this.profile.favorite.uuid = null;
         }
-        this.favoriteKey = "";
-        this.favoriteIcon = null;
         this.resolvedFavoriteName = "";
         this.favoriteNameLookupSent = false;
         this.status = I18n.translate("profiles.ui.saved");
@@ -1856,8 +895,6 @@ public class ProfileActivity extends SimpleActivity {
       this.resolvedFavoriteName = name;
       this.profile.favorite.username = name;
       this.profile.favorite.uuid = uuid.toString();
-      this.favoriteKey = "";
-      this.favoriteIcon = null;
     });
   }
 
@@ -1884,8 +921,6 @@ public class ProfileActivity extends SimpleActivity {
 
   private void resolveFavoriteHead() {
     if (this.emptyFavorite()) {
-      this.favoriteIcon = null;
-      this.favoriteKey = "";
       return;
     }
     if (this.favoriteUuid() != null) {
@@ -1909,8 +944,6 @@ public class ProfileActivity extends SimpleActivity {
         return;
       }
       this.profile.favorite.uuid = result.get().toString();
-      this.favoriteKey = "";
-      this.favoriteIcon = null;
       this.headCache.clear();
     });
   }
@@ -1944,8 +977,6 @@ public class ProfileActivity extends SimpleActivity {
         return;
       }
       this.profile.uuid = result.get().toString();
-      this.avatarKey = "";
-      this.avatarIcon = null;
       this.headCache.clear();
     });
   }
@@ -1956,23 +987,12 @@ public class ProfileActivity extends SimpleActivity {
       this.edit.pickerOpen = false;
       return;
     }
-    boolean overSend = this.inside(this.mouseX, this.mouseY, GuiSlots.sendSlot());
-    float[] popup = GuiSlots.popupSlot();
-    boolean overPopup = this.edit.pickerOpen && this.inside(this.mouseX, this.mouseY, popup);
-    this.edit.pickerOpen = overSend || overPopup;
-    if (!this.edit.pickerOpen) {
-      return;
-    }
-    float rowH = popup[3] / GuiSlots.COMMENT_TIERS.length;
-    for (int i = 0; i < GuiSlots.COMMENT_TIERS.length; i++) {
-      float rowY = popup[1] + i * rowH;
-      if (this.mouseX >= this.originX + popup[0] * this.scale
-          && this.mouseX <= this.originX + (popup[0] + popup[2]) * this.scale
-          && this.mouseY >= this.originY + rowY * this.scale
-          && this.mouseY <= this.originY + (rowY + rowH) * this.scale) {
+    this.edit.pickerOpen = this.hovering(GuiSlots.SEND)
+        || this.edit.pickerOpen && this.hovering(GuiSlots.TIER_POPUP);
+    for (int i = 0; this.edit.pickerOpen && i < GuiSlots.COMMENT_TIERS.length; i++) {
+      if (this.hovering(GuiSlots.tierRow(i))) {
         this.edit.hoveredTier = i;
         this.edit.selectedTier = i;
-        return;
       }
     }
   }
@@ -1980,25 +1000,18 @@ public class ProfileActivity extends SimpleActivity {
   private void updateLayout() {
     float screenW = this.screenWidth();
     float screenH = this.screenHeight();
-    this.scale = 1.0F;
-    if (screenW < MODAL_W + 8.0F) {
-      this.scale = Math.min(this.scale, Math.max(0.55F, (screenW - 8.0F) / MODAL_W));
-    }
-    if (screenH < MODAL_H + 28.0F) {
-      this.scale = Math.min(this.scale, Math.max(0.55F, (screenH - 28.0F) / MODAL_H));
-    }
-    float modalW = MODAL_W * this.scale;
-    float modalH = MODAL_H * this.scale;
-    this.originX = (screenW - modalW) / 2.0F;
-    this.originY = (screenH - modalH) / 2.0F + 8.0F;
+    this.scale = Painter.fitScale(screenW, screenH, this.guiScale());
+    this.originX = Math.round((screenW - GuiSlots.CANVAS_W * this.scale) / 2.0F);
+    this.originY = Math.round((screenH - GuiSlots.CANVAS_H * this.scale) / 2.0F);
+  }
+
+  private float guiScale() {
+    return Math.max(1.0F, Laby.labyAPI().minecraft().minecraftWindow().getScale());
   }
 
   private int commentPages() {
     int count = this.profile == null || this.profile.comments == null ? 0 : this.profile.comments.size();
-    if (count <= 0) {
-      return 1;
-    }
-    return (count + GuiSlots.COMMENTS_PER_PAGE - 1) / GuiSlots.COMMENTS_PER_PAGE;
+    return GuiSlots.pages(count, GuiSlots.commentsPerPage(this.isOwnProfile()));
   }
 
   private void clampCommentPage() {
@@ -2006,34 +1019,11 @@ public class ProfileActivity extends SimpleActivity {
   }
 
   private void clampFramePage() {
-    this.edit.clampFramePage(GuiSlots.framePages(FrameCatalog.onlyKnown(this.frames).size()));
+    this.edit.clampFramePage(GuiSlots.pages(FrameCatalog.onlyKnown(this.frames).size(), GuiSlots.FRAMES_PER_PAGE));
   }
 
-  private boolean inside(float mouseX, float mouseY, float[] slot) {
-    return this.insideLocal(mouseX, mouseY, slot[0], slot[1], slot[2], slot[3]);
-  }
-
-  private boolean insideLocal(float mouseX, float mouseY, float localX, float localY, float width, float height) {
-    float x = this.originX + localX * this.scale;
-    float y = this.originY + localY * this.scale;
-    float w = width * this.scale;
-    float h = height * this.scale;
-    return mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h;
-  }
-
-  private boolean insideModal() {
-    return this.mouseX >= this.originX
-        && this.mouseX <= this.originX + MODAL_W * this.scale
-        && this.mouseY >= this.originY
-        && this.mouseY <= this.originY + MODAL_H * this.scale;
-  }
-
-  private float screenX(float localX) {
-    return this.originX + localX * this.scale;
-  }
-
-  private float screenY(float localY) {
-    return this.originY + localY * this.scale;
+  private boolean hovering(float[] slot) {
+    return GuiSlots.contains(slot, this.mouseX, this.mouseY);
   }
 
   private float screenWidth() {
@@ -2060,28 +1050,15 @@ public class ProfileActivity extends SimpleActivity {
     Laby.labyAPI().minecraft().sounds().playButtonPress();
   }
 
-  private List<String> wrap(ScreenContext context, String text, float maxWidth, float textScale) {
-    List<String> lines = new ArrayList<>();
-    if (text == null || text.isEmpty()) {
-      lines.add("");
-      return lines;
-    }
-    if (text.trim().isEmpty()) {
-      lines.add(text);
-      return lines;
-    }
-    return TextWrap.wrap(text, maxWidth, value -> context.canvas().getTextWidth(value) * textScale);
-  }
-
   private int bioLimit() {
     return BioLayout.limit(this.economy.bioMaxLength);
   }
 
   private float bioWidth(String text) {
     String value = text == null ? "" : text;
-    if (this.bioContext != null) {
+    if (this.painter != null) {
       try {
-        return this.bioContext.canvas().getTextWidth(value) * BIO_TEXT_SCALE * this.scale;
+        return this.painter.textWidth(value, BioLayout.TEXT_SCALE);
       } catch (RuntimeException ignored) {
         // Fall back to the default font widths if the last frame context is gone.
       }
@@ -2090,15 +1067,11 @@ public class ProfileActivity extends SimpleActivity {
     for (int i = 0; i < value.length(); i++) {
       width += value.charAt(i) == ' ' ? 4.0F : 6.0F;
     }
-    return width * BIO_TEXT_SCALE * this.scale;
-  }
-
-  private List<String> wrapBio(String text, float maxWidth) {
-    return BioLayout.wrap(text, maxWidth, this::bioWidth);
+    return width * BioLayout.TEXT_SCALE;
   }
 
   private boolean bioFits(String text) {
-    return BioLayout.fits(text, this.bioLimit(), BIO_TEXT_W * this.scale, this::bioWidth);
+    return BioLayout.fits(text, this.bioLimit(), BioLayout.TEXT_W, this::bioWidth);
   }
 
   private boolean alreadyCommentedHere() {
@@ -2122,14 +1095,6 @@ public class ProfileActivity extends SimpleActivity {
       }
     }
     return false;
-  }
-
-  private String frameName(FrameInfo frame) {
-    String key = "profiles.frame." + FrameCatalog.canonical(frame.id);
-    if (I18n.has(key)) {
-      return I18n.translate(key);
-    }
-    return frame.name;
   }
 
   private String favoriteLabel() {
