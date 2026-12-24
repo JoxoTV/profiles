@@ -235,11 +235,11 @@ public final class ProfilesUnitTests {
     check(!BadgeCatalog.available("king", lastMoment), "an unknown badge is never available");
 
     BadgeCatalog.Badge small = new BadgeCatalog.Badge("small", 9.0F);
-    float room = GuiSlots.BADGES[2] - 6;
+    float room = GuiSlots.BADGES[2] - 8;
     check(BadgeCatalog.fitting(java.util.Collections.nCopies(5, small), room) == 5, "five small badges fill the box");
     List<BadgeCatalog.Badge> many = java.util.Collections.nCopies(7, small);
     int shown = BadgeCatalog.fitting(many, room);
-    check(shown == 4 && BadgeCatalog.width(many, shown) + BadgeCatalog.GAP + BadgeCatalog.MORE_WIDTH <= room, "the rest becomes a +3 that still fits");
+    check(shown == 3 && BadgeCatalog.width(many, shown) + BadgeCatalog.GAP + BadgeCatalog.MORE_WIDTH <= room, "the rest becomes a +4 that still fits");
 
     float decorationEnd = GuiSlots.DECORATION[1] + GuiSlots.DECORATION[3];
     check(GuiSlots.BADGES[1] >= decorationEnd, "the head decoration does not cover the badges");

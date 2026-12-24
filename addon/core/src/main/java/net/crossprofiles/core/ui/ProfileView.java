@@ -141,10 +141,10 @@ public final class ProfileView {
       float[] slot = GuiSlots.BADGES;
       this.p.card(slot, this.theme.cardRim(), this.theme.cardFill());
       List<BadgeCatalog.Badge> badges = BadgeCatalog.of(this.profile.badges);
-      int shown = BadgeCatalog.fitting(badges, slot[2] - 6);
-      float x = slot[0] + 3;
+      int shown = BadgeCatalog.fitting(badges, slot[2] - 8);
+      float x = slot[0] + 4;
       for (BadgeCatalog.Badge badge : badges.subList(0, shown)) {
-        float[] place = {x, slot[1] + 1, badge.width(), BadgeCatalog.HEIGHT};
+        float[] place = {x, slot[1] + 2, badge.width(), BadgeCatalog.HEIGHT};
         this.p.texture(badge.file(), place[0], place[1], place[2], place[3]);
         if (this.hovered(place)) {
           this.hoveredBadge = badge;

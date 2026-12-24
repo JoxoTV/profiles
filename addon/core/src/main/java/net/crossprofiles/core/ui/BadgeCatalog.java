@@ -18,7 +18,7 @@ public final class BadgeCatalog {
     }
   }
 
-  public static final float HEIGHT = 9.0F;
+  public static final float HEIGHT = 7.0F;
   public static final float GAP = 2.0F;
   /** Room for the "+3" that stands for badges that do not fit. */
   public static final float MORE_WIDTH = 14.0F;
@@ -26,7 +26,7 @@ public final class BadgeCatalog {
   /** Everybody who uses Profiles up to and including March 1, 2027 (German time) gets OG. Later nobody can get it. */
   public static final Instant OG_ENDS = Instant.parse("2027-03-01T23:00:00Z");
 
-  private static final List<Badge> ALL = List.of(new Badge(OG, 15.0F));
+  private static final List<Badge> ALL = List.of(new Badge(OG, 13.0F));
 
   private BadgeCatalog() {
   }
