@@ -9,6 +9,7 @@ public final class RankCatalog {
   public static final String[] ALL = {
       "OWNER",
       "MOD",
+      "TEAM",
       "LEGEND",
       "VIP+",
       "VIP",
@@ -82,6 +83,7 @@ public final class RankCatalog {
     return switch (mapped == null ? "MEMBER" : mapped) {
       case "OWNER" -> "rank_founder.png";
       case "MOD" -> "rank_mod.png";
+      case "TEAM" -> "rank_team.png";
       case "LEGEND" -> "rank_legend.png";
       case "VIP+" -> "rank_vipplus.png";
       case "VIP" -> "rank_vip.png";
@@ -103,6 +105,9 @@ public final class RankCatalog {
     }
     if ("MOD".equals(key)) {
       return "MOD";
+    }
+    if ("TEAM".equals(key)) {
+      return "TEAM";
     }
     if ("LEGEND".equals(key)) {
       return "LEGEND";

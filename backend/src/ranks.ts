@@ -1,4 +1,4 @@
-export const RANKS = ["OWNER", "MOD", "LEGEND", "VIP+", "VIP", "MEMBER"] as const;
+export const RANKS = ["OWNER", "MOD", "TEAM", "LEGEND", "VIP+", "VIP", "MEMBER"] as const;
 
 export type RankName = (typeof RANKS)[number];
 
@@ -16,6 +16,9 @@ export function mapLegacyRank(rank: string | null | undefined): RankName | null 
   }
   if (key === "MOD") {
     return "MOD";
+  }
+  if (key === "TEAM") {
+    return "TEAM";
   }
   if (key === "LEGEND") {
     return "LEGEND";

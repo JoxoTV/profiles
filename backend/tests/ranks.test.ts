@@ -29,6 +29,8 @@ describe("rank resolution", () => {
     assert.equal(mapLegacyRank("MITGLIED"), "MEMBER");
     assert.equal(mapLegacyRank("King"), null);
     assert.equal(isRank("MOD"), true);
+    assert.equal(mapLegacyRank("team"), "TEAM");
+    assert.equal(canonicalRank("TEAM", "Alice"), "TEAM");
     assert.equal(isRank("King"), false);
   });
 

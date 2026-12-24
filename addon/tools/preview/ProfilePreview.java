@@ -33,7 +33,7 @@ public final class ProfilePreview {
 
   private static final int GUI_SCALE = 3;
   private static final String[] SKINS = {"steve", "alex", "ari", "kai", "noor", "sunny", "zuri"};
-  private static final String[] RANKS = {"OWNER", "MOD", "LEGEND", "VIP+", "VIP", "MEMBER"};
+  private static final String[] RANKS = {"OWNER", "MOD", "TEAM", "LEGEND", "VIP+", "VIP", "MEMBER"};
 
   private static final String LONG_BIO = "MMMMMMMMMMMM WWWWWWWWWWWW Hier steht eine lange Beschreibung MMMMMMMMMMMMMMMM WWWWWWWWWWWWWWW Ende.!";
 

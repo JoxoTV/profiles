@@ -63,6 +63,8 @@ public final class ProfilesUnitTests {
     check("rank_member.png".equals(RankCatalog.badgeFile("unknown")), "unknown rank uses member badge");
     check("MOD".equals(RankCatalog.next("OWNER")), "rank cycle starts after OWNER");
     check("OWNER".equals(RankCatalog.next("MEMBER")), "rank cycle wraps to OWNER");
+    check("TEAM".equals(RankCatalog.canonical("team", "Alice")) && "rank_team.png".equals(RankCatalog.badgeFile("TEAM")), "team members have their own rank");
+    check(!RankCatalog.canManage("TEAM"), "TEAM cannot manage ranks");
     check(!RankCatalog.isRank("King"), "unknown rank is rejected");
   }
 
