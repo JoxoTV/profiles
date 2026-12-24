@@ -54,7 +54,7 @@
       "disabled": "Profiles is disabled.",
       "openingSelf": "Opening your profile...",
       "openingOther": "Opening profile of %s...",
-      "languageUsage": "Use /profile language <de|en|auto>.",
+      "languageUsage": "Use /profile language <deutsch|english|auto>.",
       "languageSet": "Profiles is now in English.",
       "coinsUsage": "Use /profile coins <amount>.",
       "coinsSet": "Coins set to %s.",
@@ -67,7 +67,26 @@
       "badgeRemoved": "%s no longer has the badge %s.",
       "badgeExpired": "This badge is no longer available.",
       "badgeForbidden": "Only JoxoTV can give out badges.",
-      "failed": "That did not work. Check the name and try again."
+      "failed": "That did not work. Check the name and try again.",
+      "words": {
+        "help": "help",
+        "language": "language",
+        "rank": "rank",
+        "badge": "badge",
+        "coins": "coins",
+        "remove": "remove",
+        "name": "Name"
+      },
+      "help": {
+        "title": "This is what you can do with /profile:",
+        "click": "Click to put the command into the chat",
+        "own": "opens your profile",
+        "other": "opens the profile of somebody else",
+        "language": "switches between English and German",
+        "rank": "gives a player a rank",
+        "badge": "gives a player a badge",
+        "coins": "sets your coins"
+      }
     },
     "interaction": {
       "viewProfile": "View Profile"

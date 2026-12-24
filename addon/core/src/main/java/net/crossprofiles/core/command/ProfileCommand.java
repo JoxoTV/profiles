@@ -1,24 +1,35 @@
 package net.crossprofiles.core.command;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 import net.crossprofiles.core.CrossProfilesAddon;
 import net.crossprofiles.core.ProfilesLanguage;
 import net.crossprofiles.core.client.SessionIdentity;
 import net.crossprofiles.core.shared.BadgeCatalog;
+import net.crossprofiles.core.shared.PlayerNames;
 import net.crossprofiles.core.shared.ProfileModels.ActionResult;
 import net.crossprofiles.core.shared.ProfileModels.Profile;
 import net.crossprofiles.core.shared.RankCatalog;
 import net.crossprofiles.core.ui.ProfileOpener;
+import net.labymod.api.Laby;
 import net.labymod.api.client.chat.command.Command;
 import net.labymod.api.client.component.Component;
+import net.labymod.api.client.component.event.ClickEvent;
+import net.labymod.api.client.component.event.HoverEvent;
 import net.labymod.api.client.component.format.NamedTextColor;
 import net.labymod.api.client.component.format.TextColor;
+import net.labymod.api.client.network.ClientPacketListener;
+import net.labymod.api.client.network.NetworkPlayerInfo;
 
 /**
- * /profile opens your own profile and /profile &lt;name&gt; someone else's. /profile language &lt;de|en|auto&gt; switches the language.
- * The founder also gets /profile coins &lt;amount&gt;, and the account JoxoTV
- * /profile rank &lt;name&gt; &lt;rank&gt; and /profile badge &lt;name&gt; &lt;badge&gt; [remove].
+ * /profile opens your own profile and /profile &lt;name&gt; the one of somebody else. {@link ProfileAction} lists
+ * everything else. /profile help explains it in the chat, and suggestions show up while typing.
  */
 public class ProfileCommand extends Command {
 
@@ -36,23 +47,93 @@ public class ProfileCommand extends Command {
       this.reply("disabled", NamedTextColor.RED);
       return true;
     }
-    String action = arguments.length == 0 ? "" : arguments[0].toLowerCase(Locale.ROOT);
+    if (arguments.length == 0) {
+      ProfileOpener.openOwn(this.addon);
+      this.reply("openingSelf", NamedTextColor.GRAY);
+      return true;
+    }
+    ProfileAction action = ProfileAction.of(arguments[0]);
+    if (action == null) {
+      ProfileOpener.open(this.addon, arguments[0], arguments[0]);
+      this.reply("openingOther", NamedTextColor.GRAY, arguments[0]);
+      return true;
+    }
     switch (action) {
-      case "" -> {
-        ProfileOpener.openOwn(this.addon);
-        this.reply("openingSelf", NamedTextColor.GRAY);
-      }
-      case "language", "sprache" -> this.setLanguage(arguments);
-      case "coins" -> this.setCoins(arguments);
-      case "rank", "rang" -> this.setRank(arguments);
-      case "badge", "abzeichen" -> this.setBadge(arguments);
-      default -> {
-        ProfileOpener.open(this.addon, arguments[0], arguments[0]);
-        this.reply("openingOther", NamedTextColor.GRAY, arguments[0]);
-      }
+      case HELP -> this.showHelp();
+      case LANGUAGE -> this.setLanguage(arguments);
+      case COINS -> this.setCoins(arguments);
+      case RANK -> this.setRank(arguments);
+      case BADGE -> this.setBadge(arguments);
     }
     return true;
   }
+
+  // --- help and suggestions ---
+
+  @Override
+  public List<String> complete(String[] arguments) {
+    if (!this.addon.configuration().enabled().get()) {
+      return List.of();
+    }
+    return new CommandSuggestions(this.words(), this.text("words.remove"), onlinePlayers()).after(arguments);
+  }
+
+  /** The actions that this player may use, with their words in the current language. */
+  private Map<ProfileAction, String> words() {
+    Map<ProfileAction, String> words = new EnumMap<>(ProfileAction.class);
+    for (ProfileAction action : ProfileAction.values()) {
+      if (this.allowed(action)) {
+        words.put(action, this.text("words." + action.key()));
+      }
+    }
+    return words;
+  }
+
+  private boolean allowed(ProfileAction action) {
+    return switch (action) {
+      case HELP, LANGUAGE -> true;
+      case COINS -> this.isFounder();
+      case RANK, BADGE -> RankCatalog.isFounderAccount(SessionIdentity.name());
+    };
+  }
+
+  private static List<String> onlinePlayers() {
+    Set<String> names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+    names.add(SessionIdentity.name());
+    ClientPacketListener listener = Laby.labyAPI().minecraft().getClientPacketListener();
+    if (listener != null) {
+      for (NetworkPlayerInfo player : listener.getShownOnlinePlayers()) {
+        // Servers fill their player list with lines that are no real players.
+        if (PlayerNames.isValid(player.profile().getUsername())) {
+          names.add(player.profile().getUsername());
+        }
+      }
+    }
+    return new ArrayList<>(names);
+  }
+
+  /** One line for every command. A click puts it into the chat. */
+  private void showHelp() {
+    this.reply("help.title", NamedTextColor.GOLD);
+    this.helpLine("", "own");
+    this.helpLine(" <" + this.text("words.name") + ">", "other");
+    for (Map.Entry<ProfileAction, String> entry : this.words().entrySet()) {
+      if (entry.getKey() != ProfileAction.HELP) {
+        this.helpLine(" " + entry.getValue(), entry.getKey().key());
+      }
+    }
+  }
+
+  private void helpLine(String command, String key) {
+    int placeholder = command.indexOf('<');
+    String typed = "/" + this.getPrefix() + (placeholder < 0 ? command + " " : command.substring(0, placeholder));
+    this.displayMessage(Component.text("/" + this.getPrefix() + command, NamedTextColor.YELLOW)
+        .append(Component.text(" - " + this.text("help." + key), NamedTextColor.GRAY))
+        .clickEvent(ClickEvent.suggestCommand(key.equals("own") ? typed.trim() : typed))
+        .hoverEvent(HoverEvent.showText(Component.text(this.text("help.click"), NamedTextColor.GRAY))));
+  }
+
+  // --- actions ---
 
   private void setLanguage(String[] arguments) {
     ProfilesLanguage language = arguments.length < 2 ? null : ProfilesLanguage.parse(arguments[1]);
@@ -123,7 +204,11 @@ public class ProfileCommand extends Command {
   }
 
   private void reply(String key, TextColor color, String... values) {
-    this.displayMessage(Component.text(this.addon.texts().get("profiles.commands." + key, (Object[]) values), color));
+    this.displayMessage(Component.text(this.text(key, values), color));
+  }
+
+  private String text(String key, String... values) {
+    return this.addon.texts().get("profiles.commands." + key, (Object[]) values);
   }
 
   private boolean isFounder() {

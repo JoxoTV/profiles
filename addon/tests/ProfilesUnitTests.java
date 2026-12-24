@@ -10,11 +10,15 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
 import javax.imageio.ImageIO;
 import net.crossprofiles.core.client.CommentDate;
+import net.crossprofiles.core.command.CommandSuggestions;
+import net.crossprofiles.core.command.ProfileAction;
 import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.BioSanitizer;
 import net.crossprofiles.core.shared.Catalog;
@@ -55,6 +59,7 @@ public final class ProfilesUnitTests {
     textures();
     catalogs();
     shop();
+    commandSuggestions();
     editState();
     playerLookup();
     if (passed < 1) {
@@ -354,6 +359,28 @@ public final class ProfilesUnitTests {
     profile.own(Catalog.DECORATIONS, List.of("none", "suit"));
     profile.equip(Catalog.DECORATIONS, "suit");
     check("suit".equals(profile.equippedDecoration) && "default_gray".equals(profile.equipped(Catalog.FRAMES)), "both shops are kept apart");
+  }
+
+  private static void commandSuggestions() {
+    Map<ProfileAction, String> everybody = new EnumMap<>(Map.of(ProfileAction.HELP, "hilfe", ProfileAction.LANGUAGE, "sprache"));
+    Map<ProfileAction, String> founder = new EnumMap<>(everybody);
+    founder.putAll(Map.of(ProfileAction.RANK, "rang", ProfileAction.BADGE, "abzeichen", ProfileAction.COINS, "coins"));
+    List<String> players = List.of("Alex", "JoxoTV");
+    CommandSuggestions player = new CommandSuggestions(everybody, "weg", players);
+    CommandSuggestions joxo = new CommandSuggestions(founder, "weg", players);
+
+    check(player.after(new String[] {""}).equals(List.of("hilfe", "sprache", "Alex", "JoxoTV")), "everybody sees the open commands and the players");
+    check(joxo.after(new String[] {"r"}).equals(List.of("hilfe", "sprache", "rang", "abzeichen", "coins", "Alex", "JoxoTV")), "the founder sees everything");
+    check(joxo.after(new String[] {"rang", ""}).equals(players), "a rank starts with the player");
+    check(joxo.after(new String[] {"RANK", "Alex", ""}).equals(List.of("FOUNDER", "MOD", "TEAM", "LEGEND", "VIP+", "VIP", "MEMBER")), "then all ranks are shown, also after the English word");
+    check(joxo.after(new String[] {"rang", "Alex", "VIP", ""}).isEmpty(), "nothing follows after the rank");
+    check(joxo.after(new String[] {"badge", "Alex", ""}).equals(List.of("OG")), "badges work the same way");
+    check(joxo.after(new String[] {"badge", "Alex", "OG", ""}).equals(List.of("weg")), "a badge can be taken away");
+    check(player.after(new String[] {"language", ""}).equals(List.of("deutsch", "english", "auto")), "both languages are shown");
+    check(player.after(new String[] {"rang", ""}).isEmpty() && player.after(new String[] {"Alex", ""}).isEmpty(), "nobody else gets help with ranks");
+    for (String rank : RankCatalog.typedNames()) {
+      check(RankCatalog.isRank(rank), rank + " can be typed");
+    }
   }
 
   private static void editState() {

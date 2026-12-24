@@ -10,9 +10,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import javax.imageio.ImageIO;
+import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.Catalog;
 import net.crossprofiles.core.shared.ProfileModels.Comment;
 import net.crossprofiles.core.shared.ProfileModels.Profile;
+import net.crossprofiles.core.shared.RankCatalog;
 import net.crossprofiles.core.shared.ShopItem;
 import net.crossprofiles.core.ui.GuiSlots;
 import net.crossprofiles.core.ui.Painter;
@@ -64,6 +66,11 @@ public final class StorePictures {
     visit.edit.commentDraft = "Your castle looks amazing!";
     visit.edit.focused = ProfileEditState.Focus.COMMENT;
     pictures.card("5-comments", "Visit others and leave a comment", "cherry_blossom", visit);
+    pictures.ranks();
+    ProfileView.Scene writing = own("mossy_forest", "leaves");
+    writing.edit.startBio("I build castles, tame dragons, and always share my cookies.", 0L);
+    writing.bio = writing.edit.bioDraft;
+    pictures.card("7-description", "Write something about yourself", "mossy_forest", writing);
     pictures.readme(Path.of(args[3]));
   }
 
@@ -123,6 +130,24 @@ public final class StorePictures {
       this.centered(g, this.texts.get("profiles.decoration." + items.get(i).id()), x + size / 2, y + size + 10, 3, WHITE);
     }
     this.save(image, g, "3-decorations");
+  }
+
+  private void ranks() throws IOException {
+    BufferedImage image = background(0x240A14, 0x6A2230);
+    Graphics2D g = image.createGraphics();
+    this.title(g, "Ranks and badges");
+    ImageSurface surface = new ImageSurface(g, this.assets, 1);
+    int[][] places = {{0, 0}, {1, 0}, {2, 0}, {0, 1}, {1, 1}, {2, 1}, {1, 2}};
+    for (int i = 0; i < places.length; i++) {
+      float width = GuiSlots.BADGE_W * 7;
+      surface.texture(RankCatalog.badgeFile(RankCatalog.ALL.get(i)), 101 + places[i][0] * 600, 230 + places[i][1] * 150, width, GuiSlots.BADGE_H * 7);
+    }
+    BadgeCatalog.Badge og = BadgeCatalog.of(List.of(BadgeCatalog.OG)).get(0);
+    float width = og.width() * 16;
+    surface.texture(og.file(), (WIDTH - width) / 2, 735, width, BadgeCatalog.HEIGHT * 16);
+    this.centered(g, "Golden OG badge for everybody who", WIDTH / 2, 890, 4, GOLD);
+    this.centered(g, "uses Profiles by March 1, 2027", WIDTH / 2, 940, 4, GOLD);
+    this.save(image, g, "6-ranks");
   }
 
   /** Every frame on a transparent background. */
@@ -197,6 +222,7 @@ public final class StorePictures {
     return switch (frame) {
       case "honey_oak" -> new int[] {0x2B1B12, 0x6E3F1C};
       case "starry_sky" -> new int[] {0x0A0C24, 0x2E3578};
+      case "mossy_forest" -> new int[] {0x14200E, 0x3C5A24};
       case "cherry_blossom" -> new int[] {0x2A1220, 0x7C3C58};
       default -> new int[] {0x1C1C21, 0x4A4A54};
     };

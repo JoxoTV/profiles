@@ -54,20 +54,39 @@
       "disabled": "Profiles ist deaktiviert.",
       "openingSelf": "Dein Profil wird geöffnet...",
       "openingOther": "Profil von %s wird geöffnet...",
-      "languageUsage": "Nutze /profile sprache <de|en|auto>.",
+      "languageUsage": "Nutze /profile sprache <deutsch|english|auto>.",
       "languageSet": "Profiles ist jetzt auf Deutsch.",
       "coinsUsage": "Nutze /profile coins <Anzahl>.",
       "coinsSet": "Coins gesetzt: %s.",
       "coinsForbidden": "Nur der Founder kann Coins setzen.",
-      "rankUsage": "Nutze /profile rank <Name> <FOUNDER|MOD|TEAM|LEGEND|VIP+|VIP|MEMBER>.",
+      "rankUsage": "Nutze /profile rang <Name> <FOUNDER|MOD|TEAM|LEGEND|VIP+|VIP|MEMBER>.",
       "rankSet": "%s hat jetzt den Rang %s.",
       "rankForbidden": "Nur JoxoTV kann Ränge vergeben.",
-      "badgeUsage": "Nutze /profile badge <Name> <OG>, zum Wegnehmen mit weg am Ende.",
+      "badgeUsage": "Nutze /profile abzeichen <Name> <OG>, zum Wegnehmen mit weg am Ende.",
       "badgeGiven": "%s hat jetzt das Abzeichen %s.",
       "badgeRemoved": "%s hat das Abzeichen %s nicht mehr.",
       "badgeExpired": "Dieses Abzeichen gibt es nicht mehr.",
       "badgeForbidden": "Nur JoxoTV kann Abzeichen vergeben.",
-      "failed": "Das hat nicht geklappt. Prüfe den Namen und versuche es nochmal."
+      "failed": "Das hat nicht geklappt. Prüfe den Namen und versuche es nochmal.",
+      "words": {
+        "help": "hilfe",
+        "language": "sprache",
+        "rank": "rang",
+        "badge": "abzeichen",
+        "coins": "coins",
+        "remove": "weg",
+        "name": "Name"
+      },
+      "help": {
+        "title": "Das kannst du mit /profile machen:",
+        "click": "Klick, um den Befehl in den Chat zu schreiben",
+        "own": "öffnet dein Profil",
+        "other": "öffnet das Profil von jemand anderem",
+        "language": "wechselt zwischen Deutsch und Englisch",
+        "rank": "gibt einem Spieler einen Rang",
+        "badge": "gibt einem Spieler ein Abzeichen",
+        "coins": "setzt deine Coins"
+      }
     },
     "interaction": {
       "viewProfile": "Profil ansehen"

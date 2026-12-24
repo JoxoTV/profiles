@@ -15,21 +15,44 @@
   <img alt="Languages" src="https://img.shields.io/badge/languages-English%20%7C%20Deutsch-5058A4?style=flat-square" />
 </p>
 
-Profiles gives every player a pixel-art card with a description, a favorite person, a rank, coins, a daily streak, and comments.
-Press `P` to open yours, or look up somebody else on any server.
+<p align="center">
+  <a href="#what-you-can-do">Features</a> ·
+  <a href="#commands">Commands</a> ·
+  <a href="#frames">Frames</a> ·
+  <a href="#decorations">Decorations</a> ·
+  <a href="#installation">Installation</a>
+</p>
+
+Press `P` and your own profile card opens, drawn in pixel art down to the last leaf. Write something about yourself, earn coins while you play, and collect frames and animated decorations.
 
 ## What you can do
 
 | | |
 | --- | --- |
-| **Open profiles** | Press `P`, type `/profile <name>`, or middle-click a player |
 | **Introduce yourself** | Write a description with up to 100 characters and choose your favorite person |
 | **Earn coins** | 60 coins for every hour you play |
 | **Keep your streak** | Log in every day and watch the flame grow |
-| **Leave comments** | One comment per profile, with the date and a rep bonus or penalty that you pay for in coins |
-| **Collect frames** | Buy new frames in the shop and switch between them at any time |
-| **Decorate your head** | Animated leaves, water, hats, a suit, and more around your player head |
-| **Show badges** | Small awards below your head. Everybody who uses Profiles by March 1, 2027 gets the golden OG |
+| **Collect frames** | Six frames, from old stone to a blossoming cherry tree |
+| **Decorate your head** | Seven animated decorations, from jungle leaves to an Italian suit |
+| **Leave comments** | One comment per profile, with a rep bonus or penalty that you pay for in coins |
+| **Show badges** | Everybody who uses Profiles by March 1, 2027 gets the golden OG |
+
+| | |
+| :---: | :---: |
+| <img src="store/4-shop.png" alt="Decoration shop" /><br />Pick a decoration in the shop | <img src="store/5-comments.png" alt="Profile of another player" /><br />Visit others and leave a comment |
+
+## Commands
+
+Suggestions appear while you type, with all players and options.
+
+| Command | |
+| --- | --- |
+| `P` or `/profile` | Opens your profile |
+| `/profile <name>` or a middle click | Opens the profile of another player |
+| `/profile language <deutsch\|english\|auto>` | Switches the language |
+| `/profile help` | Shows every command in the chat |
+
+The German words work, too: `/profile sprache`, `/profile hilfe`.
 
 ## Frames
 
@@ -80,7 +103,7 @@ It finds your LabyMod folders and installs the newest version. On Windows, it ca
 
 ## Languages
 
-- **In the game:** English and German, switch with `/profile language <de|en>`
+- **In the game:** English and German
 - **In the code:** 100% **Java**. The addon, the backend, the updater, and even the pixel art: every frame, decoration, icon, and badge is drawn by Java code
 
 [DEVELOPMENT.md](DEVELOPMENT.md) explains how to build the addon, change the artwork, or run your own backend.

@@ -1,5 +1,6 @@
 package net.crossprofiles.core.shared;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -28,6 +29,13 @@ public final class RankCatalog {
 
   public static boolean isRank(String rank) {
     return parse(rank) != null;
+  }
+
+  /** The ranks as players know them. OWNER is called FOUNDER. */
+  public static List<String> typedNames() {
+    List<String> names = new ArrayList<>(ALL);
+    names.set(0, "FOUNDER");
+    return names;
   }
 
   /** Rank in its current form, or null for an unknown word. */

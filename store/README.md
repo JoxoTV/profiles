@@ -15,7 +15,7 @@ Upload it on [laby.net/organizations](https://laby.net/organizations).
 | Source code | https://github.com/JoxoTV/profiles |
 | Icon | `addon/core/src/main/resources/assets/profiles/textures/icon.png` (512 x 512) |
 | Thumbnail | `store/thumbnail.png` |
-| Pictures | `store/1-profile.png` to `store/5-comments.png` (1920 x 1080) |
+| Pictures | `store/1-profile.png` to `store/7-description.png` (1920 x 1080) |
 | File | `profiles-release.jar` from the [latest release](https://github.com/JoxoTV/profiles/releases/latest) |
 
 ## Short description
@@ -30,35 +30,11 @@ Upload it on [laby.net/organizations](https://laby.net/organizations).
 
 ## Description
 
-**English**
+Copy the text from [description-en.md](description-en.md) and [description-de.md](description-de.md).
 
-Press `P` and your own profile card opens, drawn in pixel art down to the last leaf.
+## Changelog of the first version
 
-- **Introduce yourself** with a description and your favorite person
-- **Earn coins** by playing and keep your daily streak alive
-- **Collect six frames**, from old stone to a blossoming cherry tree
-- **Decorate your head** with animated leaves, water, clouds, a Japanese hat, or an Italian suit
-- **Visit other players** with `/profile <name>` or through the interaction menu, and leave a comment
-- **Get the golden OG badge** if you use Profiles by March 1, 2027
-
-You can switch the language at any time with `/profile language <de|en>`.
-
-*There is no public Profiles server yet. Until then, your profile, coins, and comments are saved on your own computer, and other players cannot see them.*
-
-**Deutsch**
-
-Drück `P`, und deine eigene Profilkarte geht auf, bis zum letzten Blatt in Pixel-Art gezeichnet.
-
-- **Stell dich vor** mit einer Beschreibung und deiner Lieblingsperson
-- **Verdiene Coins** beim Spielen und halte deinen täglichen Streak
-- **Sammle sechs Frames**, vom alten Stein bis zum blühenden Kirschbaum
-- **Schmück deinen Kopf** mit animierten Blättern, Wasser, Wolken, einem Japan-Hut oder einem Italien-Anzug
-- **Besuch andere Spieler** mit `/profile <Name>` oder über das Interaktionsmenü und hinterlass einen Kommentar
-- **Hol dir das goldene OG-Badge**, wenn du Profiles bis zum 1. März 2027 benutzt
-
-Die Sprache wechselst du jederzeit mit `/profile sprache <de|en>`.
-
-*Es gibt noch keinen öffentlichen Profiles-Server. Bis dahin liegen dein Profil, deine Coins und deine Kommentare auf deinem eigenen Computer, und andere Spieler sehen sie nicht.*
+> First version in the store.
 
 ## Notes for the reviewer
 

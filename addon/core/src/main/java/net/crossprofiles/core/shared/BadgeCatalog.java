@@ -3,6 +3,7 @@ package net.crossprofiles.core.shared;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /** Badges in the box below the player head. The pictures come from Awards.java in tools/art. */
 public final class BadgeCatalog {
@@ -26,6 +27,15 @@ public final class BadgeCatalog {
   private static final List<Badge> ALL = List.of(new Badge(OG, 13.0F));
 
   private BadgeCatalog() {
+  }
+
+  /** The badges as players type them. */
+  public static List<String> typedNames() {
+    List<String> names = new ArrayList<>();
+    for (Badge badge : ALL) {
+      names.add(badge.id.toUpperCase(Locale.ROOT));
+    }
+    return names;
   }
 
   public static boolean known(String id) {
