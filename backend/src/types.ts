@@ -34,6 +34,48 @@ export interface AuthPlayer {
   username: string;
 }
 
+export interface FavoritePayload {
+  uuid: string | null;
+  username: string;
+}
+
+export interface CommentPayload {
+  id: string;
+  authorUuid: string;
+  authorName: string;
+  message: string;
+  createdAt: number;
+  coinCost: number;
+  repGranted: number;
+}
+
+export interface ViewerPayload {
+  uuid: string;
+  username: string;
+  coins: number;
+  ownedFrames: string[];
+  equippedFrame: string;
+  rank: string;
+}
+
+export interface ProfilePayload {
+  uuid: string;
+  username: string;
+  bio: string;
+  favorite: FavoritePayload;
+  coinsVisible: boolean;
+  coins: number | null;
+  rep: number;
+  streak: number;
+  rank: string;
+  equippedFrame: string;
+  ownedFrames: string[];
+  commentCount: number;
+  comments: CommentPayload[];
+  playtimeSeconds: number;
+  viewer?: ViewerPayload;
+}
+
 export class HttpError extends Error {
   constructor(
     public readonly status: number,

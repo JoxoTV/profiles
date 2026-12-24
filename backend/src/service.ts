@@ -5,7 +5,7 @@ import type { SqliteDatabase } from "./db.js";
 import { FRAME_CATALOG, canonicalFrameId, findFrame } from "./frames.js";
 import { canonicalRank, canManageRanks, canSetCoins, defaultRankFor, mapLegacyRank } from "./ranks.js";
 import { lookupPlayerProfile } from "./mojang.js";
-import type { AuthPlayer, CommentRow, PlayerRow } from "./types.js";
+import type { AuthPlayer, CommentPayload, CommentRow, PlayerRow, ProfilePayload } from "./types.js";
 import { HttpError } from "./types.js";
 import {
   isUsername,
@@ -112,7 +112,7 @@ export class ProfileService {
     throw new HttpError(404, "Player profile not found", "not_found");
   }
 
-  getProfilePayload(profile: PlayerRow, viewer: AuthPlayer | null) {
+  getProfilePayload(profile: PlayerRow, viewer: AuthPlayer | null): ProfilePayload {
     const comments = this.listComments(profile.uuid);
     const ownedFrames = this.ownedFrames(profile.uuid);
     const favorite =
@@ -129,7 +129,7 @@ export class ProfileService {
       profile.bio = bio;
     }
 
-    const payload: Record<string, unknown> = {
+    const payload: ProfilePayload = {
       uuid: profile.uuid,
       username: profile.username,
       bio,
@@ -364,9 +364,11 @@ export class ProfileService {
       throw new HttpError(403, "Only Founder or Admin can assign ranks", "forbidden");
     }
     const target = this.requireResolvedSync(targetId);
-    this.db
-      .prepare("UPDATE players SET rank = ?, updated_at = ? WHERE uuid = ?")
-      .run(canonical, this.clock.now(), target.uuid);
+    this.db.transaction(() => {
+      this.db
+        .prepare("UPDATE players SET rank = ?, updated_at = ? WHERE uuid = ?")
+        .run(canonical, this.clock.now(), target.uuid);
+    })();
     return {
       uuid: target.uuid,
       username: target.username,
@@ -438,11 +440,13 @@ export class ProfileService {
       }
     }
 
-    this.db
-      .prepare(
-        "UPDATE players SET bio = ?, favorite_uuid = ?, favorite_name = ?, updated_at = ? WHERE uuid = ?",
-      )
-      .run(nextBio, favoriteUuid, favoriteStored, now, auth.uuid);
+    this.db.transaction(() => {
+      this.db
+        .prepare(
+          "UPDATE players SET bio = ?, favorite_uuid = ?, favorite_name = ?, updated_at = ? WHERE uuid = ?",
+        )
+        .run(nextBio, favoriteUuid, favoriteStored, now, auth.uuid);
+    })();
 
     return this.getProfilePayload(this.requirePlayer(auth.uuid), auth);
   }
@@ -492,9 +496,11 @@ export class ProfileService {
     if (!this.ownsFrame(actor.uuid, frame.id)) {
       throw new HttpError(400, "You do not own this frame", "not_owned");
     }
-    this.db
-      .prepare("UPDATE players SET equipped_frame = ?, updated_at = ? WHERE uuid = ?")
-      .run(frame.id, this.clock.now(), actor.uuid);
+    this.db.transaction(() => {
+      this.db
+        .prepare("UPDATE players SET equipped_frame = ?, updated_at = ? WHERE uuid = ?")
+        .run(frame.id, this.clock.now(), actor.uuid);
+    })();
     return {
       equippedFrame: frame.id,
       ownedFrames: this.ownedFrames(actor.uuid),
@@ -535,14 +541,18 @@ export class ProfileService {
     return player;
   }
 
-  private listComments(profileUuid: string) {
+  private listComments(profileUuid: string): CommentPayload[] {
     const rows = this.db
       .prepare("SELECT * FROM comments WHERE profile_uuid = ? ORDER BY created_at DESC")
       .all(profileUuid) as CommentRow[];
-    return rows.map((row) => this.commentPayload(row));
+    const comments: CommentPayload[] = [];
+    for (const row of rows) {
+      comments.push(this.commentPayload(row));
+    }
+    return comments;
   }
 
-  private commentPayload(row: CommentRow) {
+  private commentPayload(row: CommentRow): CommentPayload {
     return {
       id: row.id,
       authorUuid: row.author_uuid,
