@@ -1,8 +1,10 @@
 package net.crossprofiles.backend;
 
 import java.time.InstantSource;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.Catalog;
@@ -79,6 +81,10 @@ final class PlayerStore {
         seconds, uncreditedSeconds, this.clock.millis(), today, streak, uuid);
   }
 
+  void setBugs(String uuid, int bugs) {
+    this.database.update("UPDATE players SET bugs = ? WHERE uuid = ?", bugs, uuid);
+  }
+
   void addRep(String uuid, int rep) {
     this.database.update("UPDATE players SET rep = rep + ? WHERE uuid = ?", rep, uuid);
   }
@@ -113,10 +119,17 @@ final class PlayerStore {
 
   // --- badges ---
 
-  List<String> badges(PlayerRow player) {
-    List<String> stored = this.database.all("SELECT badge_id FROM player_badges WHERE uuid = ? AND taken = 0",
+  /** The badges of a player with the time at which they showed up first. */
+  Map<String, Long> badges(PlayerRow player) {
+    List<String> given = this.database.all("SELECT badge_id FROM player_badges WHERE uuid = ? AND taken = 0",
         row -> row.getString(1), player.uuid());
-    return BadgeCatalog.shown(stored, player.username(), player.rank());
+    Map<String, Long> badges = new LinkedHashMap<>();
+    for (String badge : BadgeCatalog.shown(given, player.username(), player.rank(), player.bugs())) {
+      this.offerBadge(player.uuid(), badge);
+      badges.put(badge, this.database.first("SELECT given_at FROM player_badges WHERE uuid = ? AND badge_id = ?",
+          row -> row.getLong(1), player.uuid(), badge).orElseThrow());
+    }
+    return badges;
   }
 
   /** Gives a badge, unless somebody took it away on purpose. */

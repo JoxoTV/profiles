@@ -3,18 +3,19 @@ package net.crossprofiles.core.command;
 import java.util.List;
 import java.util.Locale;
 
-/** What can follow after /profile. Every action has an English and a German word. */
+/** What can follow after /profile. Most actions have an English and a German word. */
 public enum ProfileAction {
   HELP("help", "hilfe"),
   LANGUAGE("language", "sprache"),
   RANK("rank", "rang"),
   BADGE("badge", "abzeichen"),
-  COINS("coins", "coins");
+  BUG("bug", "bugs"),
+  COINS("coins");
 
   private final List<String> words;
 
-  ProfileAction(String english, String german) {
-    this.words = List.of(english, german);
+  ProfileAction(String... words) {
+    this.words = List.of(words);
   }
 
   /** The action that belongs to a typed word, or null if it is something else, for example a player name. */

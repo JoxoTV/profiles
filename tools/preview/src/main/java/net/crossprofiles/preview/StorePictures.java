@@ -263,7 +263,7 @@ public final class StorePictures {
     profile.username = username;
     profile.equippedFrame = frame;
     profile.equippedDecoration = decoration;
-    profile.badges = BadgeCatalog.shown(List.of("og", "bughunter2"), username, null);
+    profile.badges = BadgeCatalog.shown(List.of("og"), username, null, 7);
     profile.comments = new ArrayList<>(List.of(
         comment("Ella", "Love your profile!", 5, 5),
         comment("Max", "Thanks for the help with the dragon yesterday! Next time we finish the castle and then we go to the End, promised!", 100, 9),

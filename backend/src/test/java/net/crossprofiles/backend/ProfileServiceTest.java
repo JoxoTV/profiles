@@ -188,6 +188,31 @@ class ProfileServiceTest {
   }
 
   @Test
+  void foundBugsRaiseOneBadge() {
+    this.backend.join(BOB, FOUNDER);
+    this.service.setBadge(FOUNDER, "Bob", "og", false);
+    long firstDay = this.backend.millis();
+    assertEquals(1, this.service.addBugs(FOUNDER, "Bob", 1).bugs());
+    assertEquals(List.of("bughunter1"), this.seen(BOB).badges);
+    this.backend.wait(Duration.ofDays(2));
+    assertEquals(firstDay, this.seen(BOB).badgeDates.get("bughunter1"), "the badge remembers its first day");
+    int[] totals = {5, 10, 20};
+    for (int i = 0; i < totals.length; i++) {
+      this.service.addBugs(FOUNDER, "Bob", totals[i] - this.seen(BOB).bugs - 1);
+      assertEquals(List.of("bughunter" + (i + 1)), this.seen(BOB).badges, "one bug before the next level");
+      this.service.addBugs(FOUNDER, "Bob", 1);
+      assertEquals(List.of("bughunter" + (i + 2)), this.seen(BOB).badges, "the new level replaces the old one");
+    }
+    assertEquals(this.backend.millis(), this.seen(BOB).badgeDates.get("bughunter4"));
+    this.service.addBugs(FOUNDER, "Bob", -50);
+    assertEquals(List.of(), this.seen(BOB).badges);
+    refused("forbidden", () -> this.service.addBugs(BOB, "Bob", 5));
+    assertEquals(List.of("og", "staff", "bughunter4"), this.seen(FOUNDER).badges);
+    this.service.setRank(FOUNDER, "Bob", "TEAM");
+    assertEquals(List.of("staff"), this.seen(BOB).badges);
+  }
+
+  @Test
   void namesFollowTheAccount() {
     this.backend.join(ALICE, BOB);
     this.backend.join(new Player(BOB.uuid(), "Alice"));

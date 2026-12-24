@@ -62,7 +62,7 @@
       "rankUsage": "Nutze /profile rang <Name> <FOUNDER|MOD|TEAM|LEGEND|VIP+|VIP|MEMBER>.",
       "rankSet": "%s hat jetzt den Rang %s.",
       "rankForbidden": "Nur JoxoTV kann Ränge vergeben.",
-      "badgeUsage": "Nutze /profile abzeichen <Name> <OG|BUGHUNTER1 bis BUGHUNTER4>, zum Wegnehmen mit weg am Ende.",
+      "badgeUsage": "Nutze /profile abzeichen <Name> OG, zum Wegnehmen mit weg am Ende.",
       "badgeGiven": "%s hat jetzt das Abzeichen %s.",
       "badgeRemoved": "%s hat das Abzeichen %s nicht mehr.",
       "badgeExpired": "Dieses Abzeichen gibt es nicht mehr.",
@@ -75,7 +75,8 @@
         "badge": "abzeichen",
         "coins": "coins",
         "remove": "weg",
-        "name": "Name"
+        "name": "Name",
+        "bug": "bug"
       },
       "help": {
         "title": "Das kannst du mit /profile machen:",
@@ -85,8 +86,11 @@
         "language": "wechselt zwischen Deutsch und Englisch",
         "rank": "gibt einem Spieler einen Rang",
         "badge": "gibt einem Spieler ein Abzeichen",
-        "coins": "setzt deine Coins"
-      }
+        "coins": "setzt deine Coins",
+        "bug": "zählt einen gefundenen Fehler und vergibt so das Bug-Hunter-Abzeichen"
+      },
+      "bugUsage": "Nutze /profile bug <Name> [Anzahl]. Ohne Anzahl zählt ein Fehler dazu.",
+      "bugsCounted": "%s hat jetzt %s Fehler gefunden."
     },
     "interaction": {
       "viewProfile": "Profil ansehen"
@@ -138,7 +142,8 @@
       "frameBought": "Rahmen gekauft.",
       "frameEquipped": "Rahmen ausgerüstet.",
       "decorationBought": "Deko gekauft.",
-      "decorationEquipped": "Deko ausgerüstet."
+      "decorationEquipped": "Deko ausgerüstet.",
+      "badgeSince": "seit"
     },
     "frame": {
       "default": "Standard Grau",
@@ -159,26 +164,28 @@
         "info": "Gehört zum Team von Profiles"
       },
       "bughunter1": {
-        "name": "Bug Hunter",
-        "info": "Hat einen Fehler gefunden"
+        "name": "Bug Hunter Grau",
+        "info": "Gefundene Fehler: %s"
       },
       "bughunter2": {
         "name": "Bug Hunter Grün",
-        "info": "Hat 5 Fehler gefunden"
+        "info": "Gefundene Fehler: %s"
       },
       "bughunter3": {
         "name": "Bug Hunter Gold",
-        "info": "Hat 15 Fehler gefunden"
+        "info": "Gefundene Fehler: %s"
       },
       "bughunter4": {
-        "name": "Bug Hunter Bunt",
-        "info": "Hat 30 Fehler gefunden"
+        "name": "Bug Hunter Regenbogen",
+        "info": "Gefundene Fehler: %s"
       }
     },
     "rarity": {
       "common": "Gewöhnlich",
+      "uncommon": "Ungewöhnlich",
       "rare": "Selten",
       "epic": "Episch",
+      "legendary": "Legendär",
       "mythic": "Mystisch"
     },
     "decoration": {

@@ -13,6 +13,7 @@ import net.crossprofiles.core.shared.RankCatalog;
 public final class CommandSuggestions {
 
   private static final List<String> LANGUAGES = List.of("deutsch", "english", "auto");
+  private static final List<String> BUGS = List.of("1", "5", "-1");
   private static final List<String> COINS = List.of("1000", "10000", "100000");
 
   private final Map<ProfileAction, String> words;
@@ -48,6 +49,11 @@ public final class CommandSuggestions {
       case RANK -> switch (typed.length) {
         case 2 -> this.players;
         case 3 -> RankCatalog.typedNames();
+        default -> List.of();
+      };
+      case BUG -> switch (typed.length) {
+        case 2 -> this.players;
+        case 3 -> BUGS;
         default -> List.of();
       };
       case BADGE -> switch (typed.length) {

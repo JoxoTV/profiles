@@ -106,6 +106,8 @@ final class ApiServer {
         this.service.setBadge(this.player(request, "founder", 60), request.part(2), request.part(4), true));
     this.route("DELETE", "/v1/profiles/{id}/badges/{badge}", request ->
         this.service.setBadge(this.player(request, "founder", 60), request.part(2), request.part(4), false));
+    this.route("POST", "/v1/profiles/{id}/bugs", request ->
+        this.service.addBugs(this.player(request, "founder", 60), request.part(2), request.number("amount", 1)));
     for (Catalog catalog : Catalog.values()) {
       String shop = "/v1/" + catalog.name().toLowerCase(Locale.ROOT);
       this.route("GET", shop, request -> catalog.items());

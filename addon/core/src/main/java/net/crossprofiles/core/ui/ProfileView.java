@@ -137,7 +137,7 @@ public final class ProfileView {
       this.drawStatus();
     }
 
-    /** Box as wide as the head with up to four badges. If there are more, arrows and the mouse wheel show the others. */
+    /** Box as wide as the head with up to five badges. If there are more, arrows and the mouse wheel show the others. */
     private void drawBadges() {
       this.hoveredBadge = null;
       float[] slot = GuiSlots.BADGES;
@@ -149,7 +149,7 @@ public final class ProfileView {
       if (last > 0) {
         this.moreBadges(GuiSlots.BADGES_LEFT, false, first > 0);
         this.moreBadges(GuiSlots.BADGES_RIGHT, true, first < last);
-        x = GuiSlots.BADGES_LEFT[0] + GuiSlots.BADGES_LEFT[2];
+        x = GuiSlots.BADGES_LEFT[0] + GuiSlots.BADGES_LEFT[2] + 1;
       }
       for (BadgeCatalog.Badge badge : badges.subList(first, Math.min(badges.size(), first + BadgeCatalog.VISIBLE))) {
         // Full thirds of a pixel keep the picture sharp at the usual scale of three.
@@ -165,7 +165,7 @@ public final class ProfileView {
 
     private void moreBadges(float[] slot, boolean right, boolean enabled) {
       if (enabled) {
-        this.p.texture(right ? "icon_more_right.png" : "icon_more_left.png", slot[0] + (right ? 2 : 1), slot[1] + 2, 3, 5);
+        this.p.texture(right ? "icon_more_right.png" : "icon_more_left.png", slot[0] + (right ? 0 : 1), slot[1] + 2, 3, 5);
       }
     }
 
@@ -176,11 +176,13 @@ public final class ProfileView {
       }
       String key = "profiles.badge." + this.hoveredBadge.id();
       String name = ProfileView.this.texts.get(key + ".name");
-      String info = ProfileView.this.texts.get(key + ".info");
+      String info = ProfileView.this.texts.get(key + ".info", this.profile.bugs);
       String rarity = ProfileView.this.texts.get("profiles.rarity." + this.hoveredBadge.rarity().name().toLowerCase(Locale.ROOT));
+      Long date = this.profile.badgeDates == null ? null : this.profile.badgeDates.get(this.hoveredBadge.id());
+      String since = date == null ? "" : " · " + this.text("badgeSince") + " " + CommentDate.format(date, ZoneId.systemDefault());
       float picture = this.hoveredBadge.width() * 3;
       float pictureH = this.hoveredBadge.height() * 3;
-      float text = Math.max(this.p.textWidth(name, 1.0F), this.p.textWidth(info, 1.0F));
+      float text = Math.max(Math.max(this.p.textWidth(name, 1.0F), this.p.textWidth(info, 1.0F)), this.p.textWidth(rarity + since, SMALL));
       float[] box = GuiSlots.BADGES;
       float[] card = {box[0], box[1] + box[3] + 2, picture + text + 20, 35};
       this.p.card(card, this.theme.cardRim(), this.theme.cardFill());
@@ -189,6 +191,7 @@ public final class ProfileView {
       this.p.text(name, x, card[1] + 5, WHITE, 1.0F);
       this.p.text(info, x, card[1] + 15, this.theme.mutedText(), 1.0F);
       this.p.text(rarity, x, card[1] + 26, ProfilePalette.rarity(this.hoveredBadge.rarity()), SMALL);
+      this.p.text(since, x + this.p.textWidth(rarity, SMALL), card[1] + 26, this.theme.mutedText(), SMALL);
     }
 
     private void drawTopRows() {

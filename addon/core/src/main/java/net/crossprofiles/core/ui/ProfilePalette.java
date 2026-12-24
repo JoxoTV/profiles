@@ -40,8 +40,10 @@ public final class ProfilePalette {
   public static int rarity(BadgeCatalog.Rarity rarity) {
     return switch (rarity) {
       case COMMON -> 0xFFC4C8D0;
-      case RARE -> 0xFF78E070;
-      case EPIC -> 0xFFFFD850;
+      case UNCOMMON -> 0xFF78E070;
+      case RARE -> 0xFF6CB8FF;
+      case EPIC -> 0xFFC890FF;
+      case LEGENDARY -> 0xFFFFC040;
       case MYTHIC -> 0xFFFF8CE8;
     };
   }

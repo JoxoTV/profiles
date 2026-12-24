@@ -20,7 +20,8 @@ record PlayerRow(
     String equippedDecoration,
     long playtimeSeconds,
     int uncreditedSeconds,
-    long lastHeartbeatAt
+    long lastHeartbeatAt,
+    int bugs
 ) {
 
   static PlayerRow read(ResultSet row) throws SQLException {
@@ -39,7 +40,8 @@ record PlayerRow(
         row.getString("equipped_decoration"),
         row.getLong("total_playtime_seconds"),
         row.getInt("uncredited_seconds"),
-        row.getLong("last_heartbeat_at")
+        row.getLong("last_heartbeat_at"),
+        row.getInt("bugs")
     );
   }
 

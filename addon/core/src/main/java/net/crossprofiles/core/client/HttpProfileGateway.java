@@ -150,6 +150,13 @@ public final class HttpProfileGateway implements ProfileGateway {
     this.action(given ? "PUT" : "DELETE", "/v1/profiles/" + encode(targetId) + "/badges/" + encode(badgeId), null, callback);
   }
 
+  @Override
+  public void addBugs(String targetId, int amount, Consumer<ActionResult> callback) {
+    JsonObject body = new JsonObject();
+    body.addProperty("amount", amount);
+    this.action("POST", "/v1/profiles/" + encode(targetId) + "/bugs", body, callback);
+  }
+
   private static String shopPath(Catalog catalog, String itemId) {
     return "/v1/" + catalog.name().toLowerCase(Locale.ROOT) + "/" + encode(itemId);
   }

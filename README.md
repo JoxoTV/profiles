@@ -20,6 +20,7 @@
   <a href="#commands">Commands</a> ·
   <a href="#frames">Frames</a> ·
   <a href="#decorations">Decorations</a> ·
+  <a href="#ranks">Ranks</a> ·
   <a href="#badges">Badges</a> ·
   <a href="#installation">Installation</a>
 </p>
@@ -80,24 +81,32 @@ They move in the game, too:
 
 ## Ranks
 
-<p align="center">
-  <img src="assets/ranks.png" alt="Founder, Mod, Team, Legend, VIP+, VIP, Member" />
-</p>
+Your rank stands next to your streak and your reputation. Everybody starts as Member, and JoxoTV gives out the others.
+
+| | Rarity | What it stands for | When you get it |
+| :---: | --- | --- | --- |
+| <img src="assets/rank-member.png" alt="Member" height="30" /> | Common | You use Profiles | At once, with your first profile |
+| <img src="assets/rank-vip.png" alt="VIP" height="30" /> | Uncommon | You support Profiles | When JoxoTV gives it to you |
+| <img src="assets/rank-vipplus.png" alt="VIP+" height="30" /> | Rare | You support Profiles a lot | When JoxoTV gives it to you |
+| <img src="assets/rank-legend.png" alt="Legend" height="30" /> | Epic | You did something special for Profiles | When JoxoTV gives it to you |
+| <img src="assets/rank-team.png" alt="Team" height="30" /> | Legendary | You work on Profiles | When you join the team |
+| <img src="assets/rank-mod.png" alt="Mod" height="30" /> | Legendary | You look after the players | When you become a moderator |
+| <img src="assets/rank-founder.png" alt="Founder" height="30" /> | Mythic | You are JoxoTV | There is only one |
 
 ## Badges
 
-Small awards in the box below your head. Point at one to see what it means. The box shows four at a time, and the mouse wheel shows the others.
+Badges are small awards in the box below your head. Point at one to see its name, its rarity, and the day you got it. The box shows five at a time, and the arrows or the mouse wheel show the others.
 
-| | Badge | Rarity | How to get it |
-| :---: | --- | --- | --- |
-| <img src="assets/badge-og.png" alt="OG" width="40" /> | **OG** | Epic | Use Profiles by March 1, 2027. It comes by itself, and afterwards nobody can get it |
-| <img src="assets/badge-staff.png" alt="Profiles Staff" width="32" /> | **Profiles Staff** | Mythic | Be part of the team. It comes with the ranks Founder, Mod, and Team |
-| <img src="assets/badge-bughunter1.png" alt="Bug Hunter" width="32" /> | **Bug Hunter** | Common | Report your first bug |
-| <img src="assets/badge-bughunter2.png" alt="Green Bug Hunter" width="32" /> | **Green Bug Hunter** | Rare | Report 5 bugs |
-| <img src="assets/badge-bughunter3.png" alt="Golden Bug Hunter" width="32" /> | **Golden Bug Hunter** | Epic | Report 15 bugs |
-| <img src="assets/badge-bughunter4.png" alt="Rainbow Bug Hunter" width="32" /> | **Rainbow Bug Hunter** | Mythic | Report 30 bugs |
+| | Badge | Rarity | What you have to do | When you get it |
+| :---: | --- | --- | --- | --- |
+| <img src="assets/badge-og.png" alt="OG" width="48" /> | **OG** | Rare | Use Profiles by March 1, 2027 | At once. After that day, nobody can get it anymore |
+| <img src="assets/badge-staff.png" alt="Profiles Staff" width="32" /> | **Profiles Staff** | Legendary | Be a Founder, Mod, or Team member | Together with the rank |
+| <img src="assets/badge-bughunter1.png" alt="Gray Bug Hunter" width="32" /> | **Gray Bug Hunter** | Common | Find 1 bug | With your 1st bug |
+| <img src="assets/badge-bughunter2.png" alt="Green Bug Hunter" width="32" /> | **Green Bug Hunter** | Uncommon | Find 5 bugs | With your 5th bug, instead of the gray one |
+| <img src="assets/badge-bughunter3.png" alt="Golden Bug Hunter" width="32" /> | **Golden Bug Hunter** | Epic | Find 10 bugs | With your 10th bug, instead of the green one |
+| <img src="assets/badge-bughunter4.png" alt="Rainbow Bug Hunter" width="32" /> | **Rainbow Bug Hunter** | Mythic | Find 20 bugs | With your 20th bug, instead of the golden one |
 
-Bugs count when they are new and can be confirmed. [Report one here](https://github.com/JoxoTV/profiles/issues/new) and add your Minecraft name. JoxoTV gives out the Bug Hunter badges, and you always show your highest level.
+You only have one Bug Hunter badge, and it rises with every bug you find. [Report a bug here](https://github.com/JoxoTV/profiles/issues/new) and add your Minecraft name. It counts when it is new and can be confirmed.
 
 ## Installation
 

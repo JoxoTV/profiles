@@ -64,6 +64,7 @@ public class ProfileCommand extends Command {
       case COINS -> this.setCoins(arguments);
       case RANK -> this.setRank(arguments);
       case BADGE -> this.setBadge(arguments);
+      case BUG -> this.addBugs(arguments);
     }
     return true;
   }
@@ -93,7 +94,7 @@ public class ProfileCommand extends Command {
     return switch (action) {
       case HELP, LANGUAGE -> true;
       case COINS -> this.isFounder();
-      case RANK, BADGE -> RankCatalog.isFounderAccount(SessionIdentity.name());
+      case RANK, BADGE, BUG -> RankCatalog.isFounderAccount(SessionIdentity.name());
     };
   }
 
@@ -151,7 +152,7 @@ public class ProfileCommand extends Command {
       this.reply("coinsForbidden", NamedTextColor.RED);
       return;
     }
-    int amount = arguments.length < 2 ? -1 : parseAmount(arguments[1]);
+    int amount = arguments.length < 2 ? -1 : parseNumber(arguments[1], -1);
     if (amount < 0) {
       this.reply("coinsUsage", NamedTextColor.GRAY);
       return;
@@ -195,6 +196,21 @@ public class ProfileCommand extends Command {
         result -> this.report(result, remove ? "badgeRemoved" : "badgeGiven", arguments[1], badge));
   }
 
+  /** Without a number, one more bug counts. The bug hunter badge rises by itself. */
+  private void addBugs(String[] arguments) {
+    if (!RankCatalog.isFounderAccount(SessionIdentity.name())) {
+      this.reply("badgeForbidden", NamedTextColor.RED);
+      return;
+    }
+    int amount = arguments.length < 3 ? 1 : parseNumber(arguments[2], 0);
+    if (arguments.length < 2 || amount == 0) {
+      this.reply("bugUsage", NamedTextColor.GRAY);
+      return;
+    }
+    this.addon.profiles().addBugs(arguments[1], amount,
+        result -> this.report(result, "bugsCounted", arguments[1], String.valueOf(result.bugs)));
+  }
+
   private void report(ActionResult result, String successKey, String... values) {
     if (result.ok) {
       this.reply(successKey, NamedTextColor.GREEN, values);
@@ -217,11 +233,11 @@ public class ProfileCommand extends Command {
     return RankCatalog.isOwner(own == null ? null : own.rank, name);
   }
 
-  private static int parseAmount(String text) {
+  private static int parseNumber(String text, int otherwise) {
     try {
       return Integer.parseInt(text);
     } catch (NumberFormatException exception) {
-      return -1;
+      return otherwise;
     }
   }
 }

@@ -62,7 +62,7 @@
       "rankUsage": "Use /profile rank <Name> <FOUNDER|MOD|TEAM|LEGEND|VIP+|VIP|MEMBER>.",
       "rankSet": "%s now has the rank %s.",
       "rankForbidden": "Only JoxoTV can assign ranks.",
-      "badgeUsage": "Use /profile badge <Name> <OG|BUGHUNTER1 to BUGHUNTER4>, and add remove at the end to take it away.",
+      "badgeUsage": "Use /profile badge <Name> OG, and add remove at the end to take it away.",
       "badgeGiven": "%s now has the badge %s.",
       "badgeRemoved": "%s no longer has the badge %s.",
       "badgeExpired": "This badge is no longer available.",
@@ -75,7 +75,8 @@
         "badge": "badge",
         "coins": "coins",
         "remove": "remove",
-        "name": "Name"
+        "name": "Name",
+        "bug": "bug"
       },
       "help": {
         "title": "This is what you can do with /profile:",
@@ -85,8 +86,11 @@
         "language": "switches between English and German",
         "rank": "gives a player a rank",
         "badge": "gives a player a badge",
-        "coins": "sets your coins"
-      }
+        "coins": "sets your coins",
+        "bug": "counts a found bug, which gives the Bug Hunter badge"
+      },
+      "bugUsage": "Use /profile bug <Name> [amount]. Without an amount, one bug is added.",
+      "bugsCounted": "%s has now found %s bugs."
     },
     "interaction": {
       "viewProfile": "View Profile"
@@ -138,7 +142,8 @@
       "frameBought": "Frame purchased.",
       "frameEquipped": "Frame equipped.",
       "decorationBought": "Decoration bought.",
-      "decorationEquipped": "Decoration equipped."
+      "decorationEquipped": "Decoration equipped.",
+      "badgeSince": "since"
     },
     "frame": {
       "default": "Standard Gray",
@@ -159,26 +164,28 @@
         "info": "Part of the Profiles team"
       },
       "bughunter1": {
-        "name": "Bug Hunter",
-        "info": "Found a bug"
+        "name": "Gray Bug Hunter",
+        "info": "Bugs found: %s"
       },
       "bughunter2": {
         "name": "Green Bug Hunter",
-        "info": "Found 5 bugs"
+        "info": "Bugs found: %s"
       },
       "bughunter3": {
         "name": "Golden Bug Hunter",
-        "info": "Found 15 bugs"
+        "info": "Bugs found: %s"
       },
       "bughunter4": {
         "name": "Rainbow Bug Hunter",
-        "info": "Found 30 bugs"
+        "info": "Bugs found: %s"
       }
     },
     "rarity": {
       "common": "Common",
+      "uncommon": "Uncommon",
       "rare": "Rare",
       "epic": "Epic",
+      "legendary": "Legendary",
       "mythic": "Mythic"
     },
     "decoration": {

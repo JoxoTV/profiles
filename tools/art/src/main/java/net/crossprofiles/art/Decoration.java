@@ -100,7 +100,7 @@ abstract class Decoration {
   // --- leaves ---
 
   enum LeafShape {
-    BROAD, SLIM
+    BROAD, SLIM, OAK
   }
 
   /** Leaf from its stem at (x, y) in the direction of the angle. Tones: dark, base, light, vein. */
@@ -117,6 +117,7 @@ abstract class Decoration {
           continue;
         }
         double half = switch (shape) {
+          case OAK -> width * Math.sin(Math.PI * Math.pow(t, .75)) * (.78 + .3 * Math.cos(t * 4 * Math.TAU + 2.6)) + .3;
           case SLIM -> width * Math.sin(Math.PI * t);
           case BROAD -> width * Math.sin(Math.PI * Math.pow(t, .58));
         };

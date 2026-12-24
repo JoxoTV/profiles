@@ -33,8 +33,8 @@ public final class GuiSlots {
   /** Box for the badges below the head. It starts right after the decoration. */
   public static final float[] BADGES = {49, 126, 64, 11};
   /** Arrows in the badge box. They only show up if there are more badges than places. */
-  public static final float[] BADGES_LEFT = {50, 127, 6, 9};
-  public static final float[] BADGES_RIGHT = {106, 127, 6, 9};
+  public static final float[] BADGES_LEFT = {50, 127, 4, 9};
+  public static final float[] BADGES_RIGHT = {108, 127, 4, 9};
   public static final float[] FLAME = {117, 55, 88, 23};
   public static final float[] REP = {209, 55, 88, 23};
   public static final float[] RANK = {301, 55, 88, 23};

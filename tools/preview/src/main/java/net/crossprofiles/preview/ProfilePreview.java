@@ -119,7 +119,11 @@ public final class ProfilePreview {
     profile.comments.add(comment("Notch_Fan99", "Nicht so nett gewesen :(", -4));
     profile.comments.add(comment("Luna", "GG", 1));
     profile.commentCount = 4;
-    profile.badges = BadgeCatalog.shown(List.of("og"), profile.username, rank);
+    profile.badges = BadgeCatalog.shown(List.of("og"), profile.username, rank, 7);
+    profile.bugs = BadgeCatalog.countedBugs(7, profile.username);
+    for (String badge : profile.badges) {
+      profile.badgeDates.put(badge, 1798142870706L);
+    }
     scene.profile = profile;
     scene.edit = new ProfileEditState();
     scene.own = own;
