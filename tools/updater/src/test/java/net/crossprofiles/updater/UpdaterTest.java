@@ -65,7 +65,7 @@ class UpdaterTest {
 
   private Updater updater(String path) {
     String address = "http://127.0.0.1:" + this.server.getAddress().getPort() + path;
-    return new Updater(new Installer(this.root.resolve("home"), this.root.resolve("app data")), address, false, Duration.ofMillis(50));
+    return new Updater(new Installer(this.root.resolve("home"), this.root.resolve("app data")), address, Mode.INSTALL, Duration.ofMillis(50));
   }
 
   @Test
@@ -100,7 +100,7 @@ class UpdaterTest {
   void withoutLabyModThereIsNothingToDo() throws Exception {
     Installer nothing = new Installer(this.root.resolve("home"), this.root.resolve("empty"));
     assertTrue(nothing.addonFolders().isEmpty());
-    assertFalse(new Updater(nothing, "http://127.0.0.1:1/", false, Duration.ZERO).update());
+    assertFalse(new Updater(nothing, "http://127.0.0.1:1/", Mode.INSTALL, Duration.ZERO).update());
   }
 
   @Test
@@ -142,9 +142,10 @@ class UpdaterTest {
     autostart.setUp(updater);
     autostart.setUp(autostart.desktopCopy());
     assertFalse(Files.exists(oldStarter));
-    assertEquals("--start", Updater.modeOf(autostart.desktopCopy()));
-    assertEquals("--quiet", Updater.modeOf(autostart.autostartCopy()));
-    assertEquals("", Updater.modeOf(updater));
+    assertEquals(Mode.START, Mode.of(autostart.desktopCopy()));
+    assertEquals(Mode.QUIET, Mode.of(autostart.autostartCopy()));
+    assertEquals(Mode.ASK, Mode.of(updater));
+    assertEquals(Mode.INSTALL, Mode.of(updater, "--install"));
     assertEquals(-1, Files.mismatch(updater, autostart.autostartCopy()));
   }
 

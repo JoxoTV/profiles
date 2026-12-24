@@ -10,6 +10,8 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+    // Without windows, nobody has to click anything away.
+    systemProperty("java.awt.headless", "true")
 }
 
 tasks.jar {
