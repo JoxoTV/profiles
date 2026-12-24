@@ -109,6 +109,18 @@ class UpdaterTest {
     assertEquals(List.of(linux), new Installer(this.root.resolve("home"), null).addonFolders());
   }
 
+  @Test
+  void onlyTheMissingFoldersAreTriedAgain() throws Exception {
+    Path release = this.root.resolve("release.jar");
+    Path gone = this.root.resolve("not there");
+    assertEquals(List.of(gone), Installer.install(release, List.of(this.oldFolder, gone, this.instanceFolder)));
+    Files.delete(this.oldFolder.resolve(Installer.JAR_NAME));
+    Files.createDirectories(gone);
+    assertEquals(List.of(), Installer.install(release, List.of(gone)));
+    assertEquals("2.0.0", Installer.version(gone.resolve(Installer.JAR_NAME)));
+    assertFalse(Files.exists(this.oldFolder.resolve(Installer.JAR_NAME)), "finished folders are left alone");
+  }
+
   /** Windows does not let anybody replace a jar that the game has open. */
   @Test
   @EnabledOnOs(OS.WINDOWS)

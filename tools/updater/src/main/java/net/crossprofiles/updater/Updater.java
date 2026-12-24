@@ -66,7 +66,8 @@ public final class Updater {
 
   /** Downloads the newest version and installs it everywhere. The old one stays if anything goes wrong. */
   boolean update() throws IOException, InterruptedException {
-    if (this.installer.addonFolders().isEmpty()) {
+    List<Path> folders = this.installer.addonFolders();
+    if (folders.isEmpty()) {
       this.problem("LabyMod wurde nicht gefunden. Starte es einmal und versuche es dann nochmal.");
       return false;
     }
@@ -76,11 +77,12 @@ public final class Updater {
         this.problem("Der Download hat nicht geklappt. Deine bisherige Version bleibt drin.");
         return false;
       }
-      if (!this.installer.install(download).busy().isEmpty()) {
+      List<Path> busy = Installer.install(download, folders);
+      if (!busy.isEmpty()) {
         this.problem(this.mode.waitsForGame
             ? "Minecraft läuft noch. Das Update kommt von selbst, sobald du es schließt."
             : "Minecraft läuft noch. Deshalb bleibt für heute die bisherige Version drin.");
-        if (!this.mode.waitsForGame || !this.installAfterTheGame(download)) {
+        if (!this.mode.waitsForGame || !this.installAfterTheGame(download, busy)) {
           return false;
         }
       }
@@ -93,16 +95,15 @@ public final class Updater {
     }
   }
 
-  /** The running game keeps its jar locked, so this tries again until it is closed. */
-  private boolean installAfterTheGame(Path download) throws IOException, InterruptedException {
+  /** The running game keeps its jar locked, so this tries the missing folders again until it is closed. */
+  private boolean installAfterTheGame(Path download, List<Path> missing) throws InterruptedException {
     long end = System.nanoTime() + GAME_PATIENCE.toNanos();
-    while (System.nanoTime() < end) {
+    List<Path> busy = missing;
+    while (!busy.isEmpty() && System.nanoTime() < end) {
       Thread.sleep(this.gamePause);
-      if (this.installer.install(download).busy().isEmpty()) {
-        return true;
-      }
+      busy = Installer.install(download, busy);
     }
-    return false;
+    return busy.isEmpty();
   }
 
   private boolean download(String file, Path target) throws InterruptedException {
