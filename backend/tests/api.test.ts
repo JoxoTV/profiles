@@ -16,7 +16,7 @@ const BOB = {
   name: "Bob",
 };
 
-describe("Cross Profiles API", () => {
+describe("Profiles API", () => {
   let server: Server;
   let baseUrl = "";
   let clock: FakeClock;
