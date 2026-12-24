@@ -6,7 +6,7 @@ Drück `P`, und deine eigene Profilkarte geht auf, bis zum letzten Blatt in Pixe
 - Schmück deinen Kopf mit einer von sieben Animationen: wiegende Dschungelblätter, ein Ring aus Wasser, ein Bambushut, der sich verneigt, oder ein Italien-Anzug mit grüßender Schiebermütze
 
 **Spielen und sammeln**
-- Du startest mit 500 Coins, und jede Stunde auf einem Server bringt 60 dazu
+- Du startest mit 500 Coins und bekommst alle 10 Minuten auf einem Server 10 dazu
 - Komm jeden Tag wieder und halte deinen Streak am Brennen
 - Sammle Badges: das goldene OG, wenn du Profiles bis zum 1. März 2027 benutzt, und den Bug Hunter, der von Grau bis Regenbogen aufsteigt
 

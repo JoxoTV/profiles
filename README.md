@@ -51,12 +51,10 @@ The German words work, too, for example `/profile sprache` and `/profile hilfe`.
 | | |
 | --- | --- |
 | **Start** | You begin with 500 coins |
-| **Play** | Every hour on a server brings 60 coins |
+| **Play** | You get 10 coins every 10 minutes on a server |
 | **Spend** | Buy frames and decorations, or leave comments for 5 to 500 coins |
 
 Coins only come from playing. They cannot be bought with real money.
-
-**How long do I have to play for something?** Divide the price by 60. The Italian Suit costs 10,000 coins, so you earn it in about 167 hours on a server. The lists below already show these hours. Your 500 starting coins make it a little faster.
 
 Come back every day, and your streak grows by one. Miss a day, and it starts again.
 
@@ -66,9 +64,9 @@ A frame changes the look of your whole card. Buy it once in the **Frames** tab, 
 
 | | |
 | :---: | :---: |
-| <img src="assets/frame-default-gray.png" alt="Standard Gray" /><br />**Standard Gray**<br />Everybody has it from the start | <img src="assets/frame-stone.png" alt="Stone" /><br />**Stone**<br />100 coins, you can buy it at once |
-| <img src="assets/frame-honey-oak.png" alt="Honey &amp; Flowers" /><br />**Honey & Flowers**<br />2,000 coins, about 33 hours to earn | <img src="assets/frame-cherry-blossom.png" alt="Cherry Blossom" /><br />**Cherry Blossom**<br />2,000 coins, about 33 hours to earn |
-| <img src="assets/frame-starry-sky.png" alt="Starry Sky" /><br />**Starry Sky**<br />5,000 coins, about 83 hours to earn | <img src="assets/frame-mossy-forest.png" alt="Forest &amp; Moss" /><br />**Forest & Moss**<br />10,000 coins, about 167 hours to earn |
+| <img src="assets/frame-default-gray.png" alt="Standard Gray" /><br />**Standard Gray**<br />Everybody has it from the start | <img src="assets/frame-stone.png" alt="Stone" /><br />**Stone**<br />100 coins |
+| <img src="assets/frame-honey-oak.png" alt="Honey &amp; Flowers" /><br />**Honey & Flowers**<br />2,000 coins | <img src="assets/frame-cherry-blossom.png" alt="Cherry Blossom" /><br />**Cherry Blossom**<br />2,000 coins |
+| <img src="assets/frame-starry-sky.png" alt="Starry Sky" /><br />**Starry Sky**<br />5,000 coins | <img src="assets/frame-mossy-forest.png" alt="Forest &amp; Moss" /><br />**Forest & Moss**<br />10,000 coins |
 
 ## Decorations
 
@@ -78,15 +76,15 @@ Decorations move around the head on your card. Buy them in the **Deco** tab.
   <img src="assets/decorations.gif" alt="All seven decorations in motion" />
 </p>
 
-| | Decoration | What moves | Price | Hours to earn it |
-| :---: | --- | --- | --- | --- |
-| <img src="assets/decoration-leaves.png" alt="Jungle" width="76" /> | **Jungle** | Leaves sway, golden dust floats | 500 coins | about 8 hours |
-| <img src="assets/decoration-autumn.png" alt="Autumn" width="76" /> | **Autumn** | Leaves fall past the acorns | 1,000 coins | about 17 hours |
-| <img src="assets/decoration-water.png" alt="Water Ring" width="76" /> | **Water Ring** | Waves run around the head, drops jump out | 2,500 coins | about 42 hours |
-| <img src="assets/decoration-kasa.png" alt="Kasa Hat" width="76" /> | **Kasa Hat** | The bamboo hat bows, its ribbon flutters | 4,000 coins | about 67 hours |
-| <img src="assets/decoration-clouds.png" alt="Star Clouds" width="76" /> | **Star Clouds** | Stars twinkle, a shooting star passes | 5,000 coins | about 83 hours |
-| <img src="assets/decoration-terrarium.png" alt="Terrarium" width="76" /> | **Terrarium** | Fireflies fly over the water | 7,500 coins | about 125 hours |
-| <img src="assets/decoration-suit.png" alt="Italian Suit" width="76" /> | **Italian Suit** | The flat cap greets, the tie swings | 10,000 coins | about 167 hours |
+| | Decoration | What moves | Price |
+| :---: | --- | --- | --- |
+| <img src="assets/decoration-leaves.png" alt="Jungle" width="76" /> | **Jungle** | Leaves sway, golden dust floats | 500 coins |
+| <img src="assets/decoration-autumn.png" alt="Autumn" width="76" /> | **Autumn** | Leaves fall past the acorns | 1,000 coins |
+| <img src="assets/decoration-water.png" alt="Water Ring" width="76" /> | **Water Ring** | Waves run around the head, drops jump out | 2,500 coins |
+| <img src="assets/decoration-kasa.png" alt="Kasa Hat" width="76" /> | **Kasa Hat** | The bamboo hat bows, its ribbon flutters | 4,000 coins |
+| <img src="assets/decoration-clouds.png" alt="Star Clouds" width="76" /> | **Star Clouds** | Stars twinkle, a shooting star passes | 5,000 coins |
+| <img src="assets/decoration-terrarium.png" alt="Terrarium" width="76" /> | **Terrarium** | Fireflies fly over the water | 7,500 coins |
+| <img src="assets/decoration-suit.png" alt="Italian Suit" width="76" /> | **Italian Suit** | The flat cap greets, the tie swings | 10,000 coins |
 
 ## Ranks
 
@@ -95,9 +93,9 @@ Your rank stands next to your streak and your reputation. Everybody starts as Me
 | | Rarity | What it stands for | When you get it |
 | :---: | --- | --- | --- |
 | <img src="assets/rank-member.png" alt="Member" height="30" /> | Common | You use Profiles | At once, with your first profile |
-| <img src="assets/rank-vip.png" alt="VIP" height="30" /> | Uncommon | You support Profiles | When JoxoTV gives it to you |
-| <img src="assets/rank-vipplus.png" alt="VIP+" height="30" /> | Rare | You support Profiles a lot | When JoxoTV gives it to you |
-| <img src="assets/rank-legend.png" alt="Legend" height="30" /> | Epic | You did something special for Profiles | When JoxoTV gives it to you |
+| <img src="assets/rank-vip.png" alt="VIP" height="30" /> | Rare | You are a good friend of JoxoTV | When JoxoTV gives it to you |
+| <img src="assets/rank-vipplus.png" alt="VIP+" height="30" /> | Epic | You are a streamer or famous | When JoxoTV gives it to you |
+| <img src="assets/rank-legend.png" alt="Legend" height="30" /> | Legendary | You are a legend, a very special person | When JoxoTV gives it to you |
 | <img src="assets/rank-team.png" alt="Team" height="30" /> | Legendary | You work on Profiles | When you join the team |
 | <img src="assets/rank-mod.png" alt="Mod" height="30" /> | Legendary | You look after the players | When you become a moderator |
 | <img src="assets/rank-founder.png" alt="Founder" height="30" /> | Mythic | You are JoxoTV | There is only one |

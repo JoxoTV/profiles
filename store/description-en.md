@@ -6,7 +6,7 @@ Press `P` and your own profile card opens, drawn in pixel art down to the last l
 - Decorate your head with one of seven animations: swaying jungle leaves, a ring of water, a bamboo hat that bows, or an Italian suit with a flat cap that greets
 
 **Play and collect**
-- You start with 500 coins, and every hour on a server brings 60 more
+- You start with 500 coins and get 10 more every 10 minutes on a server
 - Come back every day and keep your streak burning
 - Collect badges: the golden OG if you use Profiles by March 1, 2027, and the Bug Hunter that rises from gray to rainbow
 
