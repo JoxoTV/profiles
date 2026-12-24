@@ -28,8 +28,8 @@ public final class GuiSlots {
   public static final float[] PORTRAIT = {49, 55, 64, 64};
   /** The decoration reaches 14 pixels past the head on every side. */
   public static final float[] DECORATION = {43, 49, DecorationCatalog.SIZE, DecorationCatalog.SIZE};
-  /** Badges below the head. The strip starts right after the decoration. */
-  public static final float[] BADGES = {49, 126, 64, 13};
+  /** Box for the badges below the head. It starts right after the decoration. */
+  public static final float[] BADGES = {49, 126, 64, 11};
   public static final float[] FLAME = {117, 55, 88, 23};
   public static final float[] REP = {209, 55, 88, 23};
   public static final float[] RANK = {301, 55, 88, 23};

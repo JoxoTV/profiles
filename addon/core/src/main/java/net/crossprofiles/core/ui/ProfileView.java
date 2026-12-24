@@ -135,29 +135,24 @@ public final class ProfileView {
       this.drawStatus();
     }
 
-    /** Dark strip like on Discord, only as wide as its badges. Players without badges have none. */
+    /** Box as wide as the head. Badges fill it from the left, and "+3" stands for the ones that do not fit. */
     private void drawBadges() {
       this.hoveredBadge = null;
-      List<BadgeCatalog.Badge> badges = BadgeCatalog.of(this.profile.badges);
-      if (badges.isEmpty()) {
-        return;
-      }
       float[] slot = GuiSlots.BADGES;
+      this.p.card(slot, this.theme.cardRim(), this.theme.cardFill());
+      List<BadgeCatalog.Badge> badges = BadgeCatalog.of(this.profile.badges);
       int shown = BadgeCatalog.fitting(badges, slot[2] - 8);
-      int more = badges.size() - shown;
-      float content = BadgeCatalog.width(badges, shown) + (more > 0 ? BadgeCatalog.GAP + BadgeCatalog.MORE_WIDTH : 0);
-      float x = slot[0] + (float) Math.floor((slot[2] - content) / 2.0F);
-      this.p.card(new float[] {x - 4, slot[1], content + 8, slot[3]}, this.theme.cardRim(), this.theme.cardFill());
+      float x = slot[0] + 4;
       for (BadgeCatalog.Badge badge : badges.subList(0, shown)) {
-        float[] place = {x, slot[1] + 1, badge.width(), BadgeCatalog.HEIGHT};
+        float[] place = {x, slot[1] + 2, badge.width(), BadgeCatalog.HEIGHT};
         this.p.texture(badge.file(), place[0], place[1], place[2], place[3]);
         if (this.hovered(place)) {
           this.hoveredBadge = badge;
         }
         x += badge.width() + BadgeCatalog.GAP;
       }
-      if (more > 0) {
-        this.p.centered("+" + more, x, slot[1], BadgeCatalog.MORE_WIDTH, slot[3], WHITE, 1.0F);
+      if (shown < badges.size()) {
+        this.p.centered("+" + (badges.size() - shown), x, slot[1], BadgeCatalog.MORE_WIDTH, slot[3], WHITE, 1.0F);
       }
     }
 
@@ -168,9 +163,9 @@ public final class ProfileView {
       }
       String name = ProfileView.this.texts.get("profiles.badge." + this.hoveredBadge.id() + ".name");
       String info = ProfileView.this.texts.get("profiles.badge." + this.hoveredBadge.id() + ".info");
-      float[] strip = GuiSlots.BADGES;
+      float[] box = GuiSlots.BADGES;
       float width = Math.max(this.p.textWidth(name, 1.0F), this.p.textWidth(info, 1.0F)) + 12;
-      float[] card = {strip[0], strip[1] + strip[3] + 2, width, 25};
+      float[] card = {box[0], box[1] + box[3] + 2, width, 25};
       this.p.card(card, this.theme.cardRim(), this.theme.cardFill());
       this.p.text(name, card[0] + 6, card[1] + 4, GOLD, 1.0F);
       this.p.text(info, card[0] + 6, card[1] + 14, WHITE, 1.0F);
@@ -281,7 +276,7 @@ public final class ProfileView {
         this.p.centered(label, slot[0] + 1, slot[1], slot[2] - 2, slot[3] - 1, WHITE, 1.0F);
         return;
       }
-      this.p.texture("icon_edit.png", slot[0] + 9, slot[1] + 1, 10, 10);
+      this.p.texture("icon_edit.png", slot[0] + 10, slot[1] + 2, 8, 8);
       this.p.centered(label, slot[0] + 21, slot[1], slot[2] - 27, slot[3] - 1, WHITE, 1.0F);
     }
 

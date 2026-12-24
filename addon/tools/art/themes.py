@@ -6,7 +6,7 @@ from pixelkit import (beam_h, beam_v, branch, bricks, dirt, foliage, grass, plan
 
 PX, PY, PW, PH = 36, 17, 366, 246          # outer panel box, 5 pixels of air around the slots
 R, B = PX + PW, PY + PH                    # right and bottom edge
-NOOK = (49, 139, 64, 14)                   # small scene below the portrait and the badge strip
+NOOK = (49, 137, 64, 16)                   # small scene below the portrait and the badge box
 
 
 def key(chars, text):
@@ -107,13 +107,13 @@ class Stone(Theme):
         moss = ramp("2f3a2c 465440 5f7054 7f9270")
         x, y, w, h = NOOK
         # A small stone cat keeps watch below the portrait.
-        c.rect(x + 22, y + 11, 20, 3, self.tones[0])
-        c.rect(x + 23, y + 11, 18, 2, self.tones[2])
-        c.rect(x + 23, y + 11, 18, 1, self.tones[4])
+        c.rect(x + 21, y + 11, 22, 5, self.tones[0])
+        c.rect(x + 22, y + 11, 20, 4, self.tones[2])
+        c.rect(x + 22, y + 11, 20, 1, self.tones[4])
+        c.rect(x + 25, y + 13, 14, 1, self.tones[1])
         c.stamp(S.CAT_SMALL, key("kKLE", "1c1b22 6b6977 a3a1ad e0bd62"), x + 26, y)
         grass(c, rng, x + 3, x + 18, y + h, 4, 6, moss)
         grass(c, rng, x + 47, x + 61, y + h, 4, 7, moss)
-        c.stamp(S.COBWEB, {"w": rgb("a9a8b4")}, 99, 121, flip=True)
         for cx, cy, rx, ry in ((60, B - 1, 15, 4), (378, B - 1, 19, 5), (R, 214, 4, 13), (PX, 112, 4, 11),
                                (118, PY, 13, 3), (330, PY, 18, 4)):
             foliage(c, rng, [(cx, cy, rx, ry)], moss, .7)
@@ -159,11 +159,11 @@ class Forest(Theme):
         g = self.leaves
         x, y, w, h = NOOK
         foliage(c, rng, [(x + 10, y + h - 1, 10, 4), (x + 52, y + h - 1, 12, 4)], g[:4], .8)
-        c.stamp(S.FERN, key("gG", "2f5a1f 74a834"), x + 50, y)
+        c.stamp(S.FERN, key("gG", "2f5a1f 74a834"), x + 50, y + 1)
         shroom = key("rRdwsS", "4a1512 c04a34 8c2c28 f6e2c4 7a5f46 e3cba4")
-        c.stamp(S.MUSHROOM_MID, shroom, x + 22, y + 3)
-        c.stamp(S.MUSHROOM_SMALL, shroom, x + 11, y + 5)
-        c.stamp(S.MUSHROOM_SMALL, shroom, x + 37, y + 5, flip=True)
+        c.stamp(S.MUSHROOM_BIG, shroom, x + 20, y)
+        c.stamp(S.MUSHROOM_SMALL, shroom, x + 9, y + 7)
+        c.stamp(S.MUSHROOM_SMALL, shroom, x + 38, y + 7, flip=True)
         grass(c, rng, x + 4, x + 60, y + h, 3, 4, g[1:])
         # Hanging loops and vines, then the leaf canopy over them.
         for x0, x1, drop in ((44, 92, 13), (300, 352, 12), (168, 226, 8)):
@@ -288,7 +288,7 @@ class Honey(Theme):
         c.stamp(S.HIVE, hive, 8, 111)
         c.stamp(S.HIVE, hive, 404, 111, flip=True)
         x, y, w, h = NOOK
-        self.hexes(c, x + 2, y - 1, [(1, 0), (0, 1), (1, 1), (2, 1)])
+        self.hexes(c, x + 2, y, [(1, 0), (0, 1), (1, 1), (2, 1)])
         jar = key("kRwGLHhdcay", "2c1409 d8483a fff0d8 ffe9b0 fffdf0 fbb52c dd8a18 b8640e fbeccb e0901c a85a14")
         c.stamp(S.HONEY_JAR_SMALL, jar, x + 42, y)
         self.drips(c, 50, PY - 1, [5, 9, 4, 3, 6, 3])
@@ -367,7 +367,7 @@ class Night(Theme):
             c.px(sx, sy, rgb("ffffff"))
 
         # Shooting stars: the head is a white star, the tail runs up and to the right.
-        for hx, hy, length in ((58, 149, 24), (292, 166, 26), (180, 14, 22), (8, 182, 22), (406, 52, 20), (272, 277, 24)):
+        for hx, hy, length in ((57, 149, 24), (292, 166, 26), (180, 14, 22), (8, 182, 22), (406, 52, 20), (272, 277, 24)):
             for i in range(length):
                 tone = ("ffffff", "c4caf4", "8c96e8", "5a63b4")[i * 4 // length]
                 c.px(hx + i, hy - i // 2, rgb(tone))
@@ -431,12 +431,12 @@ class Blossom(Theme):
         p = self.pink
         x, y, w, h = NOOK
         # Bonsai in a pot below the portrait.
-        c.rect(x + 21, y + 9, 22, 5, rgb("1c1c34"))
-        c.rect(x + 22, y + 10, 20, 1, rgb("7490b0"))
-        c.rect(x + 23, y + 11, 18, 2, rgb("566c94"))
-        branch(c, ((x + 31, y + 9), (x + 26, y + 7), (x + 33, y + 3)), 3, 2, self.bark)
-        branch(c, ((x + 30, y + 7), (x + 38, y + 7), (x + 42, y + 5)), 2, 1, self.bark)
-        foliage(c, rng, [(x + 32, y + 2, 10, 3), (x + 43, y + 4, 6, 2), (x + 22, y + 5, 6, 2)], p, .9)
+        c.rect(x + 20, y + 11, 24, 5, rgb("1c1c34"))
+        c.rect(x + 21, y + 12, 22, 1, rgb("7490b0"))
+        c.rect(x + 22, y + 13, 20, 2, rgb("566c94"))
+        branch(c, ((x + 31, y + 11), (x + 25, y + 8), (x + 33, y + 4)), 3, 2, self.bark)
+        branch(c, ((x + 29, y + 8), (x + 38, y + 8), (x + 43, y + 6)), 2, 1, self.bark)
+        foliage(c, rng, [(x + 32, y + 3, 11, 3), (x + 44, y + 5, 7, 3), (x + 21, y + 6, 7, 2)], p, .9)
         # Main branch across the top edge.
         branch(c, ((26, 34), (90, 6), (214, 20)), 7, 2, self.bark)
         branch(c, ((408, 14), (350, 10), (268, 20)), 6, 1, self.bark)

@@ -60,7 +60,7 @@ export function createApp(
     try {
       const viewer = readAuth(req, config, false);
       if (viewer) {
-        service.ensurePlayer(viewer.uuid, viewer.username);
+        service.welcome(viewer);
       }
       const profile = await service.resolveProfile(req.params.id);
       res.json(service.getProfilePayload(profile, viewer));

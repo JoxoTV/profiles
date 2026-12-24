@@ -14,6 +14,7 @@ import net.labymod.api.models.addon.annotation.AddonMain;
 public class CrossProfilesAddon extends LabyAddon<ProfilesConfiguration> {
 
   private static CrossProfilesAddon instance;
+  private final ProfileTexts texts = new ProfileTexts(() -> this.configuration().language().get());
   private ProfileService profiles;
 
   @Override
@@ -51,6 +52,10 @@ public class CrossProfilesAddon extends LabyAddon<ProfilesConfiguration> {
 
   public ProfileService profiles() {
     return this.profiles;
+  }
+
+  public ProfileTexts texts() {
+    return this.texts;
   }
 
   public static CrossProfilesAddon instance() {

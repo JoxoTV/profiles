@@ -18,7 +18,7 @@ public class ViewProfileBulletPoint implements BulletPoint {
 
   @Override
   public Component getTitle() {
-    return Component.translatable("profiles.interaction.viewProfile");
+    return Component.text(this.addon.texts().get("profiles.interaction.viewProfile"));
   }
 
   @Override
