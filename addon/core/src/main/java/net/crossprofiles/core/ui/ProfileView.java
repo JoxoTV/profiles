@@ -12,6 +12,7 @@ import net.crossprofiles.core.client.CommentDate;
 import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.Catalog;
 import net.crossprofiles.core.shared.CommentEconomy;
+import net.crossprofiles.core.shared.EmojiCatalog;
 import net.crossprofiles.core.shared.ProfileModels;
 import net.crossprofiles.core.shared.ProfileModels.Comment;
 import net.crossprofiles.core.shared.ProfileModels.Profile;
@@ -88,7 +89,7 @@ public final class ProfileView {
     if (this.bioPainter != painter || !text.equals(this.bioText)) {
       this.bioPainter = painter;
       this.bioText = text;
-      this.bioWrapped = BioLayout.wrap(text, BioLayout.TEXT_W, part -> painter.textWidth(part, BioLayout.TEXT_SCALE));
+      this.bioWrapped = BioLayout.wrap(text, BioLayout.TEXT_W, part -> EmojiText.width(painter, part));
     }
     return this.bioWrapped;
   }
@@ -133,6 +134,7 @@ public final class ProfileView {
         this.drawCommentBar();
         this.drawTierPopup();
       }
+      this.drawEmojiPicker();
       this.drawBadgeInfo();
       this.drawStatus();
     }
@@ -153,7 +155,7 @@ public final class ProfileView {
         // Full thirds of a pixel keep the picture sharp at the usual scale of three.
         float top = (float) Math.floor((slot[3] - badge.height()) * 1.5F) / 3.0F;
         float[] place = {x, slot[1] + top, badge.width(), badge.height()};
-        this.p.texture(badge.file(), place[0], place[1], place[2], place[3]);
+        this.badgePicture(badge, place[0], place[1], 1);
         if (this.hovered(place)) {
           this.hoveredBadge = badge;
         }
@@ -167,13 +169,24 @@ public final class ProfileView {
       }
     }
 
+    /** Badges that JoxoTV made look like an emoji, and they move like it. */
+    private void badgePicture(BadgeCatalog.Badge badge, float x, float y, float size) {
+      if (badge.custom() == null) {
+        this.p.texture(badge.file(), x, y, badge.width() * size, badge.height() * size);
+        return;
+      }
+      EmojiCatalog.Emoji emoji = badge.custom().emoji();
+      this.p.sprite(emoji.smallFile(), emoji.picture(this.scene.time), emoji.pictures(), EmojiCatalog.Emoji.SMALL_SIZE, x, y, badge.width() * size);
+    }
+
     /** Big picture, name, and meaning of the badge under the mouse. */
     private void drawBadgeInfo() {
       if (this.hoveredBadge == null) {
         return;
       }
-      String key = "profiles.badge." + this.hoveredBadge.id();
-      String name = ProfileView.this.texts.get(key + ".name");
+      BadgeCatalog.Custom custom = this.hoveredBadge.custom();
+      String key = "profiles.badge." + (custom == null ? this.hoveredBadge.id() : "custom");
+      String name = custom == null ? ProfileView.this.texts.get(key + ".name") : custom.text();
       String info = ProfileView.this.texts.get(key + ".info", this.profile.bugs);
       String rarity = ProfileView.this.texts.get("profiles.rarity." + this.hoveredBadge.rarity().name().toLowerCase(Locale.ROOT));
       Long date = this.profile.badgeDates == null ? null : this.profile.badgeDates.get(this.hoveredBadge.id());
@@ -184,7 +197,7 @@ public final class ProfileView {
       float[] box = GuiSlots.BADGES;
       float[] card = {box[0], box[1] + box[3] + 2, picture + text + 20, 35};
       this.p.card(card, this.theme.cardRim(), this.theme.cardFill());
-      this.p.texture(this.hoveredBadge.file(), card[0] + 7, card[1] + (float) Math.floor((card[3] - pictureH) / 2.0F), picture, pictureH);
+      this.badgePicture(this.hoveredBadge, card[0] + 7, card[1] + (float) Math.floor((card[3] - pictureH) / 2.0F), 3);
       float x = card[0] + picture + 14;
       this.p.text(name, x, card[1] + 5, WHITE, 1.0F);
       this.p.text(info, x, card[1] + 15, this.theme.mutedText(), 1.0F);
@@ -218,7 +231,7 @@ public final class ProfileView {
     private void decoration(String id, float[] slot) {
       if (!Catalog.DECORATIONS.freeId().equals(id)) {
         int picture = ShopArt.decorationPicture(this.scene.time);
-        this.p.sprite(ShopArt.decoration(id), picture, ShopArt.DECORATION_PICTURES, slot[0], slot[1], slot[2]);
+        this.p.sprite(ShopArt.decoration(id), picture, ShopArt.DECORATION_PICTURES, ShopArt.DECORATION_SIZE, slot[0], slot[1], slot[2]);
       }
     }
 
@@ -238,14 +251,19 @@ public final class ProfileView {
       int first = Math.max(0, Math.min(this.edit.bioScroll, BioLayout.maxScroll(lines.size())));
       int end = Math.min(lines.size(), first + BioLayout.VISIBLE_LINES);
       for (int i = first; i < end; i++) {
-        this.p.text(lines.get(i), BioLayout.TEXT_X, bioLineY(i - first), WHITE, BioLayout.TEXT_SCALE);
+        EmojiText.draw(this.p, lines.get(i), BioLayout.TEXT_X, bioLineY(i - first), WHITE, this.scene.time);
       }
       this.bioScrollbar(first, lines.size());
       if (editing) {
         if (end == lines.size()) {
-          this.caret(BioLayout.TEXT_X + this.bioWidth(lines.get(end - 1)), bioLineY(end - 1 - first));
+          this.caret(BioLayout.TEXT_X + EmojiText.width(this.p, lines.get(end - 1)), bioLineY(end - 1 - first));
         }
         this.p.left(bio.length() + "/" + this.scene.bioLimit, BioLayout.TEXT_X, GuiSlots.BIO_EDIT[1], GuiSlots.BIO_EDIT[3], this.theme.mutedText(), 1.0F);
+      }
+      if (editing) {
+        float[] button = GuiSlots.EMOJI_BUTTON;
+        this.p.button(button, this.theme.button(), this.hovered(button));
+        this.p.texture("emoji_happy_small.png", button[0] + 3.5F, button[1] + 1, 8, 8);
       }
       this.editButton(GuiSlots.BIO_EDIT, editing);
     }
@@ -265,8 +283,25 @@ public final class ProfileView {
       this.p.rect(bar[0], bar[1] + Math.round((bar[3] - handle) * first / max), bar[2], handle, this.theme.mutedText());
     }
 
-    private float bioWidth(String text) {
-      return this.p.textWidth(text, BioLayout.TEXT_SCALE);
+    /** All emojis, or the ones that fit to the typed name. The last line shows the name of the emoji under the mouse. */
+    private void drawEmojiPicker() {
+      List<EmojiCatalog.Emoji> emojis = this.edit.emojis;
+      if (!this.scene.own || !this.edit.editingBio || emojis.isEmpty()) {
+        return;
+      }
+      float[] picker = GuiSlots.emojiPicker(emojis.size());
+      this.p.card(picker, this.theme.cardRim(), this.theme.cardFill());
+      String hint = this.text("emojiHint");
+      for (int i = 0; i < emojis.size(); i++) {
+        EmojiCatalog.Emoji emoji = emojis.get(i);
+        float[] cell = GuiSlots.emojiCell(i);
+        if (this.hovered(cell)) {
+          this.p.rect(cell[0], cell[1], cell[2], cell[3], this.theme.button().base());
+          hint = ":" + emoji.name() + ":";
+        }
+        this.p.sprite(emoji.file(), emoji.picture(this.scene.time), emoji.pictures(), EmojiCatalog.Emoji.SIZE, cell[0] + 0.5F, cell[1] + 0.5F, 16);
+      }
+      this.p.centered(hint, picker[0] + 3, picker[1] + picker[3] - 12, picker[2] - 6, 11, this.theme.mutedText(), 1.0F);
     }
 
     private void drawFavorite() {

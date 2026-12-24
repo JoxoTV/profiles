@@ -43,6 +43,7 @@ This draws all frames, icons, rank signs and decorations, and the pictures in th
 
 - **New decoration:** write a class like `KasaDecoration`, add it to `Decoration.all()` and to `Catalog.DECORATIONS`, and translate its name.
 - **New badge:** draw it in `Awards.java`, add it to `BadgeCatalog`, and translate its name.
+- **New emoji:** draw it in `EmojiFaces.java` or `EmojiThings.java`, and add it to the end of `Emojis` and `EmojiCatalog`.
 - **New frame:** write a class like `StoneTheme`, add it to `Theme.all()` and to `Catalog.FRAMES`, and give it colors in `ProfilePalette`.
 
 Look at the result without starting the game. The font and the skins come from your own Minecraft jar:

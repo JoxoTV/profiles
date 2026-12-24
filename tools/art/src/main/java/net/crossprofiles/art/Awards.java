@@ -1,5 +1,6 @@
 package net.crossprofiles.art;
 
+import static net.crossprofiles.art.Palette.mix;
 import static net.crossprofiles.art.Palette.ramp;
 import static net.crossprofiles.art.Palette.rgb;
 import static net.crossprofiles.art.Shape.ellipse;
@@ -157,15 +158,5 @@ final class Awards {
   /** Makes a color brighter above zero and darker below it. */
   private static int shade(int color, double light) {
     return light > 0 ? mix(color, 0xFFFFFF, light) : mix(color, 0x000000, -light);
-  }
-
-  private static int mix(int from, int to, double part) {
-    int mixed = 0;
-    for (int shift = 0; shift <= 16; shift += 8) {
-      int a = from >> shift & 0xFF;
-      int b = to >> shift & 0xFF;
-      mixed |= (int) Math.round(a + (b - a) * Math.max(0, Math.min(1, part))) << shift;
-    }
-    return mixed;
   }
 }

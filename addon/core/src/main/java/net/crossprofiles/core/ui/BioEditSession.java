@@ -1,5 +1,7 @@
 package net.crossprofiles.core.ui;
 
+import net.crossprofiles.core.shared.EmojiCatalog;
+
 /**
  * Bio typing state that stays independent of rendering.
  * The profile screen keeps this draft visible until Speichern or Escape.
@@ -34,10 +36,27 @@ public final class BioEditSession {
     }
     int limit = maxLength <= 0 ? 100 : maxLength;
     if (this.draft.length() < limit) {
-      this.draft = this.draft + character;
+      // The second colon of :happy: turns the name into the emoji.
+      this.draft = EmojiCatalog.encode(this.draft + character);
       if (this.draft.length() > limit) {
         this.draft = this.draft.substring(0, limit);
       }
+    }
+  }
+
+  /** Adds an emoji. It replaces the beginning of a name after a colon. */
+  public void pick(EmojiCatalog.Emoji emoji, int maxLength) {
+    if (!this.editing) {
+      return;
+    }
+    if (this.selectedAll) {
+      this.draft = "";
+      this.selectedAll = false;
+    }
+    String name = EmojiCatalog.openName(this.draft);
+    String before = name == null ? this.draft : this.draft.substring(0, this.draft.length() - name.length() - 1);
+    if (before.length() < maxLength) {
+      this.draft = before + emoji.sign();
     }
   }
 

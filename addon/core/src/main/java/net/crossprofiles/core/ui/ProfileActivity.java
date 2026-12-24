@@ -180,6 +180,8 @@ public class ProfileActivity extends SimpleActivity {
       this.submit();
     } else if (key == Key.BACK || key == Key.DELETE) {
       this.edit.backspace();
+    } else if (key == Key.TAB) {
+      this.edit.pickEmoji(0, this.limits());
     } else if (this.edit.controlHeld && key == Key.A) {
       this.edit.selectAll();
     } else if (this.edit.controlHeld && key == Key.V) {
@@ -296,11 +298,31 @@ public class ProfileActivity extends SimpleActivity {
     return listHandled || this.hovering(CANVAS);
   }
 
+  private boolean handleEmojiClick() {
+    if (this.clicked(GuiSlots.EMOJI_BUTTON)) {
+      this.edit.toggleEmojis();
+      return true;
+    }
+    if (this.edit.emojis.isEmpty() || !this.hovering(GuiSlots.emojiPicker(this.edit.emojis.size()))) {
+      return false;
+    }
+    for (int i = 0; i < this.edit.emojis.size(); i++) {
+      if (this.clicked(GuiSlots.emojiCell(i))) {
+        this.edit.pickEmoji(i, this.limits());
+        break;
+      }
+    }
+    return true;
+  }
+
   private void scrollBadges(int step) {
     this.edit.scrollBadges(step, BadgeCatalog.of(this.profile.badges).size());
   }
 
   private boolean handleOwnClick() {
+    if (this.edit.editingBio && this.handleEmojiClick()) {
+      return true;
+    }
     if (this.clicked(GuiSlots.BIO_EDIT)) {
       long now = System.currentTimeMillis();
       if (!this.edit.editingBio) {

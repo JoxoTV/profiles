@@ -11,8 +11,10 @@ import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import javax.imageio.ImageIO;
@@ -24,6 +26,7 @@ import net.crossprofiles.core.shared.BioSanitizer;
 import net.crossprofiles.core.shared.Catalog;
 import net.crossprofiles.core.shared.CommentEconomy;
 import net.crossprofiles.core.shared.DailyStreak;
+import net.crossprofiles.core.shared.EmojiCatalog;
 import net.crossprofiles.core.shared.PlayerNames;
 import net.crossprofiles.core.shared.ProfileModels;
 import net.crossprofiles.core.shared.ProfileModels.Profile;
@@ -52,6 +55,7 @@ public final class ProfilesUnitTests {
     ranks();
     validation();
     bioWrapping();
+    emojis();
     commentsAndEconomy();
     streaks();
     guiSlotsAndPalette();
@@ -110,6 +114,51 @@ public final class ProfilesUnitTests {
     check(ProfileModels.realUuid("11111111-1111-1111-8111-111111111111") == null, "non-v4 UUID is rejected");
     check(!ProfileModels.looksLikeUuid(null) && !ProfileModels.looksLikeUuid("1-1-1-1-1"), "short forms are not UUIDs");
     check(PlayerNames.isValid("kleiner_Dino") && !PlayerNames.isValid("bad-name") && !PlayerNames.isValid("this_name_is_too_long"), "only real player names are valid");
+  }
+
+  private static void emojis() {
+    String happy = EmojiCatalog.encode(":happy:");
+    check(happy.length() == 1 && EmojiCatalog.of(happy.charAt(0)).name().equals("happy"), "a name becomes one character");
+    check(EmojiCatalog.encode("Hi :HAPPY::fire: um 12:30: :nope: :").equals("Hi " + happy + EmojiCatalog.encode(":fire:") + " um 12:30: :nope: :"), "only known names change");
+    check(EmojiCatalog.encode("\uD83D\uDE04").equals(happy) && EmojiCatalog.encode("\u2764\uFE0F").equals(EmojiCatalog.encode(":heart:")), "pasted emojis change, too");
+    check(BioSanitizer.clean("Hallo :smile:").equals("Hallo " + happy), "stored names become emojis");
+    check(EmojiCatalog.of('a') == null && EmojiCatalog.of((char) (happy.charAt(0) + EmojiCatalog.all().size())) == null, "other characters are no emojis");
+    Set<String> names = new HashSet<>();
+    for (EmojiCatalog.Emoji emoji : EmojiCatalog.all()) {
+      for (String name : emoji.names()) {
+        check(names.add(name), name + " belongs to one emoji");
+        check(EmojiCatalog.encode(":" + name + ":").equals(String.valueOf(emoji.sign())), name + " can be typed");
+      }
+    }
+    check("ha".equals(EmojiCatalog.openName("Hi :Ha")) && "".equals(EmojiCatalog.openName(":")) && "".equals(EmojiCatalog.openName(happy + ":")), "a colon starts a name");
+    check(EmojiCatalog.openName("Uhr:") == null && EmojiCatalog.openName("a : b") == null && EmojiCatalog.openName("a") == null, "a normal colon does not");
+
+    ProfileEditState.Limits limits = new ProfileEditState.Limits(10, 10);
+    ProfileEditState edit = new ProfileEditState();
+    edit.startBio("Hi", 0L);
+    edit.paste(" :Fir", limits);
+    check(edit.emojis.size() == 1 && edit.emojis.get(0).name().equals("fire"), "the picker shows what fits");
+    edit.pickEmoji(0, limits);
+    check(edit.bioDraft.equals("Hi " + EmojiCatalog.encode(":fire:")) && edit.emojis.isEmpty(), "a choice replaces the typed name and closes the picker");
+    edit.backspace();
+    check(edit.bioDraft.equals("Hi "), "one key press removes an emoji");
+    edit.toggleEmojis();
+    for (int i = 0; i < 20; i++) {
+      edit.pickEmoji(0, limits);
+    }
+    check(edit.bioDraft.length() == 10 && edit.emojis.size() == EmojiCatalog.all().size(), "the button keeps the picker open, and the limit stays");
+    edit.toggleEmojis();
+    check(edit.emojis.isEmpty(), "the button closes it again");
+    edit.toggleEmojis();
+    edit.stopEditing();
+    check(edit.emojis.isEmpty(), "the picker closes with the editor");
+
+    float[] last = GuiSlots.emojiCell(EmojiCatalog.all().size() - 1);
+    float[] picker = GuiSlots.emojiPicker(EmojiCatalog.all().size());
+    check(inside(last, picker) && last[1] + last[3] + 11 <= picker[1] + picker[3], "all emojis and the name fit into the picker");
+    check(picker[1] + picker[3] <= GuiSlots.list(true)[1] + GuiSlots.list(true)[3], "the picker ends inside of the profile");
+    check(GuiSlots.emojiPicker(1)[3] < GuiSlots.emojiPicker(11)[3] && GuiSlots.emojiPicker(1) == GuiSlots.emojiPicker(10), "few emojis need a small picker");
+    check(inside(GuiSlots.EMOJI_BUTTON, GuiSlots.BIO) && GuiSlots.EMOJI_BUTTON[0] + GuiSlots.EMOJI_BUTTON[2] <= GuiSlots.BIO_EDIT[0], "the button stands next to the save button");
   }
 
   private static void bioWrapping() {
@@ -241,12 +290,23 @@ public final class ProfilesUnitTests {
 
   private static void badges() {
     check("og".equals(BadgeCatalog.canonical(" OG ")) && BadgeCatalog.canonical("king") == null && BadgeCatalog.canonical(null) == null, "only listed badges exist");
-    for (String own : List.of("staff", "flame", "favorite", "chatterbox", "bughunter4")) {
+    for (String own : List.of("staff", "bughunter4", "custom", "custom:nope:Text", "custom:fire")) {
       check(BadgeCatalog.canonical(own) == null, "nobody can give away " + own);
     }
     check("creator".equals(BadgeCatalog.canonical("CREATOR")) && "Creator".equals(BadgeCatalog.typedName("creator")), "players see the usual spelling");
     check(BadgeCatalog.shown(null, "JoxoTV", null, 0).equals(ids(BadgeCatalog.all())), "the founder wears every badge to check them");
     check(BadgeCatalog.shown(List.of("beta", "flame", "staff", "og"), "Alex", null, 5).equals(List.of("og", "beta", "flame", "bughunter2")), "kept badges and the bug hunter stand in the usual order");
+    check("flame".equals(BadgeCatalog.canonical("Dauerbrenner")) && "flame".equals(BadgeCatalog.canonical("flame")), "badges have an English and a German name");
+    check(BadgeCatalog.typedNames(true).contains("Plaudertasche") && BadgeCatalog.typedNames(false).contains("Chatterbox"), "the names follow the language");
+    String custom = BadgeCatalog.customId(EmojiCatalog.typed(":fire:"), "  Bester   Builder: Nr. 1 \u00A7c ");
+    check(custom.equals("custom:fire:Bester Builder: Nr. 1 c") && custom.equals(BadgeCatalog.canonical(custom)), "an own badge keeps its cleaned text");
+    check(BadgeCatalog.customId(EmojiCatalog.typed("fire"), "x".repeat(99)).equals("custom:fire:" + "x".repeat(BadgeCatalog.CUSTOM_LENGTH)), "own texts have a limit");
+    check(BadgeCatalog.place(custom).equals("custom:fire:") && BadgeCatalog.place("og").equals("og"), "every emoji is a place of its own");
+    check(BadgeCatalog.available(custom, Instant.MAX) && !BadgeCatalog.available("custom:fire:", Instant.EPOCH), "an own badge needs a text");
+    check(BadgeCatalog.shown(List.of("beta", custom, "og"), "Alex", null, 0).equals(List.of("og", custom, "beta")), "own badges stand near the front");
+    BadgeCatalog.Badge shownCustom = BadgeCatalog.of(List.of("king", custom)).get(0);
+    check(shownCustom.custom().text().equals("Bester Builder: Nr. 1 c") && shownCustom.custom().emoji().name().equals("fire"), "an own badge has its emoji and its text");
+    check(EmojiCatalog.typed("\uD83D\uDD25").name().equals("fire") && EmojiCatalog.typed("king:") != null && EmojiCatalog.typed("nope") == null, "emojis can be typed in every form");
     check(BadgeCatalog.earned(99, 29, 999).isEmpty(), "nothing comes before the goal");
     check(BadgeCatalog.earned(100, 30, 1000).equals(List.of("favorite", "flame", "chatterbox")), "reached goals give their badges");
     check(BadgeCatalog.shown(List.of(), "Joxo_TV", "MEMBER", 0).isEmpty(), "a similar name gets nothing");
@@ -316,6 +376,11 @@ public final class ProfilesUnitTests {
     for (BadgeCatalog.Badge badge : BadgeCatalog.all()) {
       texture(folder, badge.file(), badge.width() * 3, badge.height() * 3);
       check(badge.height() <= GuiSlots.BADGES[3] - 2, badge.id() + " fits into the box");
+    }
+    for (EmojiCatalog.Emoji emoji : EmojiCatalog.all()) {
+      texture(folder, emoji.file(), EmojiCatalog.Emoji.SIZE * emoji.pictures(), EmojiCatalog.Emoji.SIZE);
+      texture(folder, emoji.smallFile(), EmojiCatalog.Emoji.SMALL_SIZE * emoji.pictures(), EmojiCatalog.Emoji.SMALL_SIZE);
+      check(emoji.picture(Long.MAX_VALUE) < emoji.pictures() && emoji.picture(0L) == 0, "the movement of " + emoji.name() + " repeats");
     }
     for (String rank : RankCatalog.ALL) {
       texture(folder, RankCatalog.badgeFile(rank), GuiSlots.BADGE_W, GuiSlots.BADGE_H);
@@ -401,19 +466,21 @@ public final class ProfilesUnitTests {
   }
 
   private static void commandSuggestions() {
-    Map<ProfileAction, String> everybody = new EnumMap<>(Map.of(ProfileAction.HELP, "hilfe", ProfileAction.LANGUAGE, "sprache"));
+    Map<ProfileAction, String> everybody = new EnumMap<>(Map.of(ProfileAction.HELP, "hilfe", ProfileAction.LANGUAGE, "sprache", ProfileAction.BUG, "bug"));
     Map<ProfileAction, String> founder = new EnumMap<>(everybody);
-    founder.putAll(Map.of(ProfileAction.RANK, "rang", ProfileAction.BADGE, "abzeichen", ProfileAction.BUG, "bug", ProfileAction.COINS, "coins"));
+    founder.putAll(Map.of(ProfileAction.RANK, "rang", ProfileAction.BADGE, "abzeichen", ProfileAction.COINS, "coins"));
     List<String> players = List.of("Alex", "JoxoTV");
-    CommandSuggestions player = new CommandSuggestions(everybody, "weg", players);
-    CommandSuggestions joxo = new CommandSuggestions(founder, "weg", players);
+    List<String> badges = List.of("OG", "Beta");
+    CommandSuggestions player = new CommandSuggestions(everybody, "weg", players, badges);
+    CommandSuggestions joxo = new CommandSuggestions(founder, "weg", players, badges);
 
-    check(player.after(new String[] {""}).equals(List.of("hilfe", "sprache", "Alex", "JoxoTV")), "everybody sees the open commands and the players");
+    check(player.after(new String[] {""}).equals(List.of("hilfe", "sprache", "bug", "Alex", "JoxoTV")), "everybody sees the open commands and the players");
     check(joxo.after(new String[] {"r"}).equals(List.of("hilfe", "sprache", "rang", "abzeichen", "bug", "coins", "Alex", "JoxoTV")), "the founder sees everything");
     check(joxo.after(new String[] {"rang", ""}).equals(players), "a rank starts with the player");
     check(joxo.after(new String[] {"RANK", "Alex", ""}).equals(List.of("FOUNDER", "MOD", "TEAM", "LEGEND", "VIP+", "VIP", "MEMBER")), "then all ranks are shown, also after the English word");
     check(joxo.after(new String[] {"rang", "Alex", "VIP", ""}).isEmpty(), "nothing follows after the rank");
-    check(joxo.after(new String[] {"badge", "Alex", ""}).equals(List.of("OG", "Beta", "Creator", "Designer", "Champion")), "badges work the same way");
+    check(joxo.after(new String[] {"badge", "Alex", ""}).containsAll(List.of("OG", "Beta", ":fire:")), "badges and emojis for own badges are shown");
+    check(player.after(new String[] {"bug", ""}).isEmpty(), "the word alone opens the page for reports");
     check(joxo.after(new String[] {"bug", ""}).equals(players) && joxo.after(new String[] {"bugs", "Alex", ""}).contains("1"), "bugs are counted for a player");
     check(joxo.after(new String[] {"badge", "Alex", "OG", ""}).equals(List.of("weg")), "a badge can be taken away");
     check(player.after(new String[] {"language", ""}).equals(List.of("deutsch", "english", "auto")), "both languages are shown");

@@ -309,9 +309,14 @@ public final class LocalProfileStore implements ProfileGateway {
         return ActionResult.failed("badge_expired");
       }
       StoredPlayer target = this.findOrCreate(targetId);
-      target.badges.remove(badge);
-      target.takenBadges.remove(badge);
-      (given ? target.badges : target.takenBadges).add(badge);
+      String place = BadgeCatalog.place(badge);
+      target.badges.removeIf(other -> BadgeCatalog.place(other).equals(place));
+      target.takenBadges.remove(place);
+      if (given) {
+        target.badges.add(badge);
+      } else {
+        target.takenBadges.add(place);
+      }
       return ActionResult.done();
     });
   }
@@ -403,7 +408,7 @@ public final class LocalProfileStore implements ProfileGateway {
       player.badges.add(BadgeCatalog.OG);
     }
     for (String badge : BadgeCatalog.earned(this.commentedProfiles(player), player.streak, player.rep)) {
-      if (!player.badges.contains(badge)) {
+      if (!player.badges.contains(badge) && !player.takenBadges.contains(badge)) {
         player.badges.add(badge);
       }
     }

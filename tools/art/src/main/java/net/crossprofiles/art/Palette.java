@@ -32,4 +32,15 @@ final class Palette {
     }
     return key;
   }
+
+  /** Color between two others. Part 0 is the first one and part 1 the second one. */
+  static int mix(int from, int to, double part) {
+    int mixed = 0;
+    for (int shift = 0; shift <= 16; shift += 8) {
+      int a = from >> shift & 0xFF;
+      int b = to >> shift & 0xFF;
+      mixed |= (int) Math.round(a + (b - a) * Math.max(0, Math.min(1, part))) << shift;
+    }
+    return mixed;
+  }
 }

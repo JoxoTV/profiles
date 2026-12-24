@@ -116,6 +116,9 @@ class ApiServerTest {
     assertEquals(200, this.send("DELETE", "/v1/profiles/Bob/badges/og", FOUNDER, null).statusCode());
     assertEquals("VIP", this.profile(BOB, null).rank);
     assertTrue(this.profile(BOB, null).badges.isEmpty());
+    assertEquals(200, this.send("PUT", "/v1/profiles/Bob/badges/custom%3Afire%3ABester%20Builder", FOUNDER, null).statusCode());
+    assertEquals(List.of("custom:fire:Bester Builder"), this.profile(BOB, null).badges);
+    assertEquals(200, this.send("DELETE", "/v1/profiles/Bob/badges/custom%3Afire%3A", FOUNDER, null).statusCode());
     assertEquals(200, this.send("PUT", "/v1/profiles/Bob/badges/OG", FOUNDER, null).statusCode());
     assertTrue(this.send("POST", "/v1/profiles/Bob/bugs", FOUNDER, "{\"amount\":5}").body().contains("\"bugs\":5"));
     assertEquals(List.of("og", "bughunter2"), this.profile(BOB, null).badges);

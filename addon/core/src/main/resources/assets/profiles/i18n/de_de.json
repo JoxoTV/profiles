@@ -62,7 +62,7 @@
       "rankUsage": "Nutze /profile rang <Name> <FOUNDER|MOD|TEAM|LEGEND|VIP+|VIP|MEMBER>.",
       "rankSet": "%s hat jetzt den Rang %s.",
       "rankForbidden": "Nur JoxoTV kann Ränge vergeben.",
-      "badgeUsage": "Nutze /profile abzeichen <Name> <OG|Beta|Creator|Designer|Champion>, zum Wegnehmen mit weg am Ende.",
+      "badgeUsage": "Nutze /profile abzeichen <Name> <Abzeichen>, oder mit eigenem Text: /profile abzeichen <Name> :fire: Bester Builder. Zum Wegnehmen schreib weg ans Ende.",
       "badgeGiven": "%s hat jetzt das Abzeichen %s.",
       "badgeRemoved": "%s hat das Abzeichen %s nicht mehr.",
       "badgeExpired": "Dieses Abzeichen gibt es nicht mehr.",
@@ -87,10 +87,12 @@
         "rank": "gibt einem Spieler einen Rang",
         "badge": "gibt einem Spieler ein Abzeichen",
         "coins": "setzt deine Coins",
-        "bug": "zählt einen gefundenen Fehler und vergibt so das Bug-Hunter-Abzeichen"
+        "bug": "öffnet die Seite, auf der du einen Fehler melden kannst",
+        "bugCount": "zählt einen gefundenen Fehler und vergibt so das Bug-Hunter-Abzeichen"
       },
       "bugUsage": "Nutze /profile bug <Name> [Anzahl]. Ohne Anzahl zählt ein Fehler dazu.",
-      "bugsCounted": "%s hat jetzt %s Fehler gefunden."
+      "bugsCounted": "%s hat jetzt %s Fehler gefunden.",
+      "bugPage": "Die Seite zum Melden öffnet sich im Browser. Danke fürs Helfen!"
     },
     "interaction": {
       "viewProfile": "Profil ansehen"
@@ -108,6 +110,7 @@
       "rep": "REP",
       "bioPlaceholder": "Kurze Beschreibung schreiben...",
       "bioTitle": "Beschreibung",
+      "emojiHint": "Klick ein Emoji an oder tippe :happy:",
       "emptyBio": "",
       "favorite": "Lieblingsperson",
       "favoritePlaceholder": "Spielername",
@@ -206,6 +209,9 @@
       "bughunter4": {
         "name": "Bug Hunter Regenbogen",
         "info": "Gefundene Fehler: %s"
+      },
+      "custom": {
+        "info": "Von JoxoTV persönlich verliehen"
       }
     },
     "rarity": {
@@ -214,7 +220,8 @@
       "rare": "Selten",
       "epic": "Episch",
       "legendary": "Legendär",
-      "mythic": "Mystisch"
+      "mythic": "Mystisch",
+      "unique": "Einzigartig"
     },
     "decoration": {
       "none": "Ohne Deko",

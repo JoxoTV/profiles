@@ -187,7 +187,7 @@ public final class StorePictures {
     int border = 14 * scale;
     int size = ShopArt.DECORATION_SIZE * scale;
     surface.head(null, "Alex", false, x + border, y + border, 48 * scale, 48 * scale);
-    surface.sprite(ShopArt.decoration(decoration), ShopArt.decorationPicture(TIME), ShopArt.DECORATION_PICTURES, x, y, size, size);
+    surface.sprite(ShopArt.decoration(decoration), ShopArt.decorationPicture(TIME), ShopArt.DECORATION_PICTURES, ShopArt.DECORATION_SIZE, x, y, size, size);
   }
 
   private void save(BufferedImage image, Graphics2D g, String name) throws IOException {

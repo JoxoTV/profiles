@@ -3,6 +3,7 @@ package net.crossprofiles.core.ui;
 import java.util.function.IntFunction;
 import net.crossprofiles.core.shared.Catalog;
 import net.crossprofiles.core.shared.CommentEconomy;
+import net.crossprofiles.core.shared.EmojiCatalog;
 
 /**
  * Shared canvas coordinates {x, y, width, height} for every frame texture.
@@ -41,6 +42,10 @@ public final class GuiSlots {
   public static final float[] BIO = {117, 82, 176, 67};
   public static final float[] FAVORITE = {297, 82, 92, 67};
   public static final float[] BIO_EDIT = {229, 135, 58, 12};
+  /** Opens the emojis while the bio is being edited. */
+  public static final float[] EMOJI_BUTTON = {211, 135, 15, 12};
+  private static final int EMOJIS_PER_ROW = 10;
+  private static final float EMOJI_CELL = 17.0F;
   public static final float[] FAVORITE_EDIT = {314, 135, 58, 12};
   public static final float[] FAVORITE_FIELD = {304, 105, 78, 16};
   public static final float[] COMMENTS_TAB = {49, 153, 110, 17};
@@ -78,6 +83,14 @@ public final class GuiSlots {
       TIER_POPUP[0], TIER_POPUP[1] + i * (TIER_POPUP[3] / CommentEconomy.TIERS.length), TIER_POPUP[2], TIER_POPUP[3] / CommentEconomy.TIERS.length
   });
 
+  private static final float[][] EMOJI_CELLS = each(EmojiCatalog.all().size(), i -> new float[] {
+      BIO[0] + 3.0F + i % EMOJIS_PER_ROW * EMOJI_CELL, BIO[1] + BIO[3] + 3.0F + i / EMOJIS_PER_ROW * EMOJI_CELL, EMOJI_CELL, EMOJI_CELL
+  });
+  /** Pickers with one row, two rows, and so on. Below the emojis, there is a line for the name. */
+  private static final float[][] EMOJI_PICKERS = each((EMOJI_CELLS.length - 1) / EMOJIS_PER_ROW + 1, i -> new float[] {
+      BIO[0], BIO[1] + BIO[3] + 1.0F, BIO[2], (i + 1) * EMOJI_CELL + 14.0F
+  });
+
   private GuiSlots() {
   }
 
@@ -96,6 +109,15 @@ public final class GuiSlots {
 
   public static float[] deleteButton(boolean ownProfile, int row) {
     return (ownProfile ? OWN_DELETE : VISITOR_DELETE)[row];
+  }
+
+  /** The picker opens below the bio. It is as high as the number of emojis needs. */
+  public static float[] emojiPicker(int emojis) {
+    return EMOJI_PICKERS[(emojis - 1) / EMOJIS_PER_ROW];
+  }
+
+  public static float[] emojiCell(int index) {
+    return EMOJI_CELLS[index];
   }
 
   public static int itemsPerPage(Catalog shop) {

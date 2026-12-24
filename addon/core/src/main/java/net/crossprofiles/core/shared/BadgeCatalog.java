@@ -10,21 +10,30 @@ public final class BadgeCatalog {
 
   /** How hard a badge is to get. */
   public enum Rarity {
-    COMMON, UNCOMMON, RARE, EPIC, LEGENDARY, MYTHIC
+    COMMON, UNCOMMON, RARE, EPIC, LEGENDARY, MYTHIC, UNIQUE
   }
 
   /** How players get a badge. */
   public enum Way {
     /** Follows from the rank or the found bugs, and goes away with them. */
     FOLLOWS,
-    /** Comes by itself after a goal, and stays forever. */
+    /** Comes by itself after a goal, and stays forever. JoxoTV can give it earlier. */
     EARNED,
     /** JoxoTV gives it. */
     GIVEN
   }
 
-  /** One badge with the size of its picture in the box. */
-  public record Badge(String id, float width, float height, Rarity rarity, Way way) {
+  /** Look and text of a badge that JoxoTV made for a player. */
+  public record Custom(EmojiCatalog.Emoji emoji, String text) {
+  }
+
+  /**
+   * One badge with the size of its picture in the box.
+   *
+   * @param typed English and German name in commands. The list is empty if nobody can give the badge away
+   * @param custom only for badges that JoxoTV made, otherwise null
+   */
+  public record Badge(String id, float width, float height, Rarity rarity, Way way, List<String> typed, Custom custom) {
 
     public String file() {
       return "badge_" + this.id + ".png";
@@ -40,6 +49,13 @@ public final class BadgeCatalog {
   /** Comes with the rank and cannot be given to anybody. */
   public static final String STAFF = "staff";
 
+  /** Longest text of a badge that JoxoTV made. */
+  public static final int CUSTOM_LENGTH = 24;
+  /** Signs that such a text can have next to letters and digits. */
+  private static final String CUSTOM_SIGNS = " .,:;!?'\"&+-*/=_#%()";
+  /** Their ids look like custom:fire:Best builder. */
+  private static final String CUSTOM = "custom";
+
   /** Goals of the badges that players earn. */
   public static final int CHATTERBOX_COMMENTS = 100;
   public static final int FLAME_DAYS = 30;
@@ -53,15 +69,15 @@ public final class BadgeCatalog {
   private static final int[] BUG_HUNTER_LEVELS = {1, 5, 10, 20};
 
   private static final List<Badge> ALL = List.of(
-      new Badge(OG, 12.0F, 7.0F, Rarity.RARE, Way.GIVEN),
+      new Badge(OG, 12.0F, 7.0F, Rarity.RARE, Way.GIVEN, List.of("OG"), null),
       square(STAFF, Rarity.LEGENDARY, Way.FOLLOWS),
-      square("champion", Rarity.MYTHIC, Way.GIVEN),
-      square("designer", Rarity.LEGENDARY, Way.GIVEN),
-      square("creator", Rarity.EPIC, Way.GIVEN),
-      square("beta", Rarity.EPIC, Way.GIVEN),
-      square(FAVORITE, Rarity.EPIC, Way.EARNED),
-      square(FLAME, Rarity.RARE, Way.EARNED),
-      square(CHATTERBOX, Rarity.UNCOMMON, Way.EARNED),
+      square("champion", Rarity.MYTHIC, Way.GIVEN, "Champion"),
+      square("designer", Rarity.LEGENDARY, Way.GIVEN, "Designer"),
+      square("creator", Rarity.EPIC, Way.GIVEN, "Creator"),
+      square("beta", Rarity.EPIC, Way.GIVEN, "Beta"),
+      square(FAVORITE, Rarity.EPIC, Way.EARNED, "Favorite", "Publikumsliebling"),
+      square(FLAME, Rarity.RARE, Way.EARNED, "Flame", "Dauerbrenner"),
+      square(CHATTERBOX, Rarity.UNCOMMON, Way.EARNED, "Chatterbox", "Plaudertasche"),
       square(BUG_HUNTER + 1, Rarity.COMMON, Way.FOLLOWS),
       square(BUG_HUNTER + 2, Rarity.UNCOMMON, Way.FOLLOWS),
       square(BUG_HUNTER + 3, Rarity.EPIC, Way.FOLLOWS),
@@ -71,24 +87,32 @@ public final class BadgeCatalog {
   private BadgeCatalog() {
   }
 
-  private static Badge square(String id, Rarity rarity, Way way) {
-    return new Badge(id, 8.0F, 8.0F, rarity, way);
+  private static Badge square(String id, Rarity rarity, Way way, String... typed) {
+    return new Badge(id, 8.0F, 8.0F, rarity, way, List.of(typed), null);
   }
 
   public static List<Badge> all() {
     return ALL;
   }
 
-  /** The badges that JoxoTV can give to somebody, as players type them. All others come by themselves. */
-  public static List<String> typedNames() {
-    return List.of("OG", "Beta", "Creator", "Designer", "Champion");
+  /** The badges that JoxoTV can give to somebody, as players type them. The others follow from the rank and the bugs. */
+  public static List<String> typedNames(boolean german) {
+    List<String> names = new ArrayList<>();
+    for (Badge badge : ALL) {
+      if (!badge.typed.isEmpty()) {
+        names.add(badge.typed.get(german ? badge.typed.size() - 1 : 0));
+      }
+    }
+    return names;
   }
 
   /** The typed name in its usual spelling, or null for an unknown badge and for one that nobody can give away. */
   public static String typedName(String typed) {
-    for (String name : typedNames()) {
-      if (typed != null && name.equalsIgnoreCase(typed.trim())) {
-        return name;
+    for (Badge badge : ALL) {
+      for (String name : badge.typed) {
+        if (typed != null && name.equalsIgnoreCase(typed.trim())) {
+          return name;
+        }
       }
     }
     return null;
@@ -97,7 +121,45 @@ public final class BadgeCatalog {
   /** Id in its stored form, or null for an unknown badge and for one that nobody can give away. */
   public static String canonical(String typed) {
     String name = typedName(typed);
-    return name == null ? null : name.toLowerCase(Locale.ROOT);
+    for (Badge badge : ALL) {
+      if (name != null && badge.typed.contains(name)) {
+        return badge.id;
+      }
+    }
+    Badge custom = custom(typed);
+    return custom == null ? null : custom.id;
+  }
+
+  // --- badges that JoxoTV makes ---
+
+  /** Id of a badge with this emoji and text. Without a text, it stands for any badge with this emoji. */
+  public static String customId(EmojiCatalog.Emoji emoji, String text) {
+    StringBuilder clean = new StringBuilder();
+    for (char character : text.replaceAll("\\s+", " ").trim().toCharArray()) {
+      boolean allowed = Character.isLetterOrDigit(character) || CUSTOM_SIGNS.indexOf(character) >= 0;
+      if (allowed && clean.length() < CUSTOM_LENGTH) {
+        clean.append(character);
+      }
+    }
+    return CUSTOM + ":" + emoji.name() + ":" + clean.toString().trim();
+  }
+
+  /** The badge that belongs to such an id, or null for all others. */
+  private static Badge custom(String id) {
+    String[] parts = id == null ? new String[0] : id.split(":", 3);
+    EmojiCatalog.Emoji emoji = parts.length == 3 && parts[0].equals(CUSTOM) ? EmojiCatalog.typed(parts[1]) : null;
+    if (emoji == null) {
+      return null;
+    }
+    String clean = customId(emoji, parts[2]);
+    Custom custom = new Custom(emoji, clean.substring(clean.indexOf(':', CUSTOM.length() + 1) + 1));
+    return new Badge(clean, 8.0F, 8.0F, Rarity.UNIQUE, Way.GIVEN, List.of(), custom);
+  }
+
+  /** A player has one badge for every place. For badges that JoxoTV made, every emoji is a place of its own. */
+  public static String place(String id) {
+    Badge custom = custom(id);
+    return custom == null ? id : customId(custom.custom.emoji, "");
   }
 
   /** The badges that these numbers earn. Who has reached a goal once keeps the badge. */
@@ -118,7 +180,8 @@ public final class BadgeCatalog {
   /** False once a badge can no longer be given to anybody. Players who already have it keep it. */
   public static boolean available(String id, Instant now) {
     String badge = canonical(id);
-    return badge != null && (!badge.equals(OG) || now.isBefore(OG_ENDS));
+    boolean missingText = badge != null && badge.startsWith(CUSTOM + ":") && badge.endsWith(":");
+    return badge != null && !missingText && (!badge.equals(OG) || now.isBefore(OG_ENDS));
   }
 
   /** Bugs that count for a player. The founder has at least as many as the highest level needs. */
@@ -143,8 +206,19 @@ public final class BadgeCatalog {
       if (founder || has) {
         shown.add(badge.id);
       }
+      if (badge.id.equals(OG) && kept != null) {
+        addCustom(shown, kept);
+      }
     }
     return shown;
+  }
+
+  private static void addCustom(List<String> shown, List<String> kept) {
+    for (String id : kept) {
+      if (custom(id) != null) {
+        shown.add(id);
+      }
+    }
   }
 
   /** The bug hunter badge for this number of found bugs, or an empty text without any. */
@@ -156,11 +230,18 @@ public final class BadgeCatalog {
     return level == 0 ? "" : BUG_HUNTER + level;
   }
 
-  /** The badges with these ids, in the order of the catalog. */
+  /** The badges with these ids. Unknown ones are left out. */
   public static List<Badge> of(List<String> ids) {
     List<Badge> badges = new ArrayList<>();
-    for (Badge badge : ALL) {
-      if (ids != null && ids.contains(badge.id)) {
+    if (ids == null) {
+      return badges;
+    }
+    for (String id : ids) {
+      Badge badge = custom(id);
+      for (Badge known : ALL) {
+        badge = known.id.equals(id) ? known : badge;
+      }
+      if (badge != null) {
         badges.add(badge);
       }
     }

@@ -1,0 +1,27 @@
+name: Report a bug / Fehler melden
+description: Something in Profiles does not work. New bugs raise your Bug Hunter badge.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: input
+    id: player
+    attributes:
+      label: Your Minecraft name / Dein Minecraft-Name
+      description: We need it to give you the Bug Hunter badge. / Damit du das Bug-Hunter-Badge bekommst.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What does not work? / Was geht nicht?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do before? / Was hast du davor gemacht?
+      description: Screenshots help a lot. Just drop them here. / Bilder helfen sehr. Zieh sie einfach hier rein.
+  - type: input
+    id: version
+    attributes:
+      label: Version of Profiles / Version von Profiles

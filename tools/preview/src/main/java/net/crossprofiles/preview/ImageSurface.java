@@ -40,10 +40,9 @@ final class ImageSurface implements Surface {
   }
 
   @Override
-  public void sprite(String file, int index, int count, float x, float y, float width, float height) {
+  public void sprite(String file, int index, int count, int pixels, float x, float y, float width, float height) {
     BufferedImage image = this.assets.texture(file);
-    int size = image.getWidth() / count;
-    this.image(image, index * size, 0, size, size, x, y, width, height);
+    this.image(image, index * pixels, 0, pixels, pixels, x, y, width, height);
   }
 
   @Override

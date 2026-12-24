@@ -1,5 +1,6 @@
 package net.crossprofiles.art;
 
+import java.util.ArrayList;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -27,6 +28,11 @@ public final class ArtGenerator {
     }
     save(textures, "", Icons.all());
     save(textures, "badge_", Awards.all());
+    Map<String, List<EmojiCanvas>> emojis = Emojis.all();
+    for (Map.Entry<String, List<EmojiCanvas>> emoji : emojis.entrySet()) {
+      PictureFiles.png(textures.resolve("emoji_" + emoji.getKey() + ".png"), Emojis.sheet(emoji.getValue(), EmojiCanvas.SIZE));
+      PictureFiles.png(textures.resolve("emoji_" + emoji.getKey() + "_small.png"), Emojis.sheet(emoji.getValue(), EmojiCanvas.SIZE / 2));
+    }
     Map<String, Canvas> signs = RankSigns.all();
     save(textures, "rank_", signs);
     Map<String, Decoration> decorations = Decoration.all();
@@ -36,6 +42,13 @@ public final class ArtGenerator {
     }
     for (Map.Entry<String, Canvas> badge : Awards.all().entrySet()) {
       PictureFiles.png(readme.resolve("badge-" + badge.getKey() + ".png"), ReadmePictures.scaled(badge.getValue().image(), 4));
+    }
+    for (Map.Entry<String, List<EmojiCanvas>> emoji : emojis.entrySet()) {
+      List<BufferedImage> pictures = new ArrayList<>();
+      for (EmojiCanvas picture : emoji.getValue()) {
+        pictures.add(picture.image(EmojiCanvas.SIZE * 2));
+      }
+      PictureFiles.gif(readme.resolve("emoji-" + emoji.getKey() + ".gif"), pictures, 12);
     }
     for (Map.Entry<String, Canvas> sign : signs.entrySet()) {
       PictureFiles.png(readme.resolve("rank-" + sign.getKey() + ".png"), ReadmePictures.ranks(List.of(sign.getValue())));

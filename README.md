@@ -24,7 +24,8 @@
   <a href="#frames">Frames</a> ·
   <a href="#decorations">Decorations</a> ·
   <a href="#ranks">Ranks</a> ·
-  <a href="#badges">Badges</a>
+  <a href="#badges">Badges</a> ·
+  <a href="#emojis">Emojis</a>
 </p>
 
 Press `P` and your profile card opens. Write something about yourself, choose your favorite person, and make the card your own. While you play, you earn coins for new frames and animated decorations. Visit other players, leave a comment, and collect ranks and badges.
@@ -49,6 +50,7 @@ Suggestions appear while you type, with all players and options.
 | `P` or `/profile` | Opens your profile |
 | `/profile <name>` or a middle click | Opens the profile of another player |
 | `/profile language <deutsch\|english\|auto>` | Switches the language |
+| `/profile bug` | Opens the page where you can report a bug |
 | `/profile help` | Shows every command in the chat |
 
 The German words work, too, for example `/profile sprache` and `/profile hilfe`.
@@ -121,6 +123,7 @@ Badges are small awards in the box below your head. Point at one to see its name
 | | Badge | Rarity | What you have to do | When you get it |
 | :---: | --- | --- | --- | --- |
 | <img src="assets/badge-og.png" alt="OG" width="48" /> | **OG** | Rare | Use Profiles by March 1, 2027 | At once. After that day, nobody can get it anymore |
+| <img src="assets/emoji-star.gif" alt="A badge with an emoji" width="32" /> | **A badge just for you** | Unique | Do something special | When JoxoTV makes a badge for you, with an emoji and an own text |
 | <img src="assets/badge-staff.png" alt="Profiles Staff" width="32" /> | **Profiles Staff** | Legendary | Be a Founder, Mod, or Team member | Together with the rank |
 | <img src="assets/badge-champion.png" alt="Champion" width="32" /> | **Champion** | Mythic | Win an event by JoxoTV | After the event, from JoxoTV |
 | <img src="assets/badge-designer.png" alt="Designer" width="32" /> | **Designer** | Legendary | Have an idea for a frame or a decoration | When it becomes part of the addon, from JoxoTV |
@@ -137,7 +140,7 @@ Badges are small awards in the box below your head. Point at one to see its name
 **How to become a Bug Hunter**
 
 1. Find something that does not work.
-2. [Report it here](https://github.com/JoxoTV/profiles/issues/new) and add your Minecraft name.
+2. Type `/profile bug` in the game, or [report it here](https://github.com/JoxoTV/profiles/issues/new?template=bug.yml). Add your Minecraft name.
 3. If the bug is new and can be confirmed, it counts. Your badge rises by itself.
 
 ## Installation
@@ -170,3 +173,89 @@ It finds your LabyMod folders and installs the newest version. On Windows, it ca
 ## Help
 
 Something does not work, or you have an idea? [Open an issue](https://github.com/JoxoTV/profiles/issues/new).
+
+## Emojis
+
+Put emojis into your description. Click the button with the face next to **Save**, or type a name between two colons, for example `:happy:`. Every emoji only counts as one character.
+
+<table>
+  <tr>
+    <td align="center" width="16%"><img src="assets/emoji-happy.gif" alt="happy" width="48" height="48" /><br /><code>:happy:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-grin.gif" alt="grin" width="48" height="48" /><br /><code>:grin:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-sweat.gif" alt="sweat" width="48" height="48" /><br /><code>:sweat:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-blush.gif" alt="blush" width="48" height="48" /><br /><code>:blush:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-tongue.gif" alt="tongue" width="48" height="48" /><br /><code>:tongue:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-thinking.gif" alt="thinking" width="48" height="48" /><br /><code>:thinking:</code></td>
+  </tr>
+  <tr>
+    <td align="center" width="16%"><img src="assets/emoji-wow.gif" alt="wow" width="48" height="48" /><br /><code>:wow:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-sick.gif" alt="sick" width="48" height="48" /><br /><code>:sick:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-devil.gif" alt="devil" width="48" height="48" /><br /><code>:devil:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-robot.gif" alt="robot" width="48" height="48" /><br /><code>:robot:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-cat.gif" alt="cat" width="48" height="48" /><br /><code>:cat:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-skull.gif" alt="skull" width="48" height="48" /><br /><code>:skull:</code></td>
+  </tr>
+  <tr>
+    <td align="center" width="16%"><img src="assets/emoji-broken.gif" alt="broken" width="48" height="48" /><br /><code>:broken:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-top.gif" alt="top" width="48" height="48" /><br /><code>:top:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-flop.gif" alt="flop" width="48" height="48" /><br /><code>:flop:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-crown.gif" alt="crown" width="48" height="48" /><br /><code>:crown:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-trophy.gif" alt="trophy" width="48" height="48" /><br /><code>:trophy:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-blossom.gif" alt="blossom" width="48" height="48" /><br /><code>:blossom:</code></td>
+  </tr>
+  <tr>
+    <td align="center" width="16%"><img src="assets/emoji-100.gif" alt="100" width="48" height="48" /><br /><code>:100:</code></td>
+  </tr>
+</table>
+
+### Animated emojis
+
+These emojis move, in the game and here.
+
+<table>
+  <tr>
+    <td align="center" width="16%"><img src="assets/emoji-lol.gif" alt="lol" width="48" height="48" /><br /><code>:lol:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-wink.gif" alt="wink" width="48" height="48" /><br /><code>:wink:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-cool.gif" alt="cool" width="48" height="48" /><br /><code>:cool:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-love.gif" alt="love" width="48" height="48" /><br /><code>:love:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-kiss.gif" alt="kiss" width="48" height="48" /><br /><code>:kiss:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-stars.gif" alt="stars" width="48" height="48" /><br /><code>:stars:</code></td>
+  </tr>
+  <tr>
+    <td align="center" width="16%"><img src="assets/emoji-sleep.gif" alt="sleep" width="48" height="48" /><br /><code>:sleep:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-sad.gif" alt="sad" width="48" height="48" /><br /><code>:sad:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-sob.gif" alt="sob" width="48" height="48" /><br /><code>:sob:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-angry.gif" alt="angry" width="48" height="48" /><br /><code>:angry:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-cold.gif" alt="cold" width="48" height="48" /><br /><code>:cold:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-ghost.gif" alt="ghost" width="48" height="48" /><br /><code>:ghost:</code></td>
+  </tr>
+  <tr>
+    <td align="center" width="16%"><img src="assets/emoji-heart.gif" alt="heart" width="48" height="48" /><br /><code>:heart:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-fire.gif" alt="fire" width="48" height="48" /><br /><code>:fire:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-star.gif" alt="star" width="48" height="48" /><br /><code>:star:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-lightning.gif" alt="lightning" width="48" height="48" /><br /><code>:lightning:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-wave.gif" alt="wave" width="48" height="48" /><br /><code>:wave:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-party.gif" alt="party" width="48" height="48" /><br /><code>:party:</code></td>
+  </tr>
+  <tr>
+    <td align="center" width="16%"><img src="assets/emoji-diamond.gif" alt="diamond" width="48" height="48" /><br /><code>:diamond:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-swords.gif" alt="swords" width="48" height="48" /><br /><code>:swords:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-music.gif" alt="music" width="48" height="48" /><br /><code>:music:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-partyface.gif" alt="partyface" width="48" height="48" /><br /><code>:partyface:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-mindblown.gif" alt="mindblown" width="48" height="48" /><br /><code>:mindblown:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-dizzy.gif" alt="dizzy" width="48" height="48" /><br /><code>:dizzy:</code></td>
+  </tr>
+  <tr>
+    <td align="center" width="16%"><img src="assets/emoji-rocket.gif" alt="rocket" width="48" height="48" /><br /><code>:rocket:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-sparkles.gif" alt="sparkles" width="48" height="48" /><br /><code>:sparkles:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-bomb.gif" alt="bomb" width="48" height="48" /><br /><code>:bomb:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-coin.gif" alt="coin" width="48" height="48" /><br /><code>:coin:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-bell.gif" alt="bell" width="48" height="48" /><br /><code>:bell:</code></td>
+    <td align="center" width="16%"><img src="assets/emoji-snow.gif" alt="snow" width="48" height="48" /><br /><code>:snow:</code></td>
+  </tr>
+  <tr>
+    <td align="center" width="16%"><img src="assets/emoji-gift.gif" alt="gift" width="48" height="48" /><br /><code>:gift:</code></td>
+  </tr>
+</table>
+
+Many names from the LabyMod chat work, too, such as `:smile:`, `:joy:`, `:heart_eyes:`, `:thumbsup:`, `:tada:`, and `:crossed_swords:`. Pasted emojis turn into these pictures.
