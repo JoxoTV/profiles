@@ -20,6 +20,13 @@ tasks.register<Exec>("createReleaseJar") {
     }
 }
 
+tasks.register<Exec>("test") {
+    group = "verification"
+    description = "Runs the Profiles addon unit tests."
+    workingDir = file("addon")
+    commandLine("bash", "./gradlew", "test")
+}
+
 tasks.register<Exec>("checkAddon") {
     group = "verification"
     description = "Runs the LabyMod addon store checks."

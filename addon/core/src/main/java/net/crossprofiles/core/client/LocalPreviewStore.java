@@ -184,7 +184,7 @@ public final class LocalPreviewStore implements ProfileGateway {
     } else if (clean.isEmpty()) {
       result.ok = false;
       result.error = "empty_comment";
-    } else if (cost != 5 && cost != 20 && cost != 50 && cost != 100 && cost != 500) {
+    } else if (!CommentEconomy.validTier(cost)) {
       result.ok = false;
       result.code = "invalid_coin_cost";
       result.error = "invalid_coin_cost";
@@ -200,7 +200,7 @@ public final class LocalPreviewStore implements ProfileGateway {
       if (clean.length() > this.config.commentMaxLength) {
         clean = clean.substring(0, this.config.commentMaxLength);
       }
-      int repGranted = (cost / 5) * (negative ? -1 : 1);
+      int repGranted = CommentEconomy.repDelta(cost, negative);
       self.coins -= cost;
       target.rep += repGranted;
       StoredComment comment = new StoredComment();

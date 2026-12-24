@@ -62,6 +62,7 @@ public final class HttpProfileGateway implements ProfileGateway {
   public void close() {
     this.closed = true;
     this.executor.shutdownNow();
+    this.httpClient.close();
   }
 
   @Override
@@ -92,7 +93,7 @@ public final class HttpProfileGateway implements ProfileGateway {
   @Override
   public void loadFrames(Consumer<List<FrameInfo>> callback) {
     this.runAsync(() -> {
-      List<FrameInfo> frames = FrameCatalogFallback.frames();
+      List<FrameInfo> frames = net.crossprofiles.core.ui.FrameCatalog.all();
       try {
         HttpResponse<String> response = this.send("GET", "/v1/frames", null, false);
         if (response.statusCode() < 300) {
@@ -161,8 +162,7 @@ public final class HttpProfileGateway implements ProfileGateway {
     body.addProperty("message", message);
     body.addProperty("coinCost", coinCost);
     body.addProperty("negative", negative);
-    int delta = (coinCost / 5) * (negative ? -1 : 1);
-    body.addProperty("repDelta", delta);
+    body.addProperty("repDelta", CommentEconomy.repDelta(coinCost, negative));
     this.postAction("/v1/profiles/" + encode(targetId) + "/comments", body, callback);
   }
 
@@ -397,11 +397,5 @@ public final class HttpProfileGateway implements ProfileGateway {
       return "";
     }
     return URLEncoder.encode(value, StandardCharsets.UTF_8).replace("+", "%20");
-  }
-
-  private static final class FrameCatalogFallback {
-    private static List<FrameInfo> frames() {
-      return net.crossprofiles.core.ui.FrameCatalog.all();
-    }
   }
 }

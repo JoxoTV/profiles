@@ -47,20 +47,6 @@ public final class ProfileEditState {
     }
   }
 
-  public void resetCommentComposer() {
-    this.commentDraft = "";
-    this.focused = Focus.NONE;
-    this.commentPage = 0;
-    this.pickerOpen = false;
-  }
-
-  public void cancelEdits() {
-    this.editingBio = false;
-    this.editingFavorite = false;
-    this.focused = Focus.NONE;
-    this.bioEdit.cancel();
-  }
-
   public void clampCommentPage(int pages) {
     if (this.commentPage < 0) {
       this.commentPage = 0;

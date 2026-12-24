@@ -32,6 +32,17 @@ labyMod {
     }
 }
 
+val profilesUnitTest = tasks.register<Exec>("profilesUnitTest") {
+    group = "verification"
+    description = "Runs headless Profiles unit tests that do not need the LabyMod client."
+    workingDir = projectDir
+    commandLine("bash", "scripts/run-unit-tests.sh")
+}
+
+tasks.named("test") {
+    dependsOn(profilesUnitTest)
+}
+
 subprojects {
     plugins.apply("net.labymod.labygradle")
     plugins.apply("net.labymod.labygradle.addon")

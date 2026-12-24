@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { Clock } from "./clock.js";
 import type { AppConfig } from "./config.js";
 import type { SqliteDatabase } from "./db.js";
+import { commentRepDelta, isCommentTier } from "./economy.js";
 import { FRAME_CATALOG, canonicalFrameId, findFrame } from "./frames.js";
 import { canonicalRank, canManageRanks, canSetCoins, defaultRankFor, mapLegacyRank } from "./ranks.js";
 import { lookupPlayerProfile } from "./mojang.js";
@@ -125,7 +126,9 @@ export class ProfileService {
 
     const bio = cleanPlaceholderBio(profile.bio);
     if (bio !== profile.bio) {
-      this.db.prepare("UPDATE players SET bio = ? WHERE uuid = ?").run(bio, profile.uuid);
+      this.db.transaction(() => {
+        this.db.prepare("UPDATE players SET bio = ? WHERE uuid = ?").run(bio, profile.uuid);
+      })();
       profile.bio = bio;
     }
 
@@ -279,10 +282,10 @@ export class ProfileService {
     }
 
     const cost = coinCost === undefined ? this.config.commentCost : coinCost;
-    if (cost !== 5 && cost !== 20 && cost !== 50 && cost !== 100 && cost !== 500) {
+    if (!isCommentTier(cost)) {
       throw new HttpError(400, "Invalid comment coin tier", "invalid_coin_cost");
     }
-    const repGranted = (cost / 5) * (negative ? -1 : 1);
+    const repGranted = commentRepDelta(cost, negative);
 
     const actor = this.ensurePlayer(auth.uuid, auth.username);
     const target = this.requireResolvedSync(targetId);
@@ -377,17 +380,13 @@ export class ProfileService {
   }
 
   deleteComment(auth: AuthPlayer, commentId: string) {
-    const comment = this.getComment(commentId);
-    if (!comment) {
-      throw new HttpError(404, "Comment not found", "not_found");
-    }
-    if (comment.author_uuid !== auth.uuid && comment.profile_uuid !== auth.uuid) {
-      throw new HttpError(403, "You cannot delete this comment", "forbidden");
-    }
-    const removed = this.db.transaction(() => {
+    return this.db.transaction(() => {
       const fresh = this.getComment(commentId);
       if (!fresh) {
         throw new HttpError(404, "Comment not found", "not_found");
+      }
+      if (fresh.author_uuid !== auth.uuid && fresh.profile_uuid !== auth.uuid) {
+        throw new HttpError(403, "You cannot delete this comment", "forbidden");
       }
       this.db
         .prepare("UPDATE players SET rep = rep - ?, updated_at = ? WHERE uuid = ?")
@@ -395,12 +394,11 @@ export class ProfileService {
       this.db.prepare("DELETE FROM comments WHERE id = ?").run(commentId);
       return {
         deleted: true,
-        commentCount: this.listComments(comment.profile_uuid).length,
-        targetRep: this.requirePlayer(comment.profile_uuid).rep,
-        repDelta: comment.rep_granted,
+        commentCount: this.listComments(fresh.profile_uuid).length,
+        targetRep: this.requirePlayer(fresh.profile_uuid).rep,
+        repDelta: fresh.rep_granted,
       };
     })();
-    return removed;
   }
 
   async updateSelf(auth: AuthPlayer, bio?: string, favoriteName?: string | null) {
@@ -457,12 +455,12 @@ export class ProfileService {
       throw new HttpError(404, "Unknown frame", "unknown_frame");
     }
     const actor = this.ensurePlayer(auth.uuid, auth.username);
-    if (this.ownsFrame(actor.uuid, frame.id)) {
-      throw new HttpError(400, "Frame already owned", "already_owned");
-    }
 
     return this.db.transaction(() => {
       const fresh = this.requirePlayer(actor.uuid);
+      if (this.ownsFrame(fresh.uuid, frame.id)) {
+        throw new HttpError(400, "Frame already owned", "already_owned");
+      }
       if (fresh.coins < frame.price) {
         throw new HttpError(400, "Not enough coins", "insufficient_coins");
       }
@@ -528,6 +526,9 @@ export class ProfileService {
   }
 
   private getPlayerByUsername(username: string): PlayerRow | undefined {
+    if (!username) {
+      return undefined;
+    }
     return this.db
       .prepare("SELECT * FROM players WHERE username_lower = ?")
       .get(username.toLowerCase()) as PlayerRow | undefined;
