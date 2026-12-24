@@ -19,8 +19,8 @@ public final class FrameCatalog {
     List<FrameInfo> frames = new ArrayList<>();
     frames.add(frame("default_gray", "Standard Grau", "Clean classic Minecraft gray card.", 0, "#C6C6C6"));
     frames.add(frame("mossy_forest", "Wald & Moos", "Stone frame wrapped in moss, vines, and forest leaves.", 40, "#3E8A3A"));
-    frames.add(frame("honey_oak", "Honig & Bienen", "Warm oak planks with a few bees along the top edge.", 50, "#C4843A"));
-    frames.add(frame("starry_sky", "Sternenhimmel", "Dark night-sky frame with a crescent moon and stars.", 60, "#4A5FBF"));
+    frames.add(frame("honey_oak", "Honig & Blumen", "Warm oak planks with golden honey drips and wildflowers.", 50, "#C4843A"));
+    frames.add(frame("starry_sky", "Sternenhimmel", "Midnight frame with white star clusters and a soft crescent moon.", 60, "#4A5FBF"));
     frames.add(frame("cherry_blossom", "Kirschblüte", "Dark wood frame wrapped in pink cherry blossoms.", 75, "#E8A0B4"));
     return frames;
   }

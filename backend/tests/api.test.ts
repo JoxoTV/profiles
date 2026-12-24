@@ -232,6 +232,7 @@ describe("Profiles API", () => {
     assert.equal(frames.json.frames[2].price, 50);
     assert.equal(frames.json.frames[3].price, 60);
     assert.equal(frames.json.frames[4].price, 75);
+    assert.equal(frames.json.frames[2].name, "Honig & Blumen");
     assert.equal(frames.json.frames[3].name, "Sternenhimmel");
     assert.equal(frames.json.frames[4].name, "Kirschblüte");
 

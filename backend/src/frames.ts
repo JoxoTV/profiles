@@ -30,15 +30,15 @@ export const FRAME_CATALOG: FrameDefinition[] = [
   },
   {
     id: "honey_oak",
-    name: "Honig & Bienen",
-    description: "Warm oak planks with a few bees along the top edge.",
+    name: "Honig & Blumen",
+    description: "Warm oak planks with golden honey drips and wildflowers.",
     price: 50,
     previewColor: "#C4843A",
   },
   {
     id: "starry_sky",
     name: "Sternenhimmel",
-    description: "A dark night-sky frame with a crescent moon and stars.",
+    description: "A midnight frame with white star clusters and a soft crescent moon.",
     price: 60,
     previewColor: "#4A5FBF",
   },

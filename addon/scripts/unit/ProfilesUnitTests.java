@@ -181,21 +181,21 @@ public final class ProfilesUnitTests {
 
     check(ProfilePalette.bioFill("default_gray") == 0xFF313139, "gray bio fill matches the original sample");
     check(ProfilePalette.bioFill("mossy_forest") == 0xFF2A231E, "forest bio fill matches the original sample");
-    check(ProfilePalette.bioFill("honey_oak") == 0xFF2A231D, "oak bio fill matches the latest honey texture");
+    check(ProfilePalette.bioFill("honey_oak") == 0xFF28211B, "oak bio fill matches the v4 honey texture");
     check(ProfilePalette.framesTabCover("default_gray") == 0xFF4A4952, "gray frames-tab cover matches the original sample");
     check(ProfilePalette.framesTabCover("mossy_forest") == 0xFF3E342C, "forest frames-tab cover matches the original sample");
-    check(ProfilePalette.innerLine("honey_oak") == 0xFF2A231D, "oak inner line matches the latest honey texture");
+    check(ProfilePalette.innerLine("honey_oak") == 0xFF382C25, "oak inner line matches the v4 honey texture");
     check(ProfilePalette.innerLine("mossy_forest") == 0xFF120E0A, "forest inner line matches the original sample");
     check(ProfilePalette.listBorder("default_gray") == 0xFF87868F, "gray list border matches the original sample");
     check(ProfilePalette.panelFill("default_gray") == 0xFF1B1A1E, "gray own-profile overlay stays the original dark fill");
     check(ProfilePalette.panelFill("mossy_forest") == 0xFF120E0A, "forest own-profile overlay stays the original dark fill");
-    check(ProfilePalette.bioFill("starry_sky") == 0xFF0E1027, "starry bio fill matches the latest night well");
+    check(ProfilePalette.bioFill("starry_sky") == 0xFF0C1127, "starry bio fill matches the v4 night well");
     check(ProfilePalette.bioFill("cherry_blossom") == 0xFF24171E, "blossom bio fill matches the dark rose well");
-    check(ProfilePalette.framesTabCover("honey_oak") == 0xFF3B3128, "honey frames-tab cover hides the baked tab");
-    check(ProfilePalette.framesTabCover("starry_sky") == 0xFF1D1E34, "starry frames-tab cover hides the baked tab");
+    check(ProfilePalette.framesTabCover("honey_oak") == 0xFF362B25, "honey frames-tab cover hides the baked tab");
+    check(ProfilePalette.framesTabCover("starry_sky") == 0xFF131422, "starry frames-tab cover hides the baked tab");
     check(ProfilePalette.framesTabCover("cherry_blossom") == 0xFF100B0C, "blossom frames-tab cover hides the baked tab");
-    check(ProfilePalette.panelFill("honey_oak") == 0xFF120F0A, "honey own-profile overlay is a dark oak fill");
-    check(ProfilePalette.panelFill("starry_sky") == 0xFF070A1D, "starry own-profile overlay is a dark night fill");
+    check(ProfilePalette.panelFill("honey_oak") == 0xFF0F0C07, "honey own-profile overlay is a dark oak fill");
+    check(ProfilePalette.panelFill("starry_sky") == 0xFF06091A, "starry own-profile overlay is a dark night fill");
     check(ProfilePalette.panelFill("cherry_blossom") == 0xFF100A0C, "blossom own-profile overlay is a dark rose fill");
 
     check(GuiSlots.FRAMES_PER_PAGE == 3, "frames tab shows three cards per page");
@@ -216,7 +216,8 @@ public final class ProfilesUnitTests {
     List<net.crossprofiles.core.client.ProfileModels.FrameInfo> frames = FrameCatalog.all();
     check("default_gray".equals(frames.get(0).id) && frames.get(0).price == 0, "standard gray is free");
     check("mossy_forest".equals(frames.get(1).id) && frames.get(1).price == 40, "wald und moos costs 40");
-    check("honey_oak".equals(frames.get(2).id) && frames.get(2).price == 50, "honig und bienen costs 50");
+    check("honey_oak".equals(frames.get(2).id) && frames.get(2).price == 50, "honig und blumen costs 50");
+    check("Honig & Blumen".equals(FrameCatalog.byId("honey_oak").name), "honey oak uses the German shop name");
     check("starry_sky".equals(frames.get(3).id) && frames.get(3).price == 60, "sternenhimmel costs 60");
     check("cherry_blossom".equals(frames.get(4).id) && frames.get(4).price == 75, "kirschbluete costs 75");
     check("Sternenhimmel".equals(FrameCatalog.byId("starry_sky").name), "starry sky uses the German shop name");

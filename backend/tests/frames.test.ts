@@ -14,7 +14,7 @@ describe("frame catalog", () => {
       [
         ["default_gray", 0, "Standard Grau"],
         ["mossy_forest", 40, "Wald & Moos"],
-        ["honey_oak", 50, "Honig & Bienen"],
+        ["honey_oak", 50, "Honig & Blumen"],
         ["starry_sky", 60, "Sternenhimmel"],
         ["cherry_blossom", 75, "Kirschblüte"],
       ],
