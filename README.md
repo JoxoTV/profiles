@@ -55,6 +55,9 @@ The German words work, too, for example `/profile sprache` and `/profile hilfe`.
 | **Spend** | Buy frames and decorations, or leave comments for 5 to 500 coins |
 
 Coins only come from playing. They cannot be bought with real money.
+
+**How long do I have to play for something?** Divide the price by 60. The Italian Suit costs 10,000 coins, so you earn it in about 167 hours on a server. The lists below already show these hours. Your 500 starting coins make it a little faster.
+
 Come back every day, and your streak grows by one. Miss a day, and it starts again.
 
 ## Frames
@@ -63,9 +66,9 @@ A frame changes the look of your whole card. Buy it once in the **Frames** tab, 
 
 | | |
 | :---: | :---: |
-| <img src="assets/frame-default-gray.png" alt="Standard Gray" /><br />**Standard Gray**<br />Everybody has it from the start | <img src="assets/frame-stone.png" alt="Stone" /><br />**Stone**<br />100 coins, right at the start |
-| <img src="assets/frame-honey-oak.png" alt="Honey &amp; Flowers" /><br />**Honey & Flowers**<br />2,000 coins, about 33 hours | <img src="assets/frame-cherry-blossom.png" alt="Cherry Blossom" /><br />**Cherry Blossom**<br />2,000 coins, about 33 hours |
-| <img src="assets/frame-starry-sky.png" alt="Starry Sky" /><br />**Starry Sky**<br />5,000 coins, about 83 hours | <img src="assets/frame-mossy-forest.png" alt="Forest &amp; Moss" /><br />**Forest & Moss**<br />10,000 coins, about 167 hours |
+| <img src="assets/frame-default-gray.png" alt="Standard Gray" /><br />**Standard Gray**<br />Everybody has it from the start | <img src="assets/frame-stone.png" alt="Stone" /><br />**Stone**<br />100 coins, you can buy it at once |
+| <img src="assets/frame-honey-oak.png" alt="Honey &amp; Flowers" /><br />**Honey & Flowers**<br />2,000 coins, about 33 hours to earn | <img src="assets/frame-cherry-blossom.png" alt="Cherry Blossom" /><br />**Cherry Blossom**<br />2,000 coins, about 33 hours to earn |
+| <img src="assets/frame-starry-sky.png" alt="Starry Sky" /><br />**Starry Sky**<br />5,000 coins, about 83 hours to earn | <img src="assets/frame-mossy-forest.png" alt="Forest &amp; Moss" /><br />**Forest & Moss**<br />10,000 coins, about 167 hours to earn |
 
 ## Decorations
 
@@ -75,15 +78,15 @@ Decorations move around the head on your card. Buy them in the **Deco** tab.
   <img src="assets/decorations.gif" alt="All seven decorations in motion" />
 </p>
 
-| | Decoration | What moves | Price | Playing time |
+| | Decoration | What moves | Price | Hours to earn it |
 | :---: | --- | --- | --- | --- |
-| <img src="assets/decoration-leaves.png" alt="Jungle" width="76" /> | **Jungle** | Leaves sway, golden dust floats | 500 coins | 8 hours |
-| <img src="assets/decoration-autumn.png" alt="Autumn" width="76" /> | **Autumn** | Leaves fall past the acorns | 1,000 coins | 17 hours |
-| <img src="assets/decoration-water.png" alt="Water Ring" width="76" /> | **Water Ring** | Waves run around the head, drops jump out | 2,500 coins | 42 hours |
-| <img src="assets/decoration-kasa.png" alt="Kasa Hat" width="76" /> | **Kasa Hat** | The bamboo hat bows, its ribbon flutters | 4,000 coins | 67 hours |
-| <img src="assets/decoration-clouds.png" alt="Star Clouds" width="76" /> | **Star Clouds** | Stars twinkle, a shooting star passes | 5,000 coins | 83 hours |
-| <img src="assets/decoration-terrarium.png" alt="Terrarium" width="76" /> | **Terrarium** | Fireflies fly over the water | 7,500 coins | 125 hours |
-| <img src="assets/decoration-suit.png" alt="Italian Suit" width="76" /> | **Italian Suit** | The flat cap greets, the tie swings | 10,000 coins | 167 hours |
+| <img src="assets/decoration-leaves.png" alt="Jungle" width="76" /> | **Jungle** | Leaves sway, golden dust floats | 500 coins | about 8 hours |
+| <img src="assets/decoration-autumn.png" alt="Autumn" width="76" /> | **Autumn** | Leaves fall past the acorns | 1,000 coins | about 17 hours |
+| <img src="assets/decoration-water.png" alt="Water Ring" width="76" /> | **Water Ring** | Waves run around the head, drops jump out | 2,500 coins | about 42 hours |
+| <img src="assets/decoration-kasa.png" alt="Kasa Hat" width="76" /> | **Kasa Hat** | The bamboo hat bows, its ribbon flutters | 4,000 coins | about 67 hours |
+| <img src="assets/decoration-clouds.png" alt="Star Clouds" width="76" /> | **Star Clouds** | Stars twinkle, a shooting star passes | 5,000 coins | about 83 hours |
+| <img src="assets/decoration-terrarium.png" alt="Terrarium" width="76" /> | **Terrarium** | Fireflies fly over the water | 7,500 coins | about 125 hours |
+| <img src="assets/decoration-suit.png" alt="Italian Suit" width="76" /> | **Italian Suit** | The flat cap greets, the tie swings | 10,000 coins | about 167 hours |
 
 ## Ranks
 
