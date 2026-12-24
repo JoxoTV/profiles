@@ -4,7 +4,7 @@ import type { AppConfig } from "./config.js";
 import type { SqliteDatabase } from "./db.js";
 import { commentRepDelta, isCommentTier } from "./economy.js";
 import { FRAME_CATALOG, canonicalFrameId, findFrame, isKnownFrame } from "./frames.js";
-import { canonicalRank, canManageRanks, canSetCoins, defaultRankFor, mapLegacyRank } from "./ranks.js";
+import { canonicalRank, canSetCoins, defaultRankFor, isFounderAccount, mapLegacyRank } from "./ranks.js";
 import { lookupPlayerProfile } from "./mojang.js";
 import type { AuthPlayer, CommentPayload, CommentRow, PlayerRow, ProfilePayload } from "./types.js";
 import { HttpError } from "./types.js";
@@ -363,8 +363,8 @@ export class ProfileService {
       throw new HttpError(400, "Unknown rank", "invalid_rank");
     }
     const actor = this.ensurePlayer(auth.uuid, auth.username);
-    if (!canManageRanks(actor.rank)) {
-      throw new HttpError(403, "Only Founder or Admin can assign ranks", "forbidden");
+    if (!isFounderAccount(actor.username)) {
+      throw new HttpError(403, "Only JoxoTV can assign ranks", "forbidden");
     }
     const target = this.requireResolvedSync(targetId);
     this.db.transaction(() => {

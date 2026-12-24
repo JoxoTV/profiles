@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
-  canManageRanks,
   canSetCoins,
   canonicalRank,
   defaultRankFor,
+  isFounderAccount,
   isRank,
   mapLegacyRank,
   normalizeRankKey,
@@ -42,9 +42,10 @@ describe("rank resolution", () => {
   });
 
   it("restricts rank and coin management to the founder", () => {
-    assert.equal(canManageRanks("OWNER"), true);
-    assert.equal(canManageRanks("ADMIN"), true);
-    assert.equal(canManageRanks("MOD"), false);
+    assert.equal(isFounderAccount("JoxoTV"), true);
+    assert.equal(isFounderAccount("Joxo_TV"), false);
+    assert.equal(isFounderAccount("Alice"), false);
+    assert.equal(defaultRankFor("Joxo_TV"), "MEMBER");
     assert.equal(canSetCoins("JoxoTV", "MEMBER"), true);
     assert.equal(canSetCoins("Alice", "OWNER"), true);
     assert.equal(canSetCoins("Alice", "MOD"), false);

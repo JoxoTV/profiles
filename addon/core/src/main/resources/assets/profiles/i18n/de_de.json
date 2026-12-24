@@ -50,7 +50,7 @@
       "coinsForbidden": "Nur der Founder kann Coins setzen.",
       "rankUsage": "Nutze /profile rank <Name> <FOUNDER|MOD|TEAM|LEGEND|VIP+|VIP|MEMBER>.",
       "rankSet": "%s hat jetzt den Rang %s.",
-      "rankForbidden": "Nur der Founder kann Ränge vergeben.",
+      "rankForbidden": "Nur JoxoTV kann Ränge vergeben.",
       "failed": "Das hat nicht geklappt. Prüfe den Namen und versuche es nochmal."
     },
     "interaction": {

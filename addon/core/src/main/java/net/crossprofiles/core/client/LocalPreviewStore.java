@@ -224,7 +224,7 @@ public final class LocalPreviewStore implements ProfileGateway {
     StoredPlayer self = this.self();
     StoredPlayer target = this.resolve(targetId, true);
     ActionResult result = new ActionResult();
-    if (!RankCatalog.canManage(self.rank)) {
+    if (!RankCatalog.isFounderAccount(self.username)) {
       result.ok = false;
       result.code = "forbidden";
       result.error = "forbidden";

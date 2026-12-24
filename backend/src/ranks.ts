@@ -40,10 +40,10 @@ export function isRank(value: string): boolean {
 }
 
 export function defaultRankFor(username: string): RankName {
-  const key = normalizeRankKey(username);
-  if (key === "joxotv") {
+  if (isFounderAccount(username)) {
     return "OWNER";
   }
+  const key = normalizeRankKey(username);
   if (key === "donspero" || key === "donspettro") {
     return "VIP+";
   }
@@ -58,10 +58,11 @@ export function canonicalRank(rank: string | null | undefined, username: string)
   return mapped;
 }
 
-export function canManageRanks(rank: string | null | undefined): boolean {
-  return mapLegacyRank(rank) === "OWNER";
+/** Only this account gives out ranks. The name has to match exactly, because Joxo_TV would be somebody else. */
+export function isFounderAccount(username: string): boolean {
+  return username.trim().toLowerCase() === "joxotv";
 }
 
 export function canSetCoins(username: string, rank: string | null | undefined): boolean {
-  return mapLegacyRank(rank) === "OWNER" || normalizeRankKey(username) === "joxotv";
+  return mapLegacyRank(rank) === "OWNER" || isFounderAccount(username);
 }

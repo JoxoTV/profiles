@@ -50,7 +50,7 @@
       "coinsForbidden": "Only the Founder can set coins.",
       "rankUsage": "Use /profile rank <Name> <FOUNDER|MOD|TEAM|LEGEND|VIP+|VIP|MEMBER>.",
       "rankSet": "%s now has the rank %s.",
-      "rankForbidden": "Only the founder can assign ranks.",
+      "rankForbidden": "Only JoxoTV can assign ranks.",
       "failed": "That did not work. Check the name and try again."
     },
     "interaction": {

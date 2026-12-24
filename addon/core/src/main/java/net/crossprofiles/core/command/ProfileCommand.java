@@ -14,7 +14,7 @@ import net.labymod.api.client.component.format.TextColor;
 
 /**
  * /profile opens your own profile and /profile &lt;name&gt; someone else's.
- * The founder also gets /profile coins &lt;amount&gt; and /profile rank &lt;name&gt; &lt;rank&gt;.
+ * The founder also gets /profile coins &lt;amount&gt;, and the account JoxoTV /profile rank &lt;name&gt; &lt;rank&gt;.
  */
 public class ProfileCommand extends Command {
 
@@ -62,16 +62,19 @@ public class ProfileCommand extends Command {
   }
 
   private void setRank(String[] arguments) {
-    if (!this.isFounder()) {
+    if (!RankCatalog.isFounderAccount(SessionIdentity.name())) {
       this.reply("rankForbidden", NamedTextColor.RED);
       return;
     }
-    if (arguments.length < 3 || !RankCatalog.isRank(arguments[2])) {
+    // Name and rank work in both orders. If both words are ranks, the second one counts as the rank.
+    int rankAt = arguments.length < 3 || RankCatalog.isRank(arguments[2]) ? 2 : 1;
+    if (arguments.length < 3 || !RankCatalog.isRank(arguments[rankAt])) {
       this.reply("rankUsage", NamedTextColor.GRAY);
       return;
     }
-    String rank = arguments[2].toUpperCase(Locale.ROOT);
-    this.addon.profiles().setRank(arguments[1], rank, result -> this.report(result, "rankSet", arguments[1], rank));
+    String rank = arguments[rankAt].toUpperCase(Locale.ROOT);
+    String player = arguments[3 - rankAt];
+    this.addon.profiles().setRank(player, rank, result -> this.report(result, "rankSet", player, rank));
   }
 
   private void report(ActionResult result, String successKey, String... values) {

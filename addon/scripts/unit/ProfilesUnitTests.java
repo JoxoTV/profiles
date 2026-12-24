@@ -55,8 +55,9 @@ public final class ProfilesUnitTests {
     check("MEMBER".equals(RankCatalog.canonical("MITGLIED", "Alice")), "MITGLIED maps to MEMBER");
     check("OWNER".equals(RankCatalog.canonical("MEMBER", "JoxoTV")), "MEMBER still upgrades JoxoTV");
     check("VIP+".equals(RankCatalog.display("Mitglied", "DonSpero")), "legacy MEMBER still yields default VIP+");
-    check(RankCatalog.canManage("OWNER"), "OWNER can manage ranks");
-    check(!RankCatalog.canManage("MOD"), "MOD cannot manage ranks");
+    check(RankCatalog.isFounderAccount("JoxoTV") && RankCatalog.isFounderAccount("joxotv"), "JoxoTV can manage ranks");
+    check(!RankCatalog.isFounderAccount("Alice") && !RankCatalog.isFounderAccount(null), "nobody else can manage ranks");
+    check(!RankCatalog.isFounderAccount("Joxo_TV") && "MEMBER".equals(RankCatalog.defaultRank("Joxo_TV")), "a similar name is a different player");
     check(RankCatalog.isOwner("ADMIN", "Alice"), "legacy ADMIN counts as owner");
     check("rank_founder.png".equals(RankCatalog.badgeFile("OWNER")), "owner shows the founder badge");
     check("rank_vipplus.png".equals(RankCatalog.badgeFile("VIP+")), "vip+ badge file");
@@ -64,7 +65,6 @@ public final class ProfilesUnitTests {
     check("MOD".equals(RankCatalog.next("OWNER")), "rank cycle starts after OWNER");
     check("OWNER".equals(RankCatalog.next("MEMBER")), "rank cycle wraps to OWNER");
     check("TEAM".equals(RankCatalog.canonical("team", "Alice")) && "rank_team.png".equals(RankCatalog.badgeFile("TEAM")), "team members have their own rank");
-    check(!RankCatalog.canManage("TEAM"), "TEAM cannot manage ranks");
     check(!RankCatalog.isRank("King"), "unknown rank is rejected");
   }
 

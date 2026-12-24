@@ -16,6 +16,8 @@ public final class RankCatalog {
       "MEMBER"
   };
 
+  private static final String FOUNDER_ACCOUNT = "JoxoTV";
+
   private RankCatalog() {
   }
 
@@ -36,10 +38,10 @@ public final class RankCatalog {
   }
 
   public static String defaultRank(String username) {
-    String key = normalizeKey(username);
-    if ("joxotv".equals(key)) {
+    if (isFounderAccount(username)) {
       return "OWNER";
     }
+    String key = normalizeKey(username);
     if ("donspero".equals(key) || "donspettro".equals(key)) {
       return "VIP+";
     }
@@ -58,13 +60,13 @@ public final class RankCatalog {
     return mapLegacy(rank) != null;
   }
 
-  public static boolean canManage(String rank) {
-    String mapped = mapLegacy(rank);
-    return "OWNER".equals(mapped);
+  /** Only this account gives out ranks. The name has to match exactly, because Joxo_TV would be somebody else. */
+  public static boolean isFounderAccount(String username) {
+    return username != null && FOUNDER_ACCOUNT.equalsIgnoreCase(username.trim());
   }
 
   public static boolean isOwner(String rank, String username) {
-    return "OWNER".equals(mapLegacy(rank)) || "joxotv".equals(normalizeKey(username));
+    return "OWNER".equals(mapLegacy(rank)) || isFounderAccount(username);
   }
 
   public static String next(String rank) {
