@@ -6,11 +6,12 @@ import net.crossprofiles.core.interaction.ViewProfileBulletPoint;
 import net.crossprofiles.core.listener.PlaytimeHeartbeatListener;
 import net.crossprofiles.core.listener.ProfileKeybindListener;
 import net.crossprofiles.core.listener.ProfileTypingListener;
+import net.crossprofiles.core.listener.ProfilesConfigMigrator;
 import net.labymod.api.addon.LabyAddon;
 import net.labymod.api.models.addon.annotation.AddonMain;
 
 @AddonMain
-public class CrossProfilesAddon extends LabyAddon<CrossProfilesConfiguration> {
+public class CrossProfilesAddon extends LabyAddon<ProfilesConfiguration> {
 
   private static CrossProfilesAddon instance;
   private ProfileService profiles;
@@ -22,22 +23,23 @@ public class CrossProfilesAddon extends LabyAddon<CrossProfilesConfiguration> {
     this.profiles = new ProfileService(this);
     this.profiles.refreshBackendStatus(online ->
         this.logger().info(online
-            ? "Cross Profiles backend is reachable"
-            : "Cross Profiles backend is offline, using local preview store")
+            ? "Profiles backend is reachable"
+            : "Profiles backend is offline")
     );
 
     this.registerCommand(new ProfileCommand(this));
+    this.registerListener(new ProfilesConfigMigrator());
     this.registerListener(new PlaytimeHeartbeatListener(this));
     this.registerListener(new ProfileKeybindListener(this));
     this.registerListener(new ProfileTypingListener());
     this.labyAPI().interactionMenuRegistry().register(new ViewProfileBulletPoint(this));
 
-    this.logger().info("Cross Profiles enabled");
+    this.logger().info("Profiles enabled");
   }
 
   @Override
-  protected Class<CrossProfilesConfiguration> configurationClass() {
-    return CrossProfilesConfiguration.class;
+  protected Class<ProfilesConfiguration> configurationClass() {
+    return ProfilesConfiguration.class;
   }
 
   public ProfileService profiles() {

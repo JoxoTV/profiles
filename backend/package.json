@@ -1,7 +1,7 @@
 {
   "name": "crossprofiles-backend",
   "version": "1.0.0",
-  "description": "Central cross-server profile API for the Cross Profiles LabyMod 4 addon",
+  "description": "Central cross-server profile API for the Profiles LabyMod 4 addon",
   "private": true,
   "type": "module",
   "main": "dist/index.js",

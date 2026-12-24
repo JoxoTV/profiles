@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate chunky Minecraft pixel-art GUI textures for Cross Profiles.
+"""Generate chunky Minecraft pixel-art GUI textures for Profiles.
 
 Art is drawn on a 220x145 base grid, then upscaled 2x with nearest-neighbor
 so every drawn pixel becomes a crisp 2x2 Minecraft pixel.

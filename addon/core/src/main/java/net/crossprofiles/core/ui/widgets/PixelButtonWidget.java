@@ -100,13 +100,13 @@ public class PixelButtonWidget extends SimpleWidget {
       return GuiTextures.icon(this.isHovered() ? "btn_accent_hover.png" : "btn_accent_normal.png");
     }
     if (this.style == Style.TAB) {
-      return GuiTextures.icon("btn_tab.png");
+      return GuiTextures.icon(this.isHovered() || this.pressed ? "btn_tab_hover.png" : "btn_tab.png");
     }
     if (this.style == Style.GOLD) {
       if (this.pressed) {
         return GuiTextures.icon("btn_active.png");
       }
-      return GuiTextures.icon("btn_gold.png");
+      return GuiTextures.icon(this.isHovered() ? "btn_gold_hover.png" : "btn_gold.png");
     }
     if (this.pressed) {
       return GuiTextures.icon("btn_active.png");

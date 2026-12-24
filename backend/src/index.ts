@@ -5,11 +5,11 @@ const config = loadConfig();
 const { app, db } = createApp(config);
 
 const server = app.listen(config.port, config.host, () => {
-  console.log(`Cross Profiles backend listening on http://${config.host}:${config.port}`);
+  console.log(`Profiles backend listening on http://${config.host}:${config.port}`);
 });
 
 function shutdown(signal: string): void {
-  console.log(`Received ${signal}, closing Cross Profiles backend`);
+  console.log(`Received ${signal}, closing Profiles backend`);
   server.close(() => {
     db.close();
     process.exit(0);
