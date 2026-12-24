@@ -29,6 +29,7 @@ Press `P` to open yours, or look up somebody else on any server.
 | **Leave comments** | One comment per profile, with the date and a rep bonus or penalty that you pay for in coins |
 | **Collect frames** | Buy new frames in the shop and switch between them at any time |
 | **Decorate your head** | Animated leaves, water, clouds, and more around your player head |
+| **Show badges** | Small awards below your head, starting with the golden OG |
 
 ## Frames
 

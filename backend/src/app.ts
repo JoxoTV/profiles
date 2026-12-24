@@ -170,6 +170,17 @@ export function createApp(
   app.post("/v1/profiles/:id/rank", assignRank);
   app.post("/api/profile/:uuid/rank", assignRank);
 
+  const setBadge = (given: boolean) => (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const auth = readAuth(req, config, true)!;
+      res.json(service.setBadge(auth, String(req.params.id ?? ""), String(req.params.badgeId ?? ""), given));
+    } catch (error) {
+      next(error);
+    }
+  };
+  app.put("/v1/profiles/:id/badges/:badgeId", setBadge(true));
+  app.delete("/v1/profiles/:id/badges/:badgeId", setBadge(false));
+
   app.post("/v1/frames/:frameId/buy", (req, res, next) => {
     try {
       const auth = readAuth(req, config, true)!;

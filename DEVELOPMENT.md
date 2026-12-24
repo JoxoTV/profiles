@@ -10,7 +10,7 @@ Requires JDK 25.
 ```
 
 The JAR ends up in `build/libs/profiles-release.jar`.
-Every code change on `main` is published as a [release](https://github.com/JoxoTV/profiles/releases/latest).
+A new [release](https://github.com/JoxoTV/profiles/releases/latest) is published by hand: **Actions → Release Addon → Run workflow**, then enter the version.
 
 ## Code
 
@@ -36,6 +36,7 @@ python3 addon/tools/art/generate.py
 
 - `addon/tools/art/themes.py`: colors and decoration of the six frames
 - `addon/tools/art/ranks.py`: rank badges
+- `addon/tools/art/awards.py`: badges below the head
 - `addon/tools/art/decorations.py`: animated decorations around the head
 - `addon/tools/art/badges.py`: small icons
 - `addon/tools/art/sprites.py`: hand-placed sprites

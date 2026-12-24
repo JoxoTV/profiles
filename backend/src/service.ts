@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { canonicalBadgeId, shownBadges } from "./badges.js";
 import type { Clock } from "./clock.js";
 import type { AppConfig } from "./config.js";
 import type { SqliteDatabase } from "./db.js";
@@ -151,6 +152,7 @@ export class ProfileService {
       ownedFrames,
       equippedDecoration: canonicalDecorationId(profile.equipped_decoration),
       ownedDecorations: this.ownedDecorations(profile.uuid),
+      badges: this.badges(profile),
       commentCount: comments.length,
       comments,
       playtimeSeconds: profile.total_playtime_seconds,
@@ -386,6 +388,31 @@ export class ProfileService {
       username: target.username,
       rank: canonical,
     };
+  }
+
+  setBadge(auth: AuthPlayer, targetId: string, badgeId: string, given: boolean) {
+    const badge = canonicalBadgeId(badgeId);
+    if (!badge) {
+      throw new HttpError(404, "Unknown badge", "unknown_badge");
+    }
+    const actor = this.ensurePlayer(auth.uuid, auth.username);
+    if (!isFounderAccount(actor.username)) {
+      throw new HttpError(403, "Only JoxoTV can give out badges", "forbidden");
+    }
+    const target = this.requireResolvedSync(targetId);
+    if (given) {
+      this.db
+        .prepare("INSERT OR IGNORE INTO player_badges (uuid, badge_id, given_at) VALUES (?, ?, ?)")
+        .run(target.uuid, badge, this.clock.now());
+    } else {
+      this.db.prepare("DELETE FROM player_badges WHERE uuid = ? AND badge_id = ?").run(target.uuid, badge);
+    }
+    return { uuid: target.uuid, username: target.username, badges: this.badges(target) };
+  }
+
+  private badges(player: PlayerRow): string[] {
+    const rows = this.db.prepare("SELECT badge_id FROM player_badges WHERE uuid = ?").all(player.uuid) as { badge_id: string }[];
+    return shownBadges(rows.map((row) => row.badge_id), player.username);
   }
 
   deleteComment(auth: AuthPlayer, commentId: string) {

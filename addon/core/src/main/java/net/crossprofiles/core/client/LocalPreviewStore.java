@@ -22,6 +22,7 @@ import net.crossprofiles.core.client.ProfileModels.EconomyConfig;
 import net.crossprofiles.core.client.ProfileModels.FavoritePerson;
 import net.crossprofiles.core.client.ProfileModels.Profile;
 import net.crossprofiles.core.client.ProfileModels.Viewer;
+import net.crossprofiles.core.ui.BadgeCatalog;
 import net.crossprofiles.core.ui.DecorationCatalog;
 import net.crossprofiles.core.ui.FrameCatalog;
 import net.crossprofiles.core.ui.FrameShop;
@@ -235,6 +236,30 @@ public final class LocalPreviewStore implements ProfileGateway {
     this.onRender(() -> callback.accept(result));
   }
 
+  @Override
+  public synchronized void setBadge(String targetId, String badgeId, boolean given, Consumer<ActionResult> callback) {
+    StoredPlayer self = this.self();
+    StoredPlayer target = this.resolve(targetId, true);
+    String badge = BadgeCatalog.canonical(badgeId);
+    ActionResult result = new ActionResult();
+    if (!RankCatalog.isFounderAccount(self.username)) {
+      result.code = "forbidden";
+    } else if (badge == null) {
+      result.code = "unknown_badge";
+    } else if (target == null) {
+      result.code = "not_found";
+    } else {
+      target.badges.remove(badge);
+      if (given) {
+        target.badges.add(badge);
+      }
+      this.save();
+      result.ok = true;
+    }
+    result.error = result.code;
+    this.onRender(() -> callback.accept(result));
+  }
+
   private boolean hasCommentFrom(String authorUuid, String profileUuid) {
     if (authorUuid == null || profileUuid == null) {
       return false;
@@ -435,6 +460,9 @@ public final class LocalPreviewStore implements ProfileGateway {
     player.ownedFrames = owned;
     player.ownedDecorations = DecorationCatalog.cleanOwned(player.ownedDecorations);
     player.equippedDecoration = DecorationCatalog.canonical(player.equippedDecoration);
+    if (player.badges == null) {
+      player.badges = new ArrayList<>();
+    }
   }
 
   public synchronized void rememberUsername(String uuid, String username) {
@@ -531,6 +559,7 @@ public final class LocalPreviewStore implements ProfileGateway {
     profile.ownedFrames = new ArrayList<>(player.ownedFrames);
     profile.equippedDecoration = DecorationCatalog.canonical(player.equippedDecoration);
     profile.ownedDecorations = DecorationCatalog.cleanOwned(player.ownedDecorations);
+    profile.badges = BadgeCatalog.clean(player.badges, player.username);
     profile.playtimeSeconds = player.playtimeSeconds;
     profile.comments = new ArrayList<>();
     for (StoredComment comment : this.comments) {
@@ -668,6 +697,7 @@ public final class LocalPreviewStore implements ProfileGateway {
     private List<String> ownedFrames = new ArrayList<>();
     private String equippedDecoration = DecorationCatalog.NONE;
     private List<String> ownedDecorations = new ArrayList<>();
+    private List<String> badges = new ArrayList<>();
     private long playtimeSeconds;
     private int uncreditedSeconds;
   }

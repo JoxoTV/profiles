@@ -75,6 +75,7 @@ export interface ProfilePayload {
   ownedFrames: string[];
   equippedDecoration: string;
   ownedDecorations: string[];
+  badges: string[];
   commentCount: number;
   comments: CommentPayload[];
   playtimeSeconds: number;
