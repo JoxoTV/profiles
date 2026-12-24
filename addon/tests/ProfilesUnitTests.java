@@ -242,7 +242,7 @@ public final class ProfilesUnitTests {
   private static void badges() {
     check("og".equals(BadgeCatalog.canonical(" OG ")) && BadgeCatalog.canonical("king") == null && BadgeCatalog.canonical(null) == null, "only listed badges exist");
     check(BadgeCatalog.canonical("staff") == null, "nobody can give away the staff badge");
-    check(BadgeCatalog.shown(null, "JoxoTV", null, 0).equals(List.of("og", "staff", "bughunter4")), "the founder has OG, staff, and the highest bug hunter level");
+    check(BadgeCatalog.shown(null, "JoxoTV", null, 0).equals(List.of("og", "staff", "bughunter1", "bughunter2", "bughunter3", "bughunter4")), "the founder wears every badge to check them");
     check(BadgeCatalog.shown(List.of(), "Joxo_TV", "MEMBER", 0).isEmpty(), "a similar name gets nothing");
     check(BadgeCatalog.shown(List.of("og", "king", "og"), "Alex", "VIP", 0).equals(List.of("og")), "unknown badges and duplicates are dropped");
     for (String rank : RankCatalog.ALL) {

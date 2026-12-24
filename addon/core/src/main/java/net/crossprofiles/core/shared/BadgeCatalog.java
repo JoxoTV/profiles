@@ -64,7 +64,7 @@ public final class BadgeCatalog {
     return canonical(id) != null && now.isBefore(OG_ENDS);
   }
 
-  /** Bugs that count for a player. The founder always has the highest level. */
+  /** Bugs that count for a player. The founder has at least as many as the highest level needs. */
   public static int countedBugs(int bugs, String username) {
     int highest = BUG_HUNTER_LEVELS[BUG_HUNTER_LEVELS.length - 1];
     return RankCatalog.isFounderAccount(username) ? Math.max(bugs, highest) : bugs;
@@ -73,14 +73,21 @@ public final class BadgeCatalog {
   /** What a player shows: the given badges, and the ones that come with the rank and the found bugs. */
   public static List<String> shown(List<String> given, String username, String rank, int bugs) {
     List<String> shown = new ArrayList<>();
-    if (RankCatalog.isFounderAccount(username) || given != null && given.contains(OG)) {
+    if (RankCatalog.isFounderAccount(username)) {
+      // JoxoTV wears every badge to check how they look.
+      for (Badge badge : ALL) {
+        shown.add(badge.id);
+      }
+      return shown;
+    }
+    if (given != null && given.contains(OG)) {
       shown.add(OG);
     }
     if (RankCatalog.isStaff(rank, username)) {
       shown.add(STAFF);
     }
     int level = 0;
-    while (level < BUG_HUNTER_LEVELS.length && countedBugs(bugs, username) >= BUG_HUNTER_LEVELS[level]) {
+    while (level < BUG_HUNTER_LEVELS.length && bugs >= BUG_HUNTER_LEVELS[level]) {
       level++;
     }
     if (level > 0) {

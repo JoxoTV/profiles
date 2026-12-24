@@ -240,6 +240,7 @@ public final class StorePictures {
     scene.own = true;
     scene.coins = 12_450;
     scene.profile.rank = "OWNER";
+    scene.profile.badges = List.of("og", "staff", "bughunter4");
     scene.profile.rep = 1284;
     scene.profile.streak = 27;
     scene.bio = "Hey, I am Joxo! I like building, pixel art, and good company. Say hi!";

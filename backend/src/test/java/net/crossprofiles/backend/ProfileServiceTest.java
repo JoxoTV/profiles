@@ -207,7 +207,7 @@ class ProfileServiceTest {
     this.service.addBugs(FOUNDER, "Bob", -50);
     assertEquals(List.of(), this.seen(BOB).badges);
     refused("forbidden", () -> this.service.addBugs(BOB, "Bob", 5));
-    assertEquals(List.of("og", "staff", "bughunter4"), this.seen(FOUNDER).badges);
+    assertEquals(6, this.seen(FOUNDER).badges.size(), "the founder wears every badge");
     this.service.setRank(FOUNDER, "Bob", "TEAM");
     assertEquals(List.of("staff"), this.seen(BOB).badges);
   }
