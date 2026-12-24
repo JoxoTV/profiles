@@ -2,6 +2,7 @@ package net.crossprofiles.core;
 
 import java.util.List;
 import net.crossprofiles.core.client.BioSanitizer;
+import net.crossprofiles.core.client.CommentDate;
 import net.crossprofiles.core.client.CommentEconomy;
 import net.crossprofiles.core.client.DailyStreak;
 import net.crossprofiles.core.client.PlayerNames;
@@ -135,6 +136,11 @@ public final class ProfilesUnitTests {
   }
 
   private static void commentsAndEconomy() {
+    java.time.ZoneId berlin = java.time.ZoneId.of("Europe/Berlin");
+    check("24.12.2026".equals(CommentDate.format(1798142870706L, berlin)), "comments show the day they were written");
+    check("25.12.2026".equals(CommentDate.format(1798153200000L, berlin)), "the day changes at midnight of the player");
+    check(CommentDate.format(0L, berlin).isEmpty(), "comments without a time show no date");
+
     check(CommentEconomy.validTier(5), "5 coins is a valid comment tier");
     check(CommentEconomy.validTier(500), "500 coins is a valid comment tier");
     check(!CommentEconomy.validTier(7), "7 coins is not a valid comment tier");

@@ -1,10 +1,12 @@
 package net.crossprofiles.core.ui;
 
 import java.text.NumberFormat;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.function.Predicate;
+import net.crossprofiles.core.client.CommentDate;
 import net.crossprofiles.core.client.CommentEconomy;
 import net.crossprofiles.core.client.ProfileModels;
 import net.crossprofiles.core.client.ProfileModels.Comment;
@@ -100,10 +102,10 @@ public final class ProfileView {
     private void drawTopRows() {
       this.plateText(GuiSlots.HEADER, ProfileView.this.texts.get("profiles.ui.title", this.scene.username.toUpperCase(Locale.ROOT)));
       this.hover(GuiSlots.CLOSE);
-      this.stat(GuiSlots.COIN, "icon_coins.png", 16, 16, ProfileView.this.numbers.format(this.scene.coins));
-      this.stat(GuiSlots.FLAME, "icon_streak.png", 14, 15, this.text("streak") + " " + this.profile.streak);
+      this.stat(GuiSlots.COIN, "icon_coins.png", 16, 16, 8, 0, ProfileView.this.numbers.format(this.scene.coins));
+      this.stat(GuiSlots.FLAME, "icon_streak.png", 14, 15, 9, 1, this.text("streak") + " " + this.profile.streak);
       String sign = this.profile.rep >= 0 ? "+" : "";
-      this.stat(GuiSlots.REP, "icon_rep.png", 15, 15, this.text("rep") + " " + sign + ProfileView.this.numbers.format(this.profile.rep));
+      this.stat(GuiSlots.REP, "icon_rep.png", 15, 15, 8, 0, this.text("rep") + " " + sign + ProfileView.this.numbers.format(this.profile.rep));
 
       float[] rank = GuiSlots.RANK;
       this.p.texture(
@@ -116,10 +118,11 @@ public final class ProfileView {
       this.p.head(this.profile.uuid, this.scene.username, this.scene.own, GuiSlots.PORTRAIT[0] + 8, GuiSlots.PORTRAIT[1] + 8, 48);
     }
 
-    private void stat(float[] slot, String icon, float iconW, float iconH, String label) {
+    /** Icon with its distance to the left edge, moved up by {@code lift}, and a label centered in the rest of the plate. */
+    private void stat(float[] slot, String icon, float iconW, float iconH, float left, float lift, String label) {
       float face = slot[3] - 3.0F;
-      this.p.texture(icon, slot[0] + 6, slot[1] + (float) Math.ceil((face - iconH) / 2.0F), iconW, iconH);
-      this.p.centered(label, slot[0] + 7 + iconW, slot[1] + 1, slot[2] - iconW - 11, face, WHITE, 1.0F);
+      this.p.texture(icon, slot[0] + left, slot[1] + (float) Math.ceil((face - iconH) / 2.0F) - lift, iconW, iconH);
+      this.p.centered(label, slot[0] + left + 1 + iconW, slot[1] + 1, slot[2] - iconW - left - 5, face, WHITE, 1.0F);
     }
 
     private void drawBio() {
@@ -243,7 +246,12 @@ public final class ProfileView {
       boolean small = this.p.textWidth(message, 1.0F) > width;
       float nameY = row[1] + (small ? 0 : (row[3] - 19.0F) / 2.0F);
       this.p.text(author, x, nameY, this.theme.mutedText(), 1.0F);
-      this.p.text((rep > 0 ? "+" : "") + rep + " Rep", x + this.p.textWidth(author, 1.0F) + 5, nameY, rep < 0 ? RED : GOLD, 1.0F);
+      String repLabel = (rep > 0 ? "+" : "") + rep + " Rep";
+      float repX = x + this.p.textWidth(author, 1.0F) + 5;
+      this.p.text(repLabel, repX, nameY, rep < 0 ? RED : GOLD, 1.0F);
+      // The date is smaller than the name and stands on the same line of writing.
+      String date = CommentDate.format(comment.createdAt, ZoneId.systemDefault());
+      this.p.text(date, repX + this.p.textWidth(repLabel, 1.0F) + 6, nameY + 2, this.theme.mutedText(), 0.67F);
 
       if (small) {
         // Long messages switch to a smaller font and get a second line.

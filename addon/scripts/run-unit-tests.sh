@@ -13,6 +13,7 @@ mkdir -p "$OUT"
 
 mapfile -t SOURCES < <(find \
   "$SRC/net/crossprofiles/core/client/BioSanitizer.java" \
+  "$SRC/net/crossprofiles/core/client/CommentDate.java" \
   "$SRC/net/crossprofiles/core/client/CommentEconomy.java" \
   "$SRC/net/crossprofiles/core/client/DailyStreak.java" \
   "$SRC/net/crossprofiles/core/client/PlayerNames.java" \

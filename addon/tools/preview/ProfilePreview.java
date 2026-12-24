@@ -125,6 +125,7 @@ public final class ProfilePreview {
     comment.authorName = author;
     comment.message = message;
     comment.repGranted = rep;
+    comment.createdAt = 1798142870706L - Math.abs(rep) * 86_400_000L;
     return comment;
   }
 

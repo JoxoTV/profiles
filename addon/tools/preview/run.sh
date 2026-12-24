@@ -13,7 +13,7 @@ CORE="$ROOT/core/src/main/java/net/crossprofiles/core"
 mkdir -p "$WORK/classes" "$OUT"
 unzip -oqj "$JAR" 'assets/minecraft/textures/font/ascii.png' 'assets/minecraft/textures/entity/player/wide/*.png' -d "$WORK/minecraft"
 javac --release 21 -encoding UTF-8 -d "$WORK/classes" \
-  "$CORE/client/"{BioSanitizer,CommentEconomy,ProfileModels}.java \
+  "$CORE/client/"{BioSanitizer,CommentDate,CommentEconomy,ProfileModels}.java \
   "$CORE/ui/"{BioEditSession,BioLayout,FrameCatalog,GuiSlots,Painter,ProfileEditState,ProfilePalette,ProfileView,RankCatalog,Surface,TextWrap}.java \
   "$ROOT/tools/preview/ProfilePreview.java"
 java -Djava.awt.headless=true -cp "$WORK/classes" ProfilePreview \
