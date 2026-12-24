@@ -25,7 +25,7 @@ import net.crossprofiles.core.client.ProfileModels.Profile;
 import net.labymod.api.Laby;
 
 /**
- * Async HTTP client for the central Cross Profiles backend.
+ * Async HTTP client for the central Profiles backend.
  * Requests run on a dedicated executor so the Minecraft render thread never waits.
  *
  * <p>Addon Store guideline: this class talks to the configured backend because

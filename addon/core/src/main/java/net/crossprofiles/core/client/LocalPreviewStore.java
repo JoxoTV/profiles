@@ -31,7 +31,7 @@ import net.labymod.api.Laby;
  * Every profile action works here so the addon can be tested immediately after dropping in the jar.
  *
  * <p>Addon Store guideline: this class writes {@code ~/.crossprofiles/preview-store.json}
- * because the addon must stay usable without the central backend. Only Cross Profiles
+ * because the addon must stay usable without the central backend. Only Profiles
  * preview data is stored, never session identifiers or unrelated player files.
  */
 public final class LocalPreviewStore implements ProfileGateway {
@@ -551,7 +551,7 @@ public final class LocalPreviewStore implements ProfileGateway {
       comment.profileUuid = alex.uuid;
       comment.authorUuid = this.offlineUuid("PreviewSteve");
       comment.authorName = "PreviewSteve";
-      comment.message = "Willkommen bei Cross Profiles!";
+      comment.message = "Willkommen bei Profiles!";
       comment.createdAt = System.currentTimeMillis() - 86_400_000L;
       this.comments.add(comment);
     }

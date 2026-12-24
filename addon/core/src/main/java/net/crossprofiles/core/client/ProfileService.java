@@ -11,6 +11,8 @@ import net.crossprofiles.core.client.ProfileModels.ActionResult;
 import net.crossprofiles.core.client.ProfileModels.EconomyConfig;
 import net.crossprofiles.core.client.ProfileModels.FrameInfo;
 import net.crossprofiles.core.client.ProfileModels.Profile;
+import net.crossprofiles.core.ui.RankCatalog;
+
 /**
  * Shows the local profile immediately and talks to the live backend in the background.
  */
@@ -40,7 +42,21 @@ public final class ProfileService implements ProfileGateway {
   }
 
   public Profile immediateProfile(String idOrName, String displayName) {
-    return this.local.snapshot(idOrName, displayName);
+    if (this.backendOnline) {
+      Profile cached = this.cached(idOrName);
+      if (cached != null) {
+        return cached;
+      }
+    }
+    if (this.localFallbackEnabled()) {
+      return this.local.snapshot(idOrName, displayName);
+    }
+    return this.skeleton(idOrName, displayName);
+  }
+
+  public boolean localFallbackEnabled() {
+    Boolean enabled = this.addon.configuration().offlinePreview().get();
+    return enabled == null || enabled;
   }
 
   public void rememberResolvedName(String uuid, String username) {
@@ -52,10 +68,17 @@ public final class ProfileService implements ProfileGateway {
   }
 
   public void refreshLive(String idOrName, Consumer<Profile> success) {
+    this.refreshLive(idOrName, success, null);
+  }
+
+  public void refreshLive(String idOrName, Consumer<Profile> success, Consumer<String> error) {
     this.http.ping(online -> {
       this.backendOnline = online;
       this.lastPingAt = System.currentTimeMillis();
       if (!online) {
+        if (error != null && !this.localFallbackEnabled()) {
+          error.accept("offline");
+        }
         return;
       }
       this.http.loadConfig(config -> {
@@ -68,7 +91,12 @@ public final class ProfileService implements ProfileGateway {
         if (success != null) {
           success.accept(profile);
         }
-      }, error -> this.addon.logger().warn("Live profile refresh failed: {}", error));
+      }, message -> {
+        this.addon.logger().warn("Live profile refresh failed: {}", message);
+        if (error != null && !this.localFallbackEnabled()) {
+          error.accept(message);
+        }
+      });
     });
   }
 
@@ -264,6 +292,22 @@ public final class ProfileService implements ProfileGateway {
     if (profile.username != null) {
       this.cache.put(profile.username.toLowerCase(), profile);
     }
+  }
+
+  private Profile skeleton(String idOrName, String displayName) {
+    Profile profile = new Profile();
+    String readable = PlayerNames.lookupName(displayName);
+    if (readable.isEmpty() || ProfileModels.looksLikeUuid(readable)) {
+      readable = PlayerNames.lookupName(idOrName);
+    }
+    if (readable.isEmpty() || ProfileModels.looksLikeUuid(readable)) {
+      readable = "Player";
+    }
+    profile.username = readable;
+    UUID uuid = ProfileModels.realUuid(idOrName);
+    profile.uuid = uuid == null ? null : uuid.toString();
+    profile.rank = RankCatalog.defaultRank(readable);
+    return profile;
   }
 
   private Profile cached(String idOrName) {

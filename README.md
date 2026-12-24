@@ -1,6 +1,6 @@
-# Cross Profiles – LabyMod 4 Addon + Cross-Server-Backend
+# Profiles – LabyMod 4 Addon + Cross-Server-Backend
 
-Cross Profiles ist ein LabyMod-4-Addon mit zentralem Backend. Spieler können serverübergreifend Profile öffnen, Coins durch Spielzeit verdienen, `+Rep` vergeben, dauerhafte Kommentare hinterlassen und Rahmen um die gesamte Profilkarte kaufen bzw. ausrüsten.
+Profiles ist ein LabyMod-4-Addon mit zentralem Backend. Spieler können serverübergreifend Profile öffnen, Coins durch Spielzeit verdienen, `+Rep` vergeben, dauerhafte Kommentare hinterlassen und Rahmen um die gesamte Profilkarte kaufen bzw. ausrüsten.
 
 Die Oberfläche ist eine zentrierte Minecraft-Pixelkarte. Standardmäßig ist sie eine saubere graue Minecraft-GUI. Avatar, Streak, Rep, Rang, Bio, Lieblingsperson, Kommentare und Rahmen sind enthalten. Spenden, Spielzeit-Anzeige, Tags, Titles und Emojis sind bewusst nicht enthalten. Die Spielzeit läuft nur im Hintergrund und schüttet Coins aus.
 
@@ -33,7 +33,7 @@ Das Repository besteht aus zwei Teilen:
 
 ### Lokaler Fallback
 
-Wenn das Backend beim ersten Start nicht läuft, fällt das Addon automatisch auf lokale Profildaten zurück. Platzhalterprofile, Kommentare, Coins, `+Rep`, Rahmen und Tabs funktionieren dann sofort. Sobald die konfigurierte Backend-URL erreichbar ist, nutzt das Addon wieder das zentrale Cross-Server-Backend.
+Wenn das Backend beim ersten Start nicht läuft, fällt das Addon automatisch auf lokale Profildaten zurück. Platzhalterprofile, Kommentare, Coins, `+Rep`, Rahmen und Tabs funktionieren dann sofort. Sobald die konfigurierte Backend-URL erreichbar ist, nutzt das Addon wieder das zentrale Profiles-Backend.
 
 Die lokalen Profildaten liegen unter `~/.crossprofiles/preview-store.json`.
 
@@ -129,9 +129,10 @@ Zum Anpassen:
 
 1. LabyMod-Einstellungen öffnen.
 2. Addon **Profiles** wählen.
-3. **Backend-URL** auf `http://localhost:3000` oder deine gehostete URL setzen.
-4. Optional denselben **API-Token** eintragen, der im Backend als `API_TOKEN` gesetzt ist.
-5. **Lokalen Fallback** eingeschaltet lassen, wenn das Addon auch ohne Backend testbar bleiben soll.
+3. Unter **Steuerung** Taste und Spielermenü einstellen.
+4. **Erweitert** öffnen und die **Backend-URL** auf `http://localhost:3000` oder deine gehostete URL setzen.
+5. Optional denselben **API-Token** eintragen, der im Backend als `API_TOKEN` gesetzt ist.
+6. **Lokalen Fallback** eingeschaltet lassen, wenn das Addon auch ohne Backend testbar bleiben soll.
 
 ## LabyMod Addon Store vorbereiten
 

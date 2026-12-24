@@ -5,30 +5,36 @@
       "enabled": {
         "name": "Enabled"
       },
-      "backendUrl": {
-        "name": "Backend URL",
-        "description": "Central profile API, e.g. http://localhost:3000"
-      },
-      "apiToken": {
-        "name": "API Token",
-        "description": "Optional shared token if the backend requires X-Api-Token"
-      },
-      "offlinePreview": {
-        "name": "Offline preview fallback",
-        "description": "If the backend is unreachable, use a local preview store so the UI still works"
-      },
       "openProfileKey": {
-        "name": "Open own profile"
+        "name": "Open / close profile",
+        "description": "P or /profile opens your profile. P (when you are not typing) or ESC closes it. /profile <Name> or middle-click opens another player's profile."
       },
       "showBulletPoint": {
-        "name": "Show View Profile in player menu"
+        "name": "Player menu (mouse wheel)",
+        "description": "Shows View Profile in the player menu when you middle-click someone."
+      },
+      "advanced": {
+        "name": "Advanced",
+        "description": "Backend address and token for server owners. Players can leave this page unchanged.",
+        "backendUrl": {
+          "name": "Backend URL",
+          "description": "Address of the profile API, for example http://localhost:3000"
+        },
+        "apiToken": {
+          "name": "API Token",
+          "description": "Optional. Only needed if the backend requires a shared token."
+        },
+        "offlinePreview": {
+          "name": "Use local fallback",
+          "description": "If the backend is unreachable, keep using local profile data."
+        }
       },
       "header": {
-        "connection": {
-          "name": "Backend"
-        },
         "controls": {
           "name": "Controls"
+        },
+        "advanced": {
+          "name": "Advanced"
         }
       }
     },

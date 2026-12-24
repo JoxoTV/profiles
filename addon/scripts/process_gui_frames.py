@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Clean, pixel-polish, and align the Cross Profiles GUI frame artworks.
+"""Clean, pixel-polish, and align the Profiles GUI frame artworks.
 
 The four source paintings share one inner profile layout, but decorative frames
 extend past that panel by different amounts. This script:

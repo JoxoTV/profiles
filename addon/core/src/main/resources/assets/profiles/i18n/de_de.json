@@ -5,30 +5,36 @@
       "enabled": {
         "name": "Aktiviert"
       },
-      "backendUrl": {
-        "name": "Backend-URL",
-        "description": "Zentrale Profil-API, z. B. http://localhost:3000"
-      },
-      "apiToken": {
-        "name": "API-Token",
-        "description": "Optionaler gemeinsamer Token, falls das Backend X-Api-Token verlangt"
-      },
-      "offlinePreview": {
-        "name": "Lokalen Fallback nutzen",
-        "description": "Wenn das Backend nicht erreichbar ist, lokale Profildaten nutzen"
-      },
       "openProfileKey": {
-        "name": "Eigenes Profil öffnen"
+        "name": "Profil öffnen / schließen",
+        "description": "P oder /profile öffnet dein Profil. P (wenn du nicht tippst) oder ESC schließt es. /profile <Name> oder Mittelklick öffnet das Profil eines anderen Spielers."
       },
       "showBulletPoint": {
-        "name": "„Profil ansehen“ im Spielermenü zeigen"
+        "name": "Spielermenü (Mausrad)",
+        "description": "Zeigt „Profil ansehen“ im Spielermenü, wenn du einen Spieler mit dem Mausrad anklickst."
+      },
+      "advanced": {
+        "name": "Erweitert",
+        "description": "Backend-Adresse und Token für Server-Betreiber. Spieler müssen hier nichts ändern.",
+        "backendUrl": {
+          "name": "Backend-URL",
+          "description": "Adresse der Profil-API, zum Beispiel http://localhost:3000"
+        },
+        "apiToken": {
+          "name": "API-Token",
+          "description": "Optional. Nur nötig, wenn das Backend einen gemeinsamen Token verlangt."
+        },
+        "offlinePreview": {
+          "name": "Lokalen Fallback nutzen",
+          "description": "Wenn das Backend nicht erreichbar ist, lokale Profildaten verwenden."
+        }
       },
       "header": {
-        "connection": {
-          "name": "Backend"
-        },
         "controls": {
           "name": "Steuerung"
+        },
+        "advanced": {
+          "name": "Erweitert"
         }
       }
     },

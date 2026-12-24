@@ -23,8 +23,7 @@ public class ViewProfileBulletPoint implements BulletPoint {
 
   @Override
   public Icon getIcon() {
-    // AbstractBulletPoint uses a null icon for LabyMod's plain bullet.
-    // A head or custom texture showed up as a black square in the wheel.
+    // Null keeps LabyMod's native wheel bullet. Any texture here became a dark square.
     return null;
   }
 
