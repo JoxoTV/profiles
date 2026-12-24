@@ -1,0 +1,119 @@
+{
+  "profiles": {
+    "settings": {
+      "name": "Profiles",
+      "enabled": {
+        "name": "Enabled"
+      },
+      "backendUrl": {
+        "name": "Backend URL",
+        "description": "Central profile API, e.g. http://localhost:3000"
+      },
+      "apiToken": {
+        "name": "API Token",
+        "description": "Optional shared token if the backend requires X-Api-Token"
+      },
+      "offlinePreview": {
+        "name": "Offline preview fallback",
+        "description": "If the backend is unreachable, use a local preview store so the UI still works"
+      },
+      "openProfileKey": {
+        "name": "Open own profile"
+      },
+      "showBulletPoint": {
+        "name": "Show View Profile in player menu"
+      },
+      "header": {
+        "connection": {
+          "name": "Backend"
+        },
+        "controls": {
+          "name": "Controls"
+        }
+      }
+    },
+    "commands": {
+      "profile": {
+        "description": "Open a cross-server player profile"
+      },
+      "disabled": "Profiles is disabled.",
+      "openingSelf": "Opening your profile...",
+      "openingOther": "Opening profile of %s...",
+      "coinsUsage": "Use /profile coins <amount>.",
+      "coinsSet": "Coins set to %s.",
+      "coinsForbidden": "Only the Owner can set coins."
+    },
+    "interaction": {
+      "viewProfile": "View Profile"
+    },
+    "ui": {
+      "title": "%s'S PROFILE",
+      "close": "X",
+      "delete": "x",
+      "nobody": "Nobody",
+      "loading": "Loading profile...",
+      "loadError": "Could not load this profile.",
+      "coins": "%s Coins",
+      "streak": "STREAK",
+      "rep": "REP",
+      "bioPlaceholder": "Write a short description...",
+      "bioTitle": "Description",
+      "emptyBio": "",
+      "favorite": "Favorite Person",
+      "favoritePlaceholder": "Username",
+      "save": "Save",
+      "buyPrice": "Buy (%sc)",
+      "edit": "Edit",
+      "repMinus": "-",
+      "repPlus": "+",
+      "giveRep": "+Rep",
+      "giveRepCost": "+%s REP (%sc)",
+      "commentsTab": "Comments (+%s)",
+      "framesTab": "Frames",
+      "noComments": "No comments yet.",
+      "commentPlaceholder": "Write a comment...",
+      "selfComment": "You cannot comment on your own profile.",
+      "sendComment": "Send",
+      "sendTier": "Send · %sc (+%s Rep)",
+      "sendTierLine": "%sc · +%s Rep",
+      "commentRep": "+%s Rep",
+      "commentTier": "%s Coins (+%s Rep)",
+      "rankUpdated": "Rank set: %s",
+      "free": "Free",
+      "price": "%s Coins",
+      "buy": "Buy",
+      "equip": "Equip",
+      "equipped": "Equipped",
+      "saved": "Saved.",
+      "bioSaved": "Description saved.",
+      "repGiven": "Gave +%s Rep.",
+      "commentSent": "Comment posted.",
+      "commentDeleted": "Comment deleted.",
+      "frameBought": "Frame purchased.",
+      "frameEquipped": "Frame equipped."
+    },
+    "frame": {
+      "default": "Standard Gray",
+      "default_gray": "Standard Gray",
+      "mossy_forest": "Forest & Moss",
+      "honey_oak": "Honey & Bees"
+    },
+    "error": {
+      "self_rep": "You cannot give reputation to yourself.",
+      "self_comment": "You cannot comment on your own profile.",
+      "already_commented": "You already commented here.",
+      "insufficient_coins": "Not enough coins.",
+      "already_owned": "You already own this frame.",
+      "not_owned": "You do not own this frame.",
+      "not_found": "Profile not found.",
+      "empty_comment": "Comment cannot be empty.",
+      "forbidden": "You cannot delete this comment.",
+      "rate_limited": "Please wait a moment.",
+      "offline": "Backend is unreachable.",
+      "invalid_coin_cost": "Invalid coin tier.",
+      "invalid_coins": "Invalid coin amount.",
+      "invalid_rank": "Unknown rank.",
+      "unknown_frame": "Unknown frame."
+    }
+  }
+}
