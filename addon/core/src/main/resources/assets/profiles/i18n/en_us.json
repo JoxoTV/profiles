@@ -47,7 +47,11 @@
       "openingOther": "Opening profile of %s...",
       "coinsUsage": "Use /profile coins <amount>.",
       "coinsSet": "Coins set to %s.",
-      "coinsForbidden": "Only the Owner can set coins."
+      "coinsForbidden": "Only the Founder can set coins.",
+      "rankUsage": "Use /profile rank <Name> <FOUNDER|MOD|LEGEND|VIP+|VIP|MEMBER>.",
+      "rankSet": "%s now has the rank %s.",
+      "rankForbidden": "Only the founder can assign ranks.",
+      "failed": "That did not work. Check the name and try again."
     },
     "interaction": {
       "viewProfile": "View Profile"
@@ -59,6 +63,7 @@
       "nobody": "Nobody",
       "loading": "Loading profile...",
       "loadError": "Could not load this profile.",
+      "actionFailed": "That did not work. Please try again.",
       "coins": "%s Coins",
       "streak": "STREAK",
       "rep": "REP",
@@ -112,6 +117,7 @@
       "self_comment": "You cannot comment on your own profile.",
       "already_commented": "You already commented here.",
       "insufficient_coins": "Not enough coins.",
+      "missing_coins": "You need %s more coins.",
       "already_owned": "You already own this frame.",
       "not_owned": "You do not own this frame.",
       "not_found": "Profile not found.",

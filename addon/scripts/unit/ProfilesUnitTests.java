@@ -12,6 +12,7 @@ import net.crossprofiles.core.ui.FrameCatalog;
 import net.crossprofiles.core.ui.FrameShop;
 import net.crossprofiles.core.ui.GuiSlots;
 import net.crossprofiles.core.ui.Painter;
+import net.crossprofiles.core.ui.PlayerLookup;
 import net.crossprofiles.core.ui.ProfileEditState;
 import net.crossprofiles.core.ui.ProfilePalette;
 import net.crossprofiles.core.ui.RankCatalog;
@@ -35,6 +36,7 @@ public final class ProfilesUnitTests {
     textures();
     framesShop();
     editState();
+    playerLookup();
     if (passed < 1) {
       throw new AssertionError("no checks ran");
     }
@@ -183,6 +185,9 @@ public final class ProfilesUnitTests {
       check(inside(GuiSlots.frameCard(i), GuiSlots.OWN_LIST), "shop cards stay in the list");
       check(inside(GuiSlots.frameButton(i), GuiSlots.frameCard(i)), "shop buttons stay in their card");
     }
+    for (float[] slot : new float[][] {GuiSlots.HEADER, GuiSlots.CLOSE, GuiSlots.PORTRAIT, GuiSlots.LIST, GuiSlots.OWN_LIST, GuiSlots.INPUT, GuiSlots.SEND}) {
+      check(inside(slot, new float[] {49, 30, 340, 220}), "every box keeps its distance to the frame border");
+    }
     // The tier popup has to touch the send button, or it closes while the mouse moves over.
     check(GuiSlots.TIER_POPUP[1] + GuiSlots.TIER_POPUP[3] == GuiSlots.SEND[1], "tier popup touches the send button");
 
@@ -245,33 +250,33 @@ public final class ProfilesUnitTests {
   private static void framesShop() {
     List<net.crossprofiles.core.client.ProfileModels.FrameInfo> frames = FrameCatalog.all();
     check("default_gray".equals(frames.get(0).id) && frames.get(0).price == 0, "standard gray is free");
-    check("stone".equals(frames.get(1).id) && frames.get(1).price == 30, "stone costs 30");
-    check("mossy_forest".equals(frames.get(2).id) && frames.get(2).price == 40, "wald und moos costs 40");
-    check("honey_oak".equals(frames.get(3).id) && frames.get(3).price == 50, "honig und blumen costs 50");
+    check("stone".equals(frames.get(1).id) && frames.get(1).price == 150, "stone costs 150");
+    check("mossy_forest".equals(frames.get(2).id) && frames.get(2).price == 250, "wald und moos costs 250");
+    check("honey_oak".equals(frames.get(3).id) && frames.get(3).price == 400, "honig und blumen costs 400");
     check("Honig & Blumen".equals(FrameCatalog.byId("honey_oak").name), "honey oak uses the German shop name");
-    check("starry_sky".equals(frames.get(4).id) && frames.get(4).price == 60, "sternenhimmel costs 60");
-    check("cherry_blossom".equals(frames.get(5).id) && frames.get(5).price == 75, "kirschbluete costs 75");
+    check("starry_sky".equals(frames.get(4).id) && frames.get(4).price == 600, "sternenhimmel costs 600");
+    check("cherry_blossom".equals(frames.get(5).id) && frames.get(5).price == 800, "kirschbluete costs 800");
     check("Sternenhimmel".equals(FrameCatalog.byId("starry_sky").name), "starry sky uses the German shop name");
     check("Kirschblüte".equals(FrameCatalog.byId("cherry_blossom").name), "cherry blossom uses the German shop name");
 
     List<String> owned = new java.util.ArrayList<>();
     owned.add("default_gray");
-    FrameShop.Outcome unknown = FrameShop.buy(owned, 200, "nether");
+    FrameShop.Outcome unknown = FrameShop.buy(owned, 5000, "nether");
     check(!unknown.ok && "unknown_frame".equals(unknown.error), "buying an unknown frame is rejected");
     FrameShop.Outcome poor = FrameShop.buy(owned, 10, "mossy_forest");
     check(!poor.ok && "insufficient_coins".equals(poor.error), "buying without enough coins is rejected");
 
-    FrameShop.Outcome moss = FrameShop.buy(owned, 200, "mossy_forest");
-    check(moss.ok && moss.coins == 160 && "mossy_forest".equals(moss.equippedFrame), "buying moss spends 40 and equips it");
+    FrameShop.Outcome moss = FrameShop.buy(owned, 1300, "mossy_forest");
+    check(moss.ok && moss.coins == 1050 && "mossy_forest".equals(moss.equippedFrame), "buying moss spends 250 and equips it");
     FrameShop.Outcome again = FrameShop.buy(moss.ownedFrames, moss.coins, "mossy_forest");
     check(!again.ok && "already_owned".equals(again.error), "buying an owned frame is rejected");
 
     FrameShop.Outcome honey = FrameShop.buy(moss.ownedFrames, moss.coins, "honey_oak");
-    check(honey.ok && honey.coins == 110, "buying honey spends 50");
+    check(honey.ok && honey.coins == 650, "buying honey spends 400");
     FrameShop.Outcome starry = FrameShop.buy(honey.ownedFrames, honey.coins, "starry_sky");
-    check(starry.ok && starry.coins == 50, "buying starry sky spends 60");
-    FrameShop.Outcome cherry = FrameShop.buy(starry.ownedFrames, 80, "cherry_blossom");
-    check(cherry.ok && cherry.coins == 5 && cherry.ownedFrames.contains("cherry_blossom"), "buying cherry blossom spends 75");
+    check(starry.ok && starry.coins == 50, "buying starry sky spends 600");
+    FrameShop.Outcome cherry = FrameShop.buy(starry.ownedFrames, 805, "cherry_blossom");
+    check(cherry.ok && cherry.coins == 5 && cherry.ownedFrames.contains("cherry_blossom"), "buying cherry blossom spends 800");
 
     FrameShop.Outcome locked = FrameShop.equip(owned, "honey_oak");
     check(!locked.ok && "not_owned".equals(locked.error), "equipping an unowned frame is rejected");
@@ -285,17 +290,47 @@ public final class ProfilesUnitTests {
 
   private static void editState() {
     ProfileEditState edit = new ProfileEditState();
+    ProfileEditState.Limits limits = new ProfileEditState.Limits(10, 5, text -> !text.contains("#"));
     check(!edit.isTyping(), "fresh state is not typing");
-    edit.editingBio = true;
-    edit.syncEditFocus();
-    check(edit.focused == ProfileEditState.Focus.BIO, "bio editing focuses the bio field");
-    check(edit.isTyping(), "bio editing counts as typing");
+
+    edit.startBio("Hi", 0L);
+    check(edit.focused == ProfileEditState.Focus.BIO && edit.isTyping(), "bio editing focuses the bio field");
+    edit.type('!', 100L, limits);
+    edit.type('!', 105L, limits);
+    check("Hi!".equals(edit.bioDraft), "one key press that arrives twice types one letter");
+    edit.type('!', 200L, limits);
+    check("Hi!!".equals(edit.bioDraft), "two real key presses type two letters");
+    edit.type('#', 300L, limits);
+    check("Hi!!".equals(edit.bioDraft), "text that does not fit is rejected");
+    edit.refresh("vom Server", "Alex");
+    check("Hi!!".equals(edit.bioDraft) && "Alex".equals(edit.favoriteDraft), "loading data keeps the open draft");
+    edit.selectAll();
+    edit.paste("Neu\r\nhier und noch mehr", limits);
+    check("Neu hier u".equals(edit.bioDraft), "pasting replaces the selection, joins lines, and respects the limit");
+    edit.backspace();
+    check("Neu hier ".equals(edit.bioDraft), "backspace removes one letter");
+    edit.stopEditing();
+    edit.refresh("vom Server", "Alex");
+    check("vom Server".equals(edit.bioDraft) && !edit.isTyping(), "escape drops the draft");
+
+    edit.startFavorite("");
+    edit.paste("kleiner Dino", limits);
+    check("kleinerDino".equals(edit.favoriteDraft), "player names have no spaces");
+    check(edit.bioDraft.equals("vom Server"), "typing a favorite leaves the bio alone");
+    edit.stopEditing();
+    edit.focused = ProfileEditState.Focus.COMMENT;
+    edit.paste("123456789", limits);
+    check("12345".equals(edit.commentDraft), "comments stop at the configured length");
+    edit.focused = ProfileEditState.Focus.NONE;
+    edit.type('x', 900L, limits);
+    check("12345".equals(edit.commentDraft), "typing without a focused field does nothing");
+
     edit.commentPage = 4;
     edit.clampCommentPage(2);
     check(edit.commentPage == 1, "comment page clamps to the last page");
-    edit.framePage = 4;
+    edit.framePage = -1;
     edit.clampFramePage(2);
-    check(edit.framePage == 1, "frames page clamps to the last page");
+    check(edit.framePage == 0, "frames page clamps to the first page");
     edit.hoveredTier = 3;
     check(edit.activeTierCoins() == 100, "hovered tier selects 100 coins");
     edit.hoveredTier = -1;
@@ -309,6 +344,34 @@ public final class ProfilesUnitTests {
     check("N".equals(session.draft()), "typing replaces a select-all draft");
     session.cancel();
     check("Alt".equals(session.draft()) && !session.editing(), "escape restores the saved bio");
+  }
+
+  private static void playerLookup() {
+    java.util.UUID alex = java.util.UUID.fromString("11111111-1111-4111-8111-111111111111");
+    java.util.UUID offline = java.util.UUID.nameUUIDFromBytes("OfflinePlayer:alex".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    int[] requests = {0};
+    List<java.util.function.Consumer<String>> pending = new java.util.ArrayList<>();
+    PlayerLookup lookup = new PlayerLookup(new PlayerLookup.Source() {
+      @Override
+      public void name(java.util.UUID uuid, java.util.function.Consumer<String> callback) {
+        requests[0]++;
+        pending.add(callback);
+      }
+
+      @Override
+      public void uuid(String name, java.util.function.Consumer<java.util.UUID> callback) {
+        requests[0]++;
+        callback.accept("steve".equals(name) ? offline : null);
+      }
+    });
+    check(lookup.nameOf(alex) == null && lookup.nameOf(alex) == null && requests[0] == 1, "an open request is not sent twice");
+    pending.get(0).accept("Alex");
+    check("Alex".equals(lookup.nameOf(alex)), "the answer is remembered");
+    check(alex.equals(lookup.uuidOf("@alex")) && requests[0] == 1, "a known name also answers the reverse lookup");
+    check(lookup.nameOf(offline) == null && lookup.nameOf(null) == null && requests[0] == 1, "made-up UUIDs are never requested");
+    check(lookup.uuidOf("Player") == null && lookup.uuidOf("") == null && requests[0] == 1, "placeholders are never requested");
+    check(lookup.uuidOf("Steve") == null && requests[0] == 2, "a made-up UUID is not accepted as an answer");
+    check(PlayerNames.isNobody("Niemand") && PlayerNames.isNobody(null) && !PlayerNames.isNobody("Alex"), "nobody is detected");
   }
 
   private static void check(boolean condition, String message) {

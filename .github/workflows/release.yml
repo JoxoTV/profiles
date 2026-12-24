@@ -40,5 +40,6 @@ jobs:
             tools/update/Profiles-Update.cmd \
             --target "$GITHUB_SHA" \
             --title "Profiles $VERSION" \
+            --notes-file tools/update/release-notes.md \
             --generate-notes \
             --latest

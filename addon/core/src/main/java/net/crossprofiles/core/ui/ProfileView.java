@@ -3,6 +3,7 @@ package net.crossprofiles.core.ui;
 import java.text.NumberFormat;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 import java.util.function.Predicate;
 import net.crossprofiles.core.client.CommentEconomy;
 import net.crossprofiles.core.client.ProfileModels;
@@ -27,7 +28,8 @@ public final class ProfileView {
     public ProfileEditState edit;
     public boolean own;
     public String username = "";
-    /** Empty when nobody is set. */
+    public UUID favoriteUuid;
+    /** Empty when nobody is set, or while the name is still loading. */
     public String favoriteName = "";
     public String favoriteLabel = "";
     public String bio = "";
@@ -101,7 +103,7 @@ public final class ProfileView {
       this.stat(GuiSlots.COIN, "icon_coins.png", 16, 16, ProfileView.this.numbers.format(this.scene.coins));
       this.stat(GuiSlots.FLAME, "icon_streak.png", 14, 15, this.text("streak") + " " + this.profile.streak);
       String sign = this.profile.rep >= 0 ? "+" : "";
-      this.stat(GuiSlots.REP, "icon_rep.png", 15, 15, this.text("rep") + " " + sign + ProfileView.this.numbers.format(this.profile.rep));
+      this.stat(GuiSlots.REP, "icon_rep.png", 17, 17, this.text("rep") + " " + sign + ProfileView.this.numbers.format(this.profile.rep));
 
       float[] rank = GuiSlots.RANK;
       this.p.texture(
@@ -154,8 +156,9 @@ public final class ProfileView {
         float size = 24.0F;
         float x = slot[0] + (slot[2] - size) / 2.0F;
         this.p.card(new float[] {x - 1, slot[1] + 14, size + 2, size + 2}, this.theme.cardRim(), this.theme.cardFill());
-        if (!this.scene.favoriteName.isEmpty()) {
-          this.p.head(this.profile.favorite.uuid, this.scene.favoriteName, false, x, slot[1] + 15, size);
+        UUID uuid = this.scene.favoriteUuid;
+        if (uuid != null || !this.scene.favoriteName.isEmpty()) {
+          this.p.head(uuid == null ? null : uuid.toString(), this.scene.favoriteName, false, x, slot[1] + 15, size);
         }
         this.p.centered(this.scene.favoriteLabel, slot[0] + 3, slot[1] + 41, slot[2] - 6, 9, WHITE, 1.0F);
       }
@@ -325,9 +328,11 @@ public final class ProfileView {
       } else if (FrameCatalog.owns(this.scene.ownedFrames, frame.id)) {
         this.button(button, this.theme.button(), this.text("equip"));
       } else {
-        this.p.button(button, ProfilePalette.BUY, this.hovered(button));
+        // A frame that is still too expensive gets a quiet button, so affordable ones stand out.
+        boolean affordable = this.scene.coins >= frame.price;
+        this.p.button(button, affordable ? ProfilePalette.BUY : this.theme.button(), this.hovered(button));
         this.p.texture("icon_lock.png", button[0] + 5, button[1] + 2, 8, 8);
-        this.p.centered(ProfileView.this.texts.get("profiles.ui.buyPrice", frame.price), button[0] + 13, button[1], button[2] - 16, button[3] - 1, WHITE, 1.0F);
+        this.p.centered(ProfileView.this.texts.get("profiles.ui.buyPrice", frame.price), button[0] + 13, button[1], button[2] - 16, button[3] - 1, affordable ? WHITE : RED, 1.0F);
       }
     }
 

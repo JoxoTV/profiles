@@ -1,13 +1,21 @@
 package net.crossprofiles.core.command;
 
+import java.util.Locale;
 import net.crossprofiles.core.CrossProfilesAddon;
+import net.crossprofiles.core.client.ProfileModels.ActionResult;
+import net.crossprofiles.core.client.ProfileModels.Profile;
 import net.crossprofiles.core.client.SessionIdentity;
 import net.crossprofiles.core.ui.ProfileOpener;
 import net.crossprofiles.core.ui.RankCatalog;
 import net.labymod.api.client.chat.command.Command;
 import net.labymod.api.client.component.Component;
 import net.labymod.api.client.component.format.NamedTextColor;
+import net.labymod.api.client.component.format.TextColor;
 
+/**
+ * /profile opens your own profile and /profile &lt;name&gt; someone else's.
+ * The founder also gets /profile coins &lt;amount&gt; and /profile rank &lt;name&gt; &lt;rank&gt;.
+ */
 public class ProfileCommand extends Command {
 
   private final CrossProfilesAddon addon;
@@ -21,69 +29,78 @@ public class ProfileCommand extends Command {
   @Override
   public boolean execute(String prefix, String[] arguments) {
     if (!this.addon.configuration().enabled().get()) {
-      this.displayMessage(Component.translatable("profiles.commands.disabled", NamedTextColor.RED));
+      this.reply("disabled", NamedTextColor.RED);
       return true;
     }
-
-    if (arguments.length == 0) {
-      ProfileOpener.openOwn(this.addon);
-      this.displayMessage(Component.translatable("profiles.commands.openingSelf", NamedTextColor.GRAY));
-      return true;
+    String action = arguments.length == 0 ? "" : arguments[0].toLowerCase(Locale.ROOT);
+    switch (action) {
+      case "" -> {
+        ProfileOpener.openOwn(this.addon);
+        this.reply("openingSelf", NamedTextColor.GRAY);
+      }
+      case "coins" -> this.setCoins(arguments);
+      case "rank", "rang" -> this.setRank(arguments);
+      default -> {
+        ProfileOpener.openNamed(this.addon, arguments[0]);
+        this.reply("openingOther", NamedTextColor.GRAY, arguments[0]);
+      }
     }
-
-    if ("coins".equalsIgnoreCase(arguments[0])) {
-      this.setCoins(arguments);
-      return true;
-    }
-
-    ProfileOpener.openNamed(this.addon, arguments[0]);
-    this.displayMessage(Component.translatable(
-        "profiles.commands.openingOther",
-        NamedTextColor.GRAY,
-        Component.text(arguments[0])
-    ));
     return true;
   }
 
   private void setCoins(String[] arguments) {
-    if (!this.canSetCoins()) {
-      this.displayMessage(Component.translatable("profiles.commands.coinsForbidden", NamedTextColor.RED));
+    if (!this.isFounder()) {
+      this.reply("coinsForbidden", NamedTextColor.RED);
       return;
     }
-    if (arguments.length < 2) {
-      this.displayMessage(Component.translatable("profiles.commands.coinsUsage", NamedTextColor.GRAY));
-      return;
-    }
-    int amount;
-    try {
-      amount = Integer.parseInt(arguments[1]);
-    } catch (NumberFormatException exception) {
-      this.displayMessage(Component.translatable("profiles.commands.coinsUsage", NamedTextColor.GRAY));
-      return;
-    }
+    int amount = arguments.length < 2 ? -1 : parseAmount(arguments[1]);
     if (amount < 0) {
-      this.displayMessage(Component.translatable("profiles.commands.coinsUsage", NamedTextColor.GRAY));
+      this.reply("coinsUsage", NamedTextColor.GRAY);
       return;
     }
-    this.addon.profiles().setCoins(amount, result -> {
-      if (result.ok) {
-        this.displayMessage(Component.translatable(
-            "profiles.commands.coinsSet",
-            NamedTextColor.GREEN,
-            Component.text(String.valueOf(amount))
-        ));
-      } else {
-        this.displayMessage(Component.translatable("profiles.commands.coinsForbidden", NamedTextColor.RED));
-      }
-    });
+    this.addon.profiles().setCoins(amount, result -> this.report(result, "coinsSet", String.valueOf(amount)));
   }
 
-  private boolean canSetCoins() {
-    String name = SessionIdentity.name();
-    if (RankCatalog.isOwner(null, name)) {
-      return true;
+  private void setRank(String[] arguments) {
+    if (!this.isFounder()) {
+      this.reply("rankForbidden", NamedTextColor.RED);
+      return;
     }
-    var profile = this.addon.profiles().immediateProfile(name, name);
-    return profile != null && RankCatalog.isOwner(profile.rank, name);
+    if (arguments.length < 3 || !RankCatalog.isRank(arguments[2])) {
+      this.reply("rankUsage", NamedTextColor.GRAY);
+      return;
+    }
+    String rank = arguments[2].toUpperCase(Locale.ROOT);
+    this.addon.profiles().setRank(arguments[1], rank, result -> this.report(result, "rankSet", arguments[1], rank));
+  }
+
+  private void report(ActionResult result, String successKey, String... values) {
+    if (result.ok) {
+      this.reply(successKey, NamedTextColor.GREEN, values);
+    } else {
+      this.reply("failed", NamedTextColor.RED);
+    }
+  }
+
+  private void reply(String key, TextColor color, String... values) {
+    Component[] parts = new Component[values.length];
+    for (int i = 0; i < values.length; i++) {
+      parts[i] = Component.text(values[i]);
+    }
+    this.displayMessage(Component.translatable("profiles.commands." + key, color, parts));
+  }
+
+  private boolean isFounder() {
+    String name = SessionIdentity.name();
+    Profile own = this.addon.profiles().immediateProfile(name, name);
+    return RankCatalog.isOwner(own == null ? null : own.rank, name);
+  }
+
+  private static int parseAmount(String text) {
+    try {
+      return Integer.parseInt(text);
+    } catch (NumberFormatException exception) {
+      return -1;
+    }
   }
 }

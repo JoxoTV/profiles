@@ -1,42 +1,74 @@
 @echo off
-setlocal
+setlocal EnableExtensions
+rem Installs the newest Profiles addon. On request it puts a starter on the desktop
+rem that updates first and then opens LabyMod.
+rem   Profiles-Update.cmd          update, then offer the starter
+rem   Profiles-Update.cmd /start   update, then open LabyMod
+rem   Profiles-Update.cmd /quiet   update only, no questions
 title Profiles Update
+
 set "URL=https://github.com/JoxoTV/profiles/releases/latest/download/profiles-release.jar"
 set "ADDONS=%APPDATA%\.minecraft\labymod-neo\addons"
-set "STARTUP=%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\Profiles-Update.cmd"
+set "TARGET=%ADDONS%\profiles-release.jar"
+set "STARTER=LabyMod mit Profiles.cmd"
+set "STARTMENU=Microsoft\Windows\Start Menu\Programs"
 
-if not exist "%ADDONS%" (
-  echo LabyMod wurde nicht gefunden: %ADDONS%
-  echo Starte LabyMod 4 einmal und versuche es dann nochmal.
-  if /i not "%~f0"=="%STARTUP%" pause
-  exit /b 1
+set "MODE=%~1"
+if /i "%~nx0"=="%STARTER%" set "MODE=/start"
+if /i "%~dp0"=="%APPDATA%\%STARTMENU%\Startup\" set "MODE=/quiet"
+
+call :update
+set "RESULT=%errorlevel%"
+if /i "%MODE%"=="/quiet" exit /b %RESULT%
+if /i "%MODE%"=="/start" goto start
+if not "%RESULT%"=="0" (
+  pause
+  exit /b %RESULT%
 )
 
-echo Lade die neueste Version...
-curl.exe -fsSL --retry 5 --retry-delay 5 -o "%ADDONS%\profiles-release.jar.new" "%URL%"
+echo.
+echo Soll ein Starter auf den Desktop? Er holt bei jedem Start erst das neueste
+echo Profiles und oeffnet dann LabyMod.
+choice /c JN /m "Starter anlegen"
+if errorlevel 2 exit /b 0
+set "DESKTOP=%USERPROFILE%\Desktop"
+for /f "usebackq delims=" %%D in (`powershell -NoProfile -Command "[Environment]::GetFolderPath('Desktop')"`) do set "DESKTOP=%%D"
+copy /y "%~f0" "%DESKTOP%\%STARTER%" >nul
 if errorlevel 1 (
-  del "%ADDONS%\profiles-release.jar.new" 2>nul
-  echo Download fehlgeschlagen. Deine alte Version bleibt drin.
-  if /i not "%~f0"=="%STARTUP%" pause
-  exit /b 1
+  echo Der Starter konnte nicht angelegt werden.
+) else (
+  echo Fertig. Starte LabyMod ab jetzt ueber "LabyMod mit Profiles" auf dem Desktop.
 )
-
-move /y "%ADDONS%\profiles-release.jar.new" "%ADDONS%\profiles-release.jar" >nul
-if errorlevel 1 (
-  del "%ADDONS%\profiles-release.jar.new" 2>nul
-  echo Minecraft laeuft noch. Bitte schliessen und nochmal starten.
-  if /i not "%~f0"=="%STARTUP%" pause
-  exit /b 1
-)
-echo Fertig. Profiles ist auf dem neuesten Stand.
-
-if /i "%~f0"=="%STARTUP%" exit /b 0
-if exist "%STARTUP%" goto end
-choice /c JN /m "Ab jetzt bei jedem Windows-Start automatisch updaten"
-if errorlevel 2 goto end
-copy /y "%~f0" "%STARTUP%" >nul
-echo Aktiviert. Zum Abschalten diese Datei loeschen:
-echo %STARTUP%
-
-:end
 pause
+exit /b 0
+
+:start
+for /f "delims=" %%L in ('dir /s /b "%APPDATA%\%STARTMENU%\*Laby*.lnk" "%ProgramData%\%STARTMENU%\*Laby*.lnk" "%USERPROFILE%\Desktop\*Laby*.lnk" 2^>nul ^| findstr /v /i "uninstall deinstall"') do (
+  start "" "%%L"
+  exit /b 0
+)
+echo LabyMod wurde im Startmenue nicht gefunden. Bitte oeffne es selbst, das Update ist schon drin.
+pause
+exit /b 1
+
+:update
+if not exist "%ADDONS%\" (
+  echo LabyMod wurde nicht gefunden: %ADDONS%
+  echo Starte LabyMod einmal und versuche es dann nochmal.
+  exit /b 1
+)
+echo Hole die neueste Version von Profiles...
+curl.exe -fsSL --connect-timeout 5 --max-time 60 --retry 2 -o "%TARGET%.new" "%URL%"
+if errorlevel 1 (
+  del "%TARGET%.new" 2>nul
+  echo Download fehlgeschlagen. Deine bisherige Version bleibt drin.
+  exit /b 1
+)
+move /y "%TARGET%.new" "%TARGET%" >nul 2>nul
+if errorlevel 1 (
+  del "%TARGET%.new" 2>nul
+  echo Minecraft laeuft noch. Schliesse es und starte das Update nochmal.
+  exit /b 1
+)
+echo Profiles ist auf dem neuesten Stand.
+exit /b 0

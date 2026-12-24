@@ -153,11 +153,6 @@ public final class HttpProfileGateway implements ProfileGateway {
   }
 
   @Override
-  public void postComment(String targetId, String message, int coinCost, Consumer<ActionResult> callback) {
-    this.postComment(targetId, message, coinCost, false, callback);
-  }
-
-  @Override
   public void postComment(String targetId, String message, int coinCost, boolean negative, Consumer<ActionResult> callback) {
     JsonObject body = new JsonObject();
     body.addProperty("message", message);
@@ -176,19 +171,7 @@ public final class HttpProfileGateway implements ProfileGateway {
 
   @Override
   public void deleteComment(String commentId, Consumer<ActionResult> callback) {
-    this.runAsync(() -> {
-      ActionResult result = new ActionResult();
-      try {
-        HttpResponse<String> response = this.send("DELETE", "/v1/comments/" + encode(commentId), null, true);
-        result = this.parseAction(response);
-      } catch (Exception exception) {
-        result.ok = false;
-        result.error = this.message(exception);
-        this.addon.logger().warn("Failed to delete comment: {}", result.error);
-      }
-      ActionResult done = result;
-      this.onRender(() -> callback.accept(done));
-    });
+    this.action("DELETE", "/v1/comments/" + encode(commentId), null, false, callback);
   }
 
   @Override
@@ -200,44 +183,14 @@ public final class HttpProfileGateway implements ProfileGateway {
     if (favoriteName != null) {
       body.addProperty("favoriteName", favoriteName);
     }
-    this.runAsync(() -> {
-      ActionResult result = new ActionResult();
-      try {
-        HttpResponse<String> response = this.send("PATCH", "/v1/me", GSON.toJson(body), true);
-        result = this.parseAction(response);
-        if (result.ok) {
-          result.profile = this.parse(response.body(), Profile.class);
-        }
-      } catch (Exception exception) {
-        result.ok = false;
-        result.error = this.message(exception);
-        this.addon.logger().warn("Failed to update profile: {}", result.error);
-      }
-      ActionResult done = result;
-      this.onRender(() -> callback.accept(done));
-    });
+    this.action("PATCH", "/v1/me", body, true, callback);
   }
 
   @Override
   public void setCoins(int coins, Consumer<ActionResult> callback) {
     JsonObject body = new JsonObject();
     body.addProperty("coins", coins);
-    this.runAsync(() -> {
-      ActionResult result = new ActionResult();
-      try {
-        HttpResponse<String> response = this.send("POST", "/v1/me/coins", GSON.toJson(body), true);
-        result = this.parseAction(response);
-        if (result.ok) {
-          result.profile = this.parse(response.body(), Profile.class);
-        }
-      } catch (Exception exception) {
-        result.ok = false;
-        result.error = this.message(exception);
-        this.addon.logger().warn("Failed to set coins: {}", result.error);
-      }
-      ActionResult done = result;
-      this.onRender(() -> callback.accept(done));
-    });
+    this.action("POST", "/v1/me/coins", body, true, callback);
   }
 
   @Override
@@ -251,15 +204,24 @@ public final class HttpProfileGateway implements ProfileGateway {
   }
 
   private void postAction(String path, JsonObject body, Consumer<ActionResult> callback) {
+    this.action("POST", path, body, false, callback);
+  }
+
+  /** Sends one player action. With returnsProfile the response body is the changed profile. */
+  private void action(String method, String path, JsonObject body, boolean returnsProfile, Consumer<ActionResult> callback) {
     this.runAsync(() -> {
-      ActionResult result = new ActionResult();
+      ActionResult result;
       try {
-        HttpResponse<String> response = this.send("POST", path, GSON.toJson(body), true);
+        HttpResponse<String> response = this.send(method, path, body == null ? null : GSON.toJson(body), true);
         result = this.parseAction(response);
+        if (result.ok && returnsProfile) {
+          result.profile = this.parse(response.body(), Profile.class);
+        }
       } catch (Exception exception) {
-        result.ok = false;
+        result = new ActionResult();
+        result.unreachable = true;
         result.error = this.message(exception);
-        this.addon.logger().warn("POST {} failed: {}", path, result.error);
+        this.addon.logger().warn("{} {} failed: {}", method, path, result.error);
       }
       ActionResult done = result;
       this.onRender(() -> callback.accept(done));
