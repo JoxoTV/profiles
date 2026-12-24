@@ -7,6 +7,7 @@ import net.crossprofiles.core.client.CommentEconomy;
 import net.crossprofiles.core.client.DailyStreak;
 import net.crossprofiles.core.client.PlayerNames;
 import net.crossprofiles.core.client.ProfileModels;
+import net.crossprofiles.core.ui.BadgeCatalog;
 import net.crossprofiles.core.ui.BioEditSession;
 import net.crossprofiles.core.ui.BioLayout;
 import net.crossprofiles.core.ui.DecorationCatalog;
@@ -35,6 +36,7 @@ public final class ProfilesUnitTests {
     commentsAndEconomy();
     streaks();
     guiSlotsAndPalette();
+    badges();
     textures();
     framesShop();
     decorations();
@@ -220,6 +222,25 @@ public final class ProfilesUnitTests {
     check(Painter.fitScale(427.0F, 240.0F, 2.0F) > 0.7F, "small windows do not snap down to half size");
   }
 
+  private static void badges() {
+    check(BadgeCatalog.known(" OG ") && !BadgeCatalog.known("king") && !BadgeCatalog.known(null), "only listed badges exist");
+    check(BadgeCatalog.clean(null, "JoxoTV").equals(List.of("og")), "the founder account always has OG");
+    check(BadgeCatalog.clean(List.of(), "Joxo_TV").isEmpty(), "a similar name does not get OG");
+    check(BadgeCatalog.clean(List.of("og", "king", "og"), "Alex").equals(List.of("og")), "unknown badges and duplicates are dropped");
+    check(BadgeCatalog.of(null).isEmpty(), "a profile without badges has no strip");
+
+    BadgeCatalog.Badge small = new BadgeCatalog.Badge("small", 11.0F);
+    float room = GuiSlots.BADGES[2] - 8;
+    check(BadgeCatalog.fitting(List.of(small, small, small, small), room) == 4, "four small badges fill the strip");
+    List<BadgeCatalog.Badge> many = java.util.Collections.nCopies(7, small);
+    int shown = BadgeCatalog.fitting(many, room);
+    check(shown == 3 && BadgeCatalog.width(many, shown) + BadgeCatalog.GAP + BadgeCatalog.MORE_WIDTH <= room, "the rest becomes a +4 that still fits");
+
+    float decorationEnd = GuiSlots.DECORATION[1] + GuiSlots.DECORATION[3];
+    check(GuiSlots.BADGES[1] >= decorationEnd, "the head decoration does not cover the badges");
+    check(GuiSlots.BADGES[1] + GuiSlots.BADGES[3] <= GuiSlots.COMMENTS_TAB[1], "the badges end above the tabs");
+  }
+
   private static void textures() {
     String folder = System.getProperty("profiles.textures");
     for (net.crossprofiles.core.client.ProfileModels.FrameInfo frame : FrameCatalog.all()) {
@@ -231,6 +252,9 @@ public final class ProfilesUnitTests {
       if (!DecorationCatalog.NONE.equals(decoration.id)) {
         texture(folder, DecorationCatalog.sheetFile(decoration.id), DecorationCatalog.SIZE * DecorationCatalog.FRAMES, DecorationCatalog.SIZE);
       }
+    }
+    for (BadgeCatalog.Badge badge : BadgeCatalog.of(List.of("og"))) {
+      texture(folder, badge.file(), badge.width(), BadgeCatalog.HEIGHT);
     }
     for (String rank : RankCatalog.ALL) {
       texture(folder, RankCatalog.badgeFile(rank), GuiSlots.BADGE_W, GuiSlots.BADGE_H);

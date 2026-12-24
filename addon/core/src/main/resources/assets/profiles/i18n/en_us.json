@@ -51,6 +51,10 @@
       "rankUsage": "Use /profile rank <Name> <FOUNDER|MOD|TEAM|LEGEND|VIP+|VIP|MEMBER>.",
       "rankSet": "%s now has the rank %s.",
       "rankForbidden": "Only JoxoTV can assign ranks.",
+      "badgeUsage": "Use /profile badge <Name> <OG>, and add remove at the end to take it away.",
+      "badgeGiven": "%s now has the badge %s.",
+      "badgeRemoved": "%s no longer has the badge %s.",
+      "badgeForbidden": "Only JoxoTV can give out badges.",
       "failed": "That did not work. Check the name and try again."
     },
     "interaction": {
@@ -114,6 +118,12 @@
       "honey_oak": "Honey & Flowers",
       "starry_sky": "Starry Sky",
       "cherry_blossom": "Cherry Blossom"
+    },
+    "badge": {
+      "og": {
+        "name": "OG",
+        "info": "Here from the very beginning"
+      }
     },
     "decoration": {
       "none": "No decoration",

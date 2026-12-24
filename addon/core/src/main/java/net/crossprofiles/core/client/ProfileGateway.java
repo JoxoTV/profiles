@@ -28,6 +28,9 @@ public interface ProfileGateway {
 
   void setRank(String targetId, String rank, Consumer<ActionResult> callback);
 
+  /** Gives a badge to a player or takes it away. */
+  void setBadge(String targetId, String badgeId, boolean given, Consumer<ActionResult> callback);
+
   void deleteComment(String commentId, Consumer<ActionResult> callback);
 
   void updateSelf(String bio, String favoriteName, Consumer<ActionResult> callback);

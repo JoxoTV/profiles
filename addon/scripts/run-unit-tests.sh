@@ -18,6 +18,7 @@ mapfile -t SOURCES < <(find \
   "$SRC/net/crossprofiles/core/client/DailyStreak.java" \
   "$SRC/net/crossprofiles/core/client/PlayerNames.java" \
   "$SRC/net/crossprofiles/core/client/ProfileModels.java" \
+  "$SRC/net/crossprofiles/core/ui/BadgeCatalog.java" \
   "$SRC/net/crossprofiles/core/ui/BioEditSession.java" \
   "$SRC/net/crossprofiles/core/ui/BioLayout.java" \
   "$SRC/net/crossprofiles/core/ui/DecorationCatalog.java" \

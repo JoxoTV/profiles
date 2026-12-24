@@ -5,6 +5,7 @@ import net.crossprofiles.core.CrossProfilesAddon;
 import net.crossprofiles.core.client.ProfileModels.ActionResult;
 import net.crossprofiles.core.client.ProfileModels.Profile;
 import net.crossprofiles.core.client.SessionIdentity;
+import net.crossprofiles.core.ui.BadgeCatalog;
 import net.crossprofiles.core.ui.ProfileOpener;
 import net.crossprofiles.core.ui.RankCatalog;
 import net.labymod.api.client.chat.command.Command;
@@ -14,7 +15,8 @@ import net.labymod.api.client.component.format.TextColor;
 
 /**
  * /profile opens your own profile and /profile &lt;name&gt; someone else's.
- * The founder also gets /profile coins &lt;amount&gt;, and the account JoxoTV /profile rank &lt;name&gt; &lt;rank&gt;.
+ * The founder also gets /profile coins &lt;amount&gt;, and the account JoxoTV
+ * /profile rank &lt;name&gt; &lt;rank&gt; and /profile badge &lt;name&gt; &lt;badge&gt; [remove].
  */
 public class ProfileCommand extends Command {
 
@@ -40,6 +42,7 @@ public class ProfileCommand extends Command {
       }
       case "coins" -> this.setCoins(arguments);
       case "rank", "rang" -> this.setRank(arguments);
+      case "badge", "abzeichen" -> this.setBadge(arguments);
       default -> {
         ProfileOpener.openNamed(this.addon, arguments[0]);
         this.reply("openingOther", NamedTextColor.GRAY, arguments[0]);
@@ -75,6 +78,22 @@ public class ProfileCommand extends Command {
     String rank = arguments[rankAt].toUpperCase(Locale.ROOT);
     String player = arguments[3 - rankAt];
     this.addon.profiles().setRank(player, rank, result -> this.report(result, "rankSet", player, rank));
+  }
+
+  private void setBadge(String[] arguments) {
+    if (!RankCatalog.isFounderAccount(SessionIdentity.name())) {
+      this.reply("badgeForbidden", NamedTextColor.RED);
+      return;
+    }
+    String last = arguments.length == 4 ? arguments[3].toLowerCase(Locale.ROOT) : "";
+    boolean remove = last.equals("remove") || last.equals("weg");
+    if (arguments.length < 3 || arguments.length == 4 && !remove || !BadgeCatalog.known(arguments[2])) {
+      this.reply("badgeUsage", NamedTextColor.GRAY);
+      return;
+    }
+    String badge = arguments[2].toUpperCase(Locale.ROOT);
+    this.addon.profiles().setBadge(arguments[1], BadgeCatalog.canonical(badge), !remove,
+        result -> this.report(result, remove ? "badgeRemoved" : "badgeGiven", arguments[1], badge));
   }
 
   private void report(ActionResult result, String successKey, String... values) {

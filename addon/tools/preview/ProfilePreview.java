@@ -77,6 +77,12 @@ public final class ProfilePreview {
       decorations.time = 330L;
       preview.save(decorations, new File(out, "state_decorations" + (page + 1) + ".png"));
     }
+    ProfileView.Scene badge = scene("mossy_forest", true, "OWNER");
+    badge.profile.equippedDecoration = "water";
+    badge.time = 330L;
+    badge.mouseX = 81;
+    badge.mouseY = 131;
+    preview.save(badge, new File(out, "state_badge.png"));
     ProfileView.Scene secondPage = scene("stone", true, "OWNER");
     secondPage.edit.commentPage = 1;
     preview.save(secondPage, new File(out, "state_comments_page2.png"));
@@ -121,6 +127,7 @@ public final class ProfilePreview {
     profile.comments.add(comment("Notch_Fan99", "Nicht so nett gewesen :(", -4));
     profile.comments.add(comment("Luna", "GG", 1));
     profile.commentCount = 4;
+    profile.badges = own ? List.of("og") : List.of();
     scene.profile = profile;
     scene.edit = new ProfileEditState();
     scene.own = own;

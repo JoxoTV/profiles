@@ -74,6 +74,14 @@ function migrate(db: SqliteDatabase): void {
       FOREIGN KEY(uuid) REFERENCES players(uuid)
     );
 
+    CREATE TABLE IF NOT EXISTS player_badges (
+      uuid TEXT NOT NULL,
+      badge_id TEXT NOT NULL,
+      given_at INTEGER NOT NULL,
+      PRIMARY KEY(uuid, badge_id),
+      FOREIGN KEY(uuid) REFERENCES players(uuid)
+    );
+
     CREATE TABLE IF NOT EXISTS coin_ledger (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       uuid TEXT NOT NULL,
