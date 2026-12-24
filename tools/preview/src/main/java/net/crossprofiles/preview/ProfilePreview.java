@@ -1,24 +1,14 @@
 package net.crossprofiles.preview;
 
-import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Graphics2D;
-import java.awt.Rectangle;
-import java.awt.RenderingHints;
-import java.awt.Shape;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayDeque;
-import java.util.Deque;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import java.util.zip.ZipFile;
 import javax.imageio.ImageIO;
 import net.crossprofiles.core.shared.Catalog;
 import net.crossprofiles.core.shared.ProfileModels.Comment;
@@ -29,7 +19,6 @@ import net.crossprofiles.core.ui.GuiSlots;
 import net.crossprofiles.core.ui.Painter;
 import net.crossprofiles.core.ui.ProfileEditState;
 import net.crossprofiles.core.ui.ProfileView;
-import net.crossprofiles.core.ui.Surface;
 
 /**
  * Renders the real {@link ProfileView} into PNG files without Minecraft.
@@ -38,32 +27,18 @@ import net.crossprofiles.core.ui.Surface;
 public final class ProfilePreview {
 
   private static final int GUI_SCALE = 3;
-  private static final String[] SKINS = {"steve", "alex", "ari", "kai", "noor", "sunny", "zuri"};
-
   private static final String LONG_BIO = "MMMMMMMMMMMM WWWWWWWWWWWW Hier steht eine lange Beschreibung MMMMMMMMMMMMMMMM WWWWWWWWWWWWWWW Ende.!";
 
-  private final File textures;
-  private final BufferedImage font;
-  private final Map<String, BufferedImage> skins = new HashMap<>();
+  private final Assets assets;
   private final Map<String, String> texts;
 
-  private ProfilePreview(Path resources, Path client) throws IOException {
-    this.textures = resources.resolve("textures/gui").toFile();
-    try (ZipFile jar = new ZipFile(client.toFile())) {
-      this.font = image(jar, "font/ascii");
-      for (String skin : SKINS) {
-        this.skins.put(skin, image(jar, "entity/player/wide/" + skin));
-      }
-    }
-    this.texts = flatten(Files.readString(resources.resolve("i18n/de_de.json")));
-  }
-
-  private static BufferedImage image(ZipFile jar, String name) throws IOException {
-    return ImageIO.read(jar.getInputStream(jar.getEntry("assets/minecraft/textures/" + name + ".png")));
+  private ProfilePreview(Assets assets) throws IOException {
+    this.assets = assets;
+    this.texts = assets.texts("de_de");
   }
 
   public static void main(String[] args) throws IOException {
-    ProfilePreview preview = new ProfilePreview(Path.of(args[0]), Path.of(args[1]));
+    ProfilePreview preview = new ProfilePreview(new Assets(Path.of(args[0]), Path.of(args[1])));
     File out = Files.createDirectories(Path.of(args[2])).toFile();
     int rank = 0;
     for (ShopItem frame : Catalog.FRAMES.items()) {
@@ -79,10 +54,10 @@ public final class ProfilePreview {
     shopEnd.wardrobe.ownedFrames = List.of("default_gray", "stone");
     shopEnd.coins = 6_000;
     preview.save(shopEnd, new File(out, "state_shop_page2.png"));
-    for (int page = 0; page < 4; page++) {
+    for (int page = 0; page < 2; page++) {
       ProfileView.Scene decorations = scene("honey_oak", true, "OWNER");
       decorations.edit.tab = ProfileEditState.Tab.DECORATIONS;
-      decorations.edit.showPage(page, 4);
+      decorations.edit.showPage(page, 2);
       decorations.profile.equippedDecoration = "leaves";
       decorations.wardrobe.ownedDecorations = List.of("none", "leaves");
       decorations.coins = 3_000;
@@ -171,157 +146,7 @@ public final class ProfilePreview {
     g.setColor(new Color(0x4B5A6E));
     g.fillRect(0, 0, image.getWidth(), image.getHeight());
     ProfileView view = new ProfileView((key, arguments) -> String.format(this.texts.getOrDefault(key, key), arguments));
-    view.draw(new Painter(new ImageSurface(g), 8, 6, 1.0F, GUI_SCALE), scene);
+    view.draw(new Painter(new ImageSurface(g, this.assets, GUI_SCALE), 8, 6, 1.0F, GUI_SCALE), scene);
     ImageIO.write(image, "png", file);
-  }
-
-  private static Map<String, String> flatten(String json) {
-    Map<String, String> result = new HashMap<>();
-    Deque<String> path = new ArrayDeque<>();
-    Matcher matcher = Pattern.compile("\"([^\"]*)\"\\s*:\\s*(\\{|\"((?:[^\"\\\\]|\\\\.)*)\")|}").matcher(json);
-    while (matcher.find()) {
-      if (matcher.group(1) == null) {
-        path.pollLast();
-      } else if (matcher.group(3) == null) {
-        path.addLast(matcher.group(1));
-      } else {
-        result.put(String.join(".", path) + "." + matcher.group(1), matcher.group(3));
-      }
-    }
-    return result;
-  }
-
-  private final class ImageSurface implements Surface {
-
-    private final Graphics2D g;
-    private final Deque<Shape> clips = new ArrayDeque<>();
-    private final Map<String, BufferedImage> cache = new HashMap<>();
-
-    private ImageSurface(Graphics2D g) {
-      this.g = g;
-      g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
-    }
-
-    private BufferedImage load(File file) {
-      return this.cache.computeIfAbsent(file.getPath(), path -> {
-        try {
-          return ImageIO.read(file);
-        } catch (IOException exception) {
-          throw new IllegalStateException("missing " + file, exception);
-        }
-      });
-    }
-
-    private void image(BufferedImage image, int sx, int sy, int sw, int sh, float x, float y, float w, float h) {
-      int left = Math.round(x * GUI_SCALE);
-      int top = Math.round(y * GUI_SCALE);
-      this.g.drawImage(image, left, top, left + Math.round(w * GUI_SCALE), top + Math.round(h * GUI_SCALE), sx, sy, sx + sw, sy + sh, null);
-    }
-
-    @Override
-    public void texture(String file, float x, float y, float width, float height) {
-      BufferedImage image = this.load(new File(ProfilePreview.this.textures, file));
-      this.image(image, 0, 0, image.getWidth(), image.getHeight(), x, y, width, height);
-    }
-
-    @Override
-    public void sprite(String file, int index, int count, float x, float y, float width, float height) {
-      BufferedImage image = this.load(new File(ProfilePreview.this.textures, file));
-      int size = image.getWidth() / count;
-      this.image(image, index * size, 0, size, size, x, y, width, height);
-    }
-
-    @Override
-    public void head(String uuid, String username, boolean self, float x, float y, float width, float height) {
-      String skin = SKINS[Math.floorMod(username.hashCode(), SKINS.length)];
-      BufferedImage image = ProfilePreview.this.skins.get(skin);
-      this.image(image, 8, 8, 8, 8, x, y, width, height);
-      this.image(image, 40, 8, 8, 8, x, y, width, height);
-    }
-
-    @Override
-    public void rect(float x, float y, float width, float height, int color) {
-      this.g.setComposite(AlphaComposite.SrcOver);
-      this.g.setColor(new Color(color, true));
-      int left = Math.round(x * GUI_SCALE);
-      int top = Math.round(y * GUI_SCALE);
-      this.g.fillRect(left, top, Math.round((x + width) * GUI_SCALE) - left, Math.round((y + height) * GUI_SCALE) - top);
-    }
-
-    @Override
-    public void text(String text, float x, float y, int color, float scale) {
-      int shadow = (color & 0xFCFCFC) >> 2 | 0xFF000000;
-      this.glyphs(text, x + scale, y + scale, shadow, scale);
-      this.glyphs(text, x, y, color, scale);
-    }
-
-    private void glyphs(String text, float x, float y, int color, float scale) {
-      for (char ch : text.toCharArray()) {
-        int code = base(ch);
-        for (int py = 0; py < 8; py++) {
-          for (int px = 0; px < 8; px++) {
-            if (this.lit(code, px, py)) {
-              this.rect(x + px * scale, y + py * scale, scale, scale, color);
-            }
-          }
-        }
-        if ("äöüÄÖÜ".indexOf(ch) >= 0) {
-          float top = Character.isUpperCase(ch) ? -2 : 0;
-          this.rect(x + scale, y + top * scale, scale, scale, color);
-          this.rect(x + 3 * scale, y + top * scale, scale, scale, color);
-        }
-        if (ch == '·') {
-          this.rect(x, y + 3 * scale, scale, scale, color);
-        }
-        x += this.advance(ch) * scale;
-      }
-    }
-
-    private static int base(char ch) {
-      int umlaut = "äöüÄÖÜß".indexOf(ch);
-      return umlaut >= 0 ? "aouAOUB".charAt(umlaut) : ch < 128 ? ch : ' ';
-    }
-
-    private boolean lit(int code, int px, int py) {
-      return (ProfilePreview.this.font.getRGB(code % 16 * 8 + px, code / 16 * 8 + py) >>> 24) > 0;
-    }
-
-    private int advance(char ch) {
-      if (ch == ' ') {
-        return 4;
-      }
-      if (ch == '·') {
-        return 2;
-      }
-      int width = 0;
-      for (int px = 0; px < 8; px++) {
-        for (int py = 0; py < 8; py++) {
-          if (this.lit(base(ch), px, py)) {
-            width = px + 1;
-          }
-        }
-      }
-      return width + 1;
-    }
-
-    @Override
-    public float textWidth(String text) {
-      float width = 0;
-      for (char ch : text.toCharArray()) {
-        width += this.advance(ch);
-      }
-      return width;
-    }
-
-    @Override
-    public void pushClip(float x, float y, float width, float height) {
-      this.clips.push(this.g.getClip() == null ? new Rectangle(0, 0, 9999, 9999) : this.g.getClip());
-      this.g.clipRect(Math.round(x * GUI_SCALE), Math.round(y * GUI_SCALE), Math.round(width * GUI_SCALE), Math.round(height * GUI_SCALE));
-    }
-
-    @Override
-    public void popClip() {
-      this.g.setClip(this.clips.pop());
-    }
   }
 }

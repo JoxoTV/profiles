@@ -22,11 +22,9 @@ public class CrossProfilesAddon extends LabyAddon<ProfilesConfiguration> {
     instance = this;
     this.registerSettingCategory();
     this.profiles = new ProfileService(this);
-    this.profiles.refreshStatus(online ->
-        this.logger().info(online
-            ? "Profiles backend is reachable"
-            : "Profiles backend is offline")
-    );
+    if (this.configuration().enabled().get()) {
+      this.profiles.refreshStatus(online -> this.logger().info("Profiles backend is {}", online ? "reachable" : "offline"));
+    }
 
     this.registerCommand(new ProfileCommand(this));
     this.registerListener(new ProfilesConfigMigrator());

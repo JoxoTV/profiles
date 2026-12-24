@@ -176,12 +176,12 @@ public final class ProfilesUnitTests {
 
   private static void guiSlotsAndPalette() {
     float[][] shared = {
-        GuiSlots.HEADER, GuiSlots.COIN, GuiSlots.CLOSE, GuiSlots.PORTRAIT, GuiSlots.FLAME, GuiSlots.REP,
+        GuiSlots.CLOSE, GuiSlots.PORTRAIT, GuiSlots.FLAME, GuiSlots.REP,
         GuiSlots.RANK, GuiSlots.BIO, GuiSlots.FAVORITE, GuiSlots.COMMENTS_TAB, GuiSlots.PAGER_PREV,
         GuiSlots.PAGER_LABEL, GuiSlots.PAGER_NEXT
     };
-    noOverlap("own profile", shared, GuiSlots.FRAMES_TAB, GuiSlots.DECO_TAB, GuiSlots.OWN_LIST);
-    noOverlap("visited profile", shared, GuiSlots.LIST, GuiSlots.INPUT, GuiSlots.SEND);
+    noOverlap("own profile", shared, GuiSlots.HEADER, GuiSlots.COIN, GuiSlots.FRAMES_TAB, GuiSlots.DECO_TAB, GuiSlots.OWN_LIST);
+    noOverlap("visited profile", shared, GuiSlots.VISITOR_HEADER, GuiSlots.LIST, GuiSlots.INPUT, GuiSlots.SEND);
     check(inside(GuiSlots.BIO_EDIT, GuiSlots.BIO), "bio edit button sits in the bio box");
     check(inside(GuiSlots.FAVORITE_EDIT, GuiSlots.FAVORITE), "favorite edit button sits in the favorite box");
     check(inside(GuiSlots.FAVORITE_FIELD, GuiSlots.FAVORITE), "favorite input sits in the favorite box");
@@ -207,11 +207,13 @@ public final class ProfilesUnitTests {
     for (int i = 0; i < GuiSlots.itemsPerPage(Catalog.DECORATIONS); i++) {
       float[] preview = GuiSlots.decorationPreview(i);
       check(inside(preview, GuiSlots.shopCard(Catalog.DECORATIONS, i)), "decoration pictures stay in their card");
-      check(preview[0] + preview[2] <= GuiSlots.shopButton(Catalog.DECORATIONS, i)[0], "decoration pictures do not touch the button");
+      check(preview[1] + preview[3] + 9 <= GuiSlots.shopButton(Catalog.DECORATIONS, i)[1], "the name fits between the decoration and the button");
     }
-    for (float[] slot : new float[][] {GuiSlots.HEADER, GuiSlots.CLOSE, GuiSlots.PORTRAIT, GuiSlots.LIST, GuiSlots.OWN_LIST, GuiSlots.INPUT, GuiSlots.SEND}) {
+    for (float[] slot : new float[][] {GuiSlots.HEADER, GuiSlots.VISITOR_HEADER, GuiSlots.CLOSE, GuiSlots.PORTRAIT, GuiSlots.LIST, GuiSlots.OWN_LIST, GuiSlots.INPUT, GuiSlots.SEND}) {
       check(inside(slot, new float[] {49, 30, 340, 220}), "every box keeps its distance to the frame border");
     }
+    float[] title = GuiSlots.VISITOR_TITLE;
+    check(inside(title, GuiSlots.VISITOR_HEADER) && title[0] + title[2] / 2 == GuiSlots.CANVAS_W / 2, "visitors see the name in the middle of the card");
     // The tier popup has to touch the send button, or it closes while the mouse moves over.
     check(GuiSlots.TIER_POPUP[1] + GuiSlots.TIER_POPUP[3] == GuiSlots.SEND[1], "tier popup touches the send button");
 
@@ -245,11 +247,11 @@ public final class ProfilesUnitTests {
     check(!BadgeCatalog.available("king", lastMoment), "an unknown badge is never available");
 
     BadgeCatalog.Badge small = new BadgeCatalog.Badge("small", 9.0F);
-    float room = GuiSlots.BADGES[2] - 8;
+    float room = GuiSlots.BADGES[2] - 4;
     check(BadgeCatalog.fitting(Collections.nCopies(5, small), room) == 5, "five small badges fill the box");
     List<BadgeCatalog.Badge> many = Collections.nCopies(7, small);
     int shown = BadgeCatalog.fitting(many, room);
-    check(shown == 3 && BadgeCatalog.width(many, shown) + BadgeCatalog.GAP + BadgeCatalog.MORE_WIDTH <= room, "the rest becomes a +4 that still fits");
+    check(shown == 4 && BadgeCatalog.width(many, shown) + BadgeCatalog.GAP + BadgeCatalog.MORE_WIDTH <= room, "the rest becomes a +3 that still fits");
 
     float decorationEnd = GuiSlots.DECORATION[1] + GuiSlots.DECORATION[3];
     check(GuiSlots.BADGES[1] >= decorationEnd, "the head decoration does not cover the badges");

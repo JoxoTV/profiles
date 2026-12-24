@@ -14,7 +14,7 @@ public final class ShopArt {
   private ShopArt() {
   }
 
-  /** The version for your own profile has the edit buttons, the shop tabs, and a taller list. */
+  /** The version for your own profile has the coins, the edit buttons, the shop tabs, and a taller list. */
   public static String frame(String id, boolean ownProfile) {
     return "frame_" + Catalog.FRAMES.canonical(id) + (ownProfile ? "_own.png" : ".png");
   }

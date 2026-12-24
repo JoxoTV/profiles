@@ -9,6 +9,7 @@ Everything is written in Java. You need JDK 25, Gradle downloads the rest.
 | `tools/art` | Draws all textures |
 | `tools/preview` | Renders the profile screen without the game |
 | `tools/updater` | `Profiles-Update.jar` |
+| `store` | Pictures and texts for the LabyMod store |
 
 ## Addon
 
@@ -50,6 +51,8 @@ Look at the result without starting the game. The font and the skins come from y
 ```
 
 The pictures end up in `tools/preview/build/images`.
+
+`./gradlew -p tools :preview:store -Pclient=<minecraft-client.jar>` draws the pictures for the LabyMod store and the frames in the README. The texts for the store are in [store/README.md](store/README.md).
 
 ## Backend
 

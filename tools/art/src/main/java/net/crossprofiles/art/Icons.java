@@ -46,6 +46,18 @@ final class Icons {
       .kkkkkkkkkk.
       """;
 
+  /** Coin next to a price. */
+  private static final String SMALL_COIN = """
+      ..kkkk..
+      .kWYYyk.
+      kWYooYyk
+      kYYooyyk
+      kYYooyyk
+      kYyooydk
+      .kyyddk.
+      ..kkkk..
+      """;
+
   private static final String STAR = """
       .......k.......
       ......kwk......
@@ -83,6 +95,7 @@ final class Icons {
         "icon_streak", Canvas.of(FLAME, key("krRoyYW", "3c0c08 d03c18 a82810 f47820 ffa830 ffdc60 fffce0")),
         "icon_lock", Canvas.of(LOCK, key("ksSyYod", "2a1408 9aa0ac dce0e8 d88820 ffc848 a85c10 a86014")),
         "icon_coins", coinStack(),
+        "icon_coin", Canvas.of(SMALL_COIN, key("kWYyod", "4a2408 fff8c0 ffd848 f0a828 b86c14 b86c14")),
         "icon_rep", Canvas.of(STAR, key("kwlbd", "5a2e0a fffbd8 ffe678 ffc632 e2901c")),
         "icon_edit", Canvas.of(PENCIL, key("kPpMmYyoWl", "2a1408 ffb8c2 e0647e f2f5fa a4adbc ffe58a ffbe34 d67f1a f6d7a4 3a3040"))
     );
