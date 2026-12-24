@@ -1,9 +1,9 @@
 package net.crossprofiles.core.client;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import net.crossprofiles.core.CrossProfilesAddon;
 import net.crossprofiles.core.client.SessionIdentity;
@@ -21,7 +21,13 @@ public final class ProfileService implements ProfileGateway {
   private final CrossProfilesAddon addon;
   private final HttpProfileGateway http;
   private final LocalPreviewStore local;
-  private final Map<String, Profile> cache = new ConcurrentHashMap<>();
+  private static final int MAX_CACHE_ENTRIES = 96;
+  private final Map<String, Profile> cache = new LinkedHashMap<>(32, 0.75F, true) {
+    @Override
+    protected boolean removeEldestEntry(Map.Entry<String, Profile> eldest) {
+      return this.size() > MAX_CACHE_ENTRIES;
+    }
+  };
   private volatile boolean backendOnline;
   private volatile long lastPingAt;
 
@@ -65,6 +71,9 @@ public final class ProfileService implements ProfileGateway {
 
   public void close() {
     this.http.close();
+    synchronized (this) {
+      this.cache.clear();
+    }
   }
 
   public void refreshLive(String idOrName, Consumer<Profile> success) {
@@ -279,7 +288,7 @@ public final class ProfileService implements ProfileGateway {
     return profile.username != null && profile.username.equalsIgnoreCase(SessionIdentity.name());
   }
 
-  private void remember(String idOrName, Profile profile) {
+  private synchronized void remember(String idOrName, Profile profile) {
     if (profile == null) {
       return;
     }
@@ -310,7 +319,7 @@ public final class ProfileService implements ProfileGateway {
     return profile;
   }
 
-  private Profile cached(String idOrName) {
+  private synchronized Profile cached(String idOrName) {
     if (idOrName == null || idOrName.isEmpty()) {
       UUID self = SessionIdentity.uuid();
       if (self != null && this.cache.containsKey(self.toString().toLowerCase())) {
