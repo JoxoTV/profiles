@@ -20,7 +20,6 @@ import net.crossprofiles.core.client.ProfileModels.ActionResult;
 import net.crossprofiles.core.client.ProfileModels.Comment;
 import net.crossprofiles.core.client.ProfileModels.EconomyConfig;
 import net.crossprofiles.core.client.ProfileModels.FavoritePerson;
-import net.crossprofiles.core.client.ProfileModels.FrameInfo;
 import net.crossprofiles.core.client.ProfileModels.Profile;
 import net.crossprofiles.core.client.ProfileModels.Viewer;
 import net.crossprofiles.core.ui.DecorationCatalog;
@@ -46,14 +45,11 @@ public final class LocalPreviewStore implements ProfileGateway {
   private final EconomyConfig config = new EconomyConfig();
   private final Map<String, StoredPlayer> players = new HashMap<>();
   private final List<StoredComment> comments = new ArrayList<>();
-  private boolean starterCoinsRaised;
-  private boolean joxoCoinsRaised;
 
   public LocalPreviewStore(CrossProfilesAddon addon) {
     this.addon = addon;
     this.storeFile = Path.of(System.getProperty("user.home"), ".crossprofiles", "preview-store.json");
     this.load();
-    this.seedPlaceholders();
   }
 
   @Override
@@ -69,11 +65,6 @@ public final class LocalPreviewStore implements ProfileGateway {
   @Override
   public void loadConfig(Consumer<EconomyConfig> callback) {
     this.onRender(() -> callback.accept(this.config));
-  }
-
-  @Override
-  public void loadFrames(Consumer<List<FrameInfo>> callback) {
-    this.onRender(() -> callback.accept(FrameCatalog.all()));
   }
 
   public synchronized Profile snapshot(String idOrName, String displayName) {
@@ -405,20 +396,6 @@ public final class LocalPreviewStore implements ProfileGateway {
       player.username = name;
     }
     this.normalizePlayer(player);
-    if (!this.starterCoinsRaised) {
-      if (player.coins < 500) {
-        player.coins = 500;
-      }
-      this.starterCoinsRaised = true;
-      this.save();
-    }
-    if (!this.joxoCoinsRaised && "JoxoTV".equalsIgnoreCase(player.username)) {
-      if (player.coins < 500) {
-        player.coins = 2500;
-      }
-      this.joxoCoinsRaised = true;
-      this.save();
-    }
     int previousStreak = player.streak;
     String previousDate = player.lastActiveDate;
     this.updateStreak(player);
@@ -529,27 +506,6 @@ public final class LocalPreviewStore implements ProfileGateway {
     this.players.put(player.uuid, player);
     this.save();
     return player;
-  }
-
-  private void seedPlaceholders() {
-    if (!this.players.containsKey(this.offlineUuid("PreviewAlex"))) {
-      StoredPlayer alex = this.createPlayer(this.offlineUuid("PreviewAlex"), "PreviewAlex");
-      alex.bio = "Hey! Das ist ein Beispielprofil im Offline-Modus.";
-      alex.rep = 0;
-      alex.rank = RankCatalog.defaultRank(alex.username);
-      StoredComment comment = new StoredComment();
-      comment.id = UUID.randomUUID().toString();
-      comment.profileUuid = alex.uuid;
-      comment.authorUuid = this.offlineUuid("PreviewSteve");
-      comment.authorName = "PreviewSteve";
-      comment.message = "Willkommen bei Profiles!";
-      comment.createdAt = System.currentTimeMillis() - 86_400_000L;
-      this.comments.add(comment);
-    }
-    if (!this.players.containsKey(this.offlineUuid("PreviewSteve"))) {
-      this.createPlayer(this.offlineUuid("PreviewSteve"), "PreviewSteve");
-    }
-    this.save();
   }
 
   private Profile toProfile(StoredPlayer player) {
@@ -664,8 +620,6 @@ public final class LocalPreviewStore implements ProfileGateway {
       if (file.comments != null) {
         this.comments.addAll(file.comments);
       }
-      this.starterCoinsRaised = file.starterCoinsRaised;
-      this.joxoCoinsRaised = file.joxoCoinsRaised;
       if (cleaned) {
         this.save();
       }
@@ -680,8 +634,6 @@ public final class LocalPreviewStore implements ProfileGateway {
       StoreFile file = new StoreFile();
       file.players = new ArrayList<>(this.players.values());
       file.comments = new ArrayList<>(this.comments);
-      file.starterCoinsRaised = this.starterCoinsRaised;
-      file.joxoCoinsRaised = this.joxoCoinsRaised;
       file.forestGiftRemoved = true;
       Path temp = this.storeFile.resolveSibling("preview-store.json.tmp");
       Files.writeString(temp, GSON.toJson(file), StandardCharsets.UTF_8);
@@ -698,8 +650,6 @@ public final class LocalPreviewStore implements ProfileGateway {
   private static final class StoreFile {
     private List<StoredPlayer> players;
     private List<StoredComment> comments;
-    private boolean starterCoinsRaised;
-    private boolean joxoCoinsRaised;
     private boolean forestGiftRemoved;
   }
 

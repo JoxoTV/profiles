@@ -1,10 +1,8 @@
 package net.crossprofiles.core.client;
 
-import java.util.List;
 import java.util.function.Consumer;
 import net.crossprofiles.core.client.ProfileModels.ActionResult;
 import net.crossprofiles.core.client.ProfileModels.EconomyConfig;
-import net.crossprofiles.core.client.ProfileModels.FrameInfo;
 import net.crossprofiles.core.client.ProfileModels.Profile;
 
 /**
@@ -19,8 +17,6 @@ public interface ProfileGateway {
   void ping(Consumer<Boolean> callback);
 
   void loadConfig(Consumer<EconomyConfig> callback);
-
-  void loadFrames(Consumer<List<FrameInfo>> callback);
 
   void loadProfile(String idOrName, Consumer<Profile> success, Consumer<String> error);
 

@@ -1,5 +1,6 @@
 package net.crossprofiles.core.ui;
 
+import java.util.function.IntFunction;
 import net.crossprofiles.core.client.CommentEconomy;
 
 /**
@@ -49,6 +50,27 @@ public final class GuiSlots {
   public static final float[] SEND = {311, 224, 78, 26};
   public static final float[] TIER_POPUP = {271, 154, 118, 70};
 
+  // Calculated once, because the screen asks for them in every frame.
+  private static final float[][] OWN_ROWS = rows(true);
+  private static final float[][] VISITOR_ROWS = rows(false);
+  private static final float[][] OWN_DELETE = deleteButtons(OWN_ROWS);
+  private static final float[][] VISITOR_DELETE = deleteButtons(VISITOR_ROWS);
+  private static final float[][] FRAME_CARDS = cards(FRAMES_PER_PAGE);
+  private static final float[][] FRAME_BUTTONS = each(FRAMES_PER_PAGE, i -> new float[] {
+      FRAME_CARDS[i][0] + 4.0F, FRAME_CARDS[i][1] + FRAME_CARDS[i][3] - 17.0F, FRAME_CARDS[i][2] - 8.0F, 14.0F
+  });
+  private static final float[][] DECORATION_CARDS = cards(DECORATIONS_PER_PAGE);
+  private static final float[][] DECORATION_PREVIEWS = each(DECORATIONS_PER_PAGE, i -> new float[] {
+      DECORATION_CARDS[i][0] + 6.0F, DECORATION_CARDS[i][1] + 10.0F,
+      DecorationCatalog.SIZE * DECO_PREVIEW_SCALE, DecorationCatalog.SIZE * DECO_PREVIEW_SCALE
+  });
+  private static final float[][] DECORATION_BUTTONS = each(DECORATIONS_PER_PAGE, i -> new float[] {
+      DECORATION_CARDS[i][0] + 63.0F, DECORATION_CARDS[i][1] + 37.0F, DECORATION_CARDS[i][2] - 69.0F, 14.0F
+  });
+  private static final float[][] TIER_ROWS = each(COMMENT_TIERS.length, i -> new float[] {
+      TIER_POPUP[0], TIER_POPUP[1] + i * (TIER_POPUP[3] / COMMENT_TIERS.length), TIER_POPUP[2], TIER_POPUP[3] / COMMENT_TIERS.length
+  });
+
   private GuiSlots() {
   }
 
@@ -62,49 +84,64 @@ public final class GuiSlots {
   }
 
   public static float[] commentRow(boolean ownProfile, int row) {
-    float[] list = list(ownProfile);
-    float height = (list[3] - 7.0F) / commentsPerPage(ownProfile);
-    return new float[] {list[0] + 6.0F, list[1] + 4.0F + row * height, list[2] - 12.0F, height};
+    return (ownProfile ? OWN_ROWS : VISITOR_ROWS)[row];
   }
 
-  public static float[] deleteButton(float[] row) {
-    return new float[] {row[0] + row[2] - 13.0F, row[1] + (row[3] - 13.0F) / 2.0F, 13.0F, 13.0F};
+  public static float[] deleteButton(boolean ownProfile, int row) {
+    return (ownProfile ? OWN_DELETE : VISITOR_DELETE)[row];
   }
 
   public static float[] frameCard(int indexOnPage) {
-    return card(indexOnPage, FRAMES_PER_PAGE);
+    return FRAME_CARDS[indexOnPage];
+  }
+
+  public static float[] frameButton(int indexOnPage) {
+    return FRAME_BUTTONS[indexOnPage];
   }
 
   public static float[] decorationCard(int indexOnPage) {
-    return card(indexOnPage, DECORATIONS_PER_PAGE);
-  }
-
-  private static float[] card(int indexOnPage, int perPage) {
-    float width = (OWN_LIST[2] - FRAME_GAP * (perPage + 1)) / perPage;
-    float x = OWN_LIST[0] + FRAME_GAP + indexOnPage * (width + FRAME_GAP);
-    return new float[] {x, OWN_LIST[1] + FRAME_GAP, width, OWN_LIST[3] - FRAME_GAP * 2.0F};
+    return DECORATION_CARDS[indexOnPage];
   }
 
   /** Picture on the left side of a decoration card. */
   public static float[] decorationPreview(int indexOnPage) {
-    float[] card = decorationCard(indexOnPage);
-    float size = DecorationCatalog.SIZE * DECO_PREVIEW_SCALE;
-    return new float[] {card[0] + 6.0F, card[1] + 10.0F, size, size};
+    return DECORATION_PREVIEWS[indexOnPage];
   }
 
   public static float[] decorationButton(int indexOnPage) {
-    float[] card = decorationCard(indexOnPage);
-    return new float[] {card[0] + 63.0F, card[1] + 37.0F, card[2] - 69.0F, 14.0F};
-  }
-
-  public static float[] frameButton(int indexOnPage) {
-    float[] card = frameCard(indexOnPage);
-    return new float[] {card[0] + 4.0F, card[1] + card[3] - 17.0F, card[2] - 8.0F, 14.0F};
+    return DECORATION_BUTTONS[indexOnPage];
   }
 
   public static float[] tierRow(int tier) {
-    float height = TIER_POPUP[3] / COMMENT_TIERS.length;
-    return new float[] {TIER_POPUP[0], TIER_POPUP[1] + tier * height, TIER_POPUP[2], height};
+    return TIER_ROWS[tier];
+  }
+
+  private static float[][] each(int count, IntFunction<float[]> slot) {
+    float[][] slots = new float[count][];
+    for (int i = 0; i < count; i++) {
+      slots[i] = slot.apply(i);
+    }
+    return slots;
+  }
+
+  private static float[][] rows(boolean ownProfile) {
+    float[] list = list(ownProfile);
+    int count = commentsPerPage(ownProfile);
+    float height = (list[3] - 7.0F) / count;
+    return each(count, row -> new float[] {list[0] + 6.0F, list[1] + 4.0F + row * height, list[2] - 12.0F, height});
+  }
+
+  private static float[][] deleteButtons(float[][] rows) {
+    return each(rows.length, i -> new float[] {
+        rows[i][0] + rows[i][2] - 13.0F, rows[i][1] + (rows[i][3] - 13.0F) / 2.0F, 13.0F, 13.0F
+    });
+  }
+
+  private static float[][] cards(int perPage) {
+    float width = (OWN_LIST[2] - FRAME_GAP * (perPage + 1)) / perPage;
+    return each(perPage, i -> new float[] {
+        OWN_LIST[0] + FRAME_GAP + i * (width + FRAME_GAP), OWN_LIST[1] + FRAME_GAP, width, OWN_LIST[3] - FRAME_GAP * 2.0F
+    });
   }
 
   /** Number of pages for a list. An empty list still has one page. */

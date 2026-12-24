@@ -18,12 +18,12 @@ public final class DecorationCatalog {
   private static final long FRAME_MS = 140L;
 
   private static final List<FrameInfo> ALL = List.of(
-      item(NONE, 0),
-      item("leaves", 500),
-      item("autumn", 1000),
-      item("water", 2500),
-      item("clouds", 5000),
-      item("terrarium", 7500)
+      new FrameInfo(NONE, 0),
+      new FrameInfo("leaves", 500),
+      new FrameInfo("autumn", 1000),
+      new FrameInfo("water", 2500),
+      new FrameInfo("clouds", 5000),
+      new FrameInfo("terrarium", 7500)
   );
 
   private DecorationCatalog() {
@@ -40,7 +40,12 @@ public final class DecorationCatalog {
   }
 
   public static boolean known(String id) {
-    return ALL.stream().anyMatch(item -> item.id.equals(id));
+    for (FrameInfo item : ALL) {
+      if (item.id.equals(id)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   public static boolean owns(List<String> owned, String id) {
@@ -67,13 +72,5 @@ public final class DecorationCatalog {
   /** Picture of the animation at this moment. */
   public static int frameAt(long timeMs) {
     return (int) Math.floorMod(timeMs / FRAME_MS, (long) FRAMES);
-  }
-
-  private static FrameInfo item(String id, int price) {
-    FrameInfo info = new FrameInfo();
-    info.id = id;
-    info.name = id;
-    info.price = price;
-    return info;
   }
 }

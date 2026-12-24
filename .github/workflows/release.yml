@@ -19,7 +19,7 @@ jobs:
     permissions:
       contents: write
     env:
-      VERSION: 1.1.${{ github.run_number }}
+      VERSION: 1.2.${{ github.run_number }}
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
       - name: Set up JDK 25

@@ -3,7 +3,6 @@ package net.crossprofiles.core.client;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
-import com.google.gson.reflect.TypeToken;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -11,7 +10,6 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
-import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -20,9 +18,7 @@ import java.util.function.Consumer;
 import net.crossprofiles.core.CrossProfilesAddon;
 import net.crossprofiles.core.client.ProfileModels.ActionResult;
 import net.crossprofiles.core.client.ProfileModels.EconomyConfig;
-import net.crossprofiles.core.client.ProfileModels.FrameInfo;
 import net.crossprofiles.core.client.ProfileModels.Profile;
-import net.crossprofiles.core.ui.FrameCatalog;
 import net.labymod.api.Laby;
 
 /**
@@ -89,29 +85,6 @@ public final class HttpProfileGateway implements ProfileGateway {
   @Override
   public void loadConfig(Consumer<EconomyConfig> callback) {
     this.get("/v1/config", EconomyConfig.class, callback, EconomyConfig::new);
-  }
-
-  @Override
-  public void loadFrames(Consumer<List<FrameInfo>> callback) {
-    this.runAsync(() -> {
-      List<FrameInfo> frames = FrameCatalog.all();
-      try {
-        HttpResponse<String> response = this.send("GET", "/v1/frames", null, false);
-        if (response.statusCode() < 300) {
-          JsonObject object = this.parseObject(response.body());
-          if (object != null && object.has("frames")) {
-            frames = FrameCatalog.onlyKnown(
-                GSON.fromJson(object.get("frames"), new TypeToken<List<FrameInfo>>() {
-                }.getType())
-            );
-          }
-        }
-      } catch (Exception exception) {
-        this.addon.logger().warn("Failed to load frames: {}", this.message(exception));
-      }
-      List<FrameInfo> result = frames;
-      this.onRender(() -> callback.accept(result));
-    });
   }
 
   @Override

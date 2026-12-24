@@ -11,12 +11,21 @@ final class LabySurface implements Surface {
     Icon icon(String uuid, String username, boolean self);
   }
 
-  private final ScreenContext context;
+  private ScreenContext context;
   private final Heads heads;
 
-  LabySurface(ScreenContext context, Heads heads) {
-    this.context = context;
+  LabySurface(Heads heads) {
     this.heads = heads;
+  }
+
+  /** Has to be called at the start of every render pass. */
+  void begin(ScreenContext context) {
+    this.context = context;
+  }
+
+  /** Before the first render pass there is no font to measure. */
+  boolean ready() {
+    return this.context != null;
   }
 
   @Override

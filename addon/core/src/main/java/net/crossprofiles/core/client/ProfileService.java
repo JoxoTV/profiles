@@ -1,7 +1,6 @@
 package net.crossprofiles.core.client;
 
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
@@ -9,7 +8,6 @@ import java.util.function.Consumer;
 import net.crossprofiles.core.CrossProfilesAddon;
 import net.crossprofiles.core.client.ProfileModels.ActionResult;
 import net.crossprofiles.core.client.ProfileModels.EconomyConfig;
-import net.crossprofiles.core.client.ProfileModels.FrameInfo;
 import net.crossprofiles.core.client.ProfileModels.Profile;
 import net.crossprofiles.core.ui.RankCatalog;
 
@@ -132,11 +130,6 @@ public final class ProfileService implements ProfileGateway {
   public void loadConfig(Consumer<EconomyConfig> callback) {
     this.local.loadConfig(callback);
     this.syncBackend(() -> this.http.loadConfig(callback));
-  }
-
-  @Override
-  public void loadFrames(Consumer<List<FrameInfo>> callback) {
-    this.local.loadFrames(callback);
   }
 
   @Override

@@ -2,8 +2,10 @@ package net.crossprofiles.core.ui;
 
 import java.text.NumberFormat;
 import java.time.ZoneId;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.Predicate;
 import net.crossprofiles.core.client.CommentDate;
@@ -16,6 +18,9 @@ import net.crossprofiles.core.client.ProfileModels.Profile;
 /**
  * Draws the profile card. It only reads a {@link Scene} and never changes state,
  * so {@link ProfileActivity} stays responsible for input, loading, and saving.
+ *
+ * <p>Addon Store guideline: slots, icons, and wrapped texts are kept between frames. Only short labels
+ * such as coins and rep are built again, because their values can change at any time.
  */
 public final class ProfileView {
 
@@ -54,36 +59,59 @@ public final class ProfileView {
   private static final int RED = 0xFFFF8A78;
   private static final int GREEN = 0xFF9BE07A;
   private static final int HOVER = 0x22FFFFFF;
+  /** Font size of dates and long comments. */
+  private static final float SMALL = 0.67F;
 
   private final NumberFormat numbers = NumberFormat.getIntegerInstance(Locale.GERMANY);
   private final Texts texts;
+  private Pass pass;
+  private Painter bioPainter;
+  private String bioText;
+  private List<String> bioWrapped = List.of();
 
   public ProfileView(Texts texts) {
     this.texts = texts;
   }
 
   public void draw(Painter painter, Scene scene) {
-    new Pass(painter, scene).draw();
+    if (this.pass == null || this.pass.p != painter || this.pass.scene != scene) {
+      this.pass = new Pass(painter, scene);
+    }
+    this.pass.draw();
   }
 
-  /** One render pass, so the drawing methods do not have to hand the same objects around. */
+  /** Lines of the bio box. The result stays the same until the text or the layout changes. */
+  List<String> bioLines(Painter painter, String text) {
+    if (this.bioPainter != painter || !text.equals(this.bioText)) {
+      this.bioPainter = painter;
+      this.bioText = text;
+      this.bioWrapped = BioLayout.wrap(text, BioLayout.TEXT_W, part -> painter.textWidth(part, BioLayout.TEXT_SCALE));
+    }
+    return this.bioWrapped;
+  }
+
+  /** Draws one scene, so the methods do not have to hand the same objects around. */
   private final class Pass {
 
     private final Painter p;
     private final Scene scene;
-    private final Profile profile;
-    private final ProfileEditState edit;
-    private final ProfilePalette.Theme theme;
+    private final Map<String, List<String>> longMessages = new HashMap<>();
+    private Profile profile;
+    private ProfileEditState edit;
+    private ProfilePalette.Theme theme;
 
     private Pass(Painter painter, Scene scene) {
       this.p = painter;
       this.scene = scene;
-      this.profile = scene.profile;
-      this.edit = scene.edit;
-      this.theme = ProfilePalette.of(scene.profile.equippedFrame);
     }
 
     private void draw() {
+      if (this.profile != this.scene.profile) {
+        this.longMessages.clear();
+      }
+      this.profile = this.scene.profile;
+      this.edit = this.scene.edit;
+      this.theme = ProfilePalette.of(this.profile.equippedFrame);
       String frame = FrameCatalog.textureFile(this.profile.equippedFrame, this.scene.own);
       this.p.texture(frame, 0, 0, GuiSlots.CANVAS_W, GuiSlots.CANVAS_H);
       this.drawTopRows();
@@ -143,7 +171,7 @@ public final class ProfileView {
       this.p.centered(this.text("bioTitle"), slot[0], slot[1] + 4, slot[2], 9, this.theme.mutedText(), 1.0F);
       boolean editing = this.scene.own && this.edit.editingBio;
       String bio = editing ? this.edit.bioDraft : this.scene.bio;
-      List<String> lines = BioLayout.wrap(bio, BioLayout.TEXT_W, this::bioWidth);
+      List<String> lines = ProfileView.this.bioLines(this.p, bio);
       int first = Math.max(0, Math.min(this.edit.bioScroll, BioLayout.maxScroll(lines.size())));
       int end = Math.min(lines.size(), first + BioLayout.VISIBLE_LINES);
       for (int i = first; i < end; i++) {
@@ -250,12 +278,12 @@ public final class ProfileView {
         if (row > 0) {
           this.p.rect(slot[0], slot[1] - 1, slot[2], 1, this.theme.divider());
         }
-        this.comment(comments.get(start + row), slot);
+        this.comment(comments.get(start + row), slot, GuiSlots.deleteButton(this.scene.own, row));
       }
       this.drawPager(this.edit.commentPage, GuiSlots.pages(comments.size(), perPage));
     }
 
-    private void comment(Comment comment, float[] row) {
+    private void comment(Comment comment, float[] row, float[] deleteButton) {
       float head = 16.0F;
       this.p.head(comment.authorUuid, comment.authorName, false, row[0] + 1, row[1] + (float) Math.floor((row[3] - head) / 2.0F), head);
       float x = row[0] + head + 7;
@@ -272,25 +300,30 @@ public final class ProfileView {
       this.p.text(repLabel, repX, nameY, rep < 0 ? RED : GOLD, 1.0F);
       // The date is smaller than the name and stands on the same line of writing.
       String date = CommentDate.format(comment.createdAt, ZoneId.systemDefault());
-      this.p.text(date, repX + this.p.textWidth(repLabel, 1.0F) + 6, nameY + 2, this.theme.mutedText(), 0.67F);
+      this.p.text(date, repX + this.p.textWidth(repLabel, 1.0F) + 6, nameY + 2, this.theme.mutedText(), SMALL);
 
       if (small) {
         // Long messages switch to a smaller font and get a second line.
-        float scale = 0.67F;
-        TextWrap.Width measure = text -> this.p.textWidth(text, scale);
-        List<String> lines = TextWrap.wrap(message, width, measure);
+        List<String> lines = this.longMessages.computeIfAbsent(message, text -> this.twoLines(text, width));
         float lineHeight = Math.min(7.0F, (row[3] - 9.0F) / 2.0F);
-        this.p.text(lines.get(0), x, nameY + 9, WHITE, scale);
-        if (lines.size() > 1) {
-          String rest = lines.size() == 2 ? lines.get(1) : lines.get(1) + " " + lines.get(2);
-          this.p.text(TextWrap.ellipsize(rest, width, measure), x, nameY + 9 + lineHeight, WHITE, scale);
+        for (int i = 0; i < lines.size(); i++) {
+          this.p.text(lines.get(i), x, nameY + 9 + i * lineHeight, WHITE, SMALL);
         }
       } else {
         this.p.text(message, x, nameY + 10, WHITE, 1.0F);
       }
       if (this.scene.deletable.test(comment)) {
-        this.button(GuiSlots.deleteButton(row), ProfilePalette.DANGER, "x");
+        this.button(deleteButton, ProfilePalette.DANGER, "x");
       }
+    }
+
+    private List<String> twoLines(String message, float width) {
+      TextWrap.Width measure = text -> this.p.textWidth(text, SMALL);
+      List<String> lines = TextWrap.wrap(message, width, measure);
+      if (lines.size() <= 2) {
+        return lines;
+      }
+      return List.of(lines.get(0), TextWrap.ellipsize(lines.get(1) + " " + lines.get(2), width, measure));
     }
 
     private void drawPager(int page, int pages) {
@@ -327,7 +360,7 @@ public final class ProfileView {
       this.hover(send);
       int coins = this.edit.activeTierCoins();
       this.p.centered(this.text("sendComment"), send[0] + 2, send[1] + 2, send[2] - 4, 11, WHITE, 1.0F);
-      this.p.centered(this.tier(coins), send[0] + 2, send[1] + 13, send[2] - 4, 9, GOLD, 0.67F);
+      this.p.centered(this.tier(coins), send[0] + 2, send[1] + 13, send[2] - 4, 9, GOLD, SMALL);
     }
 
     private void drawTierPopup() {

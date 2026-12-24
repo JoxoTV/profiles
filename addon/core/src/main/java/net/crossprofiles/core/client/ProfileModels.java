@@ -69,12 +69,15 @@ public final class ProfileModels {
     public int startingCoins = 500;
   }
 
+  /** Something the shop sells. Its name comes from the translations. */
   public static final class FrameInfo {
-    public String id;
-    public String name;
-    public String description;
-    public int price;
-    public String previewColor;
+    public final String id;
+    public final int price;
+
+    public FrameInfo(String id, int price) {
+      this.id = id;
+      this.price = price;
+    }
   }
 
   public static final class ActionResult {

@@ -96,7 +96,6 @@ public final class ProfilesUnitTests {
     check(FrameCatalog.known("cherry_blossom"), "cherry blossom is a known frame");
     check(!FrameCatalog.known("nether"), "unknown frames are rejected");
     check(FrameCatalog.all().size() == 6, "catalog exposes six frames");
-    check(FrameCatalog.onlyKnown(null).size() == 6, "empty remote catalog falls back to local frames");
   }
 
   private static void bioWrapping() {
@@ -185,7 +184,7 @@ public final class ProfilesUnitTests {
       for (int row = 0; row < GuiSlots.commentsPerPage(own); row++) {
         float[] slot = GuiSlots.commentRow(own, row);
         check(inside(slot, GuiSlots.list(own)), "comment rows stay in the list");
-        check(inside(GuiSlots.deleteButton(slot), slot), "delete buttons stay in their row");
+        check(inside(GuiSlots.deleteButton(own, row), slot), "delete buttons stay in their row");
       }
     }
     for (int i = 0; i < GuiSlots.FRAMES_PER_PAGE; i++) {
@@ -270,15 +269,12 @@ public final class ProfilesUnitTests {
     check("default_gray".equals(frames.get(0).id) && frames.get(0).price == 0, "standard gray is free");
     check("stone".equals(frames.get(1).id) && frames.get(1).price == 100, "stone costs 100");
     check("honey_oak".equals(frames.get(2).id) && frames.get(2).price == 2000, "honig und blumen costs 2000");
-    check("Honig & Blumen".equals(FrameCatalog.byId("honey_oak").name), "honey oak uses the German shop name");
     check("cherry_blossom".equals(frames.get(3).id) && frames.get(3).price == 2000, "kirschbluete costs 2000");
     check("starry_sky".equals(frames.get(4).id) && frames.get(4).price == 5000, "sternenhimmel costs 5000");
     check("mossy_forest".equals(frames.get(5).id) && frames.get(5).price == 10000, "wald und moos costs 10000");
     for (int i = 1; i < frames.size(); i++) {
       check(frames.get(i - 1).price <= frames.get(i).price, "the shop starts with the cheapest frame");
     }
-    check("Sternenhimmel".equals(FrameCatalog.byId("starry_sky").name), "starry sky uses the German shop name");
-    check("Kirschblüte".equals(FrameCatalog.byId("cherry_blossom").name), "cherry blossom uses the German shop name");
 
     List<String> owned = new java.util.ArrayList<>();
     owned.add("default_gray");

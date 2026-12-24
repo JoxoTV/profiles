@@ -43,6 +43,8 @@ public class ProfileActivity extends SimpleActivity {
   private final ProfileView view = new ProfileView(I18n::translate);
   private final ProfileEditState edit = new ProfileEditState();
   private final PlayerHeads heads = new PlayerHeads(LOOKUP);
+  private final LabySurface surface = new LabySurface(this.heads);
+  private final ProfileView.Scene scene = new ProfileView.Scene();
   private final List<FrameInfo> frames = FrameCatalog.all();
 
   private Profile profile;
@@ -53,7 +55,11 @@ public class ProfileActivity extends SimpleActivity {
   private float originX;
   private float originY;
   private float scale = 1.0F;
+  /** Replaced only when the window or the GUI scale changes. */
   private Painter painter;
+  private float layoutWidth;
+  private float layoutHeight;
+  private float layoutScale;
   private boolean loadedLive;
   private int localRevision;
   private volatile int viewGeneration;
@@ -64,6 +70,7 @@ public class ProfileActivity extends SimpleActivity {
     this.targetId = cleanedTarget.isEmpty() ? targetId : cleanedTarget;
     String cleanedDisplay = PlayerNames.lookupName(displayName);
     this.displayName = cleanedDisplay.isEmpty() ? PlayerNames.PLACEHOLDER : cleanedDisplay;
+    this.scene.deletable = this::canDelete;
     this.showLocalProfile();
   }
 
@@ -102,7 +109,7 @@ public class ProfileActivity extends SimpleActivity {
   @Override
   public void render(ScreenContext context) {
     this.updateLayout();
-    this.painter = new Painter(new LabySurface(context, this.heads), this.originX, this.originY, this.scale, this.guiScale());
+    this.surface.begin(context);
     if (context.mouse() != null) {
       this.moveMouse(context.mouse().getX(), context.mouse().getY());
     }
@@ -117,9 +124,9 @@ public class ProfileActivity extends SimpleActivity {
     this.view.draw(this.painter, this.scene());
   }
 
-  /** Snapshot of everything the view shows in this render pass. */
+  /** Updates everything the view shows in this render pass. */
   private ProfileView.Scene scene() {
-    ProfileView.Scene scene = new ProfileView.Scene();
+    ProfileView.Scene scene = this.scene;
     scene.profile = this.profile;
     scene.edit = this.edit;
     scene.own = this.isOwnProfile();
@@ -134,7 +141,6 @@ public class ProfileActivity extends SimpleActivity {
     scene.ownedFrames = this.viewerOwnedFrames();
     scene.ownedDecorations = this.viewerOwnedDecorations();
     scene.time = System.currentTimeMillis();
-    scene.deletable = this::canDelete;
     scene.status = System.currentTimeMillis() < this.statusUntil ? this.status : "";
     scene.caretVisible = System.currentTimeMillis() / 500L % 2L == 0L;
     scene.mouseX = this.mouseX;
@@ -392,7 +398,7 @@ public class ProfileActivity extends SimpleActivity {
     List<Comment> comments = this.comments();
     for (int row = 0; row < perPage && page * perPage + row < comments.size(); row++) {
       Comment comment = comments.get(page * perPage + row);
-      if (this.canDelete(comment) && this.clicked(GuiSlots.deleteButton(GuiSlots.commentRow(own, row)))) {
+      if (this.canDelete(comment) && this.clicked(GuiSlots.deleteButton(own, row))) {
         this.deleteComment(comment);
         return true;
       }
@@ -448,7 +454,7 @@ public class ProfileActivity extends SimpleActivity {
       this.showStatus("profiles.ui.selfComment");
     } else if (this.edit.commentDraft.isBlank()) {
       this.showStatus("profiles.error.empty_comment");
-    } else if (this.comments().stream().anyMatch(this::isMine)) {
+    } else if (this.hasOwnComment()) {
       this.showStatus("profiles.error.already_commented");
     } else {
       String target = this.profile.uuid == null ? this.targetId : this.profile.uuid;
@@ -461,6 +467,15 @@ public class ProfileActivity extends SimpleActivity {
         this.finish(result, "profiles.ui.commentSent");
       }));
     }
+  }
+
+  private boolean hasOwnComment() {
+    for (Comment comment : this.comments()) {
+      if (this.isMine(comment)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private void deleteComment(Comment comment) {
@@ -602,15 +617,12 @@ public class ProfileActivity extends SimpleActivity {
     return BioLayout.limit(this.addon.profiles().economy().bioMaxLength);
   }
 
-  /** Wrapped lines of the text that the bio box shows right now. */
+  /** Number of lines of the text that the bio box shows right now. */
   private int bioLines() {
-    String shown = this.edit.editingBio ? this.edit.bioDraft : this.bio();
-    return BioLayout.wrap(shown, BioLayout.TEXT_W, this::bioWidth).size();
-  }
-
-  private float bioWidth(String text) {
-    // Before the first frame there is no font to measure, so assume the usual 6 pixels per letter.
-    return this.painter == null ? text.length() * 6.0F : this.painter.textWidth(text, BioLayout.TEXT_SCALE);
+    if (!this.surface.ready()) {
+      return 1;
+    }
+    return this.view.bioLines(this.painter, this.edit.editingBio ? this.edit.bioDraft : this.bio()).size();
   }
 
   private List<Comment> comments() {
@@ -732,9 +744,17 @@ public class ProfileActivity extends SimpleActivity {
   private void updateLayout() {
     float width = this.screenWidth();
     float height = this.screenHeight();
-    this.scale = Painter.fitScale(width, height, this.guiScale());
+    float gui = this.guiScale();
+    if (this.painter != null && width == this.layoutWidth && height == this.layoutHeight && gui == this.layoutScale) {
+      return;
+    }
+    this.layoutWidth = width;
+    this.layoutHeight = height;
+    this.layoutScale = gui;
+    this.scale = Painter.fitScale(width, height, gui);
     this.originX = Math.round((width - GuiSlots.CANVAS_W * this.scale) / 2.0F);
     this.originY = Math.round((height - GuiSlots.CANVAS_H * this.scale) / 2.0F);
+    this.painter = new Painter(this.surface, this.originX, this.originY, this.scale, gui);
   }
 
   private void moveMouse(float screenX, float screenY) {
