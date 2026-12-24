@@ -4,6 +4,7 @@ import net.labymod.api.addon.AddonConfig;
 import net.labymod.api.client.gui.screen.key.Key;
 import net.labymod.api.client.gui.screen.widget.widgets.input.KeybindWidget.KeyBindSetting;
 import net.labymod.api.client.gui.screen.widget.widgets.input.SwitchWidget.SwitchSetting;
+import net.labymod.api.client.gui.screen.widget.widgets.input.dropdown.DropdownWidget.DropdownSetting;
 import net.labymod.api.configuration.loader.annotation.ConfigName;
 import net.labymod.api.configuration.loader.property.ConfigProperty;
 import net.labymod.api.configuration.settings.annotation.SettingSection;
@@ -16,6 +17,9 @@ public class ProfilesConfiguration extends AddonConfig {
 
   @SwitchSetting
   private final ConfigProperty<Boolean> enabled = new ConfigProperty<>(true);
+
+  @DropdownSetting
+  private final ConfigProperty<ProfilesLanguage> language = new ConfigProperty<>(ProfilesLanguage.AUTO);
 
   @SettingSection("controls")
   @KeyBindSetting
@@ -35,6 +39,10 @@ public class ProfilesConfiguration extends AddonConfig {
   @Override
   public int getConfigVersion() {
     return 2;
+  }
+
+  public ConfigProperty<ProfilesLanguage> language() {
+    return this.language;
   }
 
   public ConfigProperty<Key> openProfileKey() {

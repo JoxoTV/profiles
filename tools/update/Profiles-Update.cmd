@@ -1,13 +1,14 @@
 @echo off
 setlocal EnableExtensions
-rem Installs the newest Profiles addon. On request it puts a starter on the desktop
-rem that updates first and then opens LabyMod.
-rem   Profiles-Update.cmd          update, then offer the starter
-rem   Profiles-Update.cmd /start   update, then open LabyMod
-rem   Profiles-Update.cmd /quiet   update only, no questions
+rem Installs the newest Profiles addon. On request it keeps itself up to date from then on:
+rem it runs at every Windows start, and a starter on the desktop updates before LabyMod opens.
+rem   Profiles-Update.cmd            update, then offer automatic updates
+rem   Profiles-Update.cmd /install   update and set up automatic updates without a question
+rem   Profiles-Update.cmd /start     update, then open LabyMod
+rem   Profiles-Update.cmd /quiet     update only, no questions
 title Profiles Update
 
-set "URL=https://github.com/JoxoTV/profiles/releases/latest/download/profiles-release.jar"
+set "RELEASE=https://github.com/JoxoTV/profiles/releases/latest/download"
 set "ADDONS=%APPDATA%\.minecraft\labymod-neo\addons"
 rem The Laby Launcher gives every instance its own addons folder.
 set "INSTANCES=%APPDATA%\LabyMod\instances"
@@ -15,43 +16,71 @@ set "NEW=%TEMP%\profiles-release-%RANDOM%.jar"
 set "STARTER=LabyMod mit Profiles.cmd"
 set "STARTMENU=Microsoft\Windows\Start Menu\Programs"
 
+set "AUTOSTART=%APPDATA%\%STARTMENU%\Startup"
+
+rem The copies on the desktop and in the autostart folder know their job by their name and place.
 set "MODE=%~1"
-if /i "%~nx0"=="%STARTER%" set "MODE=/start"
-if /i "%~dp0"=="%APPDATA%\%STARTMENU%\Startup\" set "MODE=/quiet"
+set "INSTALLED="
+if /i "%~nx0"=="%STARTER%" set "MODE=/start" & set "INSTALLED=1"
+if /i "%~dp0"=="%AUTOSTART%\" set "MODE=/quiet" & set "INSTALLED=1"
 
 call :update
 set "RESULT=%errorlevel%"
-if /i "%MODE%"=="/quiet" exit /b %RESULT%
+if /i "%MODE%"=="/quiet" goto refresh
 if /i "%MODE%"=="/start" goto start
+rem Set up the automatic updates even if Minecraft is running right now. The next start catches up.
+if /i "%MODE%"=="/install" goto install_copies
 if not "%RESULT%"=="0" (
   pause
   exit /b %RESULT%
 )
 
 echo.
-echo Soll ein Starter auf den Desktop? Er holt bei jedem Start erst das neueste
-echo Profiles und oeffnet dann LabyMod.
-choice /c JN /m "Starter anlegen"
+echo Soll Profiles ab jetzt von selbst aktuell bleiben? Dann holt es bei jedem
+echo Windows-Start die neueste Version, und auf dem Desktop liegt ein Starter,
+echo der vor LabyMod nachsieht.
+choice /c JN /m "Automatische Updates einrichten"
 if errorlevel 2 exit /b 0
+
+:install_copies
+set "COPIES=1"
 set "DESKTOP=%USERPROFILE%\Desktop"
 for /f "usebackq delims=" %%D in (`powershell -NoProfile -Command "[Environment]::GetFolderPath('Desktop')"`) do set "DESKTOP=%%D"
+if not exist "%AUTOSTART%\" mkdir "%AUTOSTART%"
+copy /y "%~f0" "%AUTOSTART%\Profiles-Update.cmd" >nul
+if errorlevel 1 set "COPIES="
 copy /y "%~f0" "%DESKTOP%\%STARTER%" >nul
-if errorlevel 1 (
-  echo Der Starter konnte nicht angelegt werden.
+if errorlevel 1 set "COPIES="
+if defined COPIES (
+  echo Automatische Updates sind eingerichtet. Zum Abschalten loesche diese beiden Dateien:
+  echo   %AUTOSTART%\Profiles-Update.cmd
+  echo   %DESKTOP%\%STARTER%
 ) else (
-  echo Fertig. Starte LabyMod ab jetzt ueber "LabyMod mit Profiles" auf dem Desktop.
+  echo Die automatischen Updates konnten nicht eingerichtet werden.
 )
-pause
-exit /b 0
+if /i not "%MODE%"=="/install" pause
+exit /b %RESULT%
 
 :start
 for /f "delims=" %%L in ('dir /s /b "%APPDATA%\%STARTMENU%\*Laby*.lnk" "%ProgramData%\%STARTMENU%\*Laby*.lnk" "%USERPROFILE%\Desktop\*Laby*.lnk" 2^>nul ^| findstr /v /i "uninstall deinstall"') do (
   start "" "%%L"
-  exit /b 0
+  set "RESULT=0"
+  goto refresh
 )
 echo LabyMod wurde im Startmenue nicht gefunden. Bitte oeffne es selbst, das Update ist schon drin.
+set "RESULT=1"
 pause
-exit /b 1
+
+:refresh
+rem Installed copies replace themselves with the newest updater, so they never get outdated.
+rem The last two commands share one line, because cmd reads this file while it runs.
+if not defined INSTALLED exit /b %RESULT%
+set "FRESH=%TEMP%\Profiles-Update-%RANDOM%.cmd"
+curl.exe -fsSL --connect-timeout 5 --max-time 30 -o "%FRESH%" "%RELEASE%/Profiles-Update.cmd"
+if errorlevel 1 exit /b %RESULT%
+findstr /c:"Installs the newest Profiles addon" "%FRESH%" >nul
+if errorlevel 1 exit /b %RESULT%
+move /y "%FRESH%" "%~f0" >nul 2>nul & exit /b %RESULT%
 
 :update
 set "FOUND="
@@ -64,7 +93,9 @@ if not defined FOUND (
   exit /b 1
 )
 echo Hole die neueste Version von Profiles...
-curl.exe -fsSL --connect-timeout 5 --max-time 60 --retry 2 -o "%NEW%" "%URL%"
+set "RETRY=--retry 2"
+if defined INSTALLED if /i "%MODE%"=="/quiet" set "RETRY=--retry 12 --retry-delay 10 --retry-all-errors"
+curl.exe -fsSL --connect-timeout 5 --max-time 60 %RETRY% -o "%NEW%" "%RELEASE%/profiles-release.jar"
 if errorlevel 1 (
   del "%NEW%" 2>nul
   echo Download fehlgeschlagen. Deine bisherige Version bleibt drin.

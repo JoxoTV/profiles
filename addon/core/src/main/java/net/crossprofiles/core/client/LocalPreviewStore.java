@@ -20,6 +20,7 @@ import net.crossprofiles.core.client.ProfileModels.ActionResult;
 import net.crossprofiles.core.client.ProfileModels.Comment;
 import net.crossprofiles.core.client.ProfileModels.EconomyConfig;
 import net.crossprofiles.core.client.ProfileModels.FavoritePerson;
+import net.crossprofiles.core.client.ProfileModels.FrameInfo;
 import net.crossprofiles.core.client.ProfileModels.Profile;
 import net.crossprofiles.core.client.ProfileModels.Viewer;
 import net.crossprofiles.core.ui.BadgeCatalog;
@@ -246,13 +247,14 @@ public final class LocalPreviewStore implements ProfileGateway {
       result.code = "forbidden";
     } else if (badge == null) {
       result.code = "unknown_badge";
+    } else if (given && !BadgeCatalog.available(badge, Instant.now())) {
+      result.code = "badge_expired";
     } else if (target == null) {
       result.code = "not_found";
     } else {
       target.badges.remove(badge);
-      if (given) {
-        target.badges.add(badge);
-      }
+      target.takenBadges.remove(badge);
+      (given ? target.badges : target.takenBadges).add(badge);
       this.save();
       result.ok = true;
     }
@@ -439,6 +441,22 @@ public final class LocalPreviewStore implements ProfileGateway {
     return true;
   }
 
+  /** OG comes by itself as long as it is available, unless JoxoTV took it away. */
+  private void giveOg(StoredPlayer player) {
+    String og = BadgeCatalog.OG;
+    if (BadgeCatalog.available(og, Instant.now()) && !player.badges.contains(og) && !player.takenBadges.contains(og)) {
+      player.badges.add(og);
+    }
+  }
+
+  private static List<String> ids(List<FrameInfo> items) {
+    List<String> ids = new ArrayList<>();
+    for (FrameInfo item : items) {
+      ids.add(item.id);
+    }
+    return ids;
+  }
+
   private void normalizePlayer(StoredPlayer player) {
     this.sanitizeStoredBio(player);
     player.rank = RankCatalog.canonical(player.rank, player.username);
@@ -460,9 +478,18 @@ public final class LocalPreviewStore implements ProfileGateway {
     player.ownedFrames = owned;
     player.ownedDecorations = DecorationCatalog.cleanOwned(player.ownedDecorations);
     player.equippedDecoration = DecorationCatalog.canonical(player.equippedDecoration);
+    if (RankCatalog.isFounderAccount(player.username)) {
+      // The founder can try on everything without buying it.
+      player.ownedFrames = ids(FrameCatalog.all());
+      player.ownedDecorations = ids(DecorationCatalog.all());
+    }
     if (player.badges == null) {
       player.badges = new ArrayList<>();
     }
+    if (player.takenBadges == null) {
+      player.takenBadges = new ArrayList<>();
+    }
+    this.giveOg(player);
   }
 
   public synchronized void rememberUsername(String uuid, String username) {
@@ -531,6 +558,7 @@ public final class LocalPreviewStore implements ProfileGateway {
     player.equippedFrame = FrameCatalog.DEFAULT_ID;
     player.ownedFrames = new ArrayList<>(List.of(FrameCatalog.DEFAULT_ID));
     player.lastActiveDate = this.today();
+    this.giveOg(player);
     this.players.put(player.uuid, player);
     this.save();
     return player;
@@ -698,6 +726,7 @@ public final class LocalPreviewStore implements ProfileGateway {
     private String equippedDecoration = DecorationCatalog.NONE;
     private List<String> ownedDecorations = new ArrayList<>();
     private List<String> badges = new ArrayList<>();
+    private List<String> takenBadges = new ArrayList<>();
     private long playtimeSeconds;
     private int uncreditedSeconds;
   }

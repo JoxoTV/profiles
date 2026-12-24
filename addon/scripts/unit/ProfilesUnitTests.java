@@ -227,14 +227,19 @@ public final class ProfilesUnitTests {
     check(BadgeCatalog.clean(null, "JoxoTV").equals(List.of("og")), "the founder account always has OG");
     check(BadgeCatalog.clean(List.of(), "Joxo_TV").isEmpty(), "a similar name does not get OG");
     check(BadgeCatalog.clean(List.of("og", "king", "og"), "Alex").equals(List.of("og")), "unknown badges and duplicates are dropped");
-    check(BadgeCatalog.of(null).isEmpty(), "a profile without badges has no strip");
+    check(BadgeCatalog.of(null).isEmpty(), "a profile without badges has an empty box");
 
-    BadgeCatalog.Badge small = new BadgeCatalog.Badge("small", 11.0F);
-    float room = GuiSlots.BADGES[2] - 8;
-    check(BadgeCatalog.fitting(List.of(small, small, small, small), room) == 4, "four small badges fill the strip");
+    java.time.Instant lastMoment = java.time.ZonedDateTime.of(2027, 3, 1, 23, 59, 59, 0, java.time.ZoneId.of("Europe/Berlin")).toInstant();
+    check(BadgeCatalog.available("OG", lastMoment), "OG is available through March 1, 2027");
+    check(!BadgeCatalog.available("og", lastMoment.plusSeconds(1)), "OG is gone from March 2, 2027 on");
+    check(!BadgeCatalog.available("king", lastMoment), "an unknown badge is never available");
+
+    BadgeCatalog.Badge small = new BadgeCatalog.Badge("small", 9.0F);
+    float room = GuiSlots.BADGES[2] - 6;
+    check(BadgeCatalog.fitting(java.util.Collections.nCopies(5, small), room) == 5, "five small badges fill the box");
     List<BadgeCatalog.Badge> many = java.util.Collections.nCopies(7, small);
     int shown = BadgeCatalog.fitting(many, room);
-    check(shown == 3 && BadgeCatalog.width(many, shown) + BadgeCatalog.GAP + BadgeCatalog.MORE_WIDTH <= room, "the rest becomes a +4 that still fits");
+    check(shown == 4 && BadgeCatalog.width(many, shown) + BadgeCatalog.GAP + BadgeCatalog.MORE_WIDTH <= room, "the rest becomes a +3 that still fits");
 
     float decorationEnd = GuiSlots.DECORATION[1] + GuiSlots.DECORATION[3];
     check(GuiSlots.BADGES[1] >= decorationEnd, "the head decoration does not cover the badges");

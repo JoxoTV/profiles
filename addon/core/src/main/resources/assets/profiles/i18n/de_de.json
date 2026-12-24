@@ -5,6 +5,15 @@
       "enabled": {
         "name": "Aktiviert"
       },
+      "language": {
+        "name": "Sprache",
+        "description": "Sprache von Profil und Befehlen. Automatisch nimmt die Sprache von LabyMod.",
+        "entries": {
+          "auto": "Automatisch",
+          "german": "Deutsch",
+          "english": "Englisch"
+        }
+      },
       "openProfileKey": {
         "name": "Profil öffnen / schließen",
         "description": "P oder /profile öffnet dein Profil. P (wenn du nicht tippst) oder ESC schließt es. /profile <Name> oder Mittelklick öffnet das Profil eines anderen Spielers."
@@ -45,6 +54,8 @@
       "disabled": "Profiles ist deaktiviert.",
       "openingSelf": "Dein Profil wird geöffnet...",
       "openingOther": "Profil von %s wird geöffnet...",
+      "languageUsage": "Nutze /profile sprache <de|en|auto>.",
+      "languageSet": "Profiles ist jetzt auf Deutsch.",
       "coinsUsage": "Nutze /profile coins <Anzahl>.",
       "coinsSet": "Coins gesetzt: %s.",
       "coinsForbidden": "Nur der Founder kann Coins setzen.",
@@ -54,6 +65,7 @@
       "badgeUsage": "Nutze /profile badge <Name> <OG>, zum Wegnehmen mit weg am Ende.",
       "badgeGiven": "%s hat jetzt das Abzeichen %s.",
       "badgeRemoved": "%s hat das Abzeichen %s nicht mehr.",
+      "badgeExpired": "Dieses Abzeichen gibt es nicht mehr.",
       "badgeForbidden": "Nur JoxoTV kann Abzeichen vergeben.",
       "failed": "Das hat nicht geklappt. Prüfe den Namen und versuche es nochmal."
     },

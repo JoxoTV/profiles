@@ -29,7 +29,7 @@ Press `P` to open yours, or look up somebody else on any server.
 | **Leave comments** | One comment per profile, with the date and a rep bonus or penalty that you pay for in coins |
 | **Collect frames** | Buy new frames in the shop and switch between them at any time |
 | **Decorate your head** | Animated leaves, water, clouds, and more around your player head |
-| **Show badges** | Small awards below your head, starting with the golden OG |
+| **Show badges** | Small awards below your head. Everybody who uses Profiles by March 1, 2027 gets the golden OG |
 
 ## Frames
 
@@ -75,7 +75,7 @@ It finds your LabyMod folders and installs the newest version. It can also creat
 
 ## Languages
 
-- **In the game:** English and German
+- **In the game:** English and German, switch with `/profile language <de|en>`
 - **Java** for the addon, built on the LabyMod 4 API
 - **TypeScript** for the backend, with Node.js, Express, and SQLite
 - **Python** for the pixel art: every frame, decoration, icon, and badge is generated from code

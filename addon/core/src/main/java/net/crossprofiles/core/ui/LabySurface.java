@@ -1,5 +1,6 @@
 package net.crossprofiles.core.ui;
 
+import net.labymod.api.Laby;
 import net.labymod.api.client.gfx.pipeline.renderer.text.FontFlags;
 import net.labymod.api.client.gui.icon.Icon;
 import net.labymod.api.client.gui.screen.ScreenContext;
@@ -13,6 +14,7 @@ final class LabySurface implements Surface {
 
   private ScreenContext context;
   private final Heads heads;
+  private boolean pixelFont;
 
   LabySurface(Heads heads) {
     this.heads = heads;
@@ -21,6 +23,18 @@ final class LabySurface implements Surface {
   /** Has to be called at the start of every render pass. */
   void begin(ScreenContext context) {
     this.context = context;
+  }
+
+  /** LabyMod can replace the Minecraft font with a smooth one. The profile always keeps the pixel font. */
+  void drawWithPixelFont(Runnable drawing) {
+    Laby.references().textRendererProvider().forceVanillaFont(true, () -> {
+      this.pixelFont = true;
+      try {
+        drawing.run();
+      } finally {
+        this.pixelFont = false;
+      }
+    });
   }
 
   /** Before the first render pass there is no font to measure. */
@@ -65,7 +79,13 @@ final class LabySurface implements Surface {
 
   @Override
   public float textWidth(String text) {
-    return this.context.canvas().getTextWidth(text);
+    if (this.pixelFont) {
+      return this.context.canvas().getTextWidth(text);
+    }
+    // Clicks and key presses measure text outside of drawing. They need the same font.
+    float[] width = {0.0F};
+    this.drawWithPixelFont(() -> width[0] = this.context.canvas().getTextWidth(text));
+    return width[0];
   }
 
   @Override

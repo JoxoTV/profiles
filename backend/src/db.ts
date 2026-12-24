@@ -78,6 +78,7 @@ function migrate(db: SqliteDatabase): void {
       uuid TEXT NOT NULL,
       badge_id TEXT NOT NULL,
       given_at INTEGER NOT NULL,
+      taken INTEGER NOT NULL DEFAULT 0,
       PRIMARY KEY(uuid, badge_id),
       FOREIGN KEY(uuid) REFERENCES players(uuid)
     );
@@ -106,6 +107,7 @@ function migrate(db: SqliteDatabase): void {
 function migrateColumns(db: SqliteDatabase): void {
   addColumn(db, "players", "rank", "rank TEXT NOT NULL DEFAULT 'Mitglied'");
   addColumn(db, "players", "equipped_decoration", "equipped_decoration TEXT NOT NULL DEFAULT 'none'");
+  addColumn(db, "player_badges", "taken", "taken INTEGER NOT NULL DEFAULT 0");
   addColumn(db, "comments", "coin_cost", "coin_cost INTEGER NOT NULL DEFAULT 5");
   addColumn(db, "comments", "rep_granted", "rep_granted INTEGER NOT NULL DEFAULT 1");
   db.prepare("UPDATE players SET equipped_frame = 'default_gray' WHERE equipped_frame = 'default'").run();

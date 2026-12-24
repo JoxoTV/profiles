@@ -1,7 +1,9 @@
 package net.crossprofiles.core.command;
 
+import java.time.Instant;
 import java.util.Locale;
 import net.crossprofiles.core.CrossProfilesAddon;
+import net.crossprofiles.core.ProfilesLanguage;
 import net.crossprofiles.core.client.ProfileModels.ActionResult;
 import net.crossprofiles.core.client.ProfileModels.Profile;
 import net.crossprofiles.core.client.SessionIdentity;
@@ -14,7 +16,7 @@ import net.labymod.api.client.component.format.NamedTextColor;
 import net.labymod.api.client.component.format.TextColor;
 
 /**
- * /profile opens your own profile and /profile &lt;name&gt; someone else's.
+ * /profile opens your own profile and /profile &lt;name&gt; someone else's. /profile language &lt;de|en|auto&gt; switches the language.
  * The founder also gets /profile coins &lt;amount&gt;, and the account JoxoTV
  * /profile rank &lt;name&gt; &lt;rank&gt; and /profile badge &lt;name&gt; &lt;badge&gt; [remove].
  */
@@ -40,6 +42,7 @@ public class ProfileCommand extends Command {
         ProfileOpener.openOwn(this.addon);
         this.reply("openingSelf", NamedTextColor.GRAY);
       }
+      case "language", "sprache" -> this.setLanguage(arguments);
       case "coins" -> this.setCoins(arguments);
       case "rank", "rang" -> this.setRank(arguments);
       case "badge", "abzeichen" -> this.setBadge(arguments);
@@ -49,6 +52,17 @@ public class ProfileCommand extends Command {
       }
     }
     return true;
+  }
+
+  private void setLanguage(String[] arguments) {
+    ProfilesLanguage language = arguments.length < 2 ? null : ProfilesLanguage.parse(arguments[1]);
+    if (language == null) {
+      this.reply("languageUsage", NamedTextColor.GRAY);
+      return;
+    }
+    this.addon.configuration().language().set(language);
+    this.addon.saveConfiguration();
+    this.reply("languageSet", NamedTextColor.GREEN);
   }
 
   private void setCoins(String[] arguments) {
@@ -91,6 +105,10 @@ public class ProfileCommand extends Command {
       this.reply("badgeUsage", NamedTextColor.GRAY);
       return;
     }
+    if (!remove && !BadgeCatalog.available(arguments[2], Instant.now())) {
+      this.reply("badgeExpired", NamedTextColor.RED);
+      return;
+    }
     String badge = arguments[2].toUpperCase(Locale.ROOT);
     this.addon.profiles().setBadge(arguments[1], BadgeCatalog.canonical(badge), !remove,
         result -> this.report(result, remove ? "badgeRemoved" : "badgeGiven", arguments[1], badge));
@@ -105,11 +123,7 @@ public class ProfileCommand extends Command {
   }
 
   private void reply(String key, TextColor color, String... values) {
-    Component[] parts = new Component[values.length];
-    for (int i = 0; i < values.length; i++) {
-      parts[i] = Component.text(values[i]);
-    }
-    this.displayMessage(Component.translatable("profiles.commands." + key, color, parts));
+    this.displayMessage(Component.text(this.addon.texts().get("profiles.commands." + key, (Object[]) values), color));
   }
 
   private boolean isFounder() {

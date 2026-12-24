@@ -127,7 +127,7 @@ public final class ProfilePreview {
     profile.comments.add(comment("Notch_Fan99", "Nicht so nett gewesen :(", -4));
     profile.comments.add(comment("Luna", "GG", 1));
     profile.commentCount = 4;
-    profile.badges = own ? List.of("og") : List.of();
+    profile.badges = List.of("og");
     scene.profile = profile;
     scene.edit = new ProfileEditState();
     scene.own = own;

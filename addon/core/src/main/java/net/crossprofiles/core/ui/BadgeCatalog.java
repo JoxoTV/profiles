@@ -1,10 +1,11 @@
 package net.crossprofiles.core.ui;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Badges in the strip below the player head. The ids also live in backend/src/badges.ts,
+ * Badges in the box below the player head. The ids also live in backend/src/badges.ts,
  * the pictures in addon/tools/art/awards.py. Change them together.
  */
 public final class BadgeCatalog {
@@ -17,13 +18,15 @@ public final class BadgeCatalog {
     }
   }
 
-  public static final float HEIGHT = 11.0F;
-  public static final float GAP = 3.0F;
+  public static final float HEIGHT = 9.0F;
+  public static final float GAP = 2.0F;
   /** Room for the "+3" that stands for badges that do not fit. */
   public static final float MORE_WIDTH = 14.0F;
-  private static final String OG = "og";
+  public static final String OG = "og";
+  /** Everybody who uses Profiles up to and including March 1, 2027 (German time) gets OG. Later nobody can get it. */
+  public static final Instant OG_ENDS = Instant.parse("2027-03-01T23:00:00Z");
 
-  private static final List<Badge> ALL = List.of(new Badge(OG, 17.0F));
+  private static final List<Badge> ALL = List.of(new Badge(OG, 15.0F));
 
   private BadgeCatalog() {
   }
@@ -40,6 +43,11 @@ public final class BadgeCatalog {
       }
     }
     return null;
+  }
+
+  /** False once a badge can no longer be given to anybody. Players who already have it keep it. */
+  public static boolean available(String id, Instant now) {
+    return known(id) && (!OG.equals(canonical(id)) || now.isBefore(OG_ENDS));
   }
 
   /** Known badges of a player without duplicates. The founder account always has OG. */
