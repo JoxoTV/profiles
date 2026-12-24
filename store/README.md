@@ -22,11 +22,11 @@ Upload it on [laby.net/organizations](https://laby.net/organizations).
 
 **English**
 
-> Your own pixel-art profile card with frames, animated decorations, ranks, and comments.
+> Your own pixel-art profile: collect frames, animated decorations, ranks, and badges.
 
 **Deutsch**
 
-> Deine eigene Profilkarte in Pixel-Art mit Frames, animierten Dekos, Rängen und Kommentaren.
+> Dein eigenes Profil in Pixel-Art: Sammle Frames, animierte Dekos, Ränge und Badges.
 
 ## Description
 
@@ -38,7 +38,8 @@ Copy the text from [description-en.md](description-en.md) and [description-de.md
 
 ## Notes for the reviewer
 
-- **Network:** the addon only talks to the backend address in its advanced settings. The default is `http://localhost:3000`, so nothing leaves the computer. It sends the UUID and name of the player and the action they started.
+- **Backend:** the addon sends the UUID and name of the player and the action they started to the backend address in its advanced settings. The default is `http://localhost:3000`, so this data does not leave the computer.
+- **Names and heads:** the addon looks up player names, UUIDs, and heads with the LabyMod API (`labyNetController` and `Icon.head`), for example for the author of a comment. It opens no other connections.
 - **Files:** the addon only writes `~/.crossprofiles/preview-store.json`. It keeps the profiles while there is no backend.
 - **Coins** are earned by playing. They cannot be bought with real money.
 - **Texts:** `ProfileTexts` reads the same translation files as LabyMod, because players can choose the language of the addon.

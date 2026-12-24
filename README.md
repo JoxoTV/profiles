@@ -5,7 +5,8 @@
 <h1 align="center">Profiles</h1>
 
 <p align="center">
-  Cross-server player profiles for LabyMod 4.
+  Your own profile in Minecraft, drawn in pixel art down to the last leaf.<br />
+  An addon for LabyMod 4.
 </p>
 
 <p align="center">
@@ -16,72 +17,77 @@
 </p>
 
 <p align="center">
-  <a href="#what-you-can-do">Features</a> ·
+  <a href="#installation">Installation</a> ·
   <a href="#commands">Commands</a> ·
+  <a href="#coins">Coins</a> ·
   <a href="#frames">Frames</a> ·
   <a href="#decorations">Decorations</a> ·
   <a href="#ranks">Ranks</a> ·
-  <a href="#badges">Badges</a> ·
-  <a href="#installation">Installation</a>
+  <a href="#badges">Badges</a>
 </p>
 
-Press `P` and your own profile card opens, drawn in pixel art down to the last leaf. Write something about yourself, earn coins while you play, and collect frames and animated decorations.
-
-## What you can do
-
-| | |
-| --- | --- |
-| **Introduce yourself** | Write a description with up to 100 characters and choose your favorite person |
-| **Earn coins** | 60 coins for every hour you play |
-| **Keep your streak** | Log in every day and watch the flame grow |
-| **Collect frames** | Six frames, from old stone to a blossoming cherry tree |
-| **Decorate your head** | Seven animated decorations, from jungle leaves to an Italian suit |
-| **Leave comments** | One comment per profile, with a rep bonus or penalty that you pay for in coins |
-| **Show badges** | The golden OG for early players, Bug Hunter in four levels, and more |
+Press `P` and your profile card opens. Write something about yourself, choose your favorite person, and make the card your own. While you play, you earn coins for new frames and animated decorations. Visit other players, leave a comment, and collect ranks and badges.
 
 | | |
 | :---: | :---: |
-| <img src="store/4-shop.png" alt="Decoration shop" /><br />Pick a decoration in the shop | <img src="store/5-comments.png" alt="Profile of another player" /><br />Visit others and leave a comment |
+| <img src="store/1-profile.png" alt="Your own profile card" /><br />Your own card | <img src="store/4-shop.png" alt="Decoration shop" /><br />The shop for decorations |
+| <img src="store/5-comments.png" alt="Profile of another player" /><br />A visit with a comment | <img src="store/7-description.png" alt="Writing a description" /><br />A few words about yourself |
 
 ## Commands
 
 Suggestions appear while you type, with all players and options.
 
-| Command | |
+| Command | What it does |
 | --- | --- |
 | `P` or `/profile` | Opens your profile |
 | `/profile <name>` or a middle click | Opens the profile of another player |
 | `/profile language <deutsch\|english\|auto>` | Switches the language |
 | `/profile help` | Shows every command in the chat |
 
-The German words work, too: `/profile sprache`, `/profile hilfe`.
+The German words work, too, for example `/profile sprache` and `/profile hilfe`.
 
-## Frames
-
-Everyone starts with Standard Gray. The other five are in the shop:
-
-| | |
-| :---: | :---: |
-| <img src="assets/frame-default-gray.png" alt="Standard Gray" /><br />**Standard Gray** · free | <img src="assets/frame-stone.png" alt="Stone" /><br />**Stone** · 100 coins |
-| <img src="assets/frame-honey-oak.png" alt="Honey &amp; Flowers" /><br />**Honey & Flowers** · 2,000 coins | <img src="assets/frame-cherry-blossom.png" alt="Cherry Blossom" /><br />**Cherry Blossom** · 2,000 coins |
-| <img src="assets/frame-starry-sky.png" alt="Starry Sky" /><br />**Starry Sky** · 5,000 coins | <img src="assets/frame-mossy-forest.png" alt="Forest &amp; Moss" /><br />**Forest & Moss** · 10,000 coins |
-
-## Decorations
-
-<p align="center">
-  <img src="assets/decorations.gif" alt="Jungle, Autumn, Water Ring, Kasa Hat, Star Clouds, Terrarium, and Italian Suit" />
-</p>
-
-They move in the game, too:
+## Coins
 
 | | |
 | --- | --- |
-| **Top row** | Jungle (500 coins), Autumn (1,000), Water Ring (2,500), Kasa Hat (4,000) |
-| **Bottom row** | Star Clouds (5,000), Terrarium (7,500), Italian Suit (10,000) |
+| **Start** | You begin with 500 coins |
+| **Play** | Every hour on a server brings 60 coins |
+| **Spend** | Buy frames and decorations, or leave comments for 5 to 500 coins |
+
+Coins only come from playing. They cannot be bought with real money.
+Come back every day, and your streak grows by one. Miss a day, and it starts again.
+
+## Frames
+
+A frame changes the look of your whole card. Buy it once in the **Frames** tab, and switch at any time.
+
+| | |
+| :---: | :---: |
+| <img src="assets/frame-default-gray.png" alt="Standard Gray" /><br />**Standard Gray**<br />Everybody has it from the start | <img src="assets/frame-stone.png" alt="Stone" /><br />**Stone**<br />100 coins, right at the start |
+| <img src="assets/frame-honey-oak.png" alt="Honey &amp; Flowers" /><br />**Honey & Flowers**<br />2,000 coins, about 33 hours | <img src="assets/frame-cherry-blossom.png" alt="Cherry Blossom" /><br />**Cherry Blossom**<br />2,000 coins, about 33 hours |
+| <img src="assets/frame-starry-sky.png" alt="Starry Sky" /><br />**Starry Sky**<br />5,000 coins, about 83 hours | <img src="assets/frame-mossy-forest.png" alt="Forest &amp; Moss" /><br />**Forest & Moss**<br />10,000 coins, about 167 hours |
+
+## Decorations
+
+Decorations move around the head on your card. Buy them in the **Deco** tab.
+
+<p align="center">
+  <img src="assets/decorations.gif" alt="All seven decorations in motion" />
+</p>
+
+| | Decoration | What moves | Price | Playing time |
+| :---: | --- | --- | --- | --- |
+| <img src="assets/decoration-leaves.png" alt="Jungle" width="76" /> | **Jungle** | Leaves sway, golden dust floats | 500 coins | 8 hours |
+| <img src="assets/decoration-autumn.png" alt="Autumn" width="76" /> | **Autumn** | Leaves fall past the acorns | 1,000 coins | 17 hours |
+| <img src="assets/decoration-water.png" alt="Water Ring" width="76" /> | **Water Ring** | Waves run around the head, drops jump out | 2,500 coins | 42 hours |
+| <img src="assets/decoration-kasa.png" alt="Kasa Hat" width="76" /> | **Kasa Hat** | The bamboo hat bows, its ribbon flutters | 4,000 coins | 67 hours |
+| <img src="assets/decoration-clouds.png" alt="Star Clouds" width="76" /> | **Star Clouds** | Stars twinkle, a shooting star passes | 5,000 coins | 83 hours |
+| <img src="assets/decoration-terrarium.png" alt="Terrarium" width="76" /> | **Terrarium** | Fireflies fly over the water | 7,500 coins | 125 hours |
+| <img src="assets/decoration-suit.png" alt="Italian Suit" width="76" /> | **Italian Suit** | The flat cap greets, the tie swings | 10,000 coins | 167 hours |
 
 ## Ranks
 
-Your rank stands next to your streak and your reputation. Everybody starts as Member, and JoxoTV gives out the others.
+Your rank stands next to your streak and your reputation. Everybody starts as Member.
 
 | | Rarity | What it stands for | When you get it |
 | :---: | --- | --- | --- |
@@ -95,7 +101,7 @@ Your rank stands next to your streak and your reputation. Everybody starts as Me
 
 ## Badges
 
-Badges are small awards in the box below your head. Point at one to see its name, its rarity, and the day you got it. The box shows five at a time, and the arrows or the mouse wheel show the others.
+Badges are small awards in the box below your head. Point at one to see its name, its rarity, and the day you got it. Five fit side by side, and the arrows or the mouse wheel show the rest.
 
 | | Badge | Rarity | What you have to do | When you get it |
 | :---: | --- | --- | --- | --- |
@@ -106,7 +112,11 @@ Badges are small awards in the box below your head. Point at one to see its name
 | <img src="assets/badge-bughunter3.png" alt="Golden Bug Hunter" width="32" /> | **Golden Bug Hunter** | Epic | Find 10 bugs | With your 10th bug, instead of the green one |
 | <img src="assets/badge-bughunter4.png" alt="Rainbow Bug Hunter" width="32" /> | **Rainbow Bug Hunter** | Mythic | Find 20 bugs | With your 20th bug, instead of the golden one |
 
-You only have one Bug Hunter badge, and it rises with every bug you find. [Report a bug here](https://github.com/JoxoTV/profiles/issues/new) and add your Minecraft name. It counts when it is new and can be confirmed.
+**How to become a Bug Hunter**
+
+1. Find something that does not work.
+2. [Report it here](https://github.com/JoxoTV/profiles/issues/new) and add your Minecraft name.
+3. If the bug is new and can be confirmed, it counts. Your badge rises by itself.
 
 ## Installation
 
@@ -126,13 +136,12 @@ It finds your LabyMod folders and installs the newest version. On Windows, it ca
 > [!NOTE]
 > There is no public Profiles server yet. Until then, your profile, coins, and comments are saved on your own computer.
 
-## Languages
+## Good to know
 
-- **In the game:** English and German
-- **In the code:** 100% **Java**. The addon, the backend, the updater, and even the pixel art: every frame, decoration, icon, and badge is drawn by Java code
-
-[DEVELOPMENT.md](DEVELOPMENT.md) explains how to build the addon, change the artwork, or run your own backend.
+- Profiles speaks **English and German**, in the game and in every command.
+- The whole project is written in **Java**: the addon, the backend, the updater, and the code that draws every picture.
+- [DEVELOPMENT.md](DEVELOPMENT.md) explains how to build the addon, change the artwork, or run your own backend.
 
 ## Help
 
-Found a bug or have an idea? [Open an issue](https://github.com/JoxoTV/profiles/issues/new).
+Something does not work, or you have an idea? [Open an issue](https://github.com/JoxoTV/profiles/issues/new).
