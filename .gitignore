@@ -1,0 +1,22 @@
+# Backend
+backend/node_modules/
+backend/dist/
+backend/data/
+backend/*.db
+backend/.env
+
+# Addon / Gradle
+.gradle/
+build/
+addon/.gradle/
+addon/**/build/
+addon/run/
+addon/.idea/
+addon/build-data.txt
+addon/.assetsroot
+addon/resources_index.json
+addon/access_widener_index.json
+
+# OS
+.DS_Store
+Thumbs.db
