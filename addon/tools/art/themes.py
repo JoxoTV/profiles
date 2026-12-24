@@ -186,9 +186,6 @@ class Forest(Theme):
         foliage(c, rng, [(200, 262, 20, 4), (262, 262, 15, 3)], g, .9)
         for x0, x1 in ((46, 158), (276, 392)):
             grass(c, rng, x0, x1, 263, 5, 9, g)
-        # Fern hooks curling out of the corners.
-        for sx, sy, flip in ((22, 236, False), (402, 236, True), (18, 246, False), (408, 246, True)):
-            c.stamp(S.FERN, key("gG", "2f5a1f 94b956"), sx, sy, flip)
         lily = key("oOyY", "b04a1c f08a3c f8d060 fff0a0")
         for lx, ly in ((24, 12), (404, 22), (34, 250), (396, 252), (224, 9)):
             c.stamp(S.LILY, lily, lx, ly)
