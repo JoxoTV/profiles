@@ -1,0 +1,119 @@
+{
+  "profiles": {
+    "settings": {
+      "name": "Profiles",
+      "enabled": {
+        "name": "Aktiviert"
+      },
+      "backendUrl": {
+        "name": "Backend-URL",
+        "description": "Zentrale Profil-API, z. B. http://localhost:3000"
+      },
+      "apiToken": {
+        "name": "API-Token",
+        "description": "Optionaler gemeinsamer Token, falls das Backend X-Api-Token verlangt"
+      },
+      "offlinePreview": {
+        "name": "Lokalen Fallback nutzen",
+        "description": "Wenn das Backend nicht erreichbar ist, lokale Profildaten nutzen"
+      },
+      "openProfileKey": {
+        "name": "Eigenes Profil öffnen"
+      },
+      "showBulletPoint": {
+        "name": "„Profil ansehen“ im Spielermenü zeigen"
+      },
+      "header": {
+        "connection": {
+          "name": "Backend"
+        },
+        "controls": {
+          "name": "Steuerung"
+        }
+      }
+    },
+    "commands": {
+      "profile": {
+        "description": "Öffnet ein serverübergreifendes Spielerprofil"
+      },
+      "disabled": "Profiles ist deaktiviert.",
+      "openingSelf": "Dein Profil wird geöffnet...",
+      "openingOther": "Profil von %s wird geöffnet...",
+      "coinsUsage": "Nutze /profile coins <Anzahl>.",
+      "coinsSet": "Coins gesetzt: %s.",
+      "coinsForbidden": "Nur der Owner kann Coins setzen."
+    },
+    "interaction": {
+      "viewProfile": "Profil ansehen"
+    },
+    "ui": {
+      "title": "PROFIL VON %s",
+      "close": "X",
+      "delete": "x",
+      "nobody": "Niemand",
+      "loading": "Profil wird geladen...",
+      "loadError": "Dieses Profil konnte nicht geladen werden.",
+      "coins": "%s Coins",
+      "streak": "STREAK",
+      "rep": "REP",
+      "bioPlaceholder": "Kurze Beschreibung schreiben...",
+      "bioTitle": "Beschreibung",
+      "emptyBio": "",
+      "favorite": "Lieblingsperson",
+      "favoritePlaceholder": "Spielername",
+      "save": "Speichern",
+      "buyPrice": "Kaufen (%sc)",
+      "edit": "Edit",
+      "repMinus": "-",
+      "repPlus": "+",
+      "giveRep": "+Rep",
+      "giveRepCost": "+%s REP (%sc)",
+      "commentsTab": "Kommentare (+%s)",
+      "framesTab": "Frames",
+      "noComments": "Noch keine Kommentare.",
+      "commentPlaceholder": "Kommentar schreiben...",
+      "selfComment": "Du kannst dir selbst keine Kommentare geben.",
+      "sendComment": "Senden",
+      "sendTier": "Senden · %sc (+%s Rep)",
+      "sendTierLine": "%sc · +%s Rep",
+      "commentRep": "+%s Rep",
+      "commentTier": "%s Coins (+%s Rep)",
+      "rankUpdated": "Rang gesetzt: %s",
+      "free": "Kostenlos",
+      "price": "%s Coins",
+      "buy": "Kaufen",
+      "equip": "Ausrüsten",
+      "equipped": "Ausgerüstet",
+      "saved": "Gespeichert.",
+      "bioSaved": "Beschreibung gespeichert.",
+      "repGiven": "+%s Rep vergeben.",
+      "commentSent": "Kommentar gesendet.",
+      "commentDeleted": "Kommentar gelöscht.",
+      "frameBought": "Rahmen gekauft.",
+      "frameEquipped": "Rahmen ausgerüstet."
+    },
+    "frame": {
+      "default": "Standard Grau",
+      "default_gray": "Standard Grau",
+      "mossy_forest": "Wald & Moos",
+      "honey_oak": "Honig & Bienen"
+    },
+    "error": {
+      "self_rep": "Du kannst dir selbst keine Reputation geben.",
+      "self_comment": "Du kannst dir selbst keine Kommentare geben.",
+      "already_commented": "Du hast hier schon kommentiert.",
+      "insufficient_coins": "Nicht genug Coins.",
+      "already_owned": "Diesen Rahmen besitzt du bereits.",
+      "not_owned": "Diesen Rahmen besitzt du nicht.",
+      "not_found": "Profil nicht gefunden.",
+      "empty_comment": "Der Kommentar darf nicht leer sein.",
+      "forbidden": "Diesen Kommentar kannst du nicht löschen.",
+      "rate_limited": "Bitte warte einen Moment.",
+      "offline": "Backend ist nicht erreichbar.",
+      "invalid_coin_cost": "Ungültige Coin-Stufe.",
+      "invalid_rank": "Unbekannter Rang.",
+      "invalid_coins": "Ungültige Coin-Anzahl.",
+      "unknown_frame": "Unbekannter Rahmen."
+    }
+  }
+}

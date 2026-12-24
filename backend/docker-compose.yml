@@ -1,0 +1,21 @@
+services:
+  backend:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: "3000"
+      HOST: "0.0.0.0"
+      DATABASE_PATH: /data/profiles.db
+      STARTING_COINS: "500"
+      COINS_PER_INTERVAL: "10"
+      PLAYTIME_INTERVAL_SECONDS: "600"
+      COMMENT_COST: "5"
+      REP_COINS_PER_POINT: "1"
+      API_TOKEN: ""
+    volumes:
+      - crossprofiles-data:/data
+    restart: unless-stopped
+
+volumes:
+  crossprofiles-data:

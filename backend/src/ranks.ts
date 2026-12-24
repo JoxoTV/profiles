@@ -1,0 +1,64 @@
+export const RANKS = ["OWNER", "MOD", "LEGEND", "VIP+", "VIP", "MEMBER"] as const;
+
+export type RankName = (typeof RANKS)[number];
+
+export function normalizeRankKey(username: string): string {
+  return username.trim().toLowerCase().replace(/[\s_]+/g, "");
+}
+
+export function mapLegacyRank(rank: string | null | undefined): RankName | null {
+  if (!rank) {
+    return null;
+  }
+  const key = rank.trim().toUpperCase();
+  if (key === "OWNER" || key === "FOUNDER" || key === "ADMIN") {
+    return "OWNER";
+  }
+  if (key === "MOD") {
+    return "MOD";
+  }
+  if (key === "LEGEND") {
+    return "LEGEND";
+  }
+  if (key === "VIP+" || key === "VIPPLUS") {
+    return "VIP+";
+  }
+  if (key === "VIP" || key === "UNTERSTÜTZER" || key === "UNTERSTUETZER") {
+    return "VIP";
+  }
+  if (key === "MEMBER" || key === "MITGLIED") {
+    return "MEMBER";
+  }
+  return null;
+}
+
+export function isRank(value: string): boolean {
+  return mapLegacyRank(value) !== null;
+}
+
+export function defaultRankFor(username: string): RankName {
+  const key = normalizeRankKey(username);
+  if (key === "joxotv") {
+    return "OWNER";
+  }
+  if (key === "donspero" || key === "donspettro") {
+    return "VIP+";
+  }
+  return "MEMBER";
+}
+
+export function canonicalRank(rank: string | null | undefined, username: string): RankName {
+  const mapped = mapLegacyRank(rank);
+  if (mapped === null || mapped === "MEMBER") {
+    return defaultRankFor(username);
+  }
+  return mapped;
+}
+
+export function canManageRanks(rank: string | null | undefined): boolean {
+  return mapLegacyRank(rank) === "OWNER";
+}
+
+export function canSetCoins(username: string, rank: string | null | undefined): boolean {
+  return mapLegacyRank(rank) === "OWNER" || normalizeRankKey(username) === "joxotv";
+}
