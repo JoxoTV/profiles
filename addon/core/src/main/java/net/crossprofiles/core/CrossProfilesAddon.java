@@ -38,6 +38,13 @@ public class CrossProfilesAddon extends LabyAddon<ProfilesConfiguration> {
   }
 
   @Override
+  protected void onDeactivated() {
+    if (this.profiles != null) {
+      this.profiles.close();
+    }
+  }
+
+  @Override
   protected Class<ProfilesConfiguration> configurationClass() {
     return ProfilesConfiguration.class;
   }

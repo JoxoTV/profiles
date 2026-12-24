@@ -26,3 +26,10 @@ tasks.register<Exec>("checkAddon") {
     workingDir = file("addon")
     commandLine("bash", "./gradlew", "checkAddon")
 }
+
+tasks.register<Exec>("test") {
+    group = "verification"
+    description = "Runs the Profiles addon headless checks."
+    workingDir = file("addon")
+    commandLine("bash", "./gradlew", "test")
+}

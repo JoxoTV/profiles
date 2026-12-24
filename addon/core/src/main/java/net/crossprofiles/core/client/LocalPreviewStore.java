@@ -246,6 +246,27 @@ public final class LocalPreviewStore implements ProfileGateway {
     this.onRender(() -> callback.accept(result));
   }
 
+  private List<StoredComment> uniqueComments(List<StoredComment> incoming) {
+    List<StoredComment> unique = new ArrayList<>();
+    for (StoredComment comment : incoming) {
+      if (comment == null || comment.authorUuid == null || comment.profileUuid == null) {
+        continue;
+      }
+      boolean duplicate = false;
+      for (StoredComment existing : unique) {
+        if (comment.authorUuid.equalsIgnoreCase(existing.authorUuid)
+            && comment.profileUuid.equalsIgnoreCase(existing.profileUuid)) {
+          duplicate = true;
+          break;
+        }
+      }
+      if (!duplicate) {
+        unique.add(comment);
+      }
+    }
+    return unique;
+  }
+
   private boolean hasCommentFrom(String authorUuid, String profileUuid) {
     if (authorUuid == null || profileUuid == null) {
       return false;
@@ -663,7 +684,7 @@ public final class LocalPreviewStore implements ProfileGateway {
         }
       }
       if (file.comments != null) {
-        this.comments.addAll(file.comments);
+        this.comments.addAll(this.uniqueComments(file.comments));
       }
       this.starterCoinsRaised = file.starterCoinsRaised;
       this.joxoCoinsRaised = file.joxoCoinsRaised;

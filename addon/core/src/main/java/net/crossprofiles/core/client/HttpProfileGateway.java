@@ -62,6 +62,7 @@ public final class HttpProfileGateway implements ProfileGateway {
   public void close() {
     this.closed = true;
     this.executor.shutdownNow();
+    this.httpClient.close();
   }
 
   @Override

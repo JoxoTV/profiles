@@ -125,7 +125,9 @@ export class ProfileService {
 
     const bio = cleanPlaceholderBio(profile.bio);
     if (bio !== profile.bio) {
-      this.db.prepare("UPDATE players SET bio = ? WHERE uuid = ?").run(bio, profile.uuid);
+      this.db.transaction(() => {
+        this.db.prepare("UPDATE players SET bio = ? WHERE uuid = ?").run(bio, profile.uuid);
+      })();
       profile.bio = bio;
     }
 
@@ -395,9 +397,9 @@ export class ProfileService {
       this.db.prepare("DELETE FROM comments WHERE id = ?").run(commentId);
       return {
         deleted: true,
-        commentCount: this.listComments(comment.profile_uuid).length,
-        targetRep: this.requirePlayer(comment.profile_uuid).rep,
-        repDelta: comment.rep_granted,
+        commentCount: this.listComments(fresh.profile_uuid).length,
+        targetRep: this.requirePlayer(fresh.profile_uuid).rep,
+        repDelta: fresh.rep_granted,
       };
     })();
     return removed;

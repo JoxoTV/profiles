@@ -18,6 +18,8 @@ import net.crossprofiles.core.ui.RankCatalog;
  */
 public final class ProfileService implements ProfileGateway {
 
+  private static final int MAX_CACHE_ENTRIES = 64;
+
   private final CrossProfilesAddon addon;
   private final HttpProfileGateway http;
   private final LocalPreviewStore local;
@@ -291,6 +293,21 @@ public final class ProfileService implements ProfileGateway {
     }
     if (profile.username != null) {
       this.cache.put(profile.username.toLowerCase(), profile);
+    }
+    this.trimCache();
+  }
+
+  private void trimCache() {
+    if (this.cache.size() <= MAX_CACHE_ENTRIES) {
+      return;
+    }
+    int extra = this.cache.size() - MAX_CACHE_ENTRIES;
+    for (String key : this.cache.keySet()) {
+      if (extra <= 0) {
+        return;
+      }
+      this.cache.remove(key);
+      extra--;
     }
   }
 

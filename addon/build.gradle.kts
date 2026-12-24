@@ -44,3 +44,15 @@ subprojects {
         targetCompatibility = JavaVersion.VERSION_21
     }
 }
+
+val profilesChecks = tasks.register<Exec>("profilesChecks") {
+    group = "verification"
+    description = "Runs headless Profiles checks and verifies restored fa70e5a textures."
+    dependsOn(":core:compileJava")
+    workingDir = projectDir
+    commandLine("bash", "scripts/run-checks.sh")
+}
+
+tasks.named("test") {
+    dependsOn(profilesChecks)
+}

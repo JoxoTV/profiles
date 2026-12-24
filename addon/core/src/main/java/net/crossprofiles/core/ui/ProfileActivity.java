@@ -50,8 +50,8 @@ public class ProfileActivity extends SimpleActivity {
   private static final float BIO_TEXT_Y = 113.0F;
   private static final float BIO_TEXT_W = GuiSlots.BIO[2] - 14.0F;
   private static final float BIO_TEXT_SCALE = 0.85F;
-  private static final int BIO_MAX_LINES = 3;
-  private static final int BIO_MAX_LENGTH = 100;
+  private static final int BIO_MAX_LINES = BioLayout.MAX_LINES;
+  private static final int BIO_MAX_LENGTH = BioLayout.MAX_LENGTH;
 
   private final CrossProfilesAddon addon;
   private final String targetId;
@@ -614,32 +614,6 @@ public class ProfileActivity extends SimpleActivity {
   }
 
   private void drawCommentBar(ScreenContext context, boolean own) {
-    String frameId = FrameCatalog.canonical(this.profile.equippedFrame);
-    GuiDraw.insetBevel(
-        context,
-        this.screenX(GuiSlots.INPUT[0]),
-        this.screenY(GuiSlots.INPUT[1]),
-        GuiSlots.INPUT[2] * this.scale,
-        GuiSlots.INPUT[3] * this.scale,
-        0xFF1A1A1E,
-        ProfilePalette.insetHighlight(frameId),
-        ProfilePalette.insetShadow(frameId),
-        0xFF0A0A0C,
-        this.scale
-    );
-    float[] send = GuiSlots.sendSlot();
-    GuiDraw.raisedBevel(
-        context,
-        this.screenX(send[0]),
-        this.screenY(send[1]),
-        send[2] * this.scale,
-        send[3] * this.scale,
-        0xFF2A7A34,
-        0xFF6FCF78,
-        0xFF1E5A28,
-        0xFF0A0A0C,
-        this.scale
-    );
     boolean empty = this.edit.commentDraft.isEmpty();
     String shown = empty && this.edit.focused != ProfileEditState.Focus.COMMENT
         ? I18n.translate("profiles.ui.commentPlaceholder")
@@ -1007,6 +981,8 @@ public class ProfileActivity extends SimpleActivity {
       this.overlayRaised(context, GuiSlots.FAVORITE_EDIT, 0x00000000, 0xFF6A6A74, 0xFF2A2A30, outline);
     } else {
       this.overlayInset(context, GuiSlots.LIST, ProfilePalette.listFill(frameId), insetHi, insetSh, outline);
+      this.overlayInset(context, GuiSlots.INPUT, 0xFF1A1A1E, insetHi, insetSh, outline);
+      this.overlayRaised(context, GuiSlots.sendSlot(), 0x00000000, 0xFF6FCF78, 0xFF1E5A28, outline);
     }
     this.overlayRaised(context, GuiSlots.closeSlot(), 0x00000000, 0xFFC45454, 0xFF5A1515, outline);
   }
@@ -1137,7 +1113,7 @@ public class ProfileActivity extends SimpleActivity {
     int fill = ProfilePalette.listFill(frameId);
     int border = ProfilePalette.listBorder(frameId);
     int panel = ProfilePalette.panelFill(frameId);
-    // Own profiles hide the comment composer. Extend the comments well over the lower panel.
+    // Cover the baked comment field and Senden button, then extend the list box down.
     GuiDraw.rect(context, this.screenX(46.0F), this.screenY(222.0F), 344.0F * this.scale, 32.0F * this.scale, panel);
     float x = this.screenX(GuiSlots.LIST[0]);
     float y = this.screenY(GuiSlots.LIST[1]);
@@ -2089,23 +2065,7 @@ public class ProfileActivity extends SimpleActivity {
   }
 
   private List<String> wrapBio(String text, float maxWidth) {
-    List<String> lines = new ArrayList<>();
-    if (text == null || text.isEmpty()) {
-      lines.add("");
-      return lines;
-    }
-    String normalized = text.replace("\r\n", "\n").replace('\r', '\n');
-    String[] paragraphs = normalized.split("\n", -1);
-    for (int i = 0; i < paragraphs.length; i++) {
-      List<String> wrapped = TextWrap.wrap(paragraphs[i], maxWidth, this::bioWidth);
-      for (int line = 0; line < wrapped.size(); line++) {
-        lines.add(wrapped.get(line));
-      }
-    }
-    if (lines.isEmpty()) {
-      lines.add("");
-    }
-    return lines;
+    return BioLayout.wrap(text, maxWidth, this::bioWidth);
   }
 
   private boolean bioFits(String text) {
@@ -2113,11 +2073,14 @@ public class ProfileActivity extends SimpleActivity {
     if (value.length() > this.bioLimit()) {
       return false;
     }
-    return this.wrapBio(value, BIO_TEXT_W * this.scale).size() <= BIO_MAX_LINES;
+    return BioLayout.fits(value, BIO_TEXT_W * this.scale, this::bioWidth);
   }
 
   private String clampBioLines(String text) {
     String value = text == null ? "" : text;
+    if (value.length() > this.bioLimit()) {
+      value = value.substring(0, this.bioLimit());
+    }
     while (!value.isEmpty() && !this.bioFits(value)) {
       value = value.substring(0, value.length() - 1);
     }
