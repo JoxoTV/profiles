@@ -60,9 +60,11 @@ describe("comment economy and frames", () => {
     assert.equal(commentRepDelta(500, false), 100);
   });
 
-  it("keeps the three original frames and maps the legacy default id", () => {
+  it("keeps the original frames, adds the new shop frames, and maps the legacy default id", () => {
     assert.equal(canonicalFrameId("default"), "default_gray");
     assert.equal(findFrame("honey_oak")?.price, 50);
+    assert.equal(findFrame("starry_sky")?.price, 60);
+    assert.equal(findFrame("cherry_blossom")?.price, 75);
     assert.equal(findFrame("nether"), undefined);
   });
 });

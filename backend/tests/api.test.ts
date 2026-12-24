@@ -222,18 +222,57 @@ describe("Profiles API", () => {
     assert.equal(locked.json.code, "not_owned");
   });
 
-  it("exposes only the three remaining frames", async () => {
+  it("exposes all five frames in shop order", async () => {
     const frames = await request("GET", "/v1/frames");
     assert.equal(frames.status, 200);
     const ids = frames.json.frames.map((frame: { id: string }) => frame.id);
-    assert.deepEqual(ids, ["default_gray", "mossy_forest", "honey_oak"]);
+    assert.deepEqual(ids, ["default_gray", "mossy_forest", "honey_oak", "starry_sky", "cherry_blossom"]);
     assert.equal(frames.json.frames[0].price, 0);
     assert.equal(frames.json.frames[1].price, 40);
     assert.equal(frames.json.frames[2].price, 50);
+    assert.equal(frames.json.frames[3].price, 60);
+    assert.equal(frames.json.frames[4].price, 75);
+    assert.equal(frames.json.frames[3].name, "Sternenhimmel");
+    assert.equal(frames.json.frames[4].name, "Kirschblüte");
 
     const legacy = await request("POST", "/v1/frames/default/equip", { player: BOB });
     assert.equal(legacy.status, 200);
     assert.equal(legacy.json.equippedFrame, "default_gray");
+  });
+
+  it("buys, equips, and rejects unknown or unowned frames", async () => {
+    const buyer = { uuid: "12121212-1212-4121-8121-121212121212", name: "FrameBuyer" };
+    await heartbeat(buyer, 90);
+    for (let i = 0; i < 100; i++) {
+      await heartbeat(buyer, 90);
+    }
+    const before = await request("GET", `/v1/profiles/${buyer.uuid}`, { player: buyer });
+    assert.ok(before.json.coins >= 225);
+
+    for (const frameId of ["mossy_forest", "honey_oak", "starry_sky", "cherry_blossom"]) {
+      const bought = await request("POST", `/v1/frames/${frameId}/buy`, { player: buyer });
+      assert.equal(bought.status, 200);
+      assert.ok(bought.json.ownedFrames.includes(frameId));
+      assert.equal(bought.json.equippedFrame, frameId);
+      const equipped = await request("POST", `/v1/frames/${frameId}/equip`, { player: buyer });
+      assert.equal(equipped.status, 200);
+      assert.equal(equipped.json.equippedFrame, frameId);
+    }
+
+    const unknownBuy = await request("POST", "/v1/frames/nether/buy", { player: buyer });
+    assert.equal(unknownBuy.status, 404);
+    assert.equal(unknownBuy.json.code, "unknown_frame");
+    const unknownEquip = await request("POST", "/v1/frames/nether/equip", { player: buyer });
+    assert.equal(unknownEquip.status, 404);
+    assert.equal(unknownEquip.json.code, "unknown_frame");
+
+    const locked = await request("POST", "/v1/frames/cherry_blossom/equip", { player: BOB });
+    assert.equal(locked.status, 400);
+    assert.equal(locked.json.code, "not_owned");
+
+    const again = await request("POST", "/v1/frames/starry_sky/buy", { player: buyer });
+    assert.equal(again.status, 400);
+    assert.equal(again.json.code, "already_owned");
   });
 
   it("assigns default ranks and lets Founder update a rank", async () => {

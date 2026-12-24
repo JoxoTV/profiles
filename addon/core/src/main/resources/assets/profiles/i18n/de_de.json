@@ -102,7 +102,9 @@
       "default": "Standard Grau",
       "default_gray": "Standard Grau",
       "mossy_forest": "Wald & Moos",
-      "honey_oak": "Honig & Bienen"
+      "honey_oak": "Honig & Bienen",
+      "starry_sky": "Sternenhimmel",
+      "cherry_blossom": "Kirschblüte"
     },
     "error": {
       "self_rep": "Du kannst dir selbst keine Reputation geben.",

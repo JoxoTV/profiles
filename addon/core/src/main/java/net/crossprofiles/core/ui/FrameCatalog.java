@@ -10,6 +10,8 @@ import net.crossprofiles.core.client.ProfileModels.FrameInfo;
  */
 public final class FrameCatalog {
 
+  public static final String DEFAULT_ID = "default_gray";
+
   private FrameCatalog() {
   }
 
@@ -17,46 +19,73 @@ public final class FrameCatalog {
     List<FrameInfo> frames = new ArrayList<>();
     frames.add(frame("default_gray", "Standard Grau", "Clean classic Minecraft gray card.", 0, "#C6C6C6"));
     frames.add(frame("mossy_forest", "Wald & Moos", "Stone frame wrapped in moss, vines, and forest leaves.", 40, "#3E8A3A"));
-    frames.add(frame("honey_oak", "Honig & Bienen", "Warm oak planks with golden portrait trim, hives, bees, and honeycomb.", 50, "#C4843A"));
+    frames.add(frame("honey_oak", "Honig & Bienen", "Warm oak planks with a few bees along the top edge.", 50, "#C4843A"));
+    frames.add(frame("starry_sky", "Sternenhimmel", "Dark night-sky frame with a crescent moon and stars.", 60, "#4A5FBF"));
+    frames.add(frame("cherry_blossom", "Kirschblüte", "Dark wood frame wrapped in pink cherry blossoms.", 75, "#E8A0B4"));
     return frames;
   }
 
   public static String canonical(String id) {
-    if (id == null || id.isEmpty() || "default".equals(id) || "default_gray".equals(id)) {
-      return "default_gray";
+    if (id == null) {
+      return DEFAULT_ID;
     }
-    return id;
+    String trimmed = id.trim();
+    if (trimmed.isEmpty() || "default".equals(trimmed) || DEFAULT_ID.equals(trimmed)) {
+      return DEFAULT_ID;
+    }
+    return trimmed;
   }
 
   public static boolean known(String id) {
     String canonical = canonical(id);
-    return "default_gray".equals(canonical) || "mossy_forest".equals(canonical) || "honey_oak".equals(canonical);
+    for (FrameInfo frame : all()) {
+      if (frame.id.equals(canonical)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   public static FrameInfo byId(String id) {
     String canonical = canonical(id);
-    List<FrameInfo> frames = all();
-    for (FrameInfo frame : frames) {
+    for (FrameInfo frame : all()) {
       if (frame.id.equals(canonical)) {
         return frame;
       }
     }
-    return frames.get(0);
+    return all().get(0);
   }
 
   public static List<FrameInfo> onlyKnown(List<FrameInfo> incoming) {
+    if (incoming == null || incoming.isEmpty()) {
+      return all();
+    }
     List<FrameInfo> frames = new ArrayList<>();
-    if (incoming != null) {
+    for (FrameInfo catalog : all()) {
       for (FrameInfo frame : incoming) {
-        if (frame != null && known(frame.id)) {
-          frames.add(byId(frame.id));
+        if (frame != null && catalog.id.equals(canonical(frame.id))) {
+          frames.add(catalog);
+          break;
         }
       }
     }
-    if (frames.isEmpty()) {
-      return all();
+    return frames.isEmpty() ? all() : frames;
+  }
+
+  public static boolean owns(List<String> owned, String frameId) {
+    String canonical = canonical(frameId);
+    if (DEFAULT_ID.equals(canonical)) {
+      return true;
     }
-    return frames;
+    if (owned == null) {
+      return false;
+    }
+    for (String entry : owned) {
+      if (canonical.equals(canonical(entry))) {
+        return true;
+      }
+    }
+    return false;
   }
 
   public static int argb(String frameId) {
@@ -65,11 +94,17 @@ public final class FrameCatalog {
 
   public static int argb(String frameId, int alphaMask) {
     String hex = byId(frameId).previewColor;
+    if (hex == null || hex.isEmpty()) {
+      return alphaMask;
+    }
     if (hex.startsWith("#")) {
       hex = hex.substring(1);
     }
-    int rgb = Integer.parseInt(hex, 16);
-    return alphaMask | rgb;
+    try {
+      return alphaMask | Integer.parseInt(hex, 16);
+    } catch (NumberFormatException ignored) {
+      return alphaMask;
+    }
   }
 
   private static FrameInfo frame(String id, String name, String description, int price, String color) {

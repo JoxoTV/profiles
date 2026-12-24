@@ -137,6 +137,7 @@ public class ProfileActivity extends SimpleActivity {
       }
     }
     this.clampCommentPage();
+    this.clampFramePage();
   }
 
   @Override
@@ -295,6 +296,7 @@ public class ProfileActivity extends SimpleActivity {
       this.edit.bioEdit.refresh(this.edit.bioDraft);
       this.edit.favoriteDraft = this.favoriteDraftValue();
       this.clampCommentPage();
+      this.clampFramePage();
       this.resolveFavoriteHead();
       this.resolveProfileHead();
       this.resolveDisplayedName();
@@ -546,7 +548,7 @@ public class ProfileActivity extends SimpleActivity {
     }
     context.canvas().scissor().pop();
     if (pager) {
-      this.drawPager(context, pages);
+      this.drawPager(context, this.edit.commentPage, pages);
     }
   }
 
@@ -604,13 +606,13 @@ public class ProfileActivity extends SimpleActivity {
     }
   }
 
-  private void drawPager(ScreenContext context, int pages) {
+  private void drawPager(ScreenContext context, int page, int pages) {
     float[] prev = GuiSlots.pagerPrevSlot(this.isOwnProfile());
     float[] label = GuiSlots.pagerLabelSlot(this.isOwnProfile());
     float[] next = GuiSlots.pagerNextSlot(this.isOwnProfile());
-    this.drawPagerButton(context, prev, "<", this.edit.commentPage > 0);
-    this.drawCentered(context, (this.edit.commentPage + 1) + "/" + pages, label, 0xFFFFFFFF, 0.7F);
-    this.drawPagerButton(context, next, ">", this.edit.commentPage < pages - 1);
+    this.drawPagerButton(context, prev, "<", page > 0);
+    this.drawCentered(context, (page + 1) + "/" + pages, label, 0xFFFFFFFF, 0.7F);
+    this.drawPagerButton(context, next, ">", page < pages - 1);
   }
 
   private void drawCommentBar(ScreenContext context, boolean own) {
@@ -698,16 +700,21 @@ public class ProfileActivity extends SimpleActivity {
 
   private void drawFrameCards(ScreenContext context) {
     List<FrameInfo> visible = FrameCatalog.onlyKnown(this.frames);
-    float gap = 4.0F;
-    float[] well = GuiSlots.commentWell(this.isOwnProfile());
-    float cardW = (well[2] - gap * (visible.size() + 1)) / Math.max(1, visible.size());
-    float cardH = well[3] - gap * 2.0F;
+    int pages = GuiSlots.framePages(visible.size());
+    this.edit.clampFramePage(pages);
+    boolean pager = pages > 1;
+    int start = GuiSlots.framePageStart(this.edit.framePage);
+    int end = Math.min(visible.size(), start + GuiSlots.FRAMES_PER_PAGE);
     List<String> owned = this.viewerOwnedFrames();
     String equipped = FrameCatalog.canonical(this.profile.equippedFrame);
-    for (int i = 0; i < visible.size(); i++) {
+    for (int i = start; i < end; i++) {
       FrameInfo frame = visible.get(i);
-      float x = well[0] + gap + i * (cardW + gap);
-      float y = well[1] + gap;
+      int slot = i - start;
+      float[] card = GuiSlots.frameCardSlot(this.isOwnProfile(), slot, pager);
+      float x = card[0];
+      float y = card[1];
+      float cardW = card[2];
+      float cardH = card[3];
       float sx = this.screenX(x);
       float sy = this.screenY(y);
       float sw = cardW * this.scale;
@@ -741,7 +748,7 @@ public class ProfileActivity extends SimpleActivity {
       );
       boolean isOwned = this.ownsFrame(owned, frame.id) || frame.price <= 0;
       boolean isEquipped = FrameCatalog.canonical(frame.id).equals(equipped);
-      float[] button = GuiSlots.frameButtonSlot(this.isOwnProfile(), i, visible.size());
+      float[] button = GuiSlots.frameButtonSlot(this.isOwnProfile(), slot, pager);
       if (isEquipped) {
         this.drawEquippedBadge(context, button);
       } else if (isOwned) {
@@ -749,6 +756,9 @@ public class ProfileActivity extends SimpleActivity {
       } else {
         this.drawBuyButton(context, button, I18n.translate("profiles.ui.buyPrice", frame.price));
       }
+    }
+    if (pager) {
+      this.drawPager(context, this.edit.framePage, pages);
     }
   }
 
@@ -1504,10 +1514,28 @@ public class ProfileActivity extends SimpleActivity {
 
   private boolean handleFrameClick() {
     List<FrameInfo> visible = FrameCatalog.onlyKnown(this.frames);
+    int pages = GuiSlots.framePages(visible.size());
+    this.edit.clampFramePage(pages);
+    if (pages > 1) {
+      if (this.inside(this.mouseX, this.mouseY, GuiSlots.pagerPrevSlot(this.isOwnProfile())) && this.edit.framePage > 0) {
+        this.clickSound();
+        this.edit.framePage--;
+        return true;
+      }
+      if (this.inside(this.mouseX, this.mouseY, GuiSlots.pagerNextSlot(this.isOwnProfile())) && this.edit.framePage < pages - 1) {
+        this.clickSound();
+        this.edit.framePage++;
+        return true;
+      }
+    }
     List<String> owned = this.viewerOwnedFrames();
     String equipped = FrameCatalog.canonical(this.profile.equippedFrame);
-    for (int i = 0; i < visible.size(); i++) {
-      float[] button = GuiSlots.frameButtonSlot(this.isOwnProfile(), i, visible.size());
+    boolean pager = pages > 1;
+    int start = GuiSlots.framePageStart(this.edit.framePage);
+    int end = Math.min(visible.size(), start + GuiSlots.FRAMES_PER_PAGE);
+    for (int i = start; i < end; i++) {
+      int slot = i - start;
+      float[] button = GuiSlots.frameButtonSlot(this.isOwnProfile(), slot, pager);
       if (!this.inside(this.mouseX, this.mouseY, button)) {
         continue;
       }
@@ -1787,6 +1815,7 @@ public class ProfileActivity extends SimpleActivity {
         this.edit.favoriteDraft = this.favoriteDraftValue();
       }
       this.clampCommentPage();
+      this.clampFramePage();
     }
   }
 
@@ -1974,6 +2003,10 @@ public class ProfileActivity extends SimpleActivity {
 
   private void clampCommentPage() {
     this.edit.clampCommentPage(this.commentPages());
+  }
+
+  private void clampFramePage() {
+    this.edit.clampFramePage(GuiSlots.framePages(FrameCatalog.onlyKnown(this.frames).size()));
   }
 
   private boolean inside(float mouseX, float mouseY, float[] slot) {
@@ -2196,13 +2229,7 @@ public class ProfileActivity extends SimpleActivity {
   }
 
   private boolean ownsFrame(List<String> owned, String frameId) {
-    String canonical = FrameCatalog.canonical(frameId);
-    for (String entry : owned) {
-      if (canonical.equals(FrameCatalog.canonical(entry))) {
-        return true;
-      }
-    }
-    return false;
+    return FrameCatalog.owns(owned, frameId);
   }
 
   private String errorText(ProfileModels.ActionResult result) {

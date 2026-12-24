@@ -10,6 +10,9 @@ public final class GuiSlots {
   public static final float CANVAS_W = 438.0F;
   public static final float CANVAS_H = 283.0F;
   public static final int COMMENTS_PER_PAGE = 2;
+  public static final int FRAMES_PER_PAGE = 3;
+  public static final float FRAME_GAP = 4.0F;
+  public static final float PAGER_RESERVE = 16.0F;
   public static final int[] COMMENT_TIERS = net.crossprofiles.core.client.CommentEconomy.TIERS;
   public static final float SEND_NUDGE_Y = 1.0F;
   public static final float INNER_BOTTOM_LINE = 147.0F;
@@ -108,12 +111,28 @@ public final class GuiSlots {
     return new float[] {x + width - 19.0F, y + 1.0F, 10.0F, Math.min(10.0F, height - 2.0F)};
   }
 
-  public static float[] frameButtonSlot(boolean ownProfile, int index, int count) {
-    float gap = 4.0F;
+  public static int framePages(int frameCount) {
+    if (frameCount <= 0) {
+      return 1;
+    }
+    return (frameCount + FRAMES_PER_PAGE - 1) / FRAMES_PER_PAGE;
+  }
+
+  public static int framePageStart(int page) {
+    return Math.max(0, page) * FRAMES_PER_PAGE;
+  }
+
+  public static float[] frameCardSlot(boolean ownProfile, int indexOnPage, boolean pager) {
     float[] well = commentWell(ownProfile);
-    float cardW = (well[2] - gap * (count + 1)) / Math.max(1, count);
-    float x = well[0] + gap + index * (cardW + gap) + 6.0F;
-    float y = well[1] + well[3] - 18.0F;
-    return new float[] {x, y, cardW - 12.0F, 14.0F};
+    float cardW = (well[2] - FRAME_GAP * (FRAMES_PER_PAGE + 1)) / FRAMES_PER_PAGE;
+    float cardH = well[3] - FRAME_GAP * 2.0F - (pager ? PAGER_RESERVE : 0.0F);
+    float x = well[0] + FRAME_GAP + indexOnPage * (cardW + FRAME_GAP);
+    float y = well[1] + FRAME_GAP;
+    return new float[] {x, y, cardW, cardH};
+  }
+
+  public static float[] frameButtonSlot(boolean ownProfile, int indexOnPage, boolean pager) {
+    float[] card = frameCardSlot(ownProfile, indexOnPage, pager);
+    return new float[] {card[0] + 6.0F, card[1] + card[3] - 14.0F, card[2] - 12.0F, 14.0F};
   }
 }
