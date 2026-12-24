@@ -67,9 +67,9 @@ final class PictureFiles {
 
   private static IIOMetadataNode animation(String format, int delay) {
     IIOMetadataNode control = new IIOMetadataNode("GraphicControlExtension");
-    control.setAttribute("disposalMethod", "none");
+    control.setAttribute("disposalMethod", "restoreToBackgroundColor");
     control.setAttribute("userInputFlag", "FALSE");
-    control.setAttribute("transparentColorFlag", "FALSE");
+    control.setAttribute("transparentColorFlag", "TRUE");
     control.setAttribute("transparentColorIndex", "0");
     control.setAttribute("delayTime", Integer.toString(delay));
     IIOMetadataNode loop = new IIOMetadataNode("ApplicationExtension");
@@ -84,24 +84,37 @@ final class PictureFiles {
     return root;
   }
 
-  /** Picture with its own exact color table. The flat pixel art stays below the limit of 256 colors. */
+  /**
+   * Picture with its own color table, whose first entry is transparent. GIF only knows clear and solid pixels, so half
+   * clear ones become one of them. Pictures with soft gradients lose the finest steps until 256 colors are enough.
+   */
   private static BufferedImage indexed(BufferedImage picture) {
     int width = picture.getWidth();
     int height = picture.getHeight();
     int[] pixels = picture.getRGB(0, 0, width, height, null, 0, width);
     Map<Integer, Integer> table = new LinkedHashMap<>();
-    for (int pixel : pixels) {
-      table.putIfAbsent(pixel & 0xFFFFFF, table.size());
-    }
-    if (table.size() > 256) {
-      throw new IllegalStateException(table.size() + " colors do not fit into one GIF picture");
+    for (int step = 1; table.isEmpty() || table.size() > 256; step++) {
+      table.clear();
+      table.put(0, 0);
+      for (int i = 0; i < pixels.length; i++) {
+        pixels[i] = pixels[i] >>> 24 < 128 ? 0 : 0xFF000000 | rounded(pixels[i], step);
+        table.putIfAbsent(pixels[i], table.size());
+      }
     }
     int[] colors = table.keySet().stream().mapToInt(Integer::intValue).toArray();
-    IndexColorModel model = new IndexColorModel(8, colors.length, colors, 0, false, -1, java.awt.image.DataBuffer.TYPE_BYTE);
+    IndexColorModel model = new IndexColorModel(8, colors.length, colors, 0, false, 0, java.awt.image.DataBuffer.TYPE_BYTE);
     BufferedImage indexed = new BufferedImage(width, height, BufferedImage.TYPE_BYTE_INDEXED, model);
     for (int i = 0; i < pixels.length; i++) {
-      indexed.getRaster().setSample(i % width, i / width, 0, table.get(pixels[i] & 0xFFFFFF));
+      indexed.getRaster().setSample(i % width, i / width, 0, table.get(pixels[i]));
     }
     return indexed;
+  }
+
+  private static int rounded(int color, int step) {
+    int rounded = 0;
+    for (int shift = 0; shift <= 16; shift += 8) {
+      rounded |= Math.min(255, Math.round((float) (color >> shift & 0xFF) / step) * step) << shift;
+    }
+    return rounded;
   }
 }

@@ -9,8 +9,8 @@ public interface Surface {
 
   void texture(String file, float x, float y, float width, float height);
 
-  /** One picture of a sheet with {@code count} square pictures side by side. */
-  void sprite(String file, int index, int count, float x, float y, float width, float height);
+  /** One picture of a sheet with {@code count} square pictures side by side, each {@code pixels} wide. */
+  void sprite(String file, int index, int count, int pixels, float x, float y, float width, float height);
 
   void head(String uuid, String username, boolean self, float x, float y, float width, float height);
 

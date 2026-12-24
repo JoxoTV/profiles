@@ -218,7 +218,25 @@ class ProfileServiceTest {
     assertEquals(List.of("og", "creator"), this.service.setBadge(FOUNDER, "Bob", "Creator", true).badges());
     assertEquals(List.of("og", "creator", "beta"), this.service.setBadge(FOUNDER, "Bob", "beta", true).badges());
     assertEquals(List.of("og", "beta"), this.service.setBadge(FOUNDER, "Bob", "creator", false).badges());
-    refused("unknown_badge", () -> this.service.setBadge(FOUNDER, "Bob", "flame", true));
+    refused("unknown_badge", () -> this.service.setBadge(FOUNDER, "Bob", "staff", true));
+    assertEquals(List.of("og", "beta", "flame"), this.service.setBadge(FOUNDER, "Bob", "Dauerbrenner", true).badges());
+  }
+
+  @Test
+  void joxoMakesHisOwnBadges() {
+    this.backend.join(BOB);
+    this.service.setBadge(FOUNDER, "Bob", "custom:fire:Bester Builder", true);
+    this.backend.wait(Duration.ofSeconds(1));
+    assertEquals(List.of("og", "custom:fire:Bester Builder", "custom:star:Held"), this.service.setBadge(FOUNDER, "Bob", "custom:star:Held", true).badges());
+    assertEquals(List.of("og", "custom:star:Held", "custom:fire:Neu"), this.changedFire("custom:fire:Neu", true), "a new text replaces the old one");
+    assertEquals(List.of("og", "custom:star:Held"), this.changedFire("custom:fire:", false));
+    refused("badge_expired", () -> this.service.setBadge(FOUNDER, "Bob", "custom:fire:", true));
+    refused("forbidden", () -> this.service.setBadge(BOB, "Bob", "custom:fire:Ich", true));
+  }
+
+  private List<String> changedFire(String badge, boolean given) {
+    this.backend.wait(Duration.ofSeconds(1));
+    return this.service.setBadge(FOUNDER, "Bob", badge, given).badges();
   }
 
   @Test
@@ -235,6 +253,18 @@ class ProfileServiceTest {
     this.service.heartbeat(BOB, 60);
     assertEquals(0, this.seen(BOB).streak);
     assertEquals(List.of("flame"), this.seen(BOB).badges, "the badge stays after the streak is over");
+  }
+
+  @Test
+  void aTakenEarnedBadgeStaysAway() {
+    this.backend.join(BOB);
+    this.service.setBadge(FOUNDER, "Bob", "og", false);
+    this.service.setBadge(FOUNDER, "Bob", "flame", false);
+    for (int day = 0; day < 31; day++) {
+      this.service.heartbeat(BOB, 60);
+      this.backend.wait(Duration.ofDays(1));
+    }
+    assertEquals(List.of(), this.seen(BOB).badges);
   }
 
   @Test

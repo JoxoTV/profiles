@@ -45,6 +45,7 @@ public final class ProfilePalette {
       case EPIC -> 0xFFC890FF;
       case LEGENDARY -> 0xFFFFC040;
       case MYTHIC -> 0xFFFF8CE8;
+      case UNIQUE -> 0xFF6CF0DC;
     };
   }
 

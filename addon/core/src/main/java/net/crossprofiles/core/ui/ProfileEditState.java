@@ -1,8 +1,10 @@
 package net.crossprofiles.core.ui;
 
+import java.util.List;
 import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.Catalog;
 import net.crossprofiles.core.shared.CommentEconomy;
+import net.crossprofiles.core.shared.EmojiCatalog;
 
 /**
  * Tabs, pages, and text drafts of one open profile. It has no LabyMod types, so every typing rule
@@ -62,6 +64,10 @@ public final class ProfileEditState {
   public int bioScroll;
   /** While typing, the box stays at the end of the text until the mouse wheel moves it. */
   private boolean bioFollowsCaret;
+  /** Emojis in the open picker. The list is empty while the picker is closed. */
+  public List<EmojiCatalog.Emoji> emojis = List.of();
+  /** The button opened the picker, so it stays open after a choice. */
+  private boolean emojisPinned;
   public boolean controlHeld;
   public long bioEditStartedAt;
   public final BioEditSession bioEdit = new BioEditSession();
@@ -90,6 +96,7 @@ public final class ProfileEditState {
     this.bioDraft = this.bioEdit.draft();
     this.bioEditStartedAt = now;
     this.bioFollowsCaret = true;
+    this.updateEmojis();
   }
 
   public void startFavorite(String current) {
@@ -107,6 +114,8 @@ public final class ProfileEditState {
     this.focused = Focus.NONE;
     this.bioFollowsCaret = false;
     this.bioScroll = 0;
+    this.emojisPinned = false;
+    this.updateEmojis();
   }
 
   /** Takes over loaded values, except for a field that is being edited. */
@@ -148,8 +157,7 @@ public final class ProfileEditState {
     switch (this.focused) {
       case BIO -> {
         this.bioEdit.type(character, limits.bio());
-        this.bioDraft = this.bioEdit.draft();
-        this.bioFollowsCaret = true;
+        this.bioChanged();
       }
       case FAVORITE -> {
         if (this.favoriteDraft.length() < FAVORITE_MAX_LENGTH && character != ' ') {
@@ -170,8 +178,7 @@ public final class ProfileEditState {
     switch (this.focused) {
       case BIO -> {
         this.bioEdit.backspace();
-        this.bioDraft = this.bioEdit.draft();
-        this.bioFollowsCaret = true;
+        this.bioChanged();
       }
       case FAVORITE -> this.favoriteDraft = withoutLast(this.favoriteDraft);
       case COMMENT -> this.commentDraft = withoutLast(this.commentDraft);
@@ -188,6 +195,34 @@ public final class ProfileEditState {
 
   private static String withoutLast(String text) {
     return text.isEmpty() ? text : text.substring(0, text.length() - 1);
+  }
+
+  private void bioChanged() {
+    this.bioDraft = this.bioEdit.draft();
+    this.bioFollowsCaret = true;
+    this.updateEmojis();
+  }
+
+  // --- emojis ---
+
+  /** Opens or closes the picker with all emojis. */
+  public void toggleEmojis() {
+    this.emojisPinned = !this.emojisPinned && this.emojis.isEmpty();
+    this.emojis = this.emojisPinned ? EmojiCatalog.all() : List.of();
+  }
+
+  /** Adds an emoji of the open picker to the bio. */
+  public void pickEmoji(int index, Limits limits) {
+    if (index >= 0 && index < this.emojis.size()) {
+      this.bioEdit.pick(this.emojis.get(index), limits.bio());
+      this.bioChanged();
+    }
+  }
+
+  /** While somebody types a name after a colon, the picker shows the emojis that fit. */
+  private void updateEmojis() {
+    String name = this.editingBio ? EmojiCatalog.openName(this.bioDraft) : null;
+    this.emojis = name != null ? EmojiCatalog.search(name) : this.emojisPinned ? EmojiCatalog.all() : List.of();
   }
 
   // --- bio scrolling ---

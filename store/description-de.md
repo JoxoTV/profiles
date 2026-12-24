@@ -1,7 +1,7 @@
 Drück `P`, und deine eigene Profilkarte geht auf, bis zum letzten Blatt in Pixel-Art gezeichnet.
 
 **Mach sie zu deiner**
-- Schreib ein paar Worte über dich und wähl deine Lieblingsperson
+- Schreib ein paar Worte über dich, mit 50 Emojis wie `:happy:`, und wähl deine Lieblingsperson
 - Steck deine Karte in einen von sechs Frames, vom alten Stein bis zum blühenden Kirschbaum
 - Schmück deinen Kopf mit einer von sieben Animationen: wiegende Dschungelblätter, ein Ring aus Wasser, ein Bambushut, der sich verneigt, oder ein Italien-Anzug mit grüßender Schiebermütze
 

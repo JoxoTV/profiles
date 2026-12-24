@@ -1,7 +1,10 @@
 package net.crossprofiles.core.command;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
@@ -12,6 +15,7 @@ import net.crossprofiles.core.CrossProfilesAddon;
 import net.crossprofiles.core.ProfilesLanguage;
 import net.crossprofiles.core.client.SessionIdentity;
 import net.crossprofiles.core.shared.BadgeCatalog;
+import net.crossprofiles.core.shared.EmojiCatalog;
 import net.crossprofiles.core.shared.PlayerNames;
 import net.crossprofiles.core.shared.ProfileModels.ActionResult;
 import net.crossprofiles.core.shared.ProfileModels.Profile;
@@ -32,6 +36,9 @@ import net.labymod.api.client.network.NetworkPlayerInfo;
  * everything else. /profile help explains it in the chat, and suggestions show up while typing.
  */
 public class ProfileCommand extends Command {
+
+  /** The form there asks for everything that helps to find the bug. It gets the version of the addon. */
+  private static final String REPORT_PAGE = "https://github.com/JoxoTV/profiles/issues/new?template=bug.yml&version=";
 
   private final CrossProfilesAddon addon;
 
@@ -64,7 +71,7 @@ public class ProfileCommand extends Command {
       case COINS -> this.setCoins(arguments);
       case RANK -> this.setRank(arguments);
       case BADGE -> this.setBadge(arguments);
-      case BUG -> this.addBugs(arguments);
+      case BUG -> this.bug(arguments);
     }
     return true;
   }
@@ -76,7 +83,7 @@ public class ProfileCommand extends Command {
     if (!this.addon.configuration().enabled().get()) {
       return List.of();
     }
-    return new CommandSuggestions(this.words(), this.text("words.remove"), onlinePlayers()).after(arguments);
+    return new CommandSuggestions(this.words(), this.text("words.remove"), onlinePlayers(), BadgeCatalog.typedNames(this.text("words.badge").equals("abzeichen"))).after(arguments);
   }
 
   /** The actions that this player may use, with their words in the current language. */
@@ -92,9 +99,9 @@ public class ProfileCommand extends Command {
 
   private boolean allowed(ProfileAction action) {
     return switch (action) {
-      case HELP, LANGUAGE -> true;
+      case HELP, LANGUAGE, BUG -> true;
       case COINS -> this.isFounder();
-      case RANK, BADGE, BUG -> RankCatalog.isFounderAccount(SessionIdentity.name());
+      case RANK, BADGE -> RankCatalog.isFounderAccount(SessionIdentity.name());
     };
   }
 
@@ -122,6 +129,9 @@ public class ProfileCommand extends Command {
       if (entry.getKey() != ProfileAction.HELP) {
         this.helpLine(" " + entry.getValue(), entry.getKey().key());
       }
+    }
+    if (this.allowed(ProfileAction.BADGE)) {
+      this.helpLine(" " + this.text("words.bug") + " <" + this.text("words.name") + ">", "bugCount");
     }
   }
 
@@ -181,29 +191,43 @@ public class ProfileCommand extends Command {
       this.reply("badgeForbidden", NamedTextColor.RED);
       return;
     }
-    String last = arguments.length == 4 ? arguments[3].toLowerCase(Locale.ROOT) : "";
-    boolean remove = last.equals("remove") || last.equals("weg");
-    if (arguments.length < 3 || arguments.length == 4 && !remove || BadgeCatalog.typedName(arguments[2]) == null) {
+    if (arguments.length < 3) {
       this.reply("badgeUsage", NamedTextColor.GRAY);
       return;
     }
-    if (!remove && !BadgeCatalog.available(arguments[2], Instant.now())) {
+    String last = arguments[arguments.length - 1].toLowerCase(Locale.ROOT);
+    boolean remove = arguments.length > 3 && (last.equals("remove") || last.equals("weg"));
+    String text = remove ? "" : String.join(" ", Arrays.copyOfRange(arguments, 3, arguments.length));
+    String name = BadgeCatalog.typedName(arguments[2]);
+    // An emoji makes a badge with the text that follows.
+    EmojiCatalog.Emoji emoji = name == null ? EmojiCatalog.typed(arguments[2]) : null;
+    if (name == null && emoji == null || name != null && !text.isEmpty() || emoji != null && !remove && text.isBlank()) {
+      this.reply("badgeUsage", NamedTextColor.GRAY);
+      return;
+    }
+    String badge = name == null ? BadgeCatalog.customId(emoji, text) : BadgeCatalog.canonical(name);
+    if (!remove && !BadgeCatalog.available(badge, Instant.now())) {
       this.reply("badgeExpired", NamedTextColor.RED);
       return;
     }
-    String badge = BadgeCatalog.typedName(arguments[2]);
-    this.addon.profiles().setBadge(arguments[1], BadgeCatalog.canonical(badge), !remove,
-        result -> this.report(result, remove ? "badgeRemoved" : "badgeGiven", arguments[1], badge));
+    String shown = name != null ? name : remove ? ":" + emoji.name() + ":" : badge.substring(BadgeCatalog.place(badge).length());
+    this.addon.profiles().setBadge(arguments[1], badge, !remove,
+        result -> this.report(result, remove ? "badgeRemoved" : "badgeGiven", arguments[1], shown));
   }
 
-  /** Without a number, one more bug counts. The bug hunter badge rises by itself. */
-  private void addBugs(String[] arguments) {
-    if (!RankCatalog.isFounderAccount(SessionIdentity.name())) {
-      this.reply("badgeForbidden", NamedTextColor.RED);
+  /**
+   * Opens the page for bug reports. With a name, JoxoTV counts a found bug for this player instead, and the bug hunter
+   * badge rises by itself. Without a number, one more bug counts.
+   */
+  private void bug(String[] arguments) {
+    if (arguments.length < 2 || !RankCatalog.isFounderAccount(SessionIdentity.name())) {
+      String version = URLEncoder.encode(this.addon.addonInfo().getVersion(), StandardCharsets.UTF_8);
+      Laby.labyAPI().minecraft().chatExecutor().openUrl(REPORT_PAGE + version);
+      this.reply("bugPage", NamedTextColor.GREEN);
       return;
     }
     int amount = arguments.length < 3 ? 1 : parseNumber(arguments[2], 0);
-    if (arguments.length < 2 || amount == 0) {
+    if (amount == 0) {
       this.reply("bugUsage", NamedTextColor.GRAY);
       return;
     }

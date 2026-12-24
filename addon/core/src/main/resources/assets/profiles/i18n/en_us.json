@@ -62,7 +62,7 @@
       "rankUsage": "Use /profile rank <Name> <FOUNDER|MOD|TEAM|LEGEND|VIP+|VIP|MEMBER>.",
       "rankSet": "%s now has the rank %s.",
       "rankForbidden": "Only JoxoTV can assign ranks.",
-      "badgeUsage": "Use /profile badge <Name> <OG|Beta|Creator|Designer|Champion>, and add remove at the end to take it away.",
+      "badgeUsage": "Use /profile badge <Name> <Badge>, or with your own text: /profile badge <Name> :fire: Best builder. To take it away, add remove at the end.",
       "badgeGiven": "%s now has the badge %s.",
       "badgeRemoved": "%s no longer has the badge %s.",
       "badgeExpired": "This badge is no longer available.",
@@ -87,10 +87,12 @@
         "rank": "gives a player a rank",
         "badge": "gives a player a badge",
         "coins": "sets your coins",
-        "bug": "counts a found bug, which gives the Bug Hunter badge"
+        "bug": "opens the page where you can report a bug",
+        "bugCount": "counts a found bug, which gives the Bug Hunter badge"
       },
       "bugUsage": "Use /profile bug <Name> [amount]. Without an amount, one bug is added.",
-      "bugsCounted": "%s has now found %s bugs."
+      "bugsCounted": "%s has now found %s bugs.",
+      "bugPage": "The page for reports opens in your browser. Thank you for helping!"
     },
     "interaction": {
       "viewProfile": "View Profile"
@@ -108,6 +110,7 @@
       "rep": "REP",
       "bioPlaceholder": "Write a short description...",
       "bioTitle": "Description",
+      "emojiHint": "Click an emoji or type :happy:",
       "emptyBio": "",
       "favorite": "Favorite Person",
       "favoritePlaceholder": "Username",
@@ -206,6 +209,9 @@
       "bughunter4": {
         "name": "Rainbow Bug Hunter",
         "info": "Bugs found: %s"
+      },
+      "custom": {
+        "info": "Personally awarded by JoxoTV"
       }
     },
     "rarity": {
@@ -214,7 +220,8 @@
       "rare": "Rare",
       "epic": "Epic",
       "legendary": "Legendary",
-      "mythic": "Mythic"
+      "mythic": "Mythic",
+      "unique": "Unique"
     },
     "decoration": {
       "none": "No decoration",

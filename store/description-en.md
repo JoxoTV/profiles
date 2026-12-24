@@ -1,7 +1,7 @@
 Press `P` and your own profile card opens, drawn in pixel art down to the last leaf.
 
 **Make it yours**
-- Write a few words about yourself and choose your favorite person
+- Write a few words about yourself, with 50 emojis such as `:happy:`, and choose your favorite person
 - Put your card into one of six frames, from old stone to a blossoming cherry tree
 - Decorate your head with one of seven animations: swaying jungle leaves, a ring of water, a bamboo hat that bows, or an Italian suit with a flat cap that greets
 

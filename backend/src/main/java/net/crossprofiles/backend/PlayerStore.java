@@ -121,7 +121,7 @@ final class PlayerStore {
 
   /** The badges of a player with the time at which they showed up first. */
   Map<String, Long> badges(PlayerRow player) {
-    List<String> given = this.database.all("SELECT badge_id FROM player_badges WHERE uuid = ? AND taken = 0",
+    List<String> given = this.database.all("SELECT badge_id FROM player_badges WHERE uuid = ? AND taken = 0 ORDER BY given_at, rowid",
         row -> row.getString(1), player.uuid());
     Map<String, Long> badges = new LinkedHashMap<>();
     for (String badge : BadgeCatalog.shown(given, player.username(), player.rank(), player.bugs())) {
@@ -147,6 +147,11 @@ final class PlayerStore {
 
   /** A taken badge keeps its row, so it does not come back by itself. */
   void setBadge(String uuid, String badge, boolean given) {
+    // JoxoTV can change the text of a badge, so all others with the same emoji go away.
+    String place = BadgeCatalog.place(badge);
+    if (place.endsWith(":")) {
+      this.database.update("DELETE FROM player_badges WHERE uuid = ? AND substr(badge_id, 1, ?) = ?", uuid, place.length(), place);
+    }
     this.database.update("INSERT OR REPLACE INTO player_badges (uuid, badge_id, given_at, taken) VALUES (?, ?, ?, ?)",
         uuid, badge, this.clock.millis(), given ? 0 : 1);
   }

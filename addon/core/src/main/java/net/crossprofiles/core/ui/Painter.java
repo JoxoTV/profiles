@@ -42,8 +42,8 @@ public final class Painter {
     this.surface.texture(file, this.x(x), this.y(y), width * this.scale, height * this.scale);
   }
 
-  public void sprite(String file, int index, int count, float x, float y, float size) {
-    this.surface.sprite(file, index, count, this.x(x), this.y(y), size * this.scale, size * this.scale);
+  public void sprite(String file, int index, int count, int pixels, float x, float y, float size) {
+    this.surface.sprite(file, index, count, pixels, this.x(x), this.y(y), size * this.scale, size * this.scale);
   }
 
   public void head(String uuid, String username, boolean self, float x, float y, float size) {
