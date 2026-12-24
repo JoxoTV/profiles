@@ -8,24 +8,38 @@ $env:APPDATA = $root
 $addons = Join-Path $root ".minecraft\labymod-neo\addons"
 $jar = Join-Path $addons "profiles-release.jar"
 
+$instanceJar = ""
+
 function Run([string]$argument, [int]$expected, [string]$name) {
   & cmd.exe /c "`"$script`" $argument < nul"
   if ($LASTEXITCODE -ne $expected) { throw "${name}: exit code $LASTEXITCODE instead of $expected" }
-  if (Test-Path "$jar.new") { throw "${name}: left a temporary file behind" }
+  if ((Test-Path "$jar.new") -or (Test-Path "$instanceJar.new")) { throw "${name}: left a temporary file behind" }
   Write-Host "ok: $name"
 }
 
 Run "/quiet" 1 "missing LabyMod folder is reported"
+
+$instance = Join-Path $root "LabyMod\instances\11111111-2222-3333-4444-555555555555\addons"
+$instanceJar = Join-Path $instance "profiles-release.jar"
+New-Item $instance -ItemType Directory | Out-Null
+New-Item (Join-Path $root "LabyMod\instances\without-addons") -ItemType Directory | Out-Null
+Run "/quiet" 0 "an instance of the Laby Launcher is enough"
+if ((Get-Item $instanceJar).Length -lt 100000) { throw "the instance got no jar" }
+if (Test-Path (Join-Path $root "LabyMod\instances\without-addons\addons")) { throw "an instance without addons was changed" }
+Set-Content $instanceJar "old version"
 
 New-Item $addons -ItemType Directory | Out-Null
 Set-Content $jar "old version"
 $lock = [IO.File]::Open($jar, "Open", "Read", "Read")
 try { Run "/quiet" 1 "a running game keeps the old version" } finally { $lock.Close() }
 if ((Get-Content $jar) -ne "old version") { throw "the locked jar was changed" }
+if ((Get-Item $instanceJar).Length -lt 100000) { throw "a locked folder stopped the update of the other one" }
+Set-Content $instanceJar "old version"
 
 Run "/quiet" 0 "the newest jar is installed"
 $bytes = [IO.File]::ReadAllBytes($jar)
 if ($bytes.Length -lt 100000 -or $bytes[0] -ne 0x50 -or $bytes[1] -ne 0x4B) { throw "the download is not a jar" }
+if ((Get-FileHash $jar).Hash -ne (Get-FileHash $instanceJar).Hash) { throw "the instance got a different version" }
 
 $menu = Join-Path $root "Microsoft\Windows\Start Menu\Programs\LabyMod"
 New-Item $menu -ItemType Directory | Out-Null

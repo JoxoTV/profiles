@@ -9,7 +9,9 @@ title Profiles Update
 
 set "URL=https://github.com/JoxoTV/profiles/releases/latest/download/profiles-release.jar"
 set "ADDONS=%APPDATA%\.minecraft\labymod-neo\addons"
-set "TARGET=%ADDONS%\profiles-release.jar"
+rem The Laby Launcher gives every instance its own addons folder.
+set "INSTANCES=%APPDATA%\LabyMod\instances"
+set "NEW=%TEMP%\profiles-release-%RANDOM%.jar"
 set "STARTER=LabyMod mit Profiles.cmd"
 set "STARTMENU=Microsoft\Windows\Start Menu\Programs"
 
@@ -52,23 +54,36 @@ pause
 exit /b 1
 
 :update
-if not exist "%ADDONS%\" (
+set "FOUND="
+set "BUSY="
+if exist "%ADDONS%\" set "FOUND=1"
+for /d %%I in ("%INSTANCES%\*") do if exist "%%~I\addons\" set "FOUND=1"
+if not defined FOUND (
   echo LabyMod wurde nicht gefunden: %ADDONS%
   echo Starte LabyMod einmal und versuche es dann nochmal.
   exit /b 1
 )
 echo Hole die neueste Version von Profiles...
-curl.exe -fsSL --connect-timeout 5 --max-time 60 --retry 2 -o "%TARGET%.new" "%URL%"
+curl.exe -fsSL --connect-timeout 5 --max-time 60 --retry 2 -o "%NEW%" "%URL%"
 if errorlevel 1 (
-  del "%TARGET%.new" 2>nul
+  del "%NEW%" 2>nul
   echo Download fehlgeschlagen. Deine bisherige Version bleibt drin.
   exit /b 1
 )
-move /y "%TARGET%.new" "%TARGET%" >nul 2>nul
-if errorlevel 1 (
-  del "%TARGET%.new" 2>nul
+if exist "%ADDONS%\" call :install "%ADDONS%"
+for /d %%I in ("%INSTANCES%\*") do if exist "%%~I\addons\" call :install "%%~I\addons"
+del "%NEW%" 2>nul
+if defined BUSY (
   echo Minecraft laeuft noch. Schliesse es und starte das Update nochmal.
   exit /b 1
 )
 echo Profiles ist auf dem neuesten Stand.
 exit /b 0
+
+:install
+copy /y "%NEW%" "%~1\profiles-release.jar.new" >nul 2>nul
+move /y "%~1\profiles-release.jar.new" "%~1\profiles-release.jar" >nul 2>nul
+if not errorlevel 1 exit /b 0
+del "%~1\profiles-release.jar.new" 2>nul
+set "BUSY=1"
+exit /b 1
