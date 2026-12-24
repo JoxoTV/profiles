@@ -23,6 +23,7 @@ import net.crossprofiles.core.client.ProfileModels.FrameInfo;
 import net.crossprofiles.core.client.ProfileModels.Profile;
 import net.crossprofiles.core.client.ProfileModels.Viewer;
 import net.crossprofiles.core.ui.FrameCatalog;
+import net.crossprofiles.core.ui.FrameShop;
 import net.crossprofiles.core.ui.RankCatalog;
 import net.labymod.api.Laby;
 
@@ -354,27 +355,21 @@ public final class LocalPreviewStore implements ProfileGateway {
   @Override
   public synchronized void buyFrame(String frameId, Consumer<ActionResult> callback) {
     StoredPlayer self = this.self();
-    FrameInfo frame = FrameCatalog.byId(frameId);
+    FrameShop.Outcome outcome = FrameShop.buy(self.ownedFrames, self.coins, frameId);
     ActionResult result = new ActionResult();
-    if (!FrameCatalog.known(frameId)) {
-      result.ok = false;
-      result.error = "unknown_frame";
-    } else if (self.ownedFrames.contains(frame.id)) {
-      result.ok = false;
-      result.error = "already_owned";
-    } else if (self.coins < frame.price) {
-      result.ok = false;
+    result.ok = outcome.ok;
+    result.error = outcome.error;
+    if ("insufficient_coins".equals(outcome.error)) {
       result.code = "insufficient_coins";
-      result.error = "insufficient_coins";
-    } else {
-      self.coins -= frame.price;
-      self.ownedFrames.add(frame.id);
-      self.equippedFrame = frame.id;
+    }
+    if (outcome.ok) {
+      self.coins = outcome.coins;
+      self.ownedFrames = new ArrayList<>(outcome.ownedFrames);
+      self.equippedFrame = outcome.equippedFrame;
       this.save();
-      result.ok = true;
       result.coins = self.coins;
       result.ownedFrames = new ArrayList<>(self.ownedFrames);
-      result.equippedFrame = frame.id;
+      result.equippedFrame = self.equippedFrame;
     }
     this.onRender(() -> callback.accept(result));
   }
@@ -382,19 +377,14 @@ public final class LocalPreviewStore implements ProfileGateway {
   @Override
   public synchronized void equipFrame(String frameId, Consumer<ActionResult> callback) {
     StoredPlayer self = this.self();
+    FrameShop.Outcome outcome = FrameShop.equip(self.ownedFrames, frameId);
     ActionResult result = new ActionResult();
-    String canonical = FrameCatalog.canonical(frameId);
-    if (!FrameCatalog.known(canonical)) {
-      result.ok = false;
-      result.error = "unknown_frame";
-    } else if (!self.ownedFrames.contains(canonical) && !"default_gray".equals(canonical)) {
-      result.ok = false;
-      result.error = "not_owned";
-    } else {
-      self.equippedFrame = canonical;
+    result.ok = outcome.ok;
+    result.error = outcome.error;
+    if (outcome.ok) {
+      self.equippedFrame = outcome.equippedFrame;
       this.save();
-      result.ok = true;
-      result.equippedFrame = canonical;
+      result.equippedFrame = self.equippedFrame;
     }
     this.onRender(() -> callback.accept(result));
   }

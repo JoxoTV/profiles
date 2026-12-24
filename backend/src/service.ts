@@ -3,7 +3,7 @@ import type { Clock } from "./clock.js";
 import type { AppConfig } from "./config.js";
 import type { SqliteDatabase } from "./db.js";
 import { commentRepDelta, isCommentTier } from "./economy.js";
-import { FRAME_CATALOG, canonicalFrameId, findFrame } from "./frames.js";
+import { FRAME_CATALOG, canonicalFrameId, findFrame, isKnownFrame } from "./frames.js";
 import { canonicalRank, canManageRanks, canSetCoins, defaultRankFor, mapLegacyRank } from "./ranks.js";
 import { lookupPlayerProfile } from "./mojang.js";
 import type { AuthPlayer, CommentPayload, CommentRow, PlayerRow, ProfilePayload } from "./types.js";
@@ -576,7 +576,7 @@ export class ProfileService {
     const ids: string[] = [];
     for (const row of rows) {
       const id = canonicalFrameId(row.frame_id);
-      if (!ids.includes(id)) {
+      if (isKnownFrame(id) && !ids.includes(id)) {
         ids.push(id);
       }
     }
