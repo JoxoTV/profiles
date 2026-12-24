@@ -11,6 +11,7 @@ import net.crossprofiles.core.ui.BioLayout;
 import net.crossprofiles.core.ui.FrameCatalog;
 import net.crossprofiles.core.ui.FrameShop;
 import net.crossprofiles.core.ui.GuiSlots;
+import net.crossprofiles.core.ui.Painter;
 import net.crossprofiles.core.ui.ProfileEditState;
 import net.crossprofiles.core.ui.ProfilePalette;
 import net.crossprofiles.core.ui.RankCatalog;
@@ -31,6 +32,7 @@ public final class ProfilesUnitTests {
     commentsAndEconomy();
     streaks();
     guiSlotsAndPalette();
+    textures();
     framesShop();
     editState();
     if (passed < 1) {
@@ -53,9 +55,9 @@ public final class ProfilesUnitTests {
     check(RankCatalog.canManage("OWNER"), "OWNER can manage ranks");
     check(!RankCatalog.canManage("MOD"), "MOD cannot manage ranks");
     check(RankCatalog.isOwner("ADMIN", "Alice"), "legacy ADMIN counts as owner");
-    check("icon_rank_owner.png".equals(RankCatalog.badgeFile("OWNER")), "owner badge file");
-    check("icon_rank_vipplus.png".equals(RankCatalog.badgeFile("VIP+")), "vip+ badge file");
-    check("icon_rank_member.png".equals(RankCatalog.badgeFile("unknown")), "unknown rank uses member badge");
+    check("rank_founder.png".equals(RankCatalog.badgeFile("OWNER")), "owner shows the founder badge");
+    check("rank_vipplus.png".equals(RankCatalog.badgeFile("VIP+")), "vip+ badge file");
+    check("rank_member.png".equals(RankCatalog.badgeFile("unknown")), "unknown rank uses member badge");
     check("MOD".equals(RankCatalog.next("OWNER")), "rank cycle starts after OWNER");
     check("OWNER".equals(RankCatalog.next("MEMBER")), "rank cycle wraps to OWNER");
     check(!RankCatalog.isRank("King"), "unknown rank is rejected");
@@ -86,8 +88,8 @@ public final class ProfilesUnitTests {
     check(FrameCatalog.known("starry_sky"), "starry sky is a known frame");
     check(FrameCatalog.known("cherry_blossom"), "cherry blossom is a known frame");
     check(!FrameCatalog.known("nether"), "unknown frames are rejected");
-    check(FrameCatalog.all().size() == 5, "catalog exposes five frames");
-    check(FrameCatalog.onlyKnown(null).size() == 5, "empty remote catalog falls back to local frames");
+    check(FrameCatalog.all().size() == 6, "catalog exposes six frames");
+    check(FrameCatalog.onlyKnown(null).size() == 6, "empty remote catalog falls back to local frames");
   }
 
   private static void bioWrapping() {
@@ -107,14 +109,14 @@ public final class ProfilesUnitTests {
     List<String> oneLine = BioLayout.wrap("Hallo Welt", 40.0F, chars);
     check(oneLine.size() == 1, "short bios stay on one line");
 
-    List<String> three = BioLayout.wrap("aaaa bbbb cccc dddd eeee ffff gggg hhhh", 9.0F, chars);
-    check(three.size() > 3, "long bios wrap past three lines");
-    check(!BioLayout.fits("aaaa bbbb cccc dddd eeee ffff gggg hhhh", 100, 9.0F, chars), "more than three lines do not fit");
+    String fiveLines = "aaaa bbbb cccc dddd eeee ffff gggg hhhh iiii";
+    check(BioLayout.wrap(fiveLines, 9.0F, chars).size() == 5, "long bios wrap past four lines");
+    check(!BioLayout.fits(fiveLines, 100, 9.0F, chars), "more than four lines do not fit");
     check(BioLayout.fits("Hallo", 100, 40.0F, chars), "a short bio fits");
     check(!BioLayout.fits("a".repeat(101), 100, 400.0F, chars), "101 characters do not fit");
 
-    String clamped = BioLayout.clamp("aaaa bbbb cccc dddd eeee ffff gggg hhhh", 100, 9.0F, chars);
-    check(BioLayout.fits(clamped, 100, 9.0F, chars), "clamp keeps the bio inside three lines");
+    String clamped = BioLayout.clamp(fiveLines, 100, 9.0F, chars);
+    check(BioLayout.fits(clamped, 100, 9.0F, chars), "clamp keeps the bio inside four lines");
     check(clamped.length() <= 100, "clamp keeps the 100 character cap");
 
     List<String> paragraphs = BioLayout.wrap("Hi\nthere", 40.0F, chars);
@@ -130,6 +132,8 @@ public final class ProfilesUnitTests {
       joined = joined + broken.get(i);
     }
     check(longWord.equals(joined), "wrapping keeps every character");
+    check("Hallo".equals(TextWrap.ellipsize("Hallo", 5.0F, chars)), "short text is not cut");
+    check("Hal...".equals(TextWrap.ellipsize("Hallo Welt", 6.0F, chars)), "long text is cut with dots");
   }
 
   private static void commentsAndEconomy() {
@@ -153,73 +157,100 @@ public final class ProfilesUnitTests {
   }
 
   private static void guiSlotsAndPalette() {
-    check(GuiSlots.CANVAS_W == 438.0F && GuiSlots.CANVAS_H == 283.0F, "canvas stays 438x283");
-    check(GuiSlots.HEADER[0] == 46.0F && GuiSlots.HEADER[1] == 27.0F, "header slot matches the original frame");
-    check(GuiSlots.BIO[0] == 114.0F && GuiSlots.BIO[1] == 90.0F, "bio slot matches the original frame");
-    check(GuiSlots.FAVORITE[0] == 288.0F, "favorite slot matches the original frame");
-    check(GuiSlots.COMMENTS_TAB[1] == 158.0F && GuiSlots.FRAMES_TAB[0] == 165.0F, "tabs match the original frame");
-    check(GuiSlots.LIST[1] == 175.0F && GuiSlots.INPUT[1] == 224.0F, "comment well and input match the original frame");
-    check(GuiSlots.SEND[0] == 308.0F, "send button matches the original frame");
-    check(GuiSlots.closeSlot()[0] == 367.0F, "close button matches the original frame");
-    check(GuiSlots.INNER_BOTTOM_LINE == 147.0F, "inner bottom line stays at y=147");
+    float[][] shared = {
+        GuiSlots.HEADER, GuiSlots.COIN, GuiSlots.CLOSE, GuiSlots.PORTRAIT, GuiSlots.FLAME, GuiSlots.REP,
+        GuiSlots.RANK, GuiSlots.BIO, GuiSlots.FAVORITE, GuiSlots.COMMENTS_TAB, GuiSlots.PAGER_PREV,
+        GuiSlots.PAGER_LABEL, GuiSlots.PAGER_NEXT
+    };
+    noOverlap("own profile", shared, GuiSlots.FRAMES_TAB, GuiSlots.OWN_LIST);
+    noOverlap("visited profile", shared, GuiSlots.LIST, GuiSlots.INPUT, GuiSlots.SEND);
+    check(inside(GuiSlots.BIO_EDIT, GuiSlots.BIO), "bio edit button sits in the bio box");
+    check(inside(GuiSlots.FAVORITE_EDIT, GuiSlots.FAVORITE), "favorite edit button sits in the favorite box");
+    check(inside(GuiSlots.FAVORITE_FIELD, GuiSlots.FAVORITE), "favorite input sits in the favorite box");
+    check(inside(GuiSlots.COMMENT_FIELD, GuiSlots.INPUT) && inside(GuiSlots.SIGN_TOGGLE, GuiSlots.INPUT), "comment input and sign toggle sit in the comment bar");
+    check(GuiSlots.SIGN_TOGGLE[0] >= GuiSlots.COMMENT_FIELD[0] + GuiSlots.COMMENT_FIELD[2], "sign toggle does not cover the input");
+    check(BioLayout.TEXT_Y + BioLayout.MAX_LINES * BioLayout.LINE_HEIGHT <= GuiSlots.BIO_EDIT[1], "bio text ends above the edit button");
+    check(GuiSlots.RANK[2] >= GuiSlots.BADGE_W && GuiSlots.RANK[3] >= GuiSlots.BADGE_H, "rank badge fits its slot");
 
-    float[] ownWell = GuiSlots.commentWell(true);
-    float[] otherWell = GuiSlots.commentWell(false);
-    check(ownWell[3] == 78.0F, "own profiles extend the comment well");
-    check(otherWell[3] == 48.0F, "other profiles keep the baked comment well");
+    for (boolean own : new boolean[] {true, false}) {
+      for (int row = 0; row < GuiSlots.commentsPerPage(own); row++) {
+        float[] slot = GuiSlots.commentRow(own, row);
+        check(inside(slot, GuiSlots.list(own)), "comment rows stay in the list");
+        check(inside(GuiSlots.deleteButton(slot), slot), "delete buttons stay in their row");
+      }
+    }
+    for (int i = 0; i < GuiSlots.FRAMES_PER_PAGE; i++) {
+      check(inside(GuiSlots.frameCard(i), GuiSlots.OWN_LIST), "shop cards stay in the list");
+      check(inside(GuiSlots.frameButton(i), GuiSlots.frameCard(i)), "shop buttons stay in their card");
+    }
+    // The tier popup has to touch the send button, or it closes while the mouse moves over.
+    check(GuiSlots.TIER_POPUP[1] + GuiSlots.TIER_POPUP[3] == GuiSlots.SEND[1], "tier popup touches the send button");
 
-    float[] layout = GuiSlots.commentListLayout(true, true);
-    float page1 = GuiSlots.commentRowY(layout[1], layout[4], 0);
-    float page2 = GuiSlots.commentRowY(layout[1], layout[4], 0);
-    check(page1 == page2, "page 2 uses the same first-row Y as page 1");
-    check(GuiSlots.pagerPrevSlot(true)[1] == ownWell[1] + ownWell[3] - 19.0F, "pager stays on the shared upward slot");
+    check(GuiSlots.pages(FrameCatalog.all().size(), GuiSlots.FRAMES_PER_PAGE) == 2, "six frames need two shop pages");
+    check(GuiSlots.pages(3, 3) == 1, "three frames stay on one page");
+    check(GuiSlots.pages(4, GuiSlots.commentsPerPage(true)) == 2, "the fourth comment opens a second page on the own profile");
+    check(GuiSlots.pages(3, GuiSlots.commentsPerPage(false)) == 2, "the third comment opens a second page for visitors");
+    check(GuiSlots.pages(0, 3) == 1, "an empty list still has one page");
 
-    float[] cover = GuiSlots.hiddenEditCover(GuiSlots.BIO_PILL);
-    check(cover[1] + cover[3] == GuiSlots.INNER_BOTTOM_LINE, "hidden edit cover stops above the inner line");
-    float[] framesCover = GuiSlots.framesTabCoverSlot();
-    check(framesCover[0] == 162.0F && framesCover[3] == 19.0F, "frames tab cover matches the baked shell");
+    check(ProfilePalette.of("default") == ProfilePalette.of("default_gray"), "legacy default uses the gray palette");
+    check(ProfilePalette.of("nether") == ProfilePalette.of("default_gray"), "unknown frames use the gray palette");
+    for (net.crossprofiles.core.client.ProfileModels.FrameInfo frame : FrameCatalog.all()) {
+      check("default_gray".equals(frame.id) || ProfilePalette.of(frame.id) != ProfilePalette.of("default_gray"), frame.id + " has its own palette");
+    }
 
-    check(ProfilePalette.bioFill("default_gray") == 0xFF313139, "gray bio fill matches the original sample");
-    check(ProfilePalette.bioFill("mossy_forest") == 0xFF2A231E, "forest bio fill matches the original sample");
-    check(ProfilePalette.bioFill("honey_oak") == 0xFF28211B, "oak bio fill matches the v4 honey texture");
-    check(ProfilePalette.framesTabCover("default_gray") == 0xFF4A4952, "gray frames-tab cover matches the original sample");
-    check(ProfilePalette.framesTabCover("mossy_forest") == 0xFF3E342C, "forest frames-tab cover matches the original sample");
-    check(ProfilePalette.innerLine("honey_oak") == 0xFF382C25, "oak inner line matches the v4 honey texture");
-    check(ProfilePalette.innerLine("mossy_forest") == 0xFF120E0A, "forest inner line matches the original sample");
-    check(ProfilePalette.listBorder("default_gray") == 0xFF87868F, "gray list border matches the original sample");
-    check(ProfilePalette.panelFill("default_gray") == 0xFF1B1A1E, "gray own-profile overlay stays the original dark fill");
-    check(ProfilePalette.panelFill("mossy_forest") == 0xFF120E0A, "forest own-profile overlay stays the original dark fill");
-    check(ProfilePalette.bioFill("starry_sky") == 0xFF0C1127, "starry bio fill matches the v4 night well");
-    check(ProfilePalette.bioFill("cherry_blossom") == 0xFF24171E, "blossom bio fill matches the dark rose well");
-    check(ProfilePalette.framesTabCover("honey_oak") == 0xFF362B25, "honey frames-tab cover hides the baked tab");
-    check(ProfilePalette.framesTabCover("starry_sky") == 0xFF131422, "starry frames-tab cover hides the baked tab");
-    check(ProfilePalette.framesTabCover("cherry_blossom") == 0xFF100B0C, "blossom frames-tab cover hides the baked tab");
-    check(ProfilePalette.panelFill("honey_oak") == 0xFF0F0C07, "honey own-profile overlay is a dark oak fill");
-    check(ProfilePalette.panelFill("starry_sky") == 0xFF06091A, "starry own-profile overlay is a dark night fill");
-    check(ProfilePalette.panelFill("cherry_blossom") == 0xFF100A0C, "blossom own-profile overlay is a dark rose fill");
+    check(Painter.fitScale(640.0F, 360.0F, 3.0F) == 1.0F, "1080p at GUI scale 3 shows the frame in full size");
+    check(Painter.fitScale(480.0F, 270.0F, 4.0F) == 0.75F, "GUI scale 4 snaps to three monitor pixels per texture pixel");
+    check(Painter.fitScale(427.0F, 240.0F, 2.0F) > 0.7F, "small windows do not snap down to half size");
+  }
 
-    check(GuiSlots.FRAMES_PER_PAGE == 3, "frames tab shows three cards per page");
-    check(GuiSlots.framePages(5) == 2, "five frames need two shop pages");
-    check(GuiSlots.framePages(3) == 1, "three frames stay on one page");
-    check(GuiSlots.framePageStart(0) == 0 && GuiSlots.framePageStart(1) == 3, "page 2 starts at the fourth frame");
-    float[] page1Card = GuiSlots.frameCardSlot(true, 0, true);
-    float[] page2Card = GuiSlots.frameCardSlot(true, 0, true);
-    check(page1Card[0] == page2Card[0] && page1Card[1] == page2Card[1], "page 2 cards reuse page 1 coordinates");
-    float[] firstButton = GuiSlots.frameButtonSlot(true, 0, true);
-    float[] secondButton = GuiSlots.frameButtonSlot(true, 1, true);
-    check(secondButton[0] > firstButton[0], "shop buttons stay left-to-right");
-    check(GuiSlots.pagerPrevSlot(true)[1] == GuiSlots.commentWell(true)[1] + GuiSlots.commentWell(true)[3] - 19.0F, "frames pager uses the comments pager slot");
-    check(firstButton[1] + firstButton[3] <= GuiSlots.pagerPrevSlot(true)[1], "shop buttons sit above the pager");
+  private static void textures() {
+    String folder = System.getProperty("profiles.textures");
+    for (net.crossprofiles.core.client.ProfileModels.FrameInfo frame : FrameCatalog.all()) {
+      texture(folder, FrameCatalog.textureFile(frame.id, true), GuiSlots.CANVAS_W, GuiSlots.CANVAS_H);
+      texture(folder, FrameCatalog.textureFile(frame.id, false), GuiSlots.CANVAS_W, GuiSlots.CANVAS_H);
+      texture(folder, FrameCatalog.thumbFile(frame.id), GuiSlots.THUMB_W, GuiSlots.THUMB_H);
+    }
+    for (String rank : RankCatalog.ALL) {
+      texture(folder, RankCatalog.badgeFile(rank), GuiSlots.BADGE_W, GuiSlots.BADGE_H);
+    }
+  }
+
+  private static void texture(String folder, String name, float width, float height) {
+    try {
+      java.awt.image.BufferedImage image = javax.imageio.ImageIO.read(new java.io.File(folder, name));
+      check(image.getWidth() == width && image.getHeight() == height, name + " has the size the layout expects");
+    } catch (java.io.IOException exception) {
+      throw new AssertionError("missing texture " + name, exception);
+    }
+  }
+
+  private static boolean inside(float[] inner, float[] outer) {
+    return inner[0] >= outer[0] && inner[1] >= outer[1]
+        && inner[0] + inner[2] <= outer[0] + outer[2] && inner[1] + inner[3] <= outer[1] + outer[3];
+  }
+
+  private static void noOverlap(String name, float[][] shared, float[]... extra) {
+    List<float[]> slots = new java.util.ArrayList<>(List.of(shared));
+    slots.addAll(List.of(extra));
+    for (int i = 0; i < slots.size(); i++) {
+      for (int j = i + 1; j < slots.size(); j++) {
+        float[] a = slots.get(i);
+        float[] b = slots.get(j);
+        boolean apart = a[0] + a[2] <= b[0] || b[0] + b[2] <= a[0] || a[1] + a[3] <= b[1] || b[1] + b[3] <= a[1];
+        check(apart, name + ": slots " + i + " and " + j + " overlap");
+      }
+    }
   }
 
   private static void framesShop() {
     List<net.crossprofiles.core.client.ProfileModels.FrameInfo> frames = FrameCatalog.all();
     check("default_gray".equals(frames.get(0).id) && frames.get(0).price == 0, "standard gray is free");
-    check("mossy_forest".equals(frames.get(1).id) && frames.get(1).price == 40, "wald und moos costs 40");
-    check("honey_oak".equals(frames.get(2).id) && frames.get(2).price == 50, "honig und blumen costs 50");
+    check("stone".equals(frames.get(1).id) && frames.get(1).price == 30, "stone costs 30");
+    check("mossy_forest".equals(frames.get(2).id) && frames.get(2).price == 40, "wald und moos costs 40");
+    check("honey_oak".equals(frames.get(3).id) && frames.get(3).price == 50, "honig und blumen costs 50");
     check("Honig & Blumen".equals(FrameCatalog.byId("honey_oak").name), "honey oak uses the German shop name");
-    check("starry_sky".equals(frames.get(3).id) && frames.get(3).price == 60, "sternenhimmel costs 60");
-    check("cherry_blossom".equals(frames.get(4).id) && frames.get(4).price == 75, "kirschbluete costs 75");
+    check("starry_sky".equals(frames.get(4).id) && frames.get(4).price == 60, "sternenhimmel costs 60");
+    check("cherry_blossom".equals(frames.get(5).id) && frames.get(5).price == 75, "kirschbluete costs 75");
     check("Sternenhimmel".equals(FrameCatalog.byId("starry_sky").name), "starry sky uses the German shop name");
     check("Kirschblüte".equals(FrameCatalog.byId("cherry_blossom").name), "cherry blossom uses the German shop name");
 

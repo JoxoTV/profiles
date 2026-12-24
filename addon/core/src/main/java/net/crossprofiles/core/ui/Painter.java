@@ -1,0 +1,144 @@
+package net.crossprofiles.core.ui;
+
+/**
+ * Draws in frame coordinates (see {@link GuiSlots}) and converts them to the screen.
+ * Positions and font sizes snap to real monitor pixels, so pixel art and text stay sharp.
+ */
+public final class Painter {
+
+  /** Visible height of the Minecraft font: 7 pixel capitals plus the shadow. */
+  private static final float GLYPH_HEIGHT = 8.0F;
+  private static final float MIN_TEXT_SCALE = 0.5F;
+
+  private final Surface surface;
+  private final float originX;
+  private final float originY;
+  private final float scale;
+  private final float guiScale;
+
+  public Painter(Surface surface, float originX, float originY, float scale, float guiScale) {
+    this.surface = surface;
+    this.originX = originX;
+    this.originY = originY;
+    this.scale = scale;
+    this.guiScale = guiScale <= 0.0F ? 1.0F : guiScale;
+  }
+
+  /**
+   * Largest frame scale that fits the screen. It prefers whole monitor pixels per texture pixel
+   * and only gives that up when the frame would shrink by more than 15 percent.
+   */
+  public static float fitScale(float screenWidth, float screenHeight, float guiScale) {
+    float fit = Math.min(1.0F, Math.min(
+        (screenWidth - 8.0F) / GuiSlots.CANVAS_W,
+        (screenHeight - 28.0F) / GuiSlots.CANVAS_H
+    ));
+    fit = Math.max(0.55F, fit);
+    float crisp = (float) Math.floor(fit * guiScale + 0.001F) / guiScale;
+    return crisp >= fit * 0.85F ? crisp : fit;
+  }
+
+  public void texture(String file, float x, float y, float width, float height) {
+    this.surface.texture(file, this.x(x), this.y(y), width * this.scale, height * this.scale);
+  }
+
+  public void head(String uuid, String username, boolean self, float x, float y, float size) {
+    this.surface.head(uuid, username, self, this.x(x), this.y(y), size * this.scale, size * this.scale);
+  }
+
+  public void rect(float x, float y, float width, float height, int color) {
+    if (width > 0.0F && height > 0.0F) {
+      this.surface.rect(this.x(x), this.y(y), width * this.scale, height * this.scale, color);
+    }
+  }
+
+  public void pushClip(float x, float y, float width, float height) {
+    this.surface.pushClip(this.x(x), this.y(y), width * this.scale, height * this.scale);
+  }
+
+  public void popClip() {
+    this.surface.popClip();
+  }
+
+  // --- text ---
+
+  /** Text width in frame pixels. */
+  public float textWidth(String text, float textScale) {
+    return text == null || text.isEmpty() ? 0.0F : this.surface.textWidth(text) * this.crisp(textScale);
+  }
+
+  /** Nearest font scale with whole monitor pixels per font pixel, if that is close enough. */
+  float crisp(float textScale) {
+    float pixels = textScale * this.scale * this.guiScale;
+    float whole = Math.max(1.0F, Math.round(pixels));
+    return Math.abs(whole - pixels) <= pixels * 0.2F ? whole / (this.scale * this.guiScale) : textScale;
+  }
+
+  /** Shrinks the font in small steps until the text fits. */
+  public float fitText(String text, float maxWidth, float textScale) {
+    float fitted = textScale;
+    while (fitted > MIN_TEXT_SCALE && this.textWidth(text, fitted) > maxWidth) {
+      fitted -= 0.05F;
+    }
+    return fitted;
+  }
+
+  /** Text with its top edge at y. */
+  public void text(String text, float x, float y, int color, float textScale) {
+    if (text != null && !text.isEmpty()) {
+      this.surface.text(text, this.x(x), this.y(y), color, this.crisp(textScale) * this.scale);
+    }
+  }
+
+  /** Left aligned, vertically centered in the given height. */
+  public void left(String text, float x, float y, float height, int color, float textScale) {
+    this.text(text, x, y + (height - GLYPH_HEIGHT * this.crisp(textScale)) / 2.0F, color, textScale);
+  }
+
+  public void centered(String text, float x, float y, float width, float height, int color, float textScale) {
+    float fitted = this.fitText(text, width - 2.0F, textScale);
+    this.left(text, x + (width - this.textWidth(text, fitted)) / 2.0F, y, height, color, fitted);
+  }
+
+  public void centered(String text, float[] slot, int color, float textScale) {
+    this.centered(text, slot[0], slot[1], slot[2], slot[3], color, textScale);
+  }
+
+  // --- small parts drawn in code, in the same style as the baked plates ---
+
+  /** Raised button: notched outline, light top edge, dark lip at the bottom. */
+  public void button(float[] slot, ProfilePalette.Tones tones, boolean hovered) {
+    float x = slot[0];
+    float y = slot[1];
+    float w = slot[2];
+    float h = slot[3];
+    this.rect(x + 1, y, w - 2, h, tones.outline());
+    this.rect(x, y + 1, w, h - 2, tones.outline());
+    this.rect(x + 1, y + 1, w - 2, h - 2, hovered ? tones.light() : tones.base());
+    this.rect(x + 1, y + 1, w - 2, 1, hovered ? 0xFFFFFFFF : tones.light());
+    this.rect(x + 1, y + h - 3, w - 2, 2, tones.shade());
+  }
+
+  /** Recessed card: rim, dark outline, flat fill. */
+  public void card(float[] slot, int rim, int fill) {
+    float x = slot[0];
+    float y = slot[1];
+    float w = slot[2];
+    float h = slot[3];
+    this.rect(x + 1, y, w - 2, h, rim);
+    this.rect(x, y + 1, w, h - 2, rim);
+    this.rect(x + 1, y + 1, w - 2, h - 2, fill);
+  }
+
+  private float x(float local) {
+    return this.snap(this.originX + local * this.scale);
+  }
+
+  private float y(float local) {
+    return this.snap(this.originY + local * this.scale);
+  }
+
+  private float snap(float value) {
+    return Math.round(value * this.guiScale) / this.guiScale;
+  }
+}

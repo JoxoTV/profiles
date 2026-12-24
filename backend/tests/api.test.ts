@@ -222,19 +222,20 @@ describe("Profiles API", () => {
     assert.equal(locked.json.code, "not_owned");
   });
 
-  it("exposes all five frames in shop order", async () => {
+  it("exposes all six frames in shop order", async () => {
     const frames = await request("GET", "/v1/frames");
     assert.equal(frames.status, 200);
     const ids = frames.json.frames.map((frame: { id: string }) => frame.id);
-    assert.deepEqual(ids, ["default_gray", "mossy_forest", "honey_oak", "starry_sky", "cherry_blossom"]);
+    assert.deepEqual(ids, ["default_gray", "stone", "mossy_forest", "honey_oak", "starry_sky", "cherry_blossom"]);
     assert.equal(frames.json.frames[0].price, 0);
-    assert.equal(frames.json.frames[1].price, 40);
-    assert.equal(frames.json.frames[2].price, 50);
-    assert.equal(frames.json.frames[3].price, 60);
-    assert.equal(frames.json.frames[4].price, 75);
-    assert.equal(frames.json.frames[2].name, "Honig & Blumen");
-    assert.equal(frames.json.frames[3].name, "Sternenhimmel");
-    assert.equal(frames.json.frames[4].name, "Kirschblüte");
+    assert.equal(frames.json.frames[1].price, 30);
+    assert.equal(frames.json.frames[2].price, 40);
+    assert.equal(frames.json.frames[3].price, 50);
+    assert.equal(frames.json.frames[4].price, 60);
+    assert.equal(frames.json.frames[5].price, 75);
+    assert.equal(frames.json.frames[3].name, "Honig & Blumen");
+    assert.equal(frames.json.frames[4].name, "Sternenhimmel");
+    assert.equal(frames.json.frames[5].name, "Kirschblüte");
 
     const legacy = await request("POST", "/v1/frames/default/equip", { player: BOB });
     assert.equal(legacy.status, 200);

@@ -76,24 +76,17 @@ public final class RankCatalog {
     return ALL[0];
   }
 
+  /** Badge texture with tile, name plate, and pixel lettering. OWNER is shown as FOUNDER. */
   public static String badgeFile(String rank) {
     String mapped = mapLegacy(rank);
-    if ("OWNER".equals(mapped)) {
-      return "icon_rank_owner.png";
-    }
-    if ("MOD".equals(mapped)) {
-      return "icon_rank_mod.png";
-    }
-    if ("LEGEND".equals(mapped)) {
-      return "icon_rank_legend.png";
-    }
-    if ("VIP+".equals(mapped)) {
-      return "icon_rank_vipplus.png";
-    }
-    if ("VIP".equals(mapped)) {
-      return "icon_rank_vip.png";
-    }
-    return "icon_rank_member.png";
+    return switch (mapped == null ? "MEMBER" : mapped) {
+      case "OWNER" -> "rank_founder.png";
+      case "MOD" -> "rank_mod.png";
+      case "LEGEND" -> "rank_legend.png";
+      case "VIP+" -> "rank_vipplus.png";
+      case "VIP" -> "rank_vip.png";
+      default -> "rank_member.png";
+    };
   }
 
   public static String display(String rank, String username) {

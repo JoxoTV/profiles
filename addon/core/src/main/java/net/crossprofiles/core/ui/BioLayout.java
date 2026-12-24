@@ -4,17 +4,18 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Bio box limits and wrapping. The profile screen draws at most three lines
+ * Bio box limits and wrapping. The profile screen draws at most four lines
  * and never stores more than 100 characters.
  */
 public final class BioLayout {
 
-  public static final int MAX_LINES = 3;
+  public static final int MAX_LINES = 4;
   public static final int MAX_LENGTH = 100;
   public static final float TEXT_X = GuiSlots.BIO[0] + 8.0F;
-  public static final float TEXT_Y = 113.0F;
-  public static final float TEXT_W = GuiSlots.BIO[2] - 14.0F;
-  public static final float TEXT_SCALE = 0.85F;
+  public static final float TEXT_Y = 96.0F;
+  public static final float TEXT_W = GuiSlots.BIO[2] - 16.0F;
+  public static final float TEXT_SCALE = 1.0F;
+  public static final float LINE_HEIGHT = 9.0F;
 
   private BioLayout() {
   }
