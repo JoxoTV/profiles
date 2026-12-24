@@ -172,7 +172,7 @@ public final class ProfileView {
         this.p.centered(label, slot[0] + 1, slot[1], slot[2] - 2, slot[3] - 1, WHITE, 1.0F);
         return;
       }
-      this.p.texture("icon_edit.png", slot[0] + 9, slot[1] + 1, 11, 11);
+      this.p.texture("icon_edit.png", slot[0] + 7, slot[1], 13, 13);
       this.p.centered(label, slot[0] + 21, slot[1], slot[2] - 27, slot[3] - 1, WHITE, 1.0F);
     }
 

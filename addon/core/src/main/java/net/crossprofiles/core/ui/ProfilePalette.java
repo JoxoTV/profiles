@@ -19,6 +19,8 @@ public final class ProfilePalette {
   public static final Tones BUY = new Tones(0xFF2A1608, 0xFF7A4412, 0xFFB87A22, 0xFFF2C65A);
 
   private static final Theme DEFAULT_GRAY = new Theme(
+      new Tones(0xFF1C1C21, 0xFF37373F, 0xFF5C5C67, 0xFF7D7D89), 0xFF5F5F69, 0xFF222227, 0xFF46464F, 0xFFC4C4CC);
+  private static final Theme STONE = new Theme(
       new Tones(0xFF16151B, 0xFF32313B, 0xFF5C5A68, 0xFF8A8896), 0xFF85838F, 0xFF1F1E26, 0xFF4A4957, 0xFFC4C3CE);
   private static final Theme MOSSY_FOREST = new Theme(
       new Tones(0xFF171008, 0xFF3A2B1B, 0xFF6A543A, 0xFF957C58), 0xFF7A6248, 0xFF1D140D, 0xFF54432F, 0xFFD6C6A4);
@@ -34,6 +36,7 @@ public final class ProfilePalette {
 
   public static Theme of(String frameId) {
     return switch (FrameCatalog.canonical(frameId)) {
+      case "stone" -> STONE;
       case "mossy_forest" -> MOSSY_FOREST;
       case "honey_oak" -> HONEY_OAK;
       case "starry_sky" -> STARRY_SKY;

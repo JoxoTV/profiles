@@ -53,12 +53,15 @@ public final class ProfilePreview {
     out.mkdirs();
     int rank = 0;
     for (var frame : FrameCatalog.all()) {
-      preview.save(scene(frame.id, false, RANKS[++rank]), new File(out, frame.id + "_visitor.png"));
+      preview.save(scene(frame.id, false, RANKS[++rank % RANKS.length]), new File(out, frame.id + "_visitor.png"));
       preview.save(scene(frame.id, true, "OWNER"), new File(out, frame.id + "_own.png"));
       ProfileView.Scene shop = scene(frame.id, true, "OWNER");
       shop.edit.tab = ProfileEditState.Tab.FRAMES;
       preview.save(shop, new File(out, frame.id + "_shop.png"));
     }
+    ProfileView.Scene secondPage = scene("stone", true, "OWNER");
+    secondPage.edit.commentPage = 1;
+    preview.save(secondPage, new File(out, "state_comments_page2.png"));
     ProfileView.Scene editing = scene("mossy_forest", true, "OWNER");
     editing.edit.editingBio = true;
     editing.edit.editingFavorite = true;

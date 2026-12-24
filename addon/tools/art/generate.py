@@ -65,21 +65,21 @@ def draw_frame(theme, own):
 
     rng = np.random.default_rng(seed + 2)
     for name in ("BIO", "FAVORITE", "PORTRAIT", "RANK"):
-        well(c, rng, SLOTS[name], theme.dark_well if name in ("PORTRAIT", "RANK") else theme.well)
+        well(c, rng, SLOTS[name], theme.dark_well if name in ("PORTRAIT", "RANK") else theme.well, theme.plain)
     for name, tones in (("HEADER", theme.header), ("COIN", theme.gold), ("FLAME", theme.fire),
                         ("REP", theme.water), ("COMMENTS_TAB", theme.tab)):
-        plate(c, rng, SLOTS[name], tones)
-    plate(c, rng, SLOTS["CLOSE"], theme.red, rivets=False)
+        plate(c, rng, SLOTS[name], tones, plain=theme.plain)
+    plate(c, rng, SLOTS["CLOSE"], theme.red, rivets=False, plain=theme.plain)
     close_mark(c, SLOTS["CLOSE"], theme.mark, theme.red[1])
     if own:
-        well(c, rng, SLOTS["OWN_LIST"], theme.well)
-        plate(c, rng, SLOTS["FRAMES_TAB"], theme.tab_alt)
-        plate(c, rng, SLOTS["BIO_EDIT"], theme.button)
-        plate(c, rng, SLOTS["FAVORITE_EDIT"], theme.button)
+        well(c, rng, SLOTS["OWN_LIST"], theme.well, theme.plain)
+        plate(c, rng, SLOTS["FRAMES_TAB"], theme.tab_alt, plain=theme.plain)
+        plate(c, rng, SLOTS["BIO_EDIT"], theme.button, plain=theme.plain)
+        plate(c, rng, SLOTS["FAVORITE_EDIT"], theme.button, plain=theme.plain)
     else:
-        well(c, rng, SLOTS["LIST"], theme.well)
-        well(c, rng, SLOTS["INPUT"], theme.dark_well)
-        plate(c, rng, SLOTS["SEND"], theme.green)
+        well(c, rng, SLOTS["LIST"], theme.well, theme.plain)
+        well(c, rng, SLOTS["INPUT"], theme.dark_well, theme.plain)
+        plate(c, rng, SLOTS["SEND"], theme.green, plain=theme.plain)
 
     for name, (x, y, w, h) in SLOTS.items():
         rim = RIM.get(name, 3)

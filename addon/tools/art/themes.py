@@ -1,7 +1,5 @@
-"""The five frame themes. Each one brings palettes plus three passes:
+"""The six frame themes. Each one brings palettes plus three passes:
 behind (silhouettes outside the panel), panel (body and border), front (decoration)."""
-import math
-
 import sprites as S
 from pixelkit import (beam_h, beam_v, branch, bricks, dirt, foliage, grass, planks, ramp, rgb,
                       scatter, smooth_noise, vine)
@@ -23,6 +21,7 @@ class Theme:
     green = ramp("0c200e 1e4a20 2f6e2c 449038 86c458")
     red = ramp("260a0c 5e1a1c 8c2c28 b04434 e07c5a")
     mark = rgb("f8e6c0")
+    plain = False
 
     def border(self, c, rng, tones):
         beam_h(c, rng, PX, PY, PW, 8, tones)
@@ -41,8 +40,31 @@ class Theme:
         pass
 
 
-class Stone(Theme):
+class Plain(Theme):
+    """The free frame: flat gray, one bevel, no texture and no decoration."""
     id = "default_gray"
+    plain = True
+    outline = rgb("141418")
+    well = ramp("1c1c21 24242a 303037 303037 5f5f69")
+    dark_well = ramp("17171b 1c1c21 26262c 26262c 5f5f69")
+    header = ramp("1c1c21 37373f 4a4a54 5c5c67 7d7d89")
+    gold = fire = water = tab = tab_alt = button = header
+    green = ramp("16211a 2b4633 3a5f45 4b7857 6f9d7c")
+    red = ramp("231618 53282c 74383c 91484b b8706f")
+    mark = rgb("f0f0f2")
+
+    def panel(self, c, rng):
+        c.rect(PX + 1, PY, PW - 2, PH, rgb("44444d"))
+        c.rect(PX, PY + 1, PW, PH - 2, rgb("44444d"))
+        for inset, light, dark in ((0, "8e8e9a", "2a2a30"), (1, "6e6e79", "35353c")):
+            c.rect(PX + 1, PY + inset, PW - 2, 1, rgb(light))
+            c.rect(PX + inset, PY + 1, 1, PH - 2, rgb(light))
+            c.rect(PX + 1, B - 1 - inset, PW - 2, 1, rgb(dark))
+            c.rect(R - 1 - inset, PY + 1, 1, PH - 2, rgb(dark))
+
+
+class Stone(Theme):
+    id = "stone"
     outline = rgb("17161c")
     well = ramp("1a1920 23222a 34333d 3a3944 85838f")
     dark_well = ramp("121116 16151b 201f27 25242d 85838f")
@@ -90,8 +112,8 @@ class Stone(Theme):
         c.rect(x + 21, y + 27, 24, 1, self.tones[4])
         c.rect(x + 24, y + 30, 18, 1, self.tones[1])
         c.stamp(S.CAT, key("kKL", "1c1b22 6b6977 a3a1ad"), x + 26, y + 8)
-        grass(c, rng, x + 2, x + 20, y + h, 2, 6, moss)
-        grass(c, rng, x + 47, x + 62, y + h, 2, 7, moss)
+        grass(c, rng, x + 3, x + 18, y + h, 4, 6, moss)
+        grass(c, rng, x + 50, x + 61, y + h, 4, 7, moss)
         c.stamp(S.COBWEB, {"w": rgb("a9a8b4")}, 96, 118, flip=True)
         for cx, cy, rx, ry in ((60, B - 1, 15, 4), (378, B - 1, 19, 5), (R, 214, 4, 13), (PX, 112, 4, 11),
                                (118, PY, 13, 3), (330, PY, 18, 4)):
@@ -122,8 +144,7 @@ class Forest(Theme):
         foliage(c, rng, [(60, 20, 26, 13), (150, 17, 34, 11), (262, 16, 40, 11), (372, 19, 32, 14),
                          (36, 80, 11, 32), (402, 92, 11, 36), (34, 200, 10, 28), (404, 214, 10, 30),
                          (60, 262, 28, 11), (380, 262, 30, 12), (220, 264, 60, 6)], far, .8)
-        for x0, x1 in ((22, 60), (90, 190), (240, 340), (384, 420)):
-            grass(c, rng, x0, x1, 271, 6, 15, far + [far[-1]])
+        foliage(c, rng, [(130, 264, 34, 6), (300, 264, 34, 6)], far, .8)
 
     def panel(self, c, rng):
         dirt(c, rng, PX, PY, PW, PH, ramp("4b3a2b 574534 614e3b"), ramp("3b2d21 84705a a08a70"))
@@ -144,7 +165,7 @@ class Forest(Theme):
         c.stamp(S.MUSHROOM_BIG, shroom, x + 20, y + 18)
         c.stamp(S.MUSHROOM_SMALL, shroom, x + 9, y + 25)
         c.stamp(S.MUSHROOM_SMALL, shroom, x + 38, y + 25, flip=True)
-        grass(c, rng, x + 2, x + 62, y + h, 2, 6, g[1:])
+        grass(c, rng, x + 4, x + 60, y + h, 3, 4, g[1:])
         # Hanging loops and vines, then the leaf canopy over them.
         for x0, x1, drop in ((44, 92, 13), (300, 352, 12), (168, 226, 8)):
             for i in range(x1 - x0):
@@ -164,7 +185,7 @@ class Forest(Theme):
         foliage(c, rng, [(390, 260, 22, 9), (401, 242, 7, 13), (350, 263, 18, 5)], g)
         foliage(c, rng, [(200, 262, 20, 4), (262, 262, 15, 3)], g, .9)
         for x0, x1 in ((46, 158), (276, 392)):
-            grass(c, rng, x0, x1, 262, 3, 8, g[1:], 1)
+            grass(c, rng, x0, x1, 263, 5, 9, g)
         # Fern hooks curling out of the corners.
         for sx, sy, flip in ((22, 236, False), (402, 236, True), (18, 246, False), (408, 246, True)):
             c.stamp(S.FERN, key("gG", "2f5a1f 94b956"), sx, sy, flip)
@@ -212,9 +233,7 @@ class Honey(Theme):
 
     def behind(self, c, rng):
         green = ramp("38501c 527024 74922f 9cb844")
-        foliage(c, rng, [(24, 246, 14, 16), (414, 246, 14, 16), (48, 264, 24, 8), (390, 264, 24, 8)], green[:3], .8)
-        grass(c, rng, 14, 60, 270, 8, 20, green)
-        grass(c, rng, 380, 426, 270, 8, 20, green)
+        foliage(c, rng, [(24, 248, 13, 14), (414, 248, 13, 14), (46, 265, 26, 8), (392, 265, 26, 8)], green[:3], .8)
         w = self.wood
         # Brackets that carry the hives.
         for x0, x1 in ((6, PX), (R, 432)):
@@ -296,6 +315,7 @@ class Honey(Theme):
         self.hexes(c, 400, 176, [(0, 0), (0, 1), (1, 1), (0, 2), (1, 2)])
         for cx, side in ((40, -1), (398, 1)):
             foliage(c, rng, [(cx + side * 4, 254, 16, 9), (cx - side * 14, 262, 16, 5)], green)
+            grass(c, rng, cx - 24, cx + 24, 273, 6, 9, green)
         foliage(c, rng, [(PX, 204, 4, 13), (R, 82, 4, 13)], green)
         gold_flower = key("pPyY", "c0700c ffc83c 8a3c10 c86a20")
         white_flower = key("pPyY", "d8b890 fff6e0 d08a1c f8c85c")
@@ -332,15 +352,6 @@ class Night(Theme):
     button = ramp("0a0c26 2a2e6c 3c428a 5058a4 868ed4")
     steel = ramp("12143a 2a2f6e 3f4690 5a63b4 949ee4")
 
-    def cloud(self, c, puffs, tones):
-        for off, tone in ((0, tones[0]), (-2, tones[1]), (-4, tones[2])):
-            for cx, cy, r in puffs:
-                rr = r + off // 2
-                for dy in range(-rr, rr + 1):
-                    half = round(math.sqrt(max(0, rr * rr - dy * dy)) * 1.35)
-                    if cy + dy + off < cy + r * .45:
-                        c.rect(cx - half, cy + dy + off, half * 2 + 1, 1, tone)
-
     def panel(self, c, rng):
         bands = ramp("171a4c 1c2058 232867 2b3076")
         bayer = ((0, 8, 2, 10), (12, 4, 14, 6), (3, 11, 1, 9), (15, 7, 13, 5))
@@ -350,62 +361,40 @@ class Night(Theme):
                 value = yy / PH * 2.4 + noise[yy, xx] * .9 - .3
                 step = int(value + (bayer[yy % 4][xx % 4] / 16 if .35 < value % 1 < .85 else (value % 1 >= .85)))
                 c.px(PX + xx, PY + yy, bands[max(0, min(3, step))])
-        for _ in range(260):
+        for _ in range(60):
             sx, sy = PX + rng.integers(9, PW - 9), PY + rng.integers(9, PH - 9)
-            c.px(sx, sy, ramp("7a84d8 b8c0f8 fff4d8")[rng.integers(3)])
+            c.px(sx, sy, ramp("7a84d8 c4caf4 ffffff")[rng.integers(3)])
         self.border(c, rng, self.steel)
         self.inner_shadow(c, rgb("0e1036"))
-        g = self.gold
-        for x, y in ((PX + 3, PY + 3), (R - 4, PY + 3), (PX + 3, B - 4), (R - 4, B - 4)):
-            for r in range(9, -1, -1):
-                tone = g[0] if r > 7 else g[2] if r > 5 else self.steel[0] if r > 3 else g[4]
-                for dy in range(-r, r + 1):
-                    c.rect(x - (r - abs(dy)), y + dy, (r - abs(dy)) * 2 + 1, 1, tone)
 
     def front(self, c, rng):
         moon = key("mMs", "e8c878 fff4d0 d8b870")
         c.stamp(S.MOON, moon, 8, 4)
-        silver = key("mMW", "8c96e8 f0ecff ffffff")
-        gold = key("mMW", "d8a854 ffe49a ffffff")
-        # Constellations on the top and bottom beam.
-        for line in ([(70, 23), (98, 21), (121, 24), (150, 21), (176, 23)], [(262, 23), (288, 21), (312, 24), (346, 21)],
-                     [(76, 257), (108, 255), (140, 258), (170, 255)], [(268, 257), (300, 255), (330, 258), (362, 256)]):
-            for (x0, y0), (x1, y1) in zip(line, line[1:]):
-                for i in range(0, x1 - x0, 3):
-                    c.px(x0 + i, y0 + round((y1 - y0) * i / (x1 - x0)), self.steel[4])
-            for dx, dy in line:
-                c.stamp(".M.\nMWM\n.M.", gold, dx - 1, dy - 1)
+        white = key("mMW", "a8b0e0 ffffff ffffff")
+        for sx, sy, art in ((74, 9, S.STAR_MID), (128, 5, S.STAR_BIG), (236, 10, S.STAR_MID), (300, 4, S.STAR_MID),
+                            (352, 8, S.STAR_BIG), (426, 58, S.STAR_MID), (409, 84, S.STAR_BIG), (420, 150, S.STAR_MID),
+                            (407, 206, S.STAR_MID), (420, 236, S.STAR_BIG), (12, 62, S.STAR_BIG), (26, 106, S.STAR_MID),
+                            (9, 142, S.STAR_MID), (22, 222, S.STAR_BIG), (126, 270, S.STAR_MID), (206, 267, S.STAR_BIG),
+                            (330, 270, S.STAR_MID), (52, 122, S.STAR_MID), (98, 144, S.STAR_MID)):
+            c.stamp(art, white, sx, sy)
+        for sx, sy in ((44, 8), (160, 13), (268, 5), (334, 13), (414, 120), (430, 104), (404, 180), (429, 196), (30, 80),
+                       (6, 92), (30, 136), (10, 206), (32, 246), (168, 274), (256, 270), (296, 266), (372, 272)):
+            c.px(sx, sy, rgb("ffffff"))
 
-        # Hand-placed large stars first, then smaller ones wherever there is still room.
-        taken = [(20, 14, 18), (398, 20, 22), (62, 270, 26)]
-        large = [(204, 2), (417, 52), (6, 66), (410, 196), (8, 206), (330, 268), (118, 2)]
-        for i, (sx, sy) in enumerate(large):
-            c.stamp(S.STAR_HUGE, silver if i % 2 else gold, sx, sy)
-            taken.append((sx + 6, sy + 6, 9))
-        for size, tries, art in ((7, 260, S.STAR_BIG), (5, 420, S.STAR_MID), (2, 700, "M")):
-            for _ in range(tries):
-                sx, sy = int(rng.integers(3, 435)), int(rng.integers(3, 280))
-                inside = PX - size < sx < R + size and PY - size < sy < B + size
-                if inside or any((sx - tx) ** 2 + (sy - ty) ** 2 < (r + size) ** 2 for tx, ty, r in taken):
-                    continue
-                c.stamp(art, gold if rng.random() < .4 else silver, sx - size // 2, sy - size // 2)
-                taken.append((sx, sy, size * .8))
-
-        # Shooting stars: one in the nook, one next to the tabs.
-        for hx, hy, length in ((60, 145, 40), (292, 167, 34)):
+        # Shooting stars: the head is a white star, the tail runs up and to the right.
+        for hx, hy, length in ((62, 143, 34), (292, 166, 26), (180, 14, 22), (8, 182, 22), (406, 52, 20), (272, 277, 24)):
             for i in range(length):
-                tone = ("fff4d0", "c0c8ff", "8c96e8", "5a63b4")[min(3, i * 4 // length)]
-                if i < length * .7 or i % 3 == 0:
-                    c.px(hx + i, hy - i // 2, rgb(tone))
-                if i < length // 3:
-                    c.px(hx + i, hy - i // 2 + 1, rgb("c0c8ff"))
-            c.stamp(S.STAR_BIG, gold, hx - 3, hy - 3)
-        for sx, sy in ((52, 124), (90, 146), (100, 141), (74, 126), (322, 159), (180, 164)):
-            c.stamp(S.STAR_MID, silver if sx % 4 else gold, sx, sy)
+                tone = ("ffffff", "c4caf4", "8c96e8", "5a63b4")[i * 4 // length]
+                c.px(hx + i, hy - i // 2, rgb(tone))
+                if i < length // 2:
+                    c.px(hx + i, hy - i // 2 + 1, rgb("a8b0e0"))
+            c.stamp(S.STAR_BIG, white, hx - 3, hy - 3)
 
-        clouds = ramp("3a4290 5a64b8 8c98e4")
-        self.cloud(c, [(50, 270, 8), (66, 271, 11), (84, 273, 7)], clouds)
-        self.cloud(c, [(384, 22, 6), (398, 20, 9), (412, 24, 6)], clouds)
+        tones = key("DMHh", "4a54a8 7480d2 a4aeee d4daff")
+        for x, y, art, flip in ((50, 13, S.CLOUD_SMALL, False), (200, 11, S.CLOUD_WIDE, False), (384, 12, S.CLOUD_SMALL, True),
+                                (8, 160, S.CLOUD_SMALL, True), (404, 170, S.CLOUD_WIDE, True), (50, 260, S.CLOUD_WIDE, True),
+                                (146, 263, S.CLOUD_SMALL, False), (366, 261, S.CLOUD_WIDE, False)):
+            c.stamp(art, tones, x, y, flip)
 
 
 class Blossom(Theme):
@@ -488,4 +477,4 @@ class Blossom(Theme):
         scatter(c, rng, 12, (50, 146, 58, 8), S.PETALS, petal)
 
 
-ALL = [Stone(), Forest(), Honey(), Night(), Blossom()]
+ALL = [Plain(), Stone(), Forest(), Honey(), Night(), Blossom()]

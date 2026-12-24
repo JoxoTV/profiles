@@ -88,8 +88,8 @@ public final class ProfilesUnitTests {
     check(FrameCatalog.known("starry_sky"), "starry sky is a known frame");
     check(FrameCatalog.known("cherry_blossom"), "cherry blossom is a known frame");
     check(!FrameCatalog.known("nether"), "unknown frames are rejected");
-    check(FrameCatalog.all().size() == 5, "catalog exposes five frames");
-    check(FrameCatalog.onlyKnown(null).size() == 5, "empty remote catalog falls back to local frames");
+    check(FrameCatalog.all().size() == 6, "catalog exposes six frames");
+    check(FrameCatalog.onlyKnown(null).size() == 6, "empty remote catalog falls back to local frames");
   }
 
   private static void bioWrapping() {
@@ -186,8 +186,10 @@ public final class ProfilesUnitTests {
     // The tier popup has to touch the send button, or it closes while the mouse moves over.
     check(GuiSlots.TIER_POPUP[1] + GuiSlots.TIER_POPUP[3] == GuiSlots.SEND[1], "tier popup touches the send button");
 
-    check(GuiSlots.pages(5, 3) == 2, "five frames need two shop pages");
+    check(GuiSlots.pages(FrameCatalog.all().size(), GuiSlots.FRAMES_PER_PAGE) == 2, "six frames need two shop pages");
     check(GuiSlots.pages(3, 3) == 1, "three frames stay on one page");
+    check(GuiSlots.pages(4, GuiSlots.commentsPerPage(true)) == 2, "the fourth comment opens a second page on the own profile");
+    check(GuiSlots.pages(3, GuiSlots.commentsPerPage(false)) == 2, "the third comment opens a second page for visitors");
     check(GuiSlots.pages(0, 3) == 1, "an empty list still has one page");
 
     check(ProfilePalette.of("default") == ProfilePalette.of("default_gray"), "legacy default uses the gray palette");
@@ -243,11 +245,12 @@ public final class ProfilesUnitTests {
   private static void framesShop() {
     List<net.crossprofiles.core.client.ProfileModels.FrameInfo> frames = FrameCatalog.all();
     check("default_gray".equals(frames.get(0).id) && frames.get(0).price == 0, "standard gray is free");
-    check("mossy_forest".equals(frames.get(1).id) && frames.get(1).price == 40, "wald und moos costs 40");
-    check("honey_oak".equals(frames.get(2).id) && frames.get(2).price == 50, "honig und blumen costs 50");
+    check("stone".equals(frames.get(1).id) && frames.get(1).price == 30, "stone costs 30");
+    check("mossy_forest".equals(frames.get(2).id) && frames.get(2).price == 40, "wald und moos costs 40");
+    check("honey_oak".equals(frames.get(3).id) && frames.get(3).price == 50, "honig und blumen costs 50");
     check("Honig & Blumen".equals(FrameCatalog.byId("honey_oak").name), "honey oak uses the German shop name");
-    check("starry_sky".equals(frames.get(3).id) && frames.get(3).price == 60, "sternenhimmel costs 60");
-    check("cherry_blossom".equals(frames.get(4).id) && frames.get(4).price == 75, "kirschbluete costs 75");
+    check("starry_sky".equals(frames.get(4).id) && frames.get(4).price == 60, "sternenhimmel costs 60");
+    check("cherry_blossom".equals(frames.get(5).id) && frames.get(5).price == 75, "kirschbluete costs 75");
     check("Sternenhimmel".equals(FrameCatalog.byId("starry_sky").name), "starry sky uses the German shop name");
     check("Kirschblüte".equals(FrameCatalog.byId("cherry_blossom").name), "cherry blossom uses the German shop name");
 

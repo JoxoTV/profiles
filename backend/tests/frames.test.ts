@@ -8,11 +8,12 @@ import {
 } from "../src/frames.js";
 
 describe("frame catalog", () => {
-  it("lists five frames with the shop prices", () => {
+  it("lists six frames with the shop prices", () => {
     assert.deepEqual(
       FRAME_CATALOG.map((frame) => [frame.id, frame.price, frame.name]),
       [
         ["default_gray", 0, "Standard Grau"],
+        ["stone", 30, "Stone"],
         ["mossy_forest", 40, "Wald & Moos"],
         ["honey_oak", 50, "Honig & Blumen"],
         ["starry_sky", 60, "Sternenhimmel"],

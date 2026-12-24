@@ -179,7 +179,7 @@ def notched(x, y, w, h, cut=1):
         yield y + yy, x + inset, w - inset * 2
 
 
-def well(c, rng, slot, tones):
+def well(c, rng, slot, tones, plain=False):
     """Recessed box. tones: outline, shadow, fill, speck, rim."""
     x, y, w, h = slot
     for yy, xx, ww in notched(x - 1, y - 1, w + 2, h + 2, 2):
@@ -190,6 +190,8 @@ def well(c, rng, slot, tones):
         c.rect(xx, yy, ww, 1, tones[2])
     c.rect(x + 2, y + 1, w - 4, 2, tones[1])
     c.rect(x + 1, y + 2, 1, h - 4, tones[1])
+    if plain:
+        return
     noise = smooth_noise(rng, w, h, 17, 6)
     for yy in range(4, h - 3):
         for xx in range(3, w - 3):
@@ -197,7 +199,7 @@ def well(c, rng, slot, tones):
                 c.px(x + xx, y + yy, tones[3])
 
 
-def plate(c, rng, slot, tones, rivets=True):
+def plate(c, rng, slot, tones, rivets=True, plain=False):
     """Raised plate. tones: outline, shade, dark, base, light."""
     x, y, w, h = slot
     for yy, xx, ww in notched(x, y, w, h, 2):
@@ -210,6 +212,8 @@ def plate(c, rng, slot, tones, rivets=True):
     c.rect(x + 1, y + h - 4, w - 2, 1, tones[2])
     c.rect(x + 1, y + h - 3, w - 2, 1, tones[1])
     c.rect(x + 2, y + h - 2, w - 4, 1, tones[1])
+    if plain:
+        return
     for _ in range(w * h // 260):
         length = rng.integers(3, 9)
         c.rect(x + rng.integers(3, max(4, w - length - 3)), y + rng.integers(3, max(4, h - 5)), length, 1, tones[2])
@@ -242,16 +246,22 @@ def foliage(c, rng, blobs, tones, density=1.0, leaves=LEAVES):
                     c.px(round(lx), round(ly) - 1, tones[layer + 1])
 
 
-def grass(c, rng, x0, x1, base, low, high, tones, step=1):
-    for x in range(x0, x1, step):
-        if rng.random() < .22:
-            continue
-        height = rng.integers(low, high + 1)
-        lean = rng.choice([-1, 0, 0, 1])
-        tone = rng.integers(0, len(tones) - 1)
-        for i in range(height):
-            shift = lean if i > height * .6 else 0
-            c.px(x + shift, base - i, tones[tone + 1] if i >= height - 2 else tones[tone])
+def grass(c, rng, x0, x1, base, low, high, tones):
+    """Separate tufts of short blades that fan out, dark ones behind light ones."""
+    last = len(tones) - 1
+    for depth in (0, 1):
+        x = x0 + int(rng.integers(0, 4))
+        while x < x1:
+            blades, height = int(rng.integers(4, 7)), int(rng.integers(low, high + 1))
+            order = sorted(range(blades), key=lambda i: -abs(i - (blades - 1) / 2))
+            for i in order:
+                spread = i - (blades - 1) / 2
+                length = max(2, round(height * (1 - .14 * abs(spread))) - depth)
+                for t in range(length):
+                    k = t / length
+                    tone = depth + (0 if k < .34 else 1 if k < .74 else 2)
+                    c.px(round(x + spread * (.7 + k * k * .9)), base - t, tones[min(last, tone)])
+            x += int(rng.integers(4, 8) if depth == 0 else rng.integers(7, 14))
 
 
 def vine(c, rng, x, y, length, stem, tones, sway=2):

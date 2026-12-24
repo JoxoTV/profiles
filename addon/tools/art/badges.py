@@ -193,19 +193,6 @@ kWWWWWYYYYYYYdk
 .kWYdkk.kkdYdk.
 .kkkk.....kkkk.
 """, dict(zip("kWYd", ramp("4a2408 fffbd0 ffd848 e8941c")))),
-    "icon_edit": ("""
-........kk.
-.......krrk
-......kekrk
-.....kYyekk
-....kYyOk..
-...kYyOk...
-..kYyOk....
-.kwyOk.....
-.kwwk......
-kKwk.......
-kkk........
-""", dict(zip("krewyYOK", ramp("2a1408 f07880 d8dce4 f8dcb0 f8b830 ffe070 c8781c 48382c")))),
     "icon_lock": ("""
 ..kkkk..
 .ksssSk.
@@ -239,6 +226,23 @@ def draw_coin_stack():
     return c.image()
 
 
+def draw_pencil():
+    """Chunky pencil: lead, sharpened wood, painted body with three facets, ferrule, eraser."""
+    c = Canvas(13, 13)
+    lead, wood, metal = rgb("2c2430"), ramp("fff0cc f0cc94 c8965c"), ramp("ffffff c4ccd8 8890a0")
+    body, eraser = ramp("ffe87c ffc030 dc8418"), ramp("ffb4c0 f07890 b84460")
+    for y in range(1, 12):
+        for x in range(1, 12):
+            along, across = x + 11 - y - 1, x + y - 12
+            half = min(2, along // 2)
+            if abs(across) > half or along > 17:
+                continue
+            tones = [lead] * 3 if along < 3 else wood if along < 6 else body if along < 13 else metal if along < 15 else eraser
+            c.px(x, y, tones[0 if across < 0 else 1 if across < 2 else 2])
+    c.outline(rgb("2a1408"))
+    return c.image()
+
+
 def draw_icon(art, colors):
     rows = art.strip("\n").split("\n")
     c = Canvas(max(len(r) for r in rows), len(rows))
@@ -250,5 +254,6 @@ def write_all(out):
     for name in RANKS:
         draw_badge(name).save(out / f"rank_{name}.png", optimize=True)
     draw_coin_stack().save(out / "icon_coins.png", optimize=True)
+    draw_pencil().save(out / "icon_edit.png", optimize=True)
     for name, (art, colors) in ICONS.items():
         draw_icon(art, colors).save(out / f"{name}.png", optimize=True)

@@ -58,7 +58,7 @@ pip install pillow numpy
 python3 addon/tools/art/generate.py
 ```
 
-- `addon/tools/art/themes.py`: colors and decoration of the five frames
+- `addon/tools/art/themes.py`: colors and decoration of the six frames
 - `addon/tools/art/badges.py`: rank badges and icons
 - `addon/tools/art/sprites.py`: hand-placed sprites
 
