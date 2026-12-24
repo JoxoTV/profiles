@@ -1,18 +1,17 @@
 package net.crossprofiles.core.ui;
 
 import java.util.function.IntFunction;
-import net.crossprofiles.core.client.CommentEconomy;
+import net.crossprofiles.core.shared.Catalog;
+import net.crossprofiles.core.shared.CommentEconomy;
 
 /**
  * Shared canvas coordinates {x, y, width, height} for every frame texture.
- * The same numbers live in SLOTS in addon/tools/art/generate.py, so change both together.
+ * The same numbers live in Frames.java in tools/art, so change both together.
  */
 public final class GuiSlots {
 
   public static final float CANVAS_W = 438.0F;
   public static final float CANVAS_H = 283.0F;
-  public static final int FRAMES_PER_PAGE = 3;
-  public static final int DECORATIONS_PER_PAGE = 2;
   /** Decorations in the shop: two monitor pixels per texture pixel at the usual scale of three. */
   public static final float DECO_PREVIEW_SCALE = 2.0F / 3.0F;
   public static final float FRAME_GAP = 4.0F;
@@ -20,14 +19,13 @@ public final class GuiSlots {
   public static final float THUMB_H = 44.0F;
   public static final float BADGE_W = 74.0F;
   public static final float BADGE_H = 15.0F;
-  public static final int[] COMMENT_TIERS = CommentEconomy.TIERS;
 
   public static final float[] HEADER = {49, 30, 240, 21};
   public static final float[] COIN = {293, 30, 70, 21};
   public static final float[] CLOSE = {367, 30, 22, 21};
   public static final float[] PORTRAIT = {49, 55, 64, 64};
   /** The decoration reaches 14 pixels past the head on every side. */
-  public static final float[] DECORATION = {43, 49, DecorationCatalog.SIZE, DecorationCatalog.SIZE};
+  public static final float[] DECORATION = {43, 49, ShopArt.DECORATION_SIZE, ShopArt.DECORATION_SIZE};
   /** Box for the badges below the head. It starts right after the decoration. */
   public static final float[] BADGES = {49, 126, 64, 11};
   public static final float[] FLAME = {117, 55, 88, 23};
@@ -57,20 +55,20 @@ public final class GuiSlots {
   private static final float[][] VISITOR_ROWS = rows(false);
   private static final float[][] OWN_DELETE = deleteButtons(OWN_ROWS);
   private static final float[][] VISITOR_DELETE = deleteButtons(VISITOR_ROWS);
-  private static final float[][] FRAME_CARDS = cards(FRAMES_PER_PAGE);
-  private static final float[][] FRAME_BUTTONS = each(FRAMES_PER_PAGE, i -> new float[] {
+  private static final float[][] FRAME_CARDS = cards(3);
+  private static final float[][] FRAME_BUTTONS = each(FRAME_CARDS.length, i -> new float[] {
       FRAME_CARDS[i][0] + 4.0F, FRAME_CARDS[i][1] + FRAME_CARDS[i][3] - 17.0F, FRAME_CARDS[i][2] - 8.0F, 14.0F
   });
-  private static final float[][] DECORATION_CARDS = cards(DECORATIONS_PER_PAGE);
-  private static final float[][] DECORATION_PREVIEWS = each(DECORATIONS_PER_PAGE, i -> new float[] {
-      DECORATION_CARDS[i][0] + 6.0F, DECORATION_CARDS[i][1] + 10.0F,
-      DecorationCatalog.SIZE * DECO_PREVIEW_SCALE, DecorationCatalog.SIZE * DECO_PREVIEW_SCALE
-  });
-  private static final float[][] DECORATION_BUTTONS = each(DECORATIONS_PER_PAGE, i -> new float[] {
+  private static final float[][] DECORATION_CARDS = cards(2);
+  private static final float[][] DECORATION_BUTTONS = each(DECORATION_CARDS.length, i -> new float[] {
       DECORATION_CARDS[i][0] + 63.0F, DECORATION_CARDS[i][1] + 37.0F, DECORATION_CARDS[i][2] - 69.0F, 14.0F
   });
-  private static final float[][] TIER_ROWS = each(COMMENT_TIERS.length, i -> new float[] {
-      TIER_POPUP[0], TIER_POPUP[1] + i * (TIER_POPUP[3] / COMMENT_TIERS.length), TIER_POPUP[2], TIER_POPUP[3] / COMMENT_TIERS.length
+  private static final float[][] DECORATION_PREVIEWS = each(DECORATION_CARDS.length, i -> new float[] {
+      DECORATION_CARDS[i][0] + 6.0F, DECORATION_CARDS[i][1] + 10.0F,
+      ShopArt.DECORATION_SIZE * DECO_PREVIEW_SCALE, ShopArt.DECORATION_SIZE * DECO_PREVIEW_SCALE
+  });
+  private static final float[][] TIER_ROWS = each(CommentEconomy.TIERS.length, i -> new float[] {
+      TIER_POPUP[0], TIER_POPUP[1] + i * (TIER_POPUP[3] / CommentEconomy.TIERS.length), TIER_POPUP[2], TIER_POPUP[3] / CommentEconomy.TIERS.length
   });
 
   private GuiSlots() {
@@ -93,25 +91,21 @@ public final class GuiSlots {
     return (ownProfile ? OWN_DELETE : VISITOR_DELETE)[row];
   }
 
-  public static float[] frameCard(int indexOnPage) {
-    return FRAME_CARDS[indexOnPage];
+  public static int itemsPerPage(Catalog shop) {
+    return shop == Catalog.FRAMES ? FRAME_CARDS.length : DECORATION_CARDS.length;
   }
 
-  public static float[] frameButton(int indexOnPage) {
-    return FRAME_BUTTONS[indexOnPage];
+  public static float[] shopCard(Catalog shop, int indexOnPage) {
+    return (shop == Catalog.FRAMES ? FRAME_CARDS : DECORATION_CARDS)[indexOnPage];
   }
 
-  public static float[] decorationCard(int indexOnPage) {
-    return DECORATION_CARDS[indexOnPage];
+  public static float[] shopButton(Catalog shop, int indexOnPage) {
+    return (shop == Catalog.FRAMES ? FRAME_BUTTONS : DECORATION_BUTTONS)[indexOnPage];
   }
 
   /** Picture on the left side of a decoration card. */
   public static float[] decorationPreview(int indexOnPage) {
     return DECORATION_PREVIEWS[indexOnPage];
-  }
-
-  public static float[] decorationButton(int indexOnPage) {
-    return DECORATION_BUTTONS[indexOnPage];
   }
 
   public static float[] tierRow(int tier) {

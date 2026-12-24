@@ -1,7 +1,7 @@
 package net.crossprofiles.core.interaction;
 
 import net.crossprofiles.core.CrossProfilesAddon;
-import net.crossprofiles.core.client.ProfileModels;
+import net.crossprofiles.core.shared.ProfileModels;
 import net.crossprofiles.core.ui.ProfileOpener;
 import net.labymod.api.client.component.Component;
 import net.labymod.api.client.entity.player.Player;

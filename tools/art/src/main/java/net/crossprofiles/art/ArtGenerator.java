@@ -1,0 +1,44 @@
+package net.crossprofiles.art;
+
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Map;
+
+/**
+ * Generates every texture of the profile screen and the pictures in the README.
+ * Arguments: folder of the textures, folder of the README pictures.
+ */
+public final class ArtGenerator {
+
+  private ArtGenerator() {
+  }
+
+  public static void main(String[] args) throws IOException {
+    Path textures = Files.createDirectories(Path.of(args[0]));
+    Path readme = Files.createDirectories(Path.of(args[1]));
+    for (Theme theme : Theme.all()) {
+      BufferedImage visitor = Frames.draw(theme, false);
+      PictureFiles.png(textures.resolve("frame_" + theme.id + ".png"), visitor);
+      PictureFiles.png(textures.resolve("thumb_" + theme.id + ".png"), Thumbnail.of(visitor));
+      PictureFiles.png(textures.resolve("frame_" + theme.id + "_own.png"), Frames.draw(theme, true));
+    }
+    save(textures, "", Icons.all());
+    save(textures, "badge_", Awards.all());
+    Map<String, Canvas> signs = RankSigns.all();
+    save(textures, "rank_", signs);
+    Map<String, Decoration> decorations = Decoration.all();
+    for (Map.Entry<String, Decoration> entry : decorations.entrySet()) {
+      PictureFiles.png(textures.resolve("deco_" + entry.getKey() + ".png"), entry.getValue().sheet());
+    }
+    PictureFiles.png(readme.resolve("ranks.png"), ReadmePictures.ranks(signs.values()));
+    PictureFiles.gif(readme.resolve("decorations.gif"), ReadmePictures.decorations(decorations), 14);
+  }
+
+  private static void save(Path folder, String prefix, Map<String, Canvas> pictures) throws IOException {
+    for (Map.Entry<String, Canvas> entry : pictures.entrySet()) {
+      PictureFiles.png(folder.resolve(prefix + entry.getKey() + ".png"), entry.getValue().image());
+    }
+  }
+}

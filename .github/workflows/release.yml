@@ -1,7 +1,7 @@
 name: Release Addon
 
 # Runs only when somebody starts it, so many small changes end up in one version.
-# GitHub: Actions > Release Addon > Run workflow. tools/update/Profiles-Update.cmd downloads the latest release.
+# GitHub: Actions > Release Addon > Run workflow. Profiles-Update.jar downloads the latest release.
 on:
   workflow_dispatch:
     inputs:
@@ -35,15 +35,17 @@ jobs:
           validate-wrappers: true
       - name: Build release jar
         run: ./gradlew createReleaseJar
+      - name: Build the updater
+        run: ./gradlew -p tools :updater:build
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "v$VERSION" \
             build/libs/profiles-release.jar \
-            tools/update/Profiles-Update.cmd \
+            tools/updater/build/libs/Profiles-Update.jar \
             --target "$GITHUB_SHA" \
             --title "Profiles $VERSION" \
-            --notes-file tools/update/release-notes.md \
+            --notes-file tools/updater/release-notes.md \
             --generate-notes \
             --latest

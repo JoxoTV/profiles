@@ -5,8 +5,8 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
-import net.crossprofiles.core.client.PlayerNames;
-import net.crossprofiles.core.client.ProfileModels;
+import net.crossprofiles.core.shared.PlayerNames;
+import net.crossprofiles.core.shared.ProfileModels;
 
 /**
  * Finds player names by UUID and UUIDs by name. The first call starts one background request and

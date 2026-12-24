@@ -32,11 +32,25 @@ labyMod {
     }
 }
 
-val profilesUnitTest = tasks.register<Exec>("profilesUnitTest") {
+// Tests that run without the game. The compiler takes the tested classes straight from the source folder.
+val compileUnitTests = tasks.register<JavaCompile>("compileUnitTests") {
+    source("tests")
+    classpath = files()
+    options.sourcepath = files("core/src/main/java")
+    options.compilerArgs.add("-implicit:class")
+    options.encoding = "UTF-8"
+    options.release = 21
+    destinationDirectory = layout.buildDirectory.dir("unit-tests")
+    inputs.dir("core/src/main/java")
+}
+
+val profilesUnitTest = tasks.register<JavaExec>("profilesUnitTest") {
     group = "verification"
-    description = "Runs headless Profiles unit tests that do not need the LabyMod client."
-    workingDir = projectDir
-    commandLine("bash", "scripts/run-unit-tests.sh")
+    description = "Runs the unit tests that do not need the LabyMod client."
+    classpath = files(compileUnitTests)
+    mainClass = "net.crossprofiles.core.ProfilesUnitTests"
+    systemProperty("java.awt.headless", "true")
+    systemProperty("profiles.textures", file("core/src/main/resources/assets/profiles/textures/gui"))
 }
 
 tasks.named("test") {

@@ -49,7 +49,7 @@ final class LabySurface implements Surface {
 
   @Override
   public void sprite(String file, int index, int count, float x, float y, float width, float height) {
-    this.icon(GuiTextures.sprite(file, index, count, DecorationCatalog.SIZE), x, y, width, height);
+    this.icon(GuiTextures.sprite(file, index, count, ShopArt.DECORATION_SIZE), x, y, width, height);
   }
 
   @Override

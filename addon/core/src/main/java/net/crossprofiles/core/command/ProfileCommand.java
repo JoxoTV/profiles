@@ -4,12 +4,12 @@ import java.time.Instant;
 import java.util.Locale;
 import net.crossprofiles.core.CrossProfilesAddon;
 import net.crossprofiles.core.ProfilesLanguage;
-import net.crossprofiles.core.client.ProfileModels.ActionResult;
-import net.crossprofiles.core.client.ProfileModels.Profile;
 import net.crossprofiles.core.client.SessionIdentity;
-import net.crossprofiles.core.ui.BadgeCatalog;
+import net.crossprofiles.core.shared.BadgeCatalog;
+import net.crossprofiles.core.shared.ProfileModels.ActionResult;
+import net.crossprofiles.core.shared.ProfileModels.Profile;
+import net.crossprofiles.core.shared.RankCatalog;
 import net.crossprofiles.core.ui.ProfileOpener;
-import net.crossprofiles.core.ui.RankCatalog;
 import net.labymod.api.client.chat.command.Command;
 import net.labymod.api.client.component.Component;
 import net.labymod.api.client.component.format.NamedTextColor;
@@ -47,7 +47,7 @@ public class ProfileCommand extends Command {
       case "rank", "rang" -> this.setRank(arguments);
       case "badge", "abzeichen" -> this.setBadge(arguments);
       default -> {
-        ProfileOpener.openNamed(this.addon, arguments[0]);
+        ProfileOpener.open(this.addon, arguments[0], arguments[0]);
         this.reply("openingOther", NamedTextColor.GRAY, arguments[0]);
       }
     }

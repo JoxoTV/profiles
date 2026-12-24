@@ -1,0 +1,152 @@
+package net.crossprofiles.core.shared;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+/** The data that the backend sends to the addon. The field names are the names in the JSON. */
+public final class ProfileModels {
+
+  private ProfileModels() {
+  }
+
+  /** What somebody owns and wears. */
+  public static class Wardrobe {
+    public List<String> ownedFrames = new ArrayList<>();
+    public String equippedFrame = Catalog.FRAMES.freeId();
+    public List<String> ownedDecorations = new ArrayList<>();
+    public String equippedDecoration = Catalog.DECORATIONS.freeId();
+
+    public List<String> owned(Catalog catalog) {
+      return catalog == Catalog.FRAMES ? this.ownedFrames : this.ownedDecorations;
+    }
+
+    public void own(Catalog catalog, List<String> ids) {
+      if (catalog == Catalog.FRAMES) {
+        this.ownedFrames = ids;
+      } else {
+        this.ownedDecorations = ids;
+      }
+    }
+
+    public String equipped(Catalog catalog) {
+      return catalog.canonical(catalog == Catalog.FRAMES ? this.equippedFrame : this.equippedDecoration);
+    }
+
+    public void equip(Catalog catalog, String id) {
+      if (catalog == Catalog.FRAMES) {
+        this.equippedFrame = id;
+      } else {
+        this.equippedDecoration = id;
+      }
+    }
+
+    /** Takes over a cleaned copy of the things that somebody owns and wears. */
+    public void copyFrom(Wardrobe other, String username) {
+      for (Catalog catalog : Catalog.values()) {
+        this.own(catalog, catalog.cleanOwned(other.owned(catalog), username));
+        this.equip(catalog, other.equipped(catalog));
+      }
+    }
+  }
+
+  public static final class Profile extends Wardrobe {
+    public String uuid;
+    public String username;
+    public String bio = "";
+    public FavoritePerson favorite = new FavoritePerson();
+    /** Only set on your own profile. */
+    public Integer coins;
+    public int rep;
+    public int streak;
+    public String rank = RankCatalog.MEMBER;
+    public List<String> badges = new ArrayList<>();
+    public int commentCount;
+    public List<Comment> comments = new ArrayList<>();
+    public long playtimeSeconds;
+    /** The player who looks at the profile. */
+    public Viewer viewer;
+  }
+
+  public static final class Viewer extends Wardrobe {
+    public String uuid;
+    public String username;
+    public int coins;
+    public String rank = RankCatalog.MEMBER;
+  }
+
+  public static final class FavoritePerson {
+    public String uuid;
+    public String username = PlayerNames.NOBODY;
+  }
+
+  public static final class Comment {
+    public String id;
+    public String authorUuid;
+    public String authorName;
+    public String message;
+    public long createdAt;
+    public int coinCost = 5;
+    public int repGranted = 1;
+  }
+
+  /** Limits and rewards. The backend can change them without a new version of the addon. */
+  public static final class EconomyConfig {
+    public int coinsPerInterval = 10;
+    public int playtimeIntervalSeconds = 600;
+    public int commentCost = 5;
+    public int bioMaxLength = 100;
+    public int commentMaxLength = 180;
+    public int startingCoins = 500;
+  }
+
+  /** Answer to something the player did. */
+  public static final class ActionResult {
+    /** True when the backend did not answer at all. Never part of the JSON. */
+    public transient boolean unreachable;
+    public boolean ok;
+    /** Short reason that the translations know, for example not_owned. */
+    public String code;
+    public String error;
+    /** The changed profile, if the action changed your own one. */
+    public Profile profile;
+
+    public static ActionResult done() {
+      ActionResult result = new ActionResult();
+      result.ok = true;
+      return result;
+    }
+
+    public static ActionResult failed(String code) {
+      ActionResult result = new ActionResult();
+      result.code = code;
+      result.error = code;
+      return result;
+    }
+  }
+
+  /** Reads a UUID with or without dashes. Returns null for any other text. */
+  public static UUID parseUuid(String raw) {
+    if (raw == null) {
+      return null;
+    }
+    String value = raw.trim();
+    if (value.matches("[0-9a-fA-F]{32}")) {
+      value = value.replaceFirst("(.{8})(.{4})(.{4})(.{4})(.{12})", "$1-$2-$3-$4-$5");
+    }
+    return value.matches("[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}") ? UUID.fromString(value) : null;
+  }
+
+  /** The UUID if it belongs to a real Minecraft account. Offline players have a made-up one. */
+  public static UUID realUuid(UUID uuid) {
+    return uuid != null && uuid.version() == 4 ? uuid : null;
+  }
+
+  public static UUID realUuid(String raw) {
+    return realUuid(parseUuid(raw));
+  }
+
+  public static boolean looksLikeUuid(String value) {
+    return parseUuid(value) != null;
+  }
+}

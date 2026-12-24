@@ -142,8 +142,10 @@
       "leaves": "Jungle",
       "autumn": "Autumn",
       "water": "Water Ring",
+      "kasa": "Kasa Hat",
       "clouds": "Star Clouds",
-      "terrarium": "Terrarium"
+      "terrarium": "Terrarium",
+      "suit": "Italian Suit"
     },
     "error": {
       "self_rep": "You cannot give reputation to yourself.",

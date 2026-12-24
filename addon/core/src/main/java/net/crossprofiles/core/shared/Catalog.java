@@ -1,0 +1,99 @@
+package net.crossprofiles.core.shared;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * The two shops with everything they sell, sorted by price. The first item is free and belongs to everybody.
+ * Playing for one hour earns 60 coins, so the most expensive things are a goal for many weeks.
+ */
+public enum Catalog {
+  /** Looks of the profile card. */
+  FRAMES(
+      new ShopItem("default_gray", 0),
+      new ShopItem("stone", 100),
+      new ShopItem("honey_oak", 2000),
+      new ShopItem("cherry_blossom", 2000),
+      new ShopItem("starry_sky", 5000),
+      new ShopItem("mossy_forest", 10000)
+  ),
+  /** Animations around the player head. */
+  DECORATIONS(
+      new ShopItem("none", 0),
+      new ShopItem("leaves", 500),
+      new ShopItem("autumn", 1000),
+      new ShopItem("water", 2500),
+      new ShopItem("kasa", 4000),
+      new ShopItem("clouds", 5000),
+      new ShopItem("terrarium", 7500),
+      new ShopItem("suit", 10000)
+  );
+
+  /** Early versions saved the free frame under this name. */
+  private static final String OLD_FREE_ID = "default";
+
+  private final List<ShopItem> items;
+
+  Catalog(ShopItem... items) {
+    this.items = List.of(items);
+  }
+
+  public List<ShopItem> items() {
+    return this.items;
+  }
+
+  public List<String> ids() {
+    List<String> ids = new ArrayList<>();
+    for (ShopItem item : this.items) {
+      ids.add(item.id());
+    }
+    return ids;
+  }
+
+  public String freeId() {
+    return this.items.get(0).id();
+  }
+
+  /** The item with this id, or null if the shop does not know it. */
+  public ShopItem find(String id) {
+    String wanted = id == null ? "" : id.trim();
+    if (wanted.equals(OLD_FREE_ID)) {
+      return this.items.get(0);
+    }
+    for (ShopItem item : this.items) {
+      if (item.id().equals(wanted)) {
+        return item;
+      }
+    }
+    return null;
+  }
+
+  /** Unknown and missing ids count as the free item. */
+  public String canonical(String id) {
+    ShopItem item = this.find(id);
+    return item == null ? this.freeId() : item.id();
+  }
+
+  /** What a player owns: known ids without duplicates, starting with the free one. */
+  public List<String> cleanOwned(List<String> stored) {
+    List<String> owned = new ArrayList<>(List.of(this.freeId()));
+    if (stored != null) {
+      for (String id : stored) {
+        ShopItem item = this.find(id);
+        if (item != null && !owned.contains(item.id())) {
+          owned.add(item.id());
+        }
+      }
+    }
+    return owned;
+  }
+
+  /** Like {@link #cleanOwned(List)}, but the founder can try on everything without buying it. */
+  public List<String> cleanOwned(List<String> stored, String username) {
+    return RankCatalog.isFounderAccount(username) ? this.ids() : this.cleanOwned(stored);
+  }
+
+  public boolean owns(List<String> stored, String id) {
+    return this.cleanOwned(stored).contains(this.canonical(id));
+  }
+}

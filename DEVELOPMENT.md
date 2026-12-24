@@ -1,8 +1,16 @@
 # Development
 
-## Build
+Everything is written in Java. You need JDK 25, Gradle downloads the rest.
 
-Requires JDK 25.
+| Folder | Content |
+| --- | --- |
+| `addon` | The LabyMod addon |
+| `backend` | Server that shares profiles between players |
+| `tools/art` | Draws all textures |
+| `tools/preview` | Renders the profile screen without the game |
+| `tools/updater` | `Profiles-Update.jar` |
+
+## Addon
 
 ```bash
 ./gradlew build
@@ -12,8 +20,6 @@ Requires JDK 25.
 The JAR ends up in `build/libs/profiles-release.jar`.
 A new [release](https://github.com/JoxoTV/profiles/releases/latest) is published by hand: **Actions → Release Addon → Run workflow**, then enter the version.
 
-## Code
-
 | Class | Job |
 | --- | --- |
 | `ProfileActivity` | Screen: clicks, keys, loading and saving |
@@ -21,50 +27,52 @@ A new [release](https://github.com/JoxoTV/profiles/releases/latest) is published
 | `ProfileEditState` | Tabs, pages and text drafts |
 | `Painter`, `Surface` | Pixel-exact drawing, in game and in the preview tool |
 | `PlayerLookup`, `PlayerHeads` | Names, UUIDs and skins |
-| `ProfileService` | Uses the backend while it is online, otherwise the local store |
+| `ProfileService` | Uses the backend while it is online, otherwise `LocalProfileStore` |
+| `core.shared` | Prices, ranks, badges and rules. The backend is built from the same classes |
 
-`addon/scripts/run-unit-tests.sh` runs all addon tests without the game.
+`addon/tests` has the tests that run without the game. They are part of `./gradlew build`.
 
 ## Artwork
 
-All frames, icons and rank badges are generated from code.
-
 ```bash
-pip install pillow numpy
-python3 addon/tools/art/generate.py
+./gradlew -p tools :art:generate
 ```
 
-- `addon/tools/art/themes.py`: colors and decoration of the six frames
-- `addon/tools/art/ranks.py`: rank badges
-- `addon/tools/art/awards.py`: badges below the head
-- `addon/tools/art/decorations.py`: animated decorations around the head
-- `addon/tools/art/badges.py`: small icons
-- `addon/tools/art/sprites.py`: hand-placed sprites
+This draws all frames, icons, rank signs and decorations, and the pictures in the README. Never edit the PNG files by hand.
 
-`addon/tools/preview/run.sh <minecraft-client.jar>` renders the real profile screen to PNG files without starting the game.
+- **New decoration:** write a class like `KasaDecoration`, add it to `Decoration.all()` and to `Catalog.DECORATIONS`, and translate its name.
+- **New frame:** write a class like `StoneTheme`, add it to `Theme.all()` and to `Catalog.FRAMES`, and give it colors in `ProfilePalette`.
 
-Prices live in `FrameCatalog.java` and `DecorationCatalog.java`, and for the backend in `backend/src/frames.ts` and `backend/src/decorations.ts`. Change both sides together.
+Look at the result without starting the game. The font and the skins come from your own Minecraft jar:
+
+```bash
+./gradlew -p tools :preview:render -Pclient=<minecraft-client.jar>
+```
+
+The pictures end up in `tools/preview/build/images`.
 
 ## Backend
 
 Profiles are only shared between players if they use the same backend. Without one, the addon keeps its data on your own computer.
 
-**Docker**
-
 ```bash
-cd backend
-docker compose up --build -d
-```
-
-**Node**
-
-```bash
-cd backend
-cp .env.example .env
-npm install
-npm start
+./gradlew -p backend build
+java -jar backend/build/libs/profiles-backend.jar
 ```
 
 The API listens on `http://localhost:3000`. Set its address in LabyMod under **Profiles → Advanced**.
+
+Settings come from environment variables or from a file called `profiles.properties` next to the JAR:
+
+| Name | Default | Meaning |
+| --- | --- | --- |
+| `PORT`, `HOST` | `3000`, `0.0.0.0` | Where the backend listens |
+| `DATABASE_PATH` | `data/profiles.db` | SQLite file with all profiles |
+| `API_TOKEN` | empty | Shared secret that the addon has to send |
+| `LABY_NET_TOKEN` | empty | Optional Laby.net token for name lookups |
+| `STARTING_COINS` | `500` | Coins of a new player |
+| `COINS_PER_INTERVAL`, `PLAYTIME_INTERVAL_SECONDS` | `10`, `600` | Reward for playing |
+| `COMMENT_COST` | `5` | Price of a comment if the addon sends none |
+| `BIO_MAX_LENGTH`, `COMMENT_MAX_LENGTH` | `100`, `180` | Text limits |
 
 The backend trusts the player name and UUID that the addon sends. Set `API_TOKEN` before you make it public.
