@@ -294,7 +294,10 @@ public final class ProfilesUnitTests {
       }
     }
     for (BadgeCatalog.Badge badge : BadgeCatalog.all()) {
-      texture(folder, badge.file(), badge.width(), BadgeCatalog.HEIGHT);
+      // OG has one picture pixel per frame pixel, the others have twelve on eight.
+      float pixels = badge.id().equals("og") ? 1.0F : 1.5F;
+      texture(folder, badge.file(), badge.width() * pixels, badge.height() * pixels);
+      check(badge.height() <= GuiSlots.BADGES[3] - 2, badge.id() + " fits into the box");
     }
     for (String rank : RankCatalog.ALL) {
       texture(folder, RankCatalog.badgeFile(rank), GuiSlots.BADGE_W, GuiSlots.BADGE_H);

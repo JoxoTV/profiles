@@ -90,12 +90,12 @@ Small awards in the box below your head. Point at one to see what it means. The 
 
 | | Badge | Rarity | How to get it |
 | :---: | --- | --- | --- |
-| <img src="assets/badge-og.png" alt="OG" width="39" /> | **OG** | Epic | Use Profiles by March 1, 2027. It comes by itself, and afterwards nobody can get it |
-| <img src="assets/badge-staff.png" alt="Profiles Staff" width="27" /> | **Profiles Staff** | Mythic | Be part of the team. It comes with the ranks Founder, Mod, and Team |
-| <img src="assets/badge-bughunter1.png" alt="Bug Hunter" width="27" /> | **Bug Hunter** | Common | Report your first bug |
-| <img src="assets/badge-bughunter2.png" alt="Green Bug Hunter" width="27" /> | **Green Bug Hunter** | Rare | Report 5 bugs |
-| <img src="assets/badge-bughunter3.png" alt="Golden Bug Hunter" width="27" /> | **Golden Bug Hunter** | Epic | Report 15 bugs |
-| <img src="assets/badge-bughunter4.png" alt="Rainbow Bug Hunter" width="27" /> | **Rainbow Bug Hunter** | Mythic | Report 30 bugs |
+| <img src="assets/badge-og.png" alt="OG" width="40" /> | **OG** | Epic | Use Profiles by March 1, 2027. It comes by itself, and afterwards nobody can get it |
+| <img src="assets/badge-staff.png" alt="Profiles Staff" width="32" /> | **Profiles Staff** | Mythic | Be part of the team. It comes with the ranks Founder, Mod, and Team |
+| <img src="assets/badge-bughunter1.png" alt="Bug Hunter" width="32" /> | **Bug Hunter** | Common | Report your first bug |
+| <img src="assets/badge-bughunter2.png" alt="Green Bug Hunter" width="32" /> | **Green Bug Hunter** | Rare | Report 5 bugs |
+| <img src="assets/badge-bughunter3.png" alt="Golden Bug Hunter" width="32" /> | **Golden Bug Hunter** | Epic | Report 15 bugs |
+| <img src="assets/badge-bughunter4.png" alt="Rainbow Bug Hunter" width="32" /> | **Rainbow Bug Hunter** | Mythic | Report 30 bugs |
 
 Bugs count when they are new and can be confirmed. [Report one here](https://github.com/JoxoTV/profiles/issues/new) and add your Minecraft name. JoxoTV gives out the Bug Hunter badges, and you always show your highest level.
 

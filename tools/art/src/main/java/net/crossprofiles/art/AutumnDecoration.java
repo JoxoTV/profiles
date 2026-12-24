@@ -3,14 +3,13 @@ package net.crossprofiles.art;
 import static net.crossprofiles.art.Palette.ramp;
 import static net.crossprofiles.art.Palette.rgb;
 
-/** Colorful autumn leaves with maple leaves, acorns, and berries. Three leaves fall behind them. */
+/** Colorful autumn leaves with maple leaves, acorns, and berries. Two leaves fall behind them. */
 final class AutumnDecoration extends Decoration {
 
   // Tones: deep, dark, base, light, shine, rim, vein.
   private static final int[] ORANGE = ramp("7a2e0c a4430f d0651a ee8b2c ffb858 ffd68c ffcf7a");
   private static final int[] GOLD = ramp("7c4c0c a86c12 d6961e f4bc38 ffe07c fff0a8 fff0a8");
   private static final int[] RED = ramp("4e0f10 741818 a02820 c84430 ec7850 ff9c74 f08c60");
-  private static final int[] RUST = ramp("4a1a0a 6c2a0e 963e16 bc5a22 e0843c f4b46c e89a54");
   private static final int[] NUT = ramp("7a3a14 b4602a e09a50 ffd8a0");
   private static final int[] CAP = ramp("3e2010 5e3418 86502a");
   private static final int EDGE = rgb("2c1208");
@@ -29,28 +28,18 @@ final class AutumnDecoration extends Decoration {
     double b = sway(frame, 3, 1.8);
     double d = sway(frame, 3.5, 3.4);
     // They start above the picture and end behind the others, so nobody sees them appear or disappear.
-    this.falling(c, frame, 0, 9, -6, 50, GOLD);
-    this.falling(c, frame, 5, 38, -8, 18, RED);
-    this.falling(c, frame, 9, 68, 26, 72, ORANGE);
+    this.falling(c, frame, 0, 8, -6, 46, GOLD);
+    this.falling(c, frame, 8, 69, 30, 84, ORANGE);
 
-    leaf(c, 60, 9, 188 + b, 25, 5.6, -1.5, RUST);
-    leaf(c, 68, 14, 100 + a, 25, 5.4, 1.5, GOLD);
-    leaf(c, 63, 7, 154 + d, 15, 4.6, 1, ORANGE);
-    leaf(c, 66, 12, 62 + d, 17, 5, -1, RED);
-    maple(c, 64, 13, 28 + a, 9, ORANGE);
-    acorn(c, 54, 17, 118 + b * .8);
-    acorn(c, 64, 24, 80 + a * .8);
+    leaf(c, 62, 8, 178 + b, 20, 5.2, -1.5, ORANGE);
+    leaf(c, 67, 13, 96 + a, 23, 5.4, 1.5, GOLD);
+    maple(c, 65, 12, 24 + a, 10, RED);
+    acorn(c, 56, 18, 112 + b * .8);
 
-    leaf(c, 8, 56, -98 + a, 25, 5.6, 1.5, ORANGE);
-    leaf(c, 13, 54, -62 + d, 16, 4.6, -1, RUST);
-    leaf(c, 24, 68, 4 + b, 27, 5.6, 1.5, GOLD);
-    leaf(c, 26, 66, -22 + d, 16, 4.4, 1, RED);
-    leaf(c, 8, 67, 70 + a, 9, 3.6, 0, RUST);
+    leaf(c, 8, 58, -92 + a, 24, 5.4, 1.5, ORANGE);
+    leaf(c, 24, 68, 4 + d, 25, 5.2, 1.5, GOLD);
     maple(c, 14, 62, -32 + b, 13, RED);
-
-    leaf(c, 71, 67, 214 + a, 15, 4.4, 1, RED);
-    leaf(c, 72, 66, 256 + b, 14, 4.2, -1, GOLD);
-    int[][] berries = {{24, 57}, {27, 60}, {68, 70}, {64, 71}};
+    int[][] berries = {{25, 59}, {28, 62}};
     for (int[] at : berries) {
       berry(c, at[0], at[1]);
     }

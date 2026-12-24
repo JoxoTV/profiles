@@ -142,13 +142,13 @@ public final class StorePictures {
       float width = GuiSlots.BADGE_W * 7;
       surface.texture(RankCatalog.badgeFile(RankCatalog.ALL.get(i)), 101 + places[i][0] * 600, 230 + places[i][1] * 150, width, GuiSlots.BADGE_H * 7);
     }
-    int scale = 12;
+    int scale = 15;
     float x = WIDTH / 2.0F;
     for (BadgeCatalog.Badge badge : BadgeCatalog.all()) {
       x -= (badge.width() * scale + 60) / 2;
     }
     for (BadgeCatalog.Badge badge : BadgeCatalog.all()) {
-      surface.texture(badge.file(), x + 30, 760, badge.width() * scale, BadgeCatalog.HEIGHT * scale);
+      surface.texture(badge.file(), x + 30, 750 + (8 - badge.height()) * scale / 2, badge.width() * scale, badge.height() * scale);
       x += badge.width() * scale + 60;
     }
     this.centered(g, "Golden OG badge for everybody who uses Profiles by March 1, 2027", WIDTH / 2, 910, 4, GOLD);

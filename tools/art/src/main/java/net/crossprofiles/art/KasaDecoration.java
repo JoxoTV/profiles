@@ -9,10 +9,10 @@ import static net.crossprofiles.art.Palette.rgb;
  */
 final class KasaDecoration extends Decoration {
 
-  private static final int[] BAMBOO = ramp("17181a 26282b 3a3d41 53575c 72777d 999fa5 c9ced3");
-  private static final int[] CORD = ramp("26282b 41454a 666b71 949aa0");
+  private static final int[] BAMBOO = ramp("3e2c10 604819 876a2a ae8c3e cfae58 e8cf82 faebb8");
+  private static final int[] CORD = ramp("4a3418 74562a 9e7c44 c8a86a");
   private static final int[] RIBBON = ramp("16305c 24509a 3c7cd0 84b8f0");
-  private static final int EDGE = rgb("0a0b0d");
+  private static final int EDGE = rgb("1e1406");
 
   private static final double RADIUS = 31.0;
   private static final double HEIGHT = 15.5;

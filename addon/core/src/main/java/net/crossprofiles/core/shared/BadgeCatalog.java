@@ -13,15 +13,14 @@ public final class BadgeCatalog {
     COMMON, RARE, EPIC, MYTHIC
   }
 
-  /** One badge. All pictures have the same height, only the width differs. */
-  public record Badge(String id, float width, Rarity rarity) {
+  /** One badge with the size of its picture in the box. */
+  public record Badge(String id, float width, float height, Rarity rarity) {
 
     public String file() {
       return "badge_" + this.id + ".png";
     }
   }
 
-  public static final float HEIGHT = 7.0F;
   public static final float GAP = 2.0F;
   /** Badges side by side in the box. With more of them, the box can be scrolled. */
   public static final int VISIBLE = 4;
@@ -36,12 +35,12 @@ public final class BadgeCatalog {
   private static final int BUG_HUNTER_LEVELS = 4;
 
   private static final List<Badge> ALL = List.of(
-      new Badge(OG, 13.0F, Rarity.EPIC),
-      new Badge(STAFF, 9.0F, Rarity.MYTHIC),
-      new Badge(BUG_HUNTER + 1, 9.0F, Rarity.COMMON),
-      new Badge(BUG_HUNTER + 2, 9.0F, Rarity.RARE),
-      new Badge(BUG_HUNTER + 3, 9.0F, Rarity.EPIC),
-      new Badge(BUG_HUNTER + 4, 9.0F, Rarity.MYTHIC)
+      new Badge(OG, 13.0F, 7.0F, Rarity.EPIC),
+      new Badge(STAFF, 8.0F, 8.0F, Rarity.MYTHIC),
+      new Badge(BUG_HUNTER + 1, 8.0F, 8.0F, Rarity.COMMON),
+      new Badge(BUG_HUNTER + 2, 8.0F, 8.0F, Rarity.RARE),
+      new Badge(BUG_HUNTER + 3, 8.0F, 8.0F, Rarity.EPIC),
+      new Badge(BUG_HUNTER + 4, 8.0F, 8.0F, Rarity.MYTHIC)
   );
 
   private BadgeCatalog() {

@@ -152,7 +152,9 @@ public final class ProfileView {
         x = GuiSlots.BADGES_LEFT[0] + GuiSlots.BADGES_LEFT[2];
       }
       for (BadgeCatalog.Badge badge : badges.subList(first, Math.min(badges.size(), first + BadgeCatalog.VISIBLE))) {
-        float[] place = {x, slot[1] + 2, badge.width(), BadgeCatalog.HEIGHT};
+        // Full thirds of a pixel keep the picture sharp at the usual scale of three.
+        float top = (float) Math.floor((slot[3] - badge.height()) * 1.5F) / 3.0F;
+        float[] place = {x, slot[1] + top, badge.width(), badge.height()};
         this.p.texture(badge.file(), place[0], place[1], place[2], place[3]);
         if (this.hovered(place)) {
           this.hoveredBadge = badge;
@@ -177,11 +179,12 @@ public final class ProfileView {
       String info = ProfileView.this.texts.get(key + ".info");
       String rarity = ProfileView.this.texts.get("profiles.rarity." + this.hoveredBadge.rarity().name().toLowerCase(Locale.ROOT));
       float picture = this.hoveredBadge.width() * 3;
+      float pictureH = this.hoveredBadge.height() * 3;
       float text = Math.max(this.p.textWidth(name, 1.0F), this.p.textWidth(info, 1.0F));
       float[] box = GuiSlots.BADGES;
       float[] card = {box[0], box[1] + box[3] + 2, picture + text + 20, 35};
       this.p.card(card, this.theme.cardRim(), this.theme.cardFill());
-      this.p.texture(this.hoveredBadge.file(), card[0] + 7, card[1] + 7, picture, BadgeCatalog.HEIGHT * 3);
+      this.p.texture(this.hoveredBadge.file(), card[0] + 7, card[1] + (float) Math.floor((card[3] - pictureH) / 2.0F), picture, pictureH);
       float x = card[0] + picture + 14;
       this.p.text(name, x, card[1] + 5, WHITE, 1.0F);
       this.p.text(info, x, card[1] + 15, this.theme.mutedText(), 1.0F);
