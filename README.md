@@ -1,25 +1,47 @@
-# Profiles
+<p align="center">
+  <img src="assets/logo.png" alt="Profiles" width="128" height="128" />
+</p>
 
-![Downloads](https://img.shields.io/github/downloads/JoxoTV/profiles/total?style=flat-square&label=downloads&color=3DDC97) ![Release](https://img.shields.io/github/v/release/JoxoTV/profiles?style=flat-square&label=release) ![Build](https://img.shields.io/github/actions/workflow/status/JoxoTV/profiles/build.yml?branch=main&style=flat-square&label=build)
+<h1 align="center">Profiles</h1>
 
-Profiles gives every LabyMod player a pixel-art profile card with a rank, a daily streak, reputation, comments and a favorite person.
-Open yours with `P` or `/profile`. Use `/profile <name>` or the player menu to visit someone else.
-Playing earns coins, and coins unlock new frames for your card.
+<p align="center">
+  Cross-server player profiles for LabyMod 4.
+</p>
 
-![The six frames](assets/preview.png)
+<p align="center">
+  <img alt="LabyMod 4" src="https://img.shields.io/badge/LabyMod-4-3DDC97?style=flat-square" />
+  <img alt="Build" src="https://img.shields.io/github/actions/workflow/status/JoxoTV/profiles/build.yml?branch=main&style=flat-square&label=build" />
+  <img alt="Java" src="https://img.shields.io/badge/Java-25-E76F00?style=flat-square&logo=openjdk&logoColor=white" />
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-7-3178C6?style=flat-square&logo=typescript&logoColor=white" />
+</p>
 
-### Installation
+## Features
 
-1. Press `Win + R`, enter `%appdata%\.minecraft\labymod-neo\addons` and confirm.
-2. Download [profiles-release.jar](https://github.com/JoxoTV/profiles/releases/latest/download/profiles-release.jar) and put it into that folder.
-3. Start LabyMod and press `P`.
+- Open any profile with `P`, `/profile`, or middle-click, even across servers
+- Earn coins from playtime, keep a daily streak, give rep, and leave lasting comments
+- Unlock and equip six pixel-art frames for your profile card
+- Show your rank with its own badge, from Member to Founder
 
-### Automatic updates
+## Installation
 
-Download [Profiles-Update.cmd](https://github.com/JoxoTV/profiles/releases/latest/download/Profiles-Update.cmd) and run it once.
-It installs the newest version and offers a desktop starter. The starter updates Profiles first and then opens LabyMod.
+1. Download [profiles-release.jar](https://github.com/JoxoTV/profiles/releases/latest/download/profiles-release.jar).
+2. Close LabyMod and drop the JAR into the addons folder:
+   - Windows: `%appdata%\.minecraft\labymod-neo\addons`
+   - Linux: `~/.minecraft/labymod-neo/addons`
+   - macOS: `~/Library/Application Support/minecraft/labymod-neo/addons`
+3. Start LabyMod, then press `P` or type `/profile`.
 
-### Something not working?
+**Automatic updates on Windows:** run [Profiles-Update.cmd](https://github.com/JoxoTV/profiles/releases/latest/download/Profiles-Update.cmd) once.
+It can create a desktop starter that updates Profiles and then opens LabyMod.
 
-- Open an issue [here](https://github.com/JoxoTV/profiles/issues/new)
-- Want to change the code, the artwork or run your own backend? Read [DEVELOPMENT.md](DEVELOPMENT.md)
+## Built with
+
+- **Java** and the LabyMod 4 API for the addon
+- **TypeScript**, Node.js, Express, and SQLite for the backend
+- **Python** for the pixel art: every frame, icon, and badge is generated from code
+
+How to build it, change the artwork, or run your own backend is explained in [DEVELOPMENT.md](DEVELOPMENT.md).
+
+## Help
+
+Found a bug or have an idea? [Open an issue](https://github.com/JoxoTV/profiles/issues/new).

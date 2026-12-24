@@ -10,7 +10,7 @@ Requires JDK 25.
 ```
 
 The JAR ends up in `build/libs/profiles-release.jar`.
-Every change on `main` is published as a [release](https://github.com/JoxoTV/profiles/releases/latest).
+Every code change on `main` is published as a [release](https://github.com/JoxoTV/profiles/releases/latest).
 
 ## Code
 

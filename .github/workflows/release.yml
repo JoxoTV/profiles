@@ -1,10 +1,12 @@
 name: Release Addon
 
-# Every change on main becomes a new release, marked as latest.
+# Every code change on main becomes a new release, marked as latest.
 # tools/update/Profiles-Update.cmd downloads it from there.
 on:
   push:
     branches: [ "main" ]
+    # Text and workflow changes do not need a new addon version.
+    paths-ignore: [ "**.md", "assets/**", ".github/**" ]
   workflow_dispatch:
 
 concurrency:
