@@ -9,7 +9,9 @@ public final class GuiTextures {
   }
 
   public static Icon icon(String fileName) {
-    return Icon.texture(ResourceLocation.create("profiles", "textures/gui/" + fileName));
+    Icon icon = Icon.texture(ResourceLocation.create("profiles", "textures/gui/" + fileName));
+    icon.setHoverOffset(0, 0);
+    return icon;
   }
 
   public static String frameFile(String frameId) {

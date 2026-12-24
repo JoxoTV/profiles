@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "node:crypto";
 import type { Request } from "express";
 import type { AppConfig } from "./config.js";
 import type { AuthPlayer } from "./types.js";
@@ -7,7 +8,7 @@ import { isUsername, isUuid, normalizeUuid } from "./validate.js";
 export function readAuth(req: Request, config: AppConfig, required: boolean): AuthPlayer | null {
   if (config.apiToken) {
     const token = header(req, "x-api-token");
-    if (token !== config.apiToken) {
+    if (!tokensMatch(token, config.apiToken)) {
       throw new HttpError(401, "Invalid API token", "unauthorized");
     }
   }
@@ -29,4 +30,13 @@ export function readAuth(req: Request, config: AppConfig, required: boolean): Au
 function header(req: Request, name: string): string {
   const value = req.header(name);
   return value ? value.trim() : "";
+}
+
+function tokensMatch(provided: string, expected: string): boolean {
+  const left = Buffer.from(provided);
+  const right = Buffer.from(expected);
+  if (left.length !== right.length) {
+    return false;
+  }
+  return timingSafeEqual(left, right);
 }

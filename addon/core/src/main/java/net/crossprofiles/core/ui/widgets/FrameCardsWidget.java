@@ -54,11 +54,7 @@ public class FrameCardsWidget extends SimpleWidget {
       FrameInfo frame = this.frames.get(i);
       float x = bounds.getX() + gap + i * (cardW + gap);
       float y = bounds.getY() + gap;
-      GuiDraw.rect(context, x, y, cardW, cardH, 0x66101010);
-      GuiDraw.rect(context, x, y, cardW, 1.0F, 0xFF3A3A3A);
-      GuiDraw.rect(context, x, y + cardH - 1.0F, cardW, 1.0F, 0xFF3A3A3A);
-      GuiDraw.rect(context, x, y, 1.0F, cardH, 0xFF3A3A3A);
-      GuiDraw.rect(context, x + cardW - 1.0F, y, 1.0F, cardH, 0xFF3A3A3A);
+      GuiDraw.insetBevel(context, x, y, cardW, cardH, 0xCC101010, 0xFF5A5A62, 0xFF1A1A1E, 0xFF0A0A0C, this.scale);
       String title = this.frameName(frame);
       GuiDraw.centered(context, title, x + 2.0F, y + 1.0F, cardW - 4.0F, 12.0F * this.scale, 0xFFFFFFFF, 0.75F * this.scale);
       int swatch = FrameCatalog.argb(frame.id);

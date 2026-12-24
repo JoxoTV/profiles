@@ -7,6 +7,8 @@ export interface ResolvedProfile {
 
 const cache = new Map<string, { profile: ResolvedProfile | null; expiresAt: number }>();
 const LABY_CACHE_MS = 60_000;
+const LOOKUP_TIMEOUT_MS = 5_000;
+const MAX_CACHE_ENTRIES = 512;
 
 function dashedUuid(raw: string): string {
   return normalizeUuid(raw);
@@ -32,7 +34,7 @@ async function lookupLabyNetProfile(nameOrUuid: string): Promise<ResolvedProfile
   try {
     const response = await fetch(
       `https://laby.net/api/v3/user/${encodeURIComponent(nameOrUuid)}/uuid`,
-      { headers: labyHeaders() },
+      { headers: labyHeaders(), signal: AbortSignal.timeout(LOOKUP_TIMEOUT_MS) },
     );
     if (response.status === 429) {
       return null;
@@ -54,7 +56,7 @@ async function lookupMojangByName(username: string): Promise<ResolvedProfile | n
   try {
     const response = await fetch(
       `https://api.minecraftservices.com/minecraft/profile/lookup/name/${encodeURIComponent(username)}`,
-      { headers: { Accept: "application/json" } },
+      { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(LOOKUP_TIMEOUT_MS) },
     );
     if (!response.ok) {
       return null;
@@ -74,7 +76,7 @@ async function lookupMojangByUuid(uuid: string): Promise<ResolvedProfile | null>
     const plain = uuid.replace(/-/g, "");
     const response = await fetch(
       `https://sessionserver.mojang.com/session/minecraft/profile/${encodeURIComponent(plain)}`,
-      { headers: { Accept: "application/json" } },
+      { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(LOOKUP_TIMEOUT_MS) },
     );
     if (!response.ok) {
       return null;
@@ -106,18 +108,25 @@ export async function lookupPlayerProfile(
 
   const laby = await lookupLabyNetProfile(raw);
   if (laby) {
-    cache.set(key, { profile: laby, expiresAt: Date.now() + LABY_CACHE_MS });
-    cache.set(laby.uuid, { profile: laby, expiresAt: Date.now() + LABY_CACHE_MS });
-    cache.set(laby.username.toLowerCase(), { profile: laby, expiresAt: Date.now() + LABY_CACHE_MS });
+    remember(key, laby, LABY_CACHE_MS);
+    remember(laby.uuid, laby, LABY_CACHE_MS);
+    remember(laby.username.toLowerCase(), laby, LABY_CACHE_MS);
     return laby;
   }
 
   const mojang = isUuid(raw) ? await lookupMojangByUuid(raw) : await lookupMojangByName(raw);
-  cache.set(key, {
-    profile: mojang,
-    expiresAt: Date.now() + (mojang ? LABY_CACHE_MS : 60_000),
-  });
+  remember(key, mojang, mojang ? LABY_CACHE_MS : 60_000);
   return mojang;
+}
+
+function remember(key: string, profile: ResolvedProfile | null, ttlMs: number): void {
+  if (cache.size >= MAX_CACHE_ENTRIES) {
+    const oldest = cache.keys().next().value;
+    if (oldest) {
+      cache.delete(oldest);
+    }
+  }
+  cache.set(key, { profile, expiresAt: Date.now() + ttlMs });
 }
 
 /** @deprecated Use lookupPlayerProfile. Kept so older imports keep compiling. */

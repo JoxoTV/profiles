@@ -683,7 +683,13 @@ public final class LocalPreviewStore implements ProfileGateway {
       file.comments = new ArrayList<>(this.comments);
       file.starterCoinsRaised = this.starterCoinsRaised;
       file.joxoCoinsRaised = this.joxoCoinsRaised;
-      Files.writeString(this.storeFile, GSON.toJson(file), StandardCharsets.UTF_8);
+      Path temp = this.storeFile.resolveSibling("preview-store.json.tmp");
+      Files.writeString(temp, GSON.toJson(file), StandardCharsets.UTF_8);
+      try {
+        Files.move(temp, this.storeFile, java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+      } catch (IOException atomicFailed) {
+        Files.move(temp, this.storeFile, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+      }
     } catch (IOException exception) {
       this.addon.logger().warn("Could not save preview store: {}", exception.getMessage());
     }

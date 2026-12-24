@@ -30,7 +30,10 @@ export function normalizeUuid(value: string): string {
 }
 
 export function sanitizeText(value: string, maxLength: number): string {
-  const trimmed = value.replace(/\r\n/g, "\n").trim();
+  const withoutControls = value
+    .replace(/\r\n/g, "\n")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "");
+  const trimmed = withoutControls.trim();
   if (trimmed.length > maxLength) {
     return trimmed.slice(0, maxLength);
   }
