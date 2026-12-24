@@ -18,6 +18,7 @@ final class SuitDecoration extends Decoration {
   private static final int[] SHIRT = ramp("9a98a4 c6c4cc e6e4e8 ffffff");
   private static final int[] TIE = ramp("4c0e18 7e1826 b02a38 dc5458");
   private static final int[] GOLD = ramp("8a5a18 e0a83c fff0a8");
+  private static final int COLLAR_END = 26;
   private static final int EDGE = rgb("06070c");
   /** Soft edge between the white parts of the shirt. */
   private static final int SHADE = rgb("5c5a68");
@@ -53,14 +54,18 @@ final class SuitDecoration extends Decoration {
 
   // --- suit ---
 
-  /** The jacket reaches under the corners of the head and up to the edge of the picture. */
+  /**
+   * The jacket reaches under the corners of the head and up to the edge of the picture. In front of the head it stays
+   * behind the collar, also while it rises.
+   */
   private static void jacket(Canvas c, int breath) {
     for (int x = 0; x < SIZE; x++) {
       double off = Math.abs(x + .5 - MID);
       // Padded shoulders that end in round sleeves.
       double top = off < 17 ? 66 : off < 27 ? 55.5 + Math.pow((off - 17) / 10, 2) * 1.5
           : off < 33 ? 57 + Math.pow((off - 27) / 6, 1.5) * 2.5 : 59.5 + Math.pow((off - 33) / 4.5, 2.2) * 8;
-      for (int y = round(top) - breath; y < SIZE; y++) {
+      int highest = off < COLLAR_END ? round(collarTop(off - .5)) + 1 : 0;
+      for (int y = Math.max(highest, round(top) - breath); y < SIZE; y++) {
         double depth = y + breath - top;
         int tone = depth < 1.4 ? 4 : depth < 3 ? 3 : off > 34 ? 1 : 2;
         if (tone == 2 && Math.floorMod(round(off), 4) == 0) {
@@ -97,11 +102,16 @@ final class SuitDecoration extends Decoration {
     });
   }
 
+  /** Upper edge of the collar at this distance to the middle. */
+  private static double collarTop(double off) {
+    return 62 - Math.pow(Math.max(0, off) / 25, 1.8) * 10;
+  }
+
   /** Two starched collar wings that meet over the knot. They are wider than the head, so no corner sticks out. */
   private static void collar(Canvas c) {
     for (int side = 0; side < 2; side++) {
-      for (int off = 2; off < 26; off++) {
-        double top = 62 - Math.pow(off / 25.0, 1.8) * 10;
+      for (int off = 2; off < COLLAR_END; off++) {
+        double top = collarTop(off);
         double bottom = off < 10 ? 64.5 + off * .62 : 70.7 - (off - 10) * .84;
         for (int y = round(top); y < round(bottom); y++) {
           double k = (y - top) / (bottom - top);

@@ -241,8 +241,14 @@ public final class ProfilesUnitTests {
 
   private static void badges() {
     check("og".equals(BadgeCatalog.canonical(" OG ")) && BadgeCatalog.canonical("king") == null && BadgeCatalog.canonical(null) == null, "only listed badges exist");
-    check(BadgeCatalog.canonical("staff") == null, "nobody can give away the staff badge");
-    check(BadgeCatalog.shown(null, "JoxoTV", null, 0).equals(List.of("og", "staff", "bughunter1", "bughunter2", "bughunter3", "bughunter4")), "the founder wears every badge to check them");
+    for (String own : List.of("staff", "flame", "favorite", "chatterbox", "bughunter4")) {
+      check(BadgeCatalog.canonical(own) == null, "nobody can give away " + own);
+    }
+    check("creator".equals(BadgeCatalog.canonical("CREATOR")) && "Creator".equals(BadgeCatalog.typedName("creator")), "players see the usual spelling");
+    check(BadgeCatalog.shown(null, "JoxoTV", null, 0).equals(ids(BadgeCatalog.all())), "the founder wears every badge to check them");
+    check(BadgeCatalog.shown(List.of("beta", "flame", "staff", "og"), "Alex", null, 5).equals(List.of("og", "beta", "flame", "bughunter2")), "kept badges and the bug hunter stand in the usual order");
+    check(BadgeCatalog.earned(99, 29, 999).isEmpty(), "nothing comes before the goal");
+    check(BadgeCatalog.earned(100, 30, 1000).equals(List.of("favorite", "flame", "chatterbox")), "reached goals give their badges");
     check(BadgeCatalog.shown(List.of(), "Joxo_TV", "MEMBER", 0).isEmpty(), "a similar name gets nothing");
     check(BadgeCatalog.shown(List.of("og", "king", "og"), "Alex", "VIP", 0).equals(List.of("og")), "unknown badges and duplicates are dropped");
     for (String rank : RankCatalog.ALL) {
@@ -261,6 +267,7 @@ public final class ProfilesUnitTests {
     check(BadgeCatalog.available("OG", lastMoment), "OG is available through March 1, 2027");
     check(!BadgeCatalog.available("og", lastMoment.plusSeconds(1)), "OG is gone from March 2, 2027 on");
     check(!BadgeCatalog.available("king", lastMoment), "an unknown badge is never available");
+    check(BadgeCatalog.available("beta", lastMoment.plusSeconds(1)), "the other badges have no end");
 
     // The widest five badges have to fit between the arrows.
     float[] widths = new float[BadgeCatalog.all().size()];
@@ -284,6 +291,14 @@ public final class ProfilesUnitTests {
     float decorationEnd = GuiSlots.DECORATION[1] + GuiSlots.DECORATION[3];
     check(GuiSlots.BADGES[1] >= decorationEnd, "the head decoration does not cover the badges");
     check(GuiSlots.BADGES[1] + GuiSlots.BADGES[3] <= GuiSlots.COMMENTS_TAB[1], "the badges end above the tabs");
+  }
+
+  private static List<String> ids(List<BadgeCatalog.Badge> badges) {
+    List<String> ids = new ArrayList<>();
+    for (BadgeCatalog.Badge badge : badges) {
+      ids.add(badge.id());
+    }
+    return ids;
   }
 
   private static void textures() {
@@ -398,7 +413,7 @@ public final class ProfilesUnitTests {
     check(joxo.after(new String[] {"rang", ""}).equals(players), "a rank starts with the player");
     check(joxo.after(new String[] {"RANK", "Alex", ""}).equals(List.of("FOUNDER", "MOD", "TEAM", "LEGEND", "VIP+", "VIP", "MEMBER")), "then all ranks are shown, also after the English word");
     check(joxo.after(new String[] {"rang", "Alex", "VIP", ""}).isEmpty(), "nothing follows after the rank");
-    check(joxo.after(new String[] {"badge", "Alex", ""}).equals(List.of("OG")), "badges work the same way");
+    check(joxo.after(new String[] {"badge", "Alex", ""}).equals(List.of("OG", "Beta", "Creator", "Designer", "Champion")), "badges work the same way");
     check(joxo.after(new String[] {"bug", ""}).equals(players) && joxo.after(new String[] {"bugs", "Alex", ""}).contains("1"), "bugs are counted for a player");
     check(joxo.after(new String[] {"badge", "Alex", "OG", ""}).equals(List.of("weg")), "a badge can be taken away");
     check(player.after(new String[] {"language", ""}).equals(List.of("deutsch", "english", "auto")), "both languages are shown");

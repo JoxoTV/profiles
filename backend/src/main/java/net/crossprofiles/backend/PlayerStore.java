@@ -137,6 +137,14 @@ final class PlayerStore {
     this.database.update("INSERT OR IGNORE INTO player_badges (uuid, badge_id, given_at) VALUES (?, ?, ?)", uuid, badge, this.clock.millis());
   }
 
+  /** Gives the badges whose goals a player has reached. They stay, also when the numbers go down again. */
+  void giveEarnedBadges(PlayerRow player) {
+    int comments = this.database.first("SELECT COUNT(*) FROM comments WHERE author_uuid = ?", row -> row.getInt(1), player.uuid()).orElse(0);
+    for (String badge : BadgeCatalog.earned(comments, player.streak(), player.rep())) {
+      this.offerBadge(player.uuid(), badge);
+    }
+  }
+
   /** A taken badge keeps its row, so it does not come back by itself. */
   void setBadge(String uuid, String badge, boolean given) {
     this.database.update("INSERT OR REPLACE INTO player_badges (uuid, badge_id, given_at, taken) VALUES (?, ?, ?, ?)",

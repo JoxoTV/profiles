@@ -95,6 +95,7 @@ final class ProfileService {
     profile.rep = row.rep();
     profile.streak = row.streak();
     profile.rank = RankCatalog.canonical(row.rank(), row.username());
+    this.players.giveEarnedBadges(row);
     profile.badgeDates = this.players.badges(row);
     profile.badges = List.copyOf(profile.badgeDates.keySet());
     profile.bugs = BadgeCatalog.countedBugs(row.bugs(), row.username());
@@ -155,6 +156,9 @@ final class ProfileService {
       if (coins > 0) {
         this.players.addCoins(row.uuid(), coins, "playtime_reward");
       }
+      if (streak != row.streak()) {
+        this.players.giveEarnedBadges(this.players.require(row.uuid()));
+      }
       return new PlaytimeReport(coins, row.coins() + coins, streak, row.playtimeSeconds() + seconds);
     });
   }
@@ -193,6 +197,8 @@ final class ProfileService {
       this.players.addComment(target.uuid(), comment);
       this.players.addCoins(author.uuid(), -cost, "comment:" + target.uuid());
       this.players.addRep(target.uuid(), comment.repGranted);
+      this.players.giveEarnedBadges(this.players.require(author.uuid()));
+      this.players.giveEarnedBadges(this.players.require(target.uuid()));
       return new CommentReport(comment, author.coins() - cost, target.rep() + comment.repGranted);
     });
   }

@@ -207,9 +207,58 @@ class ProfileServiceTest {
     this.service.addBugs(FOUNDER, "Bob", -50);
     assertEquals(List.of(), this.seen(BOB).badges);
     refused("forbidden", () -> this.service.addBugs(BOB, "Bob", 5));
-    assertEquals(6, this.seen(FOUNDER).badges.size(), "the founder wears every badge");
+    assertEquals(BadgeCatalog.all().size(), this.seen(FOUNDER).badges.size(), "the founder wears every badge");
     this.service.setRank(FOUNDER, "Bob", "TEAM");
     assertEquals(List.of("staff"), this.seen(BOB).badges);
+  }
+
+  @Test
+  void joxoGivesSpecialBadges() {
+    this.backend.join(BOB);
+    assertEquals(List.of("og", "creator"), this.service.setBadge(FOUNDER, "Bob", "Creator", true).badges());
+    assertEquals(List.of("og", "creator", "beta"), this.service.setBadge(FOUNDER, "Bob", "beta", true).badges());
+    assertEquals(List.of("og", "beta"), this.service.setBadge(FOUNDER, "Bob", "creator", false).badges());
+    refused("unknown_badge", () -> this.service.setBadge(FOUNDER, "Bob", "flame", true));
+  }
+
+  @Test
+  void aStreakOfThirtyDaysGivesABadgeThatStays() {
+    this.backend.join(BOB);
+    this.service.setBadge(FOUNDER, "Bob", "og", false);
+    for (int day = 1; day <= 30; day++) {
+      assertEquals(List.of(), this.seen(BOB).badges, "before day " + day);
+      this.service.heartbeat(BOB, 60);
+      this.backend.wait(Duration.ofDays(1));
+    }
+    assertEquals(List.of("flame"), this.seen(BOB).badges);
+    this.backend.wait(Duration.ofDays(5));
+    this.service.heartbeat(BOB, 60);
+    assertEquals(0, this.seen(BOB).streak);
+    assertEquals(List.of("flame"), this.seen(BOB).badges, "the badge stays after the streak is over");
+  }
+
+  @Test
+  void commentsAndReputationGiveBadgesThatStay() {
+    this.backend.join(ALICE, BOB);
+    this.service.setBadge(FOUNDER, "Bob", "og", false);
+    this.service.setBadge(FOUNDER, "Alice", "og", false);
+    String last = "";
+    for (int i = 0; i < 100; i++) {
+      Player fan = new Player(String.format("66666666-6666-4666-8666-%012d", i), "Fan_" + i);
+      this.backend.join(fan);
+      this.backend.giveCoins(ALICE, 5);
+      assertEquals(List.of(), this.seen(ALICE).badges);
+      this.service.postComment(ALICE, fan.username(), "Hallo", 5, false);
+      this.backend.giveCoins(fan, 500);
+      if (this.seen(BOB).rep < BadgeCatalog.FAVORITE_REP) {
+        assertEquals(List.of(), this.seen(BOB).badges);
+        last = this.service.postComment(fan, "Bob", "Super", 500, false).comment().id;
+      }
+    }
+    assertEquals(List.of("chatterbox"), this.seen(ALICE).badges);
+    assertEquals(List.of("favorite"), this.seen(BOB).badges);
+    this.service.deleteComment(BOB, last);
+    assertEquals(List.of("favorite"), this.seen(BOB).badges, "the badge stays when the reputation goes down");
   }
 
   @Test

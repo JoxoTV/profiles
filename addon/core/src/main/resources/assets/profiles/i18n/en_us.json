@@ -62,7 +62,7 @@
       "rankUsage": "Use /profile rank <Name> <FOUNDER|MOD|TEAM|LEGEND|VIP+|VIP|MEMBER>.",
       "rankSet": "%s now has the rank %s.",
       "rankForbidden": "Only JoxoTV can assign ranks.",
-      "badgeUsage": "Use /profile badge <Name> OG, and add remove at the end to take it away.",
+      "badgeUsage": "Use /profile badge <Name> <OG|Beta|Creator|Designer|Champion>, and add remove at the end to take it away.",
       "badgeGiven": "%s now has the badge %s.",
       "badgeRemoved": "%s no longer has the badge %s.",
       "badgeExpired": "This badge is no longer available.",
@@ -162,6 +162,34 @@
       "staff": {
         "name": "Profiles Staff",
         "info": "Part of the Profiles team"
+      },
+      "champion": {
+        "name": "Champion",
+        "info": "Won an event by JoxoTV"
+      },
+      "designer": {
+        "name": "Designer",
+        "info": "Brought an idea into the addon"
+      },
+      "creator": {
+        "name": "Creator",
+        "info": "Shows Profiles in videos and streams"
+      },
+      "beta": {
+        "name": "Beta Tester",
+        "info": "Helped to build Profiles in the beta"
+      },
+      "favorite": {
+        "name": "Crowd Favorite",
+        "info": "Collected 1,000 reputation"
+      },
+      "flame": {
+        "name": "On Fire",
+        "info": "Came back 30 days in a row"
+      },
+      "chatterbox": {
+        "name": "Chatterbox",
+        "info": "Commented on 100 profiles"
       },
       "bughunter1": {
         "name": "Gray Bug Hunter",
