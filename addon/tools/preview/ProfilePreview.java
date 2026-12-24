@@ -106,7 +106,7 @@ public final class ProfilePreview {
     scene.favoriteName = "DonSpero";
     scene.favoriteLabel = "@DonSpero";
     scene.bio = "Hey, ich bin Joxo! Ich baue gern und mag Pixel-Art. Schreib mir einfach auf dem Server.";
-    scene.coins = 12450;
+    scene.coins = 450;
     scene.frames = FrameCatalog.all();
     scene.ownedFrames = List.of("default_gray", "mossy_forest", frame);
     scene.deletable = comment -> own;

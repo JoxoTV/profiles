@@ -4,9 +4,9 @@ import sprites as S
 from pixelkit import (beam_h, beam_v, branch, bricks, dirt, foliage, grass, planks, ramp, rgb,
                       scatter, smooth_noise, vine)
 
-PX, PY, PW, PH = 38, 19, 362, 242          # outer panel box
+PX, PY, PW, PH = 36, 17, 366, 246          # outer panel box, 5 pixels of air around the slots
 R, B = PX + PW, PY + PH                    # right and bottom edge
-NOOK = (46, 119, 64, 34)                   # free spot below the portrait
+NOOK = (49, 119, 64, 34)                   # free spot below the portrait
 
 
 def key(chars, text):
@@ -114,7 +114,7 @@ class Stone(Theme):
         c.stamp(S.CAT, key("kKL", "1c1b22 6b6977 a3a1ad"), x + 26, y + 8)
         grass(c, rng, x + 3, x + 18, y + h, 4, 6, moss)
         grass(c, rng, x + 50, x + 61, y + h, 4, 7, moss)
-        c.stamp(S.COBWEB, {"w": rgb("a9a8b4")}, 96, 118, flip=True)
+        c.stamp(S.COBWEB, {"w": rgb("a9a8b4")}, 99, 121, flip=True)
         for cx, cy, rx, ry in ((60, B - 1, 15, 4), (378, B - 1, 19, 5), (R, 214, 4, 13), (PX, 112, 4, 11),
                                (118, PY, 13, 3), (330, PY, 18, 4)):
             foliage(c, rng, [(cx, cy, rx, ry)], moss, .7)
@@ -185,7 +185,7 @@ class Forest(Theme):
         foliage(c, rng, [(390, 260, 22, 9), (401, 242, 7, 13), (350, 263, 18, 5)], g)
         foliage(c, rng, [(200, 262, 20, 4), (262, 262, 15, 3)], g, .9)
         for x0, x1 in ((46, 158), (276, 392)):
-            grass(c, rng, x0, x1, 263, 5, 9, g)
+            grass(c, rng, x0, x1, B + 2, 5, 9, g)
         lily = key("oOyY", "b04a1c f08a3c f8d060 fff0a0")
         for lx, ly in ((24, 12), (404, 22), (34, 250), (396, 252), (224, 9)):
             c.stamp(S.LILY, lily, lx, ly)
@@ -199,7 +199,7 @@ class Forest(Theme):
             if c.a[by, bx]:
                 c.rect(bx, by, 2, 1, rgb("6fd0e0"))
                 c.px(bx, by - 1, rgb("c6f4f0"))
-        c.stamp(S.BOOK, key("gGkw", "2c7a38 58b060 123a1a e8ead8"), 300, 156)
+        c.stamp(S.BOOK, key("gGkw", "2c7a38 58b060 123a1a e8ead8"), 296, 155)
 
 
 class Honey(Theme):
@@ -303,11 +303,11 @@ class Honey(Theme):
         c.rect(jx + 1, jy + 22, 18, 2, self.honey[1])
         c.rect(jx + 6, jy + 12, 9, 7, rgb("f6e8c8"))
         c.rect(jx + 8, jy + 14, 5, 3, self.honey[1])
-        self.drips(c, 50, 18, [5, 9, 4, 3, 6, 3])
-        self.drips(c, 186, 18, [3, 6, 10, 5, 3, 7, 4, 3])
-        self.drips(c, 336, 18, [3, 5, 3, 8, 4])
-        self.drips(c, 390, 36, [16, 9])
-        self.drips(c, 37, 60, [18])
+        self.drips(c, 50, PY - 1, [5, 9, 4, 3, 6, 3])
+        self.drips(c, 186, PY - 1, [3, 6, 10, 5, 3, 7, 4, 3])
+        self.drips(c, 336, PY - 1, [3, 5, 3, 8, 4])
+        self.drips(c, R - 9, 36, [16, 9])
+        self.drips(c, PX - 1, 60, [18])
         self.hexes(c, 12, 34, [(0, 0), (1, 0), (0, 1), (1, 1), (0, 2)])
         self.hexes(c, 400, 176, [(0, 0), (0, 1), (1, 1), (0, 2), (1, 2)])
         for cx, side in ((40, -1), (398, 1)):

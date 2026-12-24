@@ -1,0 +1,44 @@
+# Runs the real updater on Windows against a throwaway LabyMod folder. Used by GitHub Actions.
+$ErrorActionPreference = "Stop"
+$script = Join-Path $PSScriptRoot "Profiles-Update.cmd"
+$root = Join-Path ([IO.Path]::GetTempPath()) "profiles updater test"
+Remove-Item $root -Recurse -Force -ErrorAction SilentlyContinue
+New-Item $root -ItemType Directory | Out-Null
+$env:APPDATA = $root
+$addons = Join-Path $root ".minecraft\labymod-neo\addons"
+$jar = Join-Path $addons "profiles-release.jar"
+
+function Run([string]$argument, [int]$expected, [string]$name) {
+  & cmd.exe /c "`"$script`" $argument < nul"
+  if ($LASTEXITCODE -ne $expected) { throw "${name}: exit code $LASTEXITCODE instead of $expected" }
+  if (Test-Path "$jar.new") { throw "${name}: left a temporary file behind" }
+  Write-Host "ok: $name"
+}
+
+Run "/quiet" 1 "missing LabyMod folder is reported"
+
+New-Item $addons -ItemType Directory | Out-Null
+Set-Content $jar "old version"
+$lock = [IO.File]::Open($jar, "Open", "Read", "Read")
+try { Run "/quiet" 1 "a running game keeps the old version" } finally { $lock.Close() }
+if ((Get-Content $jar) -ne "old version") { throw "the locked jar was changed" }
+
+Run "/quiet" 0 "the newest jar is installed"
+$bytes = [IO.File]::ReadAllBytes($jar)
+if ($bytes.Length -lt 100000 -or $bytes[0] -ne 0x50 -or $bytes[1] -ne 0x4B) { throw "the download is not a jar" }
+
+$menu = Join-Path $root "Microsoft\Windows\Start Menu\Programs\LabyMod"
+New-Item $menu -ItemType Directory | Out-Null
+$marker = Join-Path $root "started.txt"
+$shell = New-Object -ComObject WScript.Shell
+foreach ($entry in @(@("Uninstall LabyMod", "wrong"), @("LabyMod Launcher", "right"))) {
+  $link = $shell.CreateShortcut((Join-Path $menu "$($entry[0]).lnk"))
+  $link.TargetPath = "$env:SystemRoot\System32\cmd.exe"
+  $link.Arguments = "/c echo $($entry[1])>`"$marker`""
+  $link.Save()
+}
+Run "/start" 0 "the starter updates and opens LabyMod"
+for ($i = 0; $i -lt 50 -and -not (Test-Path $marker); $i++) { Start-Sleep -Milliseconds 200 }
+Start-Sleep -Milliseconds 300
+if ((Get-Content $marker) -notmatch "right") { throw "the starter opened the wrong shortcut" }
+Write-Host "ok: the LabyMod shortcut was opened"

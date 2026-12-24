@@ -22,23 +22,23 @@ OUT = Path(__file__).resolve().parents[2] / "core/src/main/resources/assets/prof
 W, H = 438, 283
 
 SLOTS = {
-    "HEADER": (46, 27, 246, 22),
-    "COIN": (296, 27, 70, 22),
-    "CLOSE": (370, 27, 22, 22),
-    "PORTRAIT": (46, 53, 64, 64),
-    "FLAME": (114, 53, 90, 24),
-    "REP": (208, 53, 90, 24),
-    "RANK": (302, 53, 90, 24),
-    "BIO": (114, 81, 180, 70),
-    "FAVORITE": (298, 81, 94, 70),
-    "BIO_EDIT": (230, 133, 58, 14),
-    "FAVORITE_EDIT": (316, 133, 58, 14),
-    "COMMENTS_TAB": (46, 155, 112, 17),
-    "FRAMES_TAB": (162, 155, 112, 17),
-    "LIST": (46, 173, 346, 49),
-    "OWN_LIST": (46, 173, 346, 80),
-    "INPUT": (46, 226, 262, 27),
-    "SEND": (312, 226, 80, 27),
+    "HEADER": (49, 30, 240, 21),
+    "COIN": (293, 30, 70, 21),
+    "CLOSE": (367, 30, 22, 21),
+    "PORTRAIT": (49, 55, 64, 64),
+    "FLAME": (117, 55, 88, 23),
+    "REP": (209, 55, 88, 23),
+    "RANK": (301, 55, 88, 23),
+    "BIO": (117, 82, 176, 67),
+    "FAVORITE": (297, 82, 92, 67),
+    "BIO_EDIT": (229, 133, 58, 14),
+    "FAVORITE_EDIT": (314, 133, 58, 14),
+    "COMMENTS_TAB": (49, 153, 110, 17),
+    "FRAMES_TAB": (163, 153, 110, 17),
+    "LIST": (49, 171, 340, 49),
+    "OWN_LIST": (49, 171, 340, 79),
+    "INPUT": (49, 224, 258, 26),
+    "SEND": (311, 224, 78, 26),
 }
 # Slots where decoration may only touch the outer rim, so text stays readable.
 RIM = {"BIO_EDIT": 0, "FAVORITE_EDIT": 0, "COMMENTS_TAB": 2, "FRAMES_TAB": 2, "CLOSE": 1, "RANK": 2}
@@ -64,10 +64,10 @@ def draw_frame(theme, own):
     theme.panel(c, np.random.default_rng(seed + 1))
 
     rng = np.random.default_rng(seed + 2)
-    for name in ("BIO", "FAVORITE", "PORTRAIT", "RANK"):
-        well(c, rng, SLOTS[name], theme.dark_well if name in ("PORTRAIT", "RANK") else theme.well, theme.plain)
+    for name in ("BIO", "FAVORITE", "PORTRAIT"):
+        well(c, rng, SLOTS[name], theme.dark_well if name == "PORTRAIT" else theme.well, theme.plain)
     for name, tones in (("HEADER", theme.header), ("COIN", theme.gold), ("FLAME", theme.fire),
-                        ("REP", theme.water), ("COMMENTS_TAB", theme.tab)):
+                        ("REP", theme.water), ("RANK", theme.button), ("COMMENTS_TAB", theme.tab)):
         plate(c, rng, SLOTS[name], tones, plain=theme.plain)
     plate(c, rng, SLOTS["CLOSE"], theme.red, rivets=False, plain=theme.plain)
     close_mark(c, SLOTS["CLOSE"], theme.mark, theme.red[1])

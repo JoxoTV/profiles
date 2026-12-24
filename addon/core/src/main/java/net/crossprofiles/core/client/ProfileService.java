@@ -2,11 +2,11 @@ package net.crossprofiles.core.client;
 
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
 import net.crossprofiles.core.CrossProfilesAddon;
-import net.crossprofiles.core.client.SessionIdentity;
 import net.crossprofiles.core.client.ProfileModels.ActionResult;
 import net.crossprofiles.core.client.ProfileModels.EconomyConfig;
 import net.crossprofiles.core.client.ProfileModels.FrameInfo;
@@ -14,14 +14,22 @@ import net.crossprofiles.core.client.ProfileModels.Profile;
 import net.crossprofiles.core.ui.RankCatalog;
 
 /**
- * Shows the local profile immediately and talks to the live backend in the background.
+ * Decides where profile data comes from. While the backend answers, it is the only source of truth.
+ * Without it, the local store takes over, so the addon always stays usable.
  */
 public final class ProfileService implements ProfileGateway {
+
+  /** One player action that both the backend and the local store understand. */
+  private interface Action {
+    void run(ProfileGateway gateway, Consumer<ActionResult> callback);
+  }
+
+  private static final int MAX_CACHE_ENTRIES = 96;
+  private static final long PING_PAUSE_MS = 15_000L;
 
   private final CrossProfilesAddon addon;
   private final HttpProfileGateway http;
   private final LocalPreviewStore local;
-  private static final int MAX_CACHE_ENTRIES = 96;
   private final Map<String, Profile> cache = new LinkedHashMap<>(32, 0.75F, true) {
     @Override
     protected boolean removeEldestEntry(Map.Entry<String, Profile> eldest) {
@@ -30,6 +38,8 @@ public final class ProfileService implements ProfileGateway {
   };
   private volatile boolean backendOnline;
   private volatile long lastPingAt;
+  private volatile EconomyConfig economy = new EconomyConfig();
+  private volatile boolean economyLoaded;
 
   public ProfileService(CrossProfilesAddon addon) {
     this.addon = addon;
@@ -41,10 +51,19 @@ public final class ProfileService implements ProfileGateway {
     this.http.ping(online -> {
       this.backendOnline = online;
       this.lastPingAt = System.currentTimeMillis();
+      if (online && !this.economyLoaded) {
+        this.economyLoaded = true;
+        this.http.loadConfig(config -> this.economy = config);
+      }
       if (callback != null) {
         callback.accept(online);
       }
     });
+  }
+
+  /** Text limits and prices. Defaults until the backend has answered once. */
+  public EconomyConfig economy() {
+    return this.economy;
   }
 
   public Profile immediateProfile(String idOrName, String displayName) {
@@ -76,37 +95,27 @@ public final class ProfileService implements ProfileGateway {
     }
   }
 
-  public void refreshLive(String idOrName, Consumer<Profile> success) {
-    this.refreshLive(idOrName, success, null);
-  }
-
   public void refreshLive(String idOrName, Consumer<Profile> success, Consumer<String> error) {
-    this.http.ping(online -> {
-      this.backendOnline = online;
-      this.lastPingAt = System.currentTimeMillis();
+    this.refreshBackendStatus(online -> {
       if (!online) {
-        if (error != null && !this.localFallbackEnabled()) {
-          error.accept("offline");
-        }
+        this.reportWithoutFallback("offline", error);
         return;
       }
-      this.http.loadConfig(config -> {
-      });
-      this.http.loadFrames(frames -> {
-      });
       this.http.loadProfile(idOrName, profile -> {
         this.persistCleanBio(profile);
         this.remember(idOrName, profile);
-        if (success != null) {
-          success.accept(profile);
-        }
+        success.accept(profile);
       }, message -> {
         this.addon.logger().warn("Live profile refresh failed: {}", message);
-        if (error != null && !this.localFallbackEnabled()) {
-          error.accept(message);
-        }
+        this.reportWithoutFallback(message, error);
       });
     });
+  }
+
+  private void reportWithoutFallback(String message, Consumer<String> error) {
+    if (!this.localFallbackEnabled()) {
+      error.accept(message);
+    }
   }
 
   @Override
@@ -134,7 +143,7 @@ public final class ProfileService implements ProfileGateway {
   public void loadProfile(String idOrName, Consumer<Profile> success, Consumer<String> error) {
     Profile immediate = this.immediateProfile(idOrName, idOrName);
     success.accept(immediate);
-    this.refreshLive(idOrName, success);
+    this.refreshLive(idOrName, success, error);
   }
 
   @Override
@@ -146,98 +155,67 @@ public final class ProfileService implements ProfileGateway {
 
   @Override
   public void giveRep(String targetId, int amount, Consumer<ActionResult> callback) {
-    this.local.giveRep(targetId, amount, result -> {
-      callback.accept(result);
-      this.syncBackend(() -> this.http.giveRep(targetId, amount, ignored -> {
-      }));
-    });
-  }
-
-  @Override
-  public void postComment(String targetId, String message, int coinCost, Consumer<ActionResult> callback) {
-    this.postComment(targetId, message, coinCost, false, callback);
+    this.perform((gateway, done) -> gateway.giveRep(targetId, amount, done), callback);
   }
 
   @Override
   public void postComment(String targetId, String message, int coinCost, boolean negative, Consumer<ActionResult> callback) {
-    if (this.backendOnline) {
-      this.http.postComment(targetId, message, coinCost, negative, remote -> {
-        if (remote != null && remote.ok) {
-          this.local.postComment(targetId, message, coinCost, negative, ignored -> callback.accept(remote));
-          return;
-        }
-        if (remote != null && remote.code != null && !remote.code.isEmpty()) {
-          callback.accept(remote);
-          return;
-        }
-        this.local.postComment(targetId, message, coinCost, negative, callback);
-      });
-      return;
-    }
-    this.local.postComment(targetId, message, coinCost, negative, result -> {
-      callback.accept(result);
-      this.syncBackend(() -> this.http.postComment(targetId, message, coinCost, negative, ignored -> {
-      }));
-    });
+    this.perform((gateway, done) -> gateway.postComment(targetId, message, coinCost, negative, done), callback);
   }
 
   @Override
   public void setRank(String targetId, String rank, Consumer<ActionResult> callback) {
-    this.local.setRank(targetId, rank, result -> {
-      callback.accept(result);
-      this.syncBackend(() -> this.http.setRank(targetId, rank, ignored -> {
-      }));
-    });
+    this.perform((gateway, done) -> gateway.setRank(targetId, rank, done), callback);
   }
 
   @Override
   public void deleteComment(String commentId, Consumer<ActionResult> callback) {
-    this.local.deleteComment(commentId, result -> {
-      callback.accept(result);
-      this.syncBackend(() -> this.http.deleteComment(commentId, ignored -> {
-      }));
-    });
+    this.perform((gateway, done) -> gateway.deleteComment(commentId, done), callback);
   }
 
   @Override
   public void updateSelf(String bio, String favoriteName, Consumer<ActionResult> callback) {
     String cleanBio = bio == null ? null : BioSanitizer.clean(bio);
     String cleanFavorite = favoriteName == null ? null : PlayerNames.lookupName(favoriteName);
-    this.local.updateSelf(cleanBio, cleanFavorite, result -> {
-      callback.accept(result);
-      this.syncBackend(() -> this.http.updateSelf(cleanBio, cleanFavorite, ignored -> {
-      }));
-    });
+    this.perform((gateway, done) -> gateway.updateSelf(cleanBio, cleanFavorite, done), callback);
   }
 
   @Override
   public void setCoins(int coins, Consumer<ActionResult> callback) {
-    this.local.setCoins(coins, result -> {
-      callback.accept(result);
-      this.syncBackend(() -> this.http.setCoins(coins, ignored -> {
-      }));
-    });
+    this.perform((gateway, done) -> gateway.setCoins(coins, done), callback);
   }
 
   @Override
   public void buyFrame(String frameId, Consumer<ActionResult> callback) {
-    this.local.buyFrame(frameId, result -> {
-      callback.accept(result);
-      this.syncBackend(() -> this.http.buyFrame(frameId, bought -> {
-        if (bought.ok) {
-          this.http.equipFrame(frameId, ignored -> {
-          });
-        }
-      }));
-    });
+    this.perform((gateway, done) -> gateway.buyFrame(frameId, done), callback);
   }
 
   @Override
   public void equipFrame(String frameId, Consumer<ActionResult> callback) {
-    this.local.equipFrame(frameId, result -> {
-      callback.accept(result);
-      this.syncBackend(() -> this.http.equipFrame(frameId, ignored -> {
+    this.perform((gateway, done) -> gateway.equipFrame(frameId, done), callback);
+  }
+
+  /**
+   * Runs an action on the backend while it is online, otherwise on the local store.
+   * If the backend drops out during the action, the local store finishes it.
+   */
+  private void perform(Action action, Consumer<ActionResult> callback) {
+    if (!this.backendOnline) {
+      action.run(this.local, callback);
+      this.syncBackend(() -> action.run(this.http, ignored -> {
       }));
+      return;
+    }
+    action.run(this.http, result -> {
+      if (result.unreachable) {
+        this.backendOnline = false;
+        if (this.localFallbackEnabled()) {
+          action.run(this.local, callback);
+          return;
+        }
+        result.code = "offline";
+      }
+      callback.accept(result);
     });
   }
 
@@ -257,7 +235,7 @@ public final class ProfileService implements ProfileGateway {
       return;
     }
     long now = System.currentTimeMillis();
-    if (now - this.lastPingAt < 15_000L && this.lastPingAt != 0L) {
+    if (this.lastPingAt != 0L && now - this.lastPingAt < PING_PAUSE_MS) {
       return;
     }
     this.refreshBackendStatus(online -> {
@@ -293,13 +271,13 @@ public final class ProfileService implements ProfileGateway {
       return;
     }
     if (idOrName != null) {
-      this.cache.put(idOrName.toLowerCase(), profile);
+      this.cache.put(idOrName.toLowerCase(Locale.ROOT), profile);
     }
     if (profile.uuid != null) {
-      this.cache.put(profile.uuid.toLowerCase(), profile);
+      this.cache.put(profile.uuid.toLowerCase(Locale.ROOT), profile);
     }
     if (profile.username != null) {
-      this.cache.put(profile.username.toLowerCase(), profile);
+      this.cache.put(profile.username.toLowerCase(Locale.ROOT), profile);
     }
   }
 
@@ -310,7 +288,7 @@ public final class ProfileService implements ProfileGateway {
       readable = PlayerNames.lookupName(idOrName);
     }
     if (readable.isEmpty() || ProfileModels.looksLikeUuid(readable)) {
-      readable = "Player";
+      readable = PlayerNames.PLACEHOLDER;
     }
     profile.username = readable;
     UUID uuid = ProfileModels.realUuid(idOrName);
@@ -322,11 +300,11 @@ public final class ProfileService implements ProfileGateway {
   private synchronized Profile cached(String idOrName) {
     if (idOrName == null || idOrName.isEmpty()) {
       UUID self = SessionIdentity.uuid();
-      if (self != null && this.cache.containsKey(self.toString().toLowerCase())) {
-        return this.cache.get(self.toString().toLowerCase());
+      if (self != null && this.cache.containsKey(self.toString().toLowerCase(Locale.ROOT))) {
+        return this.cache.get(self.toString().toLowerCase(Locale.ROOT));
       }
-      return this.cache.get(SessionIdentity.name().toLowerCase());
+      return this.cache.get(SessionIdentity.name().toLowerCase(Locale.ROOT));
     }
-    return this.cache.get(idOrName.toLowerCase());
+    return this.cache.get(idOrName.toLowerCase(Locale.ROOT));
   }
 }

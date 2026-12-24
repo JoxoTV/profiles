@@ -28,8 +28,6 @@ public interface ProfileGateway {
 
   void giveRep(String targetId, int amount, Consumer<ActionResult> callback);
 
-  void postComment(String targetId, String message, int coinCost, Consumer<ActionResult> callback);
-
   void postComment(String targetId, String message, int coinCost, boolean negative, Consumer<ActionResult> callback);
 
   void setRank(String targetId, String rank, Consumer<ActionResult> callback);

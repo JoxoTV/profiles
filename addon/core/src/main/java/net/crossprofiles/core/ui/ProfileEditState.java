@@ -1,7 +1,10 @@
 package net.crossprofiles.core.ui;
 
+import java.util.function.Predicate;
+
 /**
- * Mutable comment, bio, and favorite editing state for one open profile.
+ * Tabs, pages, and text drafts of one open profile. It has no LabyMod types, so every typing rule
+ * is covered by the unit tests.
  */
 public final class ProfileEditState {
 
@@ -17,6 +20,14 @@ public final class ProfileEditState {
     COMMENT
   }
 
+  /** What fits into the text fields right now. */
+  public record Limits(int bio, int comment, Predicate<String> bioFits) {
+  }
+
+  public static final int FAVORITE_MAX_LENGTH = 17;
+  /** The same key can arrive through two events. Anything closer together than this is one key press. */
+  private static final long REPEAT_GUARD_MS = 20L;
+
   public Tab tab = Tab.COMMENTS;
   public Focus focused = Focus.NONE;
   public boolean editingBio;
@@ -30,11 +41,13 @@ public final class ProfileEditState {
   public int selectedTier;
   public int commentPage;
   public int framePage;
-  public char lastTyped;
-  public long lastTypedAt;
   public boolean controlHeld;
   public long bioEditStartedAt;
   public final BioEditSession bioEdit = new BioEditSession();
+  private char lastTyped;
+  private long lastTypedAt;
+
+  // --- focus ---
 
   public boolean isTyping() {
     return this.focused != Focus.NONE || this.editingBio || this.editingFavorite;
@@ -48,6 +61,119 @@ public final class ProfileEditState {
     }
   }
 
+  public void startBio(String current, long now) {
+    this.stopEditing();
+    this.editingBio = true;
+    this.focused = Focus.BIO;
+    this.bioEdit.begin(current);
+    this.bioDraft = this.bioEdit.draft();
+    this.bioEditStartedAt = now;
+  }
+
+  public void startFavorite(String current) {
+    this.stopEditing();
+    this.editingFavorite = true;
+    this.focused = Focus.FAVORITE;
+    this.favoriteDraft = current;
+  }
+
+  /** Closes the bio and favorite editors without saving. The comment draft stays. */
+  public void stopEditing() {
+    this.editingBio = false;
+    this.editingFavorite = false;
+    this.bioEdit.cancel();
+    this.focused = Focus.NONE;
+  }
+
+  /** Takes over loaded values, except for a field that is being edited. */
+  public void refresh(String bio, String favorite) {
+    if (!this.editingBio) {
+      this.bioEdit.refresh(bio);
+      this.bioDraft = this.bioEdit.draft();
+    }
+    if (!this.editingFavorite) {
+      this.favoriteDraft = favorite;
+    }
+  }
+
+  // --- typing ---
+
+  /** One key press. Repeated deliveries of the same key press are ignored. */
+  public void type(char character, long now, Limits limits) {
+    if (character == this.lastTyped && now - this.lastTypedAt < REPEAT_GUARD_MS) {
+      return;
+    }
+    this.lastTyped = character;
+    this.lastTypedAt = now;
+    this.append(character, limits);
+  }
+
+  public void paste(String text, Limits limits) {
+    if (text == null) {
+      return;
+    }
+    for (char character : text.replaceAll("\\s+", " ").toCharArray()) {
+      this.append(character, limits);
+    }
+  }
+
+  private void append(char character, Limits limits) {
+    if (character < 32 || character == 127) {
+      return;
+    }
+    switch (this.focused) {
+      case BIO -> {
+        String before = this.bioEdit.draft();
+        boolean selected = this.bioEdit.selectedAll();
+        this.bioEdit.type(character, limits.bio());
+        if (!limits.bioFits().test(this.bioEdit.draft())) {
+          this.bioEdit.setDraft(before);
+          if (selected) {
+            this.bioEdit.selectAll();
+          }
+        }
+        this.bioDraft = this.bioEdit.draft();
+      }
+      case FAVORITE -> {
+        if (this.favoriteDraft.length() < FAVORITE_MAX_LENGTH && character != ' ') {
+          this.favoriteDraft += character;
+        }
+      }
+      case COMMENT -> {
+        if (this.commentDraft.length() < limits.comment()) {
+          this.commentDraft += character;
+        }
+      }
+      default -> {
+      }
+    }
+  }
+
+  public void backspace() {
+    switch (this.focused) {
+      case BIO -> {
+        this.bioEdit.backspace();
+        this.bioDraft = this.bioEdit.draft();
+      }
+      case FAVORITE -> this.favoriteDraft = withoutLast(this.favoriteDraft);
+      case COMMENT -> this.commentDraft = withoutLast(this.commentDraft);
+      default -> {
+      }
+    }
+  }
+
+  public void selectAll() {
+    if (this.focused == Focus.BIO) {
+      this.bioEdit.selectAll();
+    }
+  }
+
+  private static String withoutLast(String text) {
+    return text.isEmpty() ? text : text.substring(0, text.length() - 1);
+  }
+
+  // --- pages and comment price ---
+
   public void clampCommentPage(int pages) {
     this.commentPage = clampPage(this.commentPage, pages);
   }
@@ -57,14 +183,7 @@ public final class ProfileEditState {
   }
 
   private static int clampPage(int page, int pages) {
-    int last = Math.max(0, pages - 1);
-    if (page < 0) {
-      return 0;
-    }
-    if (page > last) {
-      return last;
-    }
-    return page;
+    return Math.max(0, Math.min(page, pages - 1));
   }
 
   public int activeTierCoins() {

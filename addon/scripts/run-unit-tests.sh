@@ -23,6 +23,7 @@ mapfile -t SOURCES < <(find \
   "$SRC/net/crossprofiles/core/ui/FrameShop.java" \
   "$SRC/net/crossprofiles/core/ui/GuiSlots.java" \
   "$SRC/net/crossprofiles/core/ui/Painter.java" \
+  "$SRC/net/crossprofiles/core/ui/PlayerLookup.java" \
   "$SRC/net/crossprofiles/core/ui/ProfileEditState.java" \
   "$SRC/net/crossprofiles/core/ui/ProfilePalette.java" \
   "$SRC/net/crossprofiles/core/ui/RankCatalog.java" \
