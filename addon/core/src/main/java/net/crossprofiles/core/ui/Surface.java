@@ -1,0 +1,23 @@
+package net.crossprofiles.core.ui;
+
+/**
+ * The few drawing calls the profile screen needs, in screen coordinates.
+ * LabySurface is the in-game version. The preview tool draws into an image instead,
+ * so the layout can be checked without starting the game.
+ */
+public interface Surface {
+
+  void texture(String file, float x, float y, float width, float height);
+
+  void head(String uuid, String username, boolean self, float x, float y, float width, float height);
+
+  void rect(float x, float y, float width, float height, int color);
+
+  void text(String text, float x, float y, int color, float scale);
+
+  float textWidth(String text);
+
+  void pushClip(float x, float y, float width, float height);
+
+  void popClip();
+}

@@ -101,6 +101,7 @@
     "frame": {
       "default": "Standard Gray",
       "default_gray": "Standard Gray",
+      "stone": "Stone",
       "mossy_forest": "Forest & Moss",
       "honey_oak": "Honey & Flowers",
       "starry_sky": "Starry Sky",

@@ -1,138 +1,92 @@
 package net.crossprofiles.core.ui;
 
+import net.crossprofiles.core.client.CommentEconomy;
+
 /**
- * Shared canvas coordinates for every aligned profile frame.
- * Switching frames must not move a slot by even one pixel.
- * Values match the baked slots on the original 438x283 frame PNGs.
+ * Shared canvas coordinates {x, y, width, height} for every frame texture.
+ * The same numbers live in SLOTS in addon/tools/art/generate.py, so change both together.
  */
 public final class GuiSlots {
 
   public static final float CANVAS_W = 438.0F;
   public static final float CANVAS_H = 283.0F;
-  public static final int COMMENTS_PER_PAGE = 2;
   public static final int FRAMES_PER_PAGE = 3;
   public static final float FRAME_GAP = 4.0F;
-  public static final float PAGER_RESERVE = 16.0F;
-  public static final int[] COMMENT_TIERS = net.crossprofiles.core.client.CommentEconomy.TIERS;
-  public static final float SEND_NUDGE_Y = 1.0F;
-  public static final float INNER_BOTTOM_LINE = 147.0F;
+  public static final float THUMB_W = 68.0F;
+  public static final float THUMB_H = 44.0F;
+  public static final float BADGE_W = 78.0F;
+  public static final float BADGE_H = 17.0F;
+  public static final int[] COMMENT_TIERS = CommentEconomy.TIERS;
 
-  public static final float[] HEADER = {46, 27, 244, 23};
-  public static final float[] COIN = {294, 28, 68, 21};
-  public static final float[] FLAME = {118, 59, 86, 25};
-  public static final float[] CLOSE = {367, 29, 21, 20};
-  public static final float[] RANK = {305, 59, 81, 24};
-  public static final float[] PORTRAIT = {49, 55, 63, 67};
-  public static final float[] PORTRAIT_HEAD = {57, 64, 48, 50};
-  public static final float[] REP = {211, 59, 87, 25};
-  public static final float[] BIO = {114, 90, 173, 61};
-  public static final float[] BIO_EDIT = {245, 134, 34, 14};
-  public static final float[] FAVORITE = {288, 90, 101, 61};
-  public static final float[] FAVORITE_EDIT = {320, 134, 37, 14};
-  public static final float[] COMMENTS_TAB = {51, 158, 109, 16};
-  public static final float[] FRAMES_TAB = {165, 158, 108, 16};
-  public static final float[] LIST = {49, 175, 339, 48};
-  public static final float[] INPUT = {48, 224, 256, 29};
-  public static final float[] SEND = {308, 229, 78, 21};
-  public static final float[] BIO_PILL = {246.0F, 134.0F, 34.0F, 14.0F};
-  public static final float[] FAVORITE_PILL = {320.0F, 134.0F, 38.0F, 14.0F};
+  public static final float[] HEADER = {46, 27, 246, 22};
+  public static final float[] COIN = {296, 27, 70, 22};
+  public static final float[] CLOSE = {370, 27, 22, 22};
+  public static final float[] PORTRAIT = {46, 53, 64, 64};
+  public static final float[] FLAME = {114, 53, 90, 24};
+  public static final float[] REP = {208, 53, 90, 24};
+  public static final float[] RANK = {302, 53, 90, 24};
+  public static final float[] BIO = {114, 81, 180, 70};
+  public static final float[] FAVORITE = {298, 81, 94, 70};
+  public static final float[] BIO_EDIT = {230, 133, 58, 14};
+  public static final float[] FAVORITE_EDIT = {316, 133, 58, 14};
+  public static final float[] FAVORITE_FIELD = {306, 104, 78, 16};
+  public static final float[] COMMENTS_TAB = {46, 155, 112, 17};
+  public static final float[] FRAMES_TAB = {162, 155, 112, 17};
+  public static final float[] PAGER_PREV = {340, 157, 14, 13};
+  public static final float[] PAGER_LABEL = {354, 157, 24, 13};
+  public static final float[] PAGER_NEXT = {378, 157, 14, 13};
+  public static final float[] LIST = {46, 173, 346, 49};
+  public static final float[] OWN_LIST = {46, 173, 346, 80};
+  public static final float[] INPUT = {46, 226, 262, 27};
+  public static final float[] COMMENT_FIELD = {46, 226, 240, 27};
+  public static final float[] SIGN_TOGGLE = {288, 231, 15, 17};
+  public static final float[] SEND = {312, 226, 80, 27};
+  public static final float[] TIER_POPUP = {274, 156, 118, 70};
 
   private GuiSlots() {
   }
 
-  public static float[] closeSlot() {
-    return CLOSE;
+  /** Visitors have a comment bar below the list, so their list is shorter. */
+  public static float[] list(boolean ownProfile) {
+    return ownProfile ? OWN_LIST : LIST;
   }
 
-  public static float[] commentWell(boolean ownProfile) {
-    if (ownProfile) {
-      return new float[] {LIST[0], LIST[1], LIST[2], 78.0F};
-    }
-    return LIST;
+  public static int commentsPerPage(boolean ownProfile) {
+    return ownProfile ? 3 : 2;
   }
 
-  public static float[] sendSlot() {
-    return new float[] {SEND[0], SEND[1] + SEND_NUDGE_Y, SEND[2], SEND[3]};
+  public static float[] commentRow(boolean ownProfile, int row) {
+    float[] list = list(ownProfile);
+    float height = (list[3] - 7.0F) / commentsPerPage(ownProfile);
+    return new float[] {list[0] + 6.0F, list[1] + 4.0F + row * height, list[2] - 12.0F, height};
   }
 
-  public static float[] signToggleSlot() {
-    return new float[] {INPUT[0] + INPUT[2] - 20.0F, INPUT[1] + 7.0F, 14.0F, 16.0F};
+  public static float[] deleteButton(float[] row) {
+    return new float[] {row[0] + row[2] - 13.0F, row[1] + (row[3] - 13.0F) / 2.0F, 13.0F, 13.0F};
   }
 
-  public static float[] commentFieldSlot() {
-    return new float[] {INPUT[0], INPUT[1], INPUT[2] - 22.0F, INPUT[3]};
+  public static float[] frameCard(int indexOnPage) {
+    float width = (OWN_LIST[2] - FRAME_GAP * (FRAMES_PER_PAGE + 1)) / FRAMES_PER_PAGE;
+    float x = OWN_LIST[0] + FRAME_GAP + indexOnPage * (width + FRAME_GAP);
+    return new float[] {x, OWN_LIST[1] + FRAME_GAP, width, OWN_LIST[3] - FRAME_GAP * 2.0F};
   }
 
-  public static float[] framesTabCoverSlot() {
-    return new float[] {162.0F, 156.0F, 115.0F, 19.0F};
+  public static float[] frameButton(int indexOnPage) {
+    float[] card = frameCard(indexOnPage);
+    return new float[] {card[0] + 4.0F, card[1] + card[3] - 17.0F, card[2] - 8.0F, 14.0F};
   }
 
-  public static float[] hiddenEditCover(float[] pill) {
-    return new float[] {pill[0], pill[1], pill[2], INNER_BOTTOM_LINE - pill[1]};
+  public static float[] tierRow(int tier) {
+    float height = TIER_POPUP[3] / COMMENT_TIERS.length;
+    return new float[] {TIER_POPUP[0], TIER_POPUP[1] + tier * height, TIER_POPUP[2], height};
   }
 
-  public static float[] popupSlot() {
-    float width = 118.0F;
-    float height = 70.0F;
-    float[] send = sendSlot();
-    return new float[] {send[0] + send[2] - width, send[1] - height, width, height};
+  /** Number of pages for a list. An empty list still has one page. */
+  public static int pages(int entries, int perPage) {
+    return Math.max(1, (entries + perPage - 1) / perPage);
   }
 
-  public static float[] commentListLayout(boolean ownProfile, boolean pager) {
-    float[] well = commentWell(ownProfile);
-    float listX = well[0] + 10.0F;
-    float listY = well[1] + 8.0F;
-    float listW = well[2] - 14.0F;
-    float listH = well[3] - 12.0F - (pager ? 16.0F : 0.0F);
-    float rowH = listH / COMMENTS_PER_PAGE;
-    return new float[] {listX, listY, listW, listH, rowH};
-  }
-
-  public static float commentRowY(float listY, float rowH, int row) {
-    return listY + row * rowH;
-  }
-
-  public static float[] pagerPrevSlot(boolean ownProfile) {
-    float[] well = commentWell(ownProfile);
-    return new float[] {well[0] + well[2] - 52.0F, well[1] + well[3] - 19.0F, 12.0F, 10.0F};
-  }
-
-  public static float[] pagerLabelSlot(boolean ownProfile) {
-    float[] well = commentWell(ownProfile);
-    return new float[] {well[0] + well[2] - 40.0F, well[1] + well[3] - 19.0F, 22.0F, 10.0F};
-  }
-
-  public static float[] pagerNextSlot(boolean ownProfile) {
-    float[] well = commentWell(ownProfile);
-    return new float[] {well[0] + well[2] - 18.0F, well[1] + well[3] - 19.0F, 12.0F, 10.0F};
-  }
-
-  public static float[] deleteSlot(float x, float y, float width, float height) {
-    return new float[] {x + width - 19.0F, y + 1.0F, 10.0F, Math.min(10.0F, height - 2.0F)};
-  }
-
-  public static int framePages(int frameCount) {
-    if (frameCount <= 0) {
-      return 1;
-    }
-    return (frameCount + FRAMES_PER_PAGE - 1) / FRAMES_PER_PAGE;
-  }
-
-  public static int framePageStart(int page) {
-    return Math.max(0, page) * FRAMES_PER_PAGE;
-  }
-
-  public static float[] frameCardSlot(boolean ownProfile, int indexOnPage, boolean pager) {
-    float[] well = commentWell(ownProfile);
-    float cardW = (well[2] - FRAME_GAP * (FRAMES_PER_PAGE + 1)) / FRAMES_PER_PAGE;
-    float cardH = well[3] - FRAME_GAP * 2.0F - (pager ? PAGER_RESERVE : 0.0F);
-    float x = well[0] + FRAME_GAP + indexOnPage * (cardW + FRAME_GAP);
-    float y = well[1] + FRAME_GAP;
-    return new float[] {x, y, cardW, cardH};
-  }
-
-  public static float[] frameButtonSlot(boolean ownProfile, int indexOnPage, boolean pager) {
-    float[] card = frameCardSlot(ownProfile, indexOnPage, pager);
-    return new float[] {card[0] + 6.0F, card[1] + card[3] - 14.0F, card[2] - 12.0F, 14.0F};
+  public static boolean contains(float[] slot, float x, float y) {
+    return x >= slot[0] && x < slot[0] + slot[2] && y >= slot[1] && y < slot[1] + slot[3];
   }
 }

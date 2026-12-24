@@ -17,9 +17,16 @@ export const FRAME_CATALOG: FrameDefinition[] = [
   {
     id: "default_gray",
     name: "Standard Grau",
-    description: "A clean classic Minecraft gray card.",
+    description: "A plain gray card without decoration.",
     price: 0,
-    previewColor: "#C6C6C6",
+    previewColor: "#5C5C67",
+  },
+  {
+    id: "stone",
+    name: "Stone",
+    description: "An old stone wall with ivy and a small stone cat.",
+    price: 30,
+    previewColor: "#7B7986",
   },
   {
     id: "mossy_forest",
@@ -38,7 +45,7 @@ export const FRAME_CATALOG: FrameDefinition[] = [
   {
     id: "starry_sky",
     name: "Sternenhimmel",
-    description: "A midnight frame with white star clusters and a soft crescent moon.",
+    description: "A midnight frame with white stars, small clouds, and a crescent moon.",
     price: 60,
     previewColor: "#4A5FBF",
   },

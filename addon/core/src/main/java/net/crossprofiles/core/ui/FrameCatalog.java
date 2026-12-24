@@ -17,10 +17,11 @@ public final class FrameCatalog {
 
   public static List<FrameInfo> all() {
     List<FrameInfo> frames = new ArrayList<>();
-    frames.add(frame("default_gray", "Standard Grau", "Clean classic Minecraft gray card.", 0, "#C6C6C6"));
+    frames.add(frame("default_gray", "Standard Grau", "Plain gray card without decoration.", 0, "#5C5C67"));
+    frames.add(frame("stone", "Stone", "Old stone wall with ivy and a small stone cat.", 30, "#7B7986"));
     frames.add(frame("mossy_forest", "Wald & Moos", "Stone frame wrapped in moss, vines, and forest leaves.", 40, "#3E8A3A"));
     frames.add(frame("honey_oak", "Honig & Blumen", "Warm oak planks with golden honey drips and wildflowers.", 50, "#C4843A"));
-    frames.add(frame("starry_sky", "Sternenhimmel", "Midnight frame with white star clusters and a soft crescent moon.", 60, "#4A5FBF"));
+    frames.add(frame("starry_sky", "Sternenhimmel", "Midnight frame with white stars, small clouds, and a crescent moon.", 60, "#4A5FBF"));
     frames.add(frame("cherry_blossom", "Kirschblüte", "Dark wood frame wrapped in pink cherry blossoms.", 75, "#E8A0B4"));
     return frames;
   }
@@ -72,6 +73,15 @@ public final class FrameCatalog {
     return frames.isEmpty() ? all() : frames;
   }
 
+  /** Frame texture. The own-profile version has the edit buttons, the shop tab, and a taller list. */
+  public static String textureFile(String id, boolean ownProfile) {
+    return "frame_" + byId(id).id + (ownProfile ? "_own.png" : ".png");
+  }
+
+  public static String thumbFile(String id) {
+    return "thumb_" + byId(id).id + ".png";
+  }
+
   public static boolean owns(List<String> owned, String frameId) {
     String canonical = canonical(frameId);
     if (DEFAULT_ID.equals(canonical)) {
@@ -86,25 +96,6 @@ public final class FrameCatalog {
       }
     }
     return false;
-  }
-
-  public static int argb(String frameId) {
-    return argb(frameId, 0xFF000000);
-  }
-
-  public static int argb(String frameId, int alphaMask) {
-    String hex = byId(frameId).previewColor;
-    if (hex == null || hex.isEmpty()) {
-      return alphaMask;
-    }
-    if (hex.startsWith("#")) {
-      hex = hex.substring(1);
-    }
-    try {
-      return alphaMask | Integer.parseInt(hex, 16);
-    } catch (NumberFormatException ignored) {
-      return alphaMask;
-    }
   }
 
   private static FrameInfo frame(String id, String name, String description, int price, String color) {

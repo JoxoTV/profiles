@@ -60,6 +60,18 @@ public final class TextWrap {
     return lines;
   }
 
+  /** Cuts the text to the width and marks the cut with three dots. */
+  public static String ellipsize(String text, float maxWidth, Width measure) {
+    if (measure.width(text) <= maxWidth) {
+      return text;
+    }
+    int end = text.length();
+    while (end > 0 && measure.width(text.substring(0, end) + "...") > maxWidth) {
+      end--;
+    }
+    return text.substring(0, end).stripTrailing() + "...";
+  }
+
   private static List<String> breakWord(String word, float maxWidth, Width measure) {
     List<String> pieces = new ArrayList<>();
     if (measure.width(word) <= maxWidth) {
