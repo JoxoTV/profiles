@@ -326,6 +326,27 @@ describe("Profiles API", () => {
     assert.equal(invalid.json.code, "invalid_rank");
   });
 
+  it("lets only the founder account give and take badges", async () => {
+    const founder = { uuid: "33333333-3333-4333-8333-333333333333", name: "JoxoTV" };
+    const badge = `/v1/profiles/${BOB.uuid}/badges/OG`;
+    const badges = async (uuid: string) => (await request("GET", `/v1/profiles/${uuid}`)).json.badges;
+    await heartbeat(BOB, 10);
+    await heartbeat(founder, 10);
+    assert.deepEqual(await badges(BOB.uuid), []);
+    assert.deepEqual(await badges(founder.uuid), ["og"]);
+
+    assert.equal((await request("PUT", badge, { player: ALICE })).status, 403);
+    assert.equal((await request("PUT", `/v1/profiles/${BOB.uuid}/badges/king`, { player: founder })).status, 404);
+    assert.deepEqual(await badges(BOB.uuid), []);
+
+    assert.deepEqual((await request("PUT", badge, { player: founder })).json.badges, ["og"]);
+    assert.equal((await request("PUT", badge, { player: founder })).status, 200);
+    assert.deepEqual(await badges(BOB.uuid), ["og"]);
+
+    assert.equal((await request("DELETE", badge, { player: founder })).status, 200);
+    assert.deepEqual(await badges(BOB.uuid), []);
+  });
+
   it("charges comment coin tiers and awards coins/5 rep", async () => {
     const payer = { uuid: "77777777-7777-4777-8777-777777777777", name: "TierBuyer" };
     const target = { uuid: "88888888-8888-4888-8888-888888888888", name: "TierTarget" };

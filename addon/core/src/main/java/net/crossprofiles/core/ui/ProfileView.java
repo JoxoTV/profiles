@@ -99,6 +99,7 @@ public final class ProfileView {
     private Profile profile;
     private ProfileEditState edit;
     private ProfilePalette.Theme theme;
+    private BadgeCatalog.Badge hoveredBadge;
 
     private Pass(Painter painter, Scene scene) {
       this.p = painter;
@@ -115,6 +116,7 @@ public final class ProfileView {
       String frame = FrameCatalog.textureFile(this.profile.equippedFrame, this.scene.own);
       this.p.texture(frame, 0, 0, GuiSlots.CANVAS_W, GuiSlots.CANVAS_H);
       this.drawTopRows();
+      this.drawBadges();
       this.drawBio();
       this.drawFavorite();
       this.drawTabs();
@@ -129,7 +131,49 @@ public final class ProfileView {
         this.drawCommentBar();
         this.drawTierPopup();
       }
+      this.drawBadgeInfo();
       this.drawStatus();
+    }
+
+    /** Dark strip like on Discord, only as wide as its badges. Players without badges have none. */
+    private void drawBadges() {
+      this.hoveredBadge = null;
+      List<BadgeCatalog.Badge> badges = BadgeCatalog.of(this.profile.badges);
+      if (badges.isEmpty()) {
+        return;
+      }
+      float[] slot = GuiSlots.BADGES;
+      int shown = BadgeCatalog.fitting(badges, slot[2] - 8);
+      int more = badges.size() - shown;
+      float content = BadgeCatalog.width(badges, shown) + (more > 0 ? BadgeCatalog.GAP + BadgeCatalog.MORE_WIDTH : 0);
+      float x = slot[0] + (float) Math.floor((slot[2] - content) / 2.0F);
+      this.p.card(new float[] {x - 4, slot[1], content + 8, slot[3]}, this.theme.cardRim(), this.theme.cardFill());
+      for (BadgeCatalog.Badge badge : badges.subList(0, shown)) {
+        float[] place = {x, slot[1] + 1, badge.width(), BadgeCatalog.HEIGHT};
+        this.p.texture(badge.file(), place[0], place[1], place[2], place[3]);
+        if (this.hovered(place)) {
+          this.hoveredBadge = badge;
+        }
+        x += badge.width() + BadgeCatalog.GAP;
+      }
+      if (more > 0) {
+        this.p.centered("+" + more, x, slot[1], BadgeCatalog.MORE_WIDTH, slot[3], WHITE, 1.0F);
+      }
+    }
+
+    /** Name and meaning of the badge under the mouse. */
+    private void drawBadgeInfo() {
+      if (this.hoveredBadge == null) {
+        return;
+      }
+      String name = ProfileView.this.texts.get("profiles.badge." + this.hoveredBadge.id() + ".name");
+      String info = ProfileView.this.texts.get("profiles.badge." + this.hoveredBadge.id() + ".info");
+      float[] strip = GuiSlots.BADGES;
+      float width = Math.max(this.p.textWidth(name, 1.0F), this.p.textWidth(info, 1.0F)) + 12;
+      float[] card = {strip[0], strip[1] + strip[3] + 2, width, 25};
+      this.p.card(card, this.theme.cardRim(), this.theme.cardFill());
+      this.p.text(name, card[0] + 6, card[1] + 4, GOLD, 1.0F);
+      this.p.text(info, card[0] + 6, card[1] + 14, WHITE, 1.0F);
     }
 
     private void drawTopRows() {

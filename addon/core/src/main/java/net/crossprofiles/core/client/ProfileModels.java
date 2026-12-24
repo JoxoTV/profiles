@@ -52,6 +52,7 @@ public final class ProfileModels {
     public List<String> ownedFrames = new ArrayList<>();
     public String equippedDecoration = "none";
     public List<String> ownedDecorations = new ArrayList<>();
+    public List<String> badges = new ArrayList<>();
     public int commentCount;
     public List<Comment> comments = new ArrayList<>();
     public long playtimeSeconds;

@@ -143,6 +143,12 @@ public final class HttpProfileGateway implements ProfileGateway {
   }
 
   @Override
+  public void setBadge(String targetId, String badgeId, boolean given, Consumer<ActionResult> callback) {
+    String path = "/v1/profiles/" + encode(targetId) + "/badges/" + encode(badgeId);
+    this.action(given ? "PUT" : "DELETE", path, null, false, callback);
+  }
+
+  @Override
   public void deleteComment(String commentId, Consumer<ActionResult> callback) {
     this.action("DELETE", "/v1/comments/" + encode(commentId), null, false, callback);
   }
