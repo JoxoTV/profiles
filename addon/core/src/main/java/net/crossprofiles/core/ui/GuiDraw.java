@@ -153,10 +153,6 @@ public final class GuiDraw {
     context.canvas().submitText(text, x, textY, color, textScale, FontFlags.SHADOW);
   }
 
-  public static void glow(ScreenContext context, float x, float y, float width, float height, boolean hovered, boolean pressed, boolean active) {
-    // Hover used to draw a white 1px rim. Live testing asked for no hover box at all.
-  }
-
   public static void rect(ScreenContext context, float x, float y, float width, float height, int color) {
     if (width <= 0.0F || height <= 0.0F) {
       return;

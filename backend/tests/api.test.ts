@@ -84,6 +84,17 @@ describe("Profiles API", () => {
     });
   }
 
+  it("reports health and public economy config", async () => {
+    const health = await request("GET", "/health");
+    assert.equal(health.status, 200);
+    assert.equal(health.json.ok, true);
+
+    const config = await request("GET", "/v1/config");
+    assert.equal(config.status, 200);
+    assert.equal(config.json.bioMaxLength, 100);
+    assert.equal(config.json.commentCost, 5);
+  });
+
   it("creates a profile and awards coins after 10 minutes of playtime", async () => {
     const first = await heartbeat(ALICE, 90);
     assert.equal(first.status, 200);
