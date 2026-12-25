@@ -9,7 +9,7 @@
 - **Wald & Moos:** Blätter, Blumen und Pilze, so weit das Auge reicht
 
 **✨ 7 animierte Dekos für deinen Kopf**
-Dschungel, Herbstlaub, Wasserring, Japan-Hut, Sternwolken, Terrarium und Italien-Anzug. Jede ist von Hand gezeichnet, und jede bewegt sich.
+Dschungel, Herbstlaub, Wasserring, Japan-Hut, Sternwolken, Terrarium und Italien-Anzug. Jede ist in Pixel-Art gezeichnet, und jede bewegt sich.
 
 **💬 Erzähl von dir**
 - Schreib eine Beschreibung mit 50 Emojis, die es nur in Profiles gibt. Tipp zum Beispiel `:happy:`, `:fire:` oder `:crown:`, 31 davon bewegen sich

@@ -9,7 +9,7 @@
 - **Forest & Moss:** leaves, flowers, and mushrooms as far as you can see
 
 **✨ 7 animated decorations for your head**
-Jungle, Autumn, Water Ring, Kasa Hat, Star Clouds, Terrarium, and Italian Suit. Every one is drawn by hand, and every one moves.
+Jungle, Autumn, Water Ring, Kasa Hat, Star Clouds, Terrarium, and Italian Suit. Every one is drawn in pixel art, and every one moves.
 
 **💬 Tell your story**
 - Write a description with 50 emojis that only exist in Profiles. Type `:happy:`, `:fire:`, or `:crown:`, for example. 31 of them move
