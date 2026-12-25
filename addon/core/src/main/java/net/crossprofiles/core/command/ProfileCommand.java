@@ -66,6 +66,7 @@ public class ProfileCommand extends Command {
       case COINS -> this.setCoins(arguments);
       case RANK -> this.setRank(arguments);
       case BADGE -> this.setBadge(arguments);
+      case REPORT -> this.reportPlayer(arguments);
       case BUG -> this.bug(arguments);
       case EMOJIS -> this.openPage("emojisPage", this.website("emojis"));
       case TEAM -> this.openPage("teamPage", this.website("team"));
@@ -125,7 +126,8 @@ public class ProfileCommand extends Command {
     this.helpLine(" <" + this.text("words.name") + ">", "other");
     for (Map.Entry<ProfileAction, String> entry : this.words().entrySet()) {
       if (entry.getKey() != ProfileAction.HELP) {
-        this.helpLine(" " + entry.getValue(), entry.getKey().key());
+        String name = entry.getKey() == ProfileAction.REPORT ? " <" + this.text("words.name") + ">" : "";
+        this.helpLine(" " + entry.getValue() + name, entry.getKey().key());
       }
     }
     if (isFounder()) {
@@ -225,6 +227,15 @@ public class ProfileCommand extends Command {
         result -> this.report(result, remove ? "badgeRemoved" : "badgeGiven", arguments[1], shown));
   }
 
+  /** Players are reported with a ticket on Discord, where only the team can read it. */
+  private void reportPlayer(String[] arguments) {
+    if (arguments.length < 2) {
+      this.openPage("reportPage", ProfileLinks.DISCORD);
+    } else {
+      this.openPage("reportPlayer", ProfileLinks.DISCORD, arguments[1]);
+    }
+  }
+
   /**
    * Bugs are reported with a ticket on Discord. With a name, JoxoTV counts a found bug for this player instead, and the bug hunter
    * badge rises by itself. Without a number, one more bug counts.
@@ -244,9 +255,9 @@ public class ProfileCommand extends Command {
   }
 
   /** Opens a page in the browser. The link also stays in the chat, so it can be clicked again. */
-  private void openPage(String key, String address) {
+  private void openPage(String key, String address, String... values) {
     Laby.labyAPI().minecraft().chatExecutor().openUrl(address);
-    this.displayMessage(Component.text(this.text(key) + " ", NamedTextColor.GREEN)
+    this.displayMessage(Component.text(this.text(key, values) + " ", NamedTextColor.GREEN)
         .append(Component.text(address.replaceAll("^https://|[?].*$", ""), NamedTextColor.AQUA).clickEvent(ClickEvent.openUrl(address))));
   }
 

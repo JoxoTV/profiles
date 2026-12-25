@@ -340,8 +340,7 @@ public final class LocalProfileStore implements ProfileGateway {
 
   private StoredPlayer self() {
     String name = SessionIdentity.name();
-    UUID uuid = SessionIdentity.uuid();
-    String id = uuid == null ? offlineUuid(name) : uuid.toString();
+    String id = ownId();
     StoredPlayer player = this.players.get(id);
     if (player == null) {
       player = this.create(id, name);
@@ -402,9 +401,15 @@ public final class LocalProfileStore implements ProfileGateway {
     player.copyFrom(player, player.username);
     player.badges = player.badges == null ? new ArrayList<>() : player.badges;
     player.takenBadges = player.takenBadges == null ? new ArrayList<>() : player.takenBadges;
-    // OG comes by itself as long as it is available, unless JoxoTV took it away.
-    boolean decided = player.badges.contains(BadgeCatalog.OG) || player.takenBadges.contains(BadgeCatalog.OG);
-    if (!decided && BadgeCatalog.available(BadgeCatalog.OG, Instant.now())) {
+    boolean own = player.uuid.equals(ownId());
+    if (!player.ogChecked) {
+      // Older versions gave OG to everybody whose profile was opened once.
+      player.ogChecked = true;
+      if (!own) {
+        player.badges.remove(BadgeCatalog.OG);
+      }
+    }
+    if (BadgeCatalog.earnsOg(own, player.badges, player.takenBadges, Instant.now())) {
       player.badges.add(BadgeCatalog.OG);
     }
     for (String badge : BadgeCatalog.earned(this.commentedProfiles(player), player.streak, player.rep)) {
@@ -419,6 +424,11 @@ public final class LocalProfileStore implements ProfileGateway {
     for (String badge : shown) {
       player.badgeDates.putIfAbsent(badge, System.currentTimeMillis());
     }
+  }
+
+  private static String ownId() {
+    UUID uuid = SessionIdentity.uuid();
+    return uuid == null ? offlineUuid(SessionIdentity.name()) : uuid.toString();
   }
 
   private static String offlineUuid(String name) {
@@ -523,6 +533,7 @@ public final class LocalProfileStore implements ProfileGateway {
     private String lastActiveDate;
     private List<String> badges = new ArrayList<>();
     private List<String> takenBadges = new ArrayList<>();
+    private boolean ogChecked;
     private Map<String, Long> badgeDates = new HashMap<>();
     private int bugs;
     private long playtimeSeconds;

@@ -106,6 +106,15 @@ public final class ProfilesUnitTests {
     check("Hallo".equals(BioSanitizer.clean("Hallo")), "a real bio stays");
     check(BioSanitizer.isPlaceholder(""), "blank bio is a placeholder");
     check(!BioSanitizer.isPlaceholder("Hallo"), "real bio is not a placeholder");
+    for (String insult : List.of("Du Hurensohn", "du bist ein ARSCHLOCH!", "4rschl0ch", "H u r e", "h.u.r.e", "huuuure", "Hure69", "hure123", "Idiot!", "Fick dich", "f1ck d1ch",
+        "Mi$$geburt", "you are a b!tch", "motherfucker", "niggger", "Hundesöhne und Hundesohn", "Hur:heart:ensohn", "Vollidiot :happy:")) {
+      check(BioSanitizer.clean(insult).equals(BioSanitizer.LOCKED), insult + " is locked");
+    }
+    for (String harmless : List.of("Marsch auf den Berg", "Barsch und Lachs", "Schlamperei im Haus", "Ich komme aus Nigeria", "spastische Spinalparalyse", "grass hole in the ground",
+        "Klasse Analyse, Assistent!", "Fan von Johnny Depp", "Uhren sind toll", "Hurra, 1000 Level!", "He sniggered", "Scunthorpe United", "Ich baue gern und mag Pixel-Art :heart:", "Massage und Passage", "1337 Punkte")) {
+      check(!BioSanitizer.clean(harmless).equals(BioSanitizer.LOCKED), harmless + " stays");
+    }
+    check(BioSanitizer.clean(BioSanitizer.LOCKED).equals(BioSanitizer.LOCKED), "a locked bio stays locked");
 
     check(ProfileModels.looksLikeUuid("11111111-1111-4111-8111-111111111111"), "dashed UUID is detected");
     check(ProfileModels.looksLikeUuid("11111111111141118111111111111111"), "plain UUID is detected");
@@ -326,6 +335,10 @@ public final class ProfilesUnitTests {
     Instant lastMoment = ZonedDateTime.of(2027, 3, 1, 23, 59, 59, 0, ZoneId.of("Europe/Berlin")).toInstant();
     check(BadgeCatalog.available("OG", lastMoment), "OG is available through March 1, 2027");
     check(!BadgeCatalog.available("og", lastMoment.plusSeconds(1)), "OG is gone from March 2, 2027 on");
+    check(BadgeCatalog.earnsOg(true, List.of(), List.of(), lastMoment), "whoever uses Profiles in time gets OG");
+    check(!BadgeCatalog.earnsOg(false, List.of(), List.of(), lastMoment), "nobody gets OG because somebody looked at their profile");
+    check(!BadgeCatalog.earnsOg(true, List.of(), List.of(), lastMoment.plusSeconds(1)), "whoever comes later gets no OG");
+    check(!BadgeCatalog.earnsOg(true, List.of("og"), List.of(), lastMoment) && !BadgeCatalog.earnsOg(true, List.of(), List.of("og"), lastMoment), "OG comes once, and not after JoxoTV took it away");
     check(!BadgeCatalog.available("king", lastMoment), "an unknown badge is never available");
     check(BadgeCatalog.available("beta", lastMoment.plusSeconds(1)), "the other badges have no end");
 
@@ -482,9 +495,14 @@ public final class ProfilesUnitTests {
     check(joxo.after(new String[] {"badge", "Alex", ""}).containsAll(List.of("OG", "Beta", ":fire:")), "badges and emojis for own badges are shown");
     check(ProfileAction.of("Website") == ProfileAction.WEB && ProfileAction.of("apply") == ProfileAction.APPLY && ProfileAction.of("bewerben") == ProfileAction.APPLY, "pages have an English and a German word");
     check(ProfileAction.of("Ränge") == ProfileAction.RANK && ProfileAction.of("badges") == ProfileAction.BADGE && ProfileAction.of("bewerbung") == ProfileAction.APPLY, "other words for the same page work, too");
-    for (String word : List.of("report", "Report", "melden", "fehler", "bugreport")) {
+    for (String word : List.of("bug", "fehler", "bugreport")) {
       check(ProfileAction.of(word) == ProfileAction.BUG, word + " opens the page for bugs and not a player");
     }
+    for (String word : List.of("report", "Report", "melden")) {
+      check(ProfileAction.of(word) == ProfileAction.REPORT, word + " reports a player and does not open one");
+    }
+    everybody.put(ProfileAction.REPORT, "melden");
+    check(new CommandSuggestions(everybody, false, "weg", players, badges).after(new String[] {"melden", ""}).equals(players), "everybody can report a player");
     for (String word : List.of("bewerben", "Bewerben", "bewerbung", "bewirb", "apply", "application")) {
       check(ProfileAction.of(word) == ProfileAction.APPLY, word + " opens the page for applications and not a player");
     }

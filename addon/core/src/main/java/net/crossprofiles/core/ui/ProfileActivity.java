@@ -136,7 +136,7 @@ public class ProfileActivity extends SimpleActivity {
     scene.favoriteUuid = this.favoriteUuid();
     scene.favoriteName = this.favoriteName();
     scene.favoriteLabel = this.favoriteLabel();
-    scene.bio = this.bio();
+    scene.bio = this.shownBio();
     scene.bioLimit = this.bioLimit();
     scene.coins = this.viewerCoins();
     scene.wardrobe = this.ownWardrobe();
@@ -479,7 +479,8 @@ public class ProfileActivity extends SimpleActivity {
     String bio = BioLayout.clamp(cleaned, this.bioLimit());
     this.edit.stopEditing();
     this.profile.bio = bio;
-    this.addon.profiles().updateSelf(bio, null, this.whileOpen(result -> this.finish(result, "profiles.ui.bioSaved")));
+    String message = bio.equals(BioSanitizer.LOCKED) ? "profiles.ui.bioRefused" : "profiles.ui.bioSaved";
+    this.addon.profiles().updateSelf(bio, null, this.whileOpen(result -> this.finish(result, message)));
   }
 
   private void saveFavorite() {
@@ -584,8 +585,17 @@ public class ProfileActivity extends SimpleActivity {
     this.edit.refresh(this.bio(), this.favoriteName());
   }
 
+  /** The text of the player, which is empty while the bio is locked. */
   private String bio() {
-    return BioSanitizer.isPlaceholder(this.profile.bio) ? "" : this.profile.bio;
+    return this.bioLocked() || BioSanitizer.isPlaceholder(this.profile.bio) ? "" : this.profile.bio;
+  }
+
+  private boolean bioLocked() {
+    return BioSanitizer.LOCKED.equals(this.profile.bio);
+  }
+
+  private String shownBio() {
+    return this.bioLocked() ? this.addon.texts().get("profiles.ui.bioLocked") : this.bio();
   }
 
   private int bioLimit() {
@@ -597,7 +607,7 @@ public class ProfileActivity extends SimpleActivity {
     if (!this.surface.ready()) {
       return 1;
     }
-    return this.view.bioLines(this.painter, this.edit.editingBio ? this.edit.bioDraft : this.bio()).size();
+    return this.view.bioLines(this.painter, this.edit.editingBio ? this.edit.bioDraft : this.shownBio()).size();
   }
 
   private List<Comment> comments() {
