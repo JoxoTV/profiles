@@ -202,31 +202,107 @@ public final class StorePictures {
     }
   }
 
-  /** Friendly chat for the link to the Discord server. */
+  /** One message in the chat: who wrote it, the rank, the color of the name, the text, its emoji, and what others answered with. */
+  private record Message(String name, String rank, int color, String text, String emoji, List<String> answers) {
+  }
+
+  /** Friendly chat for the link to the Discord server. It hangs in a frame in front of the starry sky of the website. */
   private void chat(Path folder) throws IOException {
-    BufferedImage image = background(0x2A2F78, 0x7C86F0);
+    BufferedImage image = new BufferedImage(WIDTH, HEIGHT, BufferedImage.TYPE_INT_RGB);
     Graphics2D g = image.createGraphics();
-    this.title(g, "Come to our Discord");
+    tile(g, site(folder, "sky"), 0, 0, WIDTH, HEIGHT, 2);
+    for (String layer : List.of("far", "middle", "near")) {
+      BufferedImage land = site(folder, layer);
+      g.drawImage(land, 0, HEIGHT - land.getHeight() * 2 + (layer.equals("far") ? 0 : 60), WIDTH, land.getHeight() * 2, null);
+    }
+    tile(g, site(folder, "top"), 0, 0, WIDTH, 184, 2);
+
+    int left = 210;
+    int top = 176;
+    int width = 1500;
+    int height = 836;
+    tile(g, site(folder, "panel"), left, top, width, height, 4);
+    g.setColor(new Color(0x66070A24, true));
+    g.fillRect(left, top, width, height);
+    border(g, site(folder, "frame-a"), left, top, width, height);
+
+    BufferedImage logo = ImageIO.read(folder.resolve("site-discord.png").toFile());
+    g.drawImage(logo, left + 70, top + 58, logo.getWidth() * 2, logo.getHeight() * 2, null);
     ImageSurface surface = new ImageSurface(g, this.assets, 1);
-    Painter painter = new Painter(surface, 0, 0, 1.0F, 1.0F);
-    painter.card(new float[] {170, 190, 1580, 800}, 0xFF5A63C8, 0xFF1D2048);
-    int[] rank = {0xFFFF8080, 0xFF86B8FF, 0xFFFFC860, 0xFF9BE07A};
-    String[][] lines = {
-        {"Ella", "Hello! I am new here", "wave"},
-        {"Max", "Welcome! Show us your profile", "happy"},
-        {"Mia", "The new suit looks amazing", "love"},
-        {"Noah", "I found a bug and got a badge", "party"}
-    };
-    for (int i = 0; i < lines.length; i++) {
-      int y = 238 + i * 186;
-      surface.head(null, lines[i][0], false, 230, y, 128, 128);
-      surface.text(lines[i][0], 400, y + 8, rank[i], 6);
-      surface.text(lines[i][1], 400, y + 72, WHITE, 6);
-      EmojiCatalog.Emoji emoji = EmojiCatalog.typed(lines[i][2]);
-      surface.sprite(emoji.file(), emoji.picture(TIME), emoji.pictures(), EmojiCatalog.Emoji.SIZE, 420 + surface.textWidth(lines[i][1]) * 6, y + 58, 72, 72);
+    surface.text("Come to our Discord", left + 222, top + 62, WHITE, 8);
+    surface.rect(left + 60, top + 176, width - 120, 4, 0xFF4C58B0);
+    List<Message> messages = List.of(
+        new Message("Ella", RankCatalog.MEMBER, 0xFFFF9A9A, "Hello! I am new here", "wave", List.of("heart", "wave")),
+        new Message("JoxoTV", RankCatalog.OWNER, GOLD, "Welcome! Show us your profile", "happy", List.of("fire", "crown")),
+        new Message("Mia", "VIP", 0xFF9BE07A, "The new suit looks amazing", "love", List.of("star")),
+        new Message("Noah", "LEGEND", 0xFFCDA4FF, "I found a bug and got a badge", "party", List.of("trophy", "top", "party")));
+    for (int i = 0; i < messages.size(); i++) {
+      this.message(surface, messages.get(i), left + 70, top + 208 + i * 148);
     }
     g.dispose();
     ImageIO.write(image, "png", folder.resolve("page-discord.png").toFile());
+  }
+
+  private void message(ImageSurface surface, Message message, int x, int y) throws IOException {
+    surface.rect(x - 5, y - 5, 114, 114, 0xFF0C0F30);
+    surface.head(null, message.name, message.name.equals("JoxoTV"), x, y, 104, 104);
+    surface.text(message.name, x + 134, y + 4, message.color, 5);
+    String sign = RankCatalog.badgeFile(message.rank);
+    BufferedImage size = this.assets.texture(sign);
+    surface.texture(sign, x + 134 + surface.textWidth(message.name) * 5 + 22, y, size.getWidth() * 42.0F / size.getHeight(), 42);
+    surface.text(message.text, x + 134, y + 60, WHITE, 5);
+    float end = x + 134 + surface.textWidth(message.text) * 5 + 18;
+    this.emoji(surface, message.emoji, end, y + 50, 60);
+    // Small answers on the right side.
+    for (int i = 0; i < message.answers.size(); i++) {
+      float chip = 1544 - i * 118;
+      surface.rect(chip, y + 24, 104, 56, 0xFF5A66C4);
+      surface.rect(chip + 4, y + 28, 96, 48, 0xFF262C66);
+      this.emoji(surface, message.answers.get(i), chip + 8, y + 30, 44);
+      surface.text(String.valueOf(2 + (message.name.length() * 5 + i * 3) % 8), chip + 62, y + 38, 0xFFCAD2FF, 4);
+    }
+  }
+
+  private void emoji(ImageSurface surface, String name, float x, float y, int size) {
+    EmojiCatalog.Emoji emoji = EmojiCatalog.typed(name);
+    surface.sprite(emoji.file(), emoji.picture(TIME), emoji.pictures(), EmojiCatalog.Emoji.SIZE, x, y, size, size);
+  }
+
+  /** Picture that the website uses for the starry sky. */
+  private static BufferedImage site(Path folder, String name) throws IOException {
+    return ImageIO.read(folder.resolve("site-" + name + "-starry-sky.png").toFile());
+  }
+
+  /** Fills an area with a small picture again and again. */
+  private static void tile(Graphics2D g, BufferedImage picture, int left, int top, int width, int height, int scale) {
+    java.awt.Shape before = g.getClip();
+    g.clipRect(left, top, width, height);
+    for (int y = top; y < top + height; y += picture.getHeight() * scale) {
+      for (int x = left; x < left + width; x += picture.getWidth() * scale) {
+        g.drawImage(picture, x, y, picture.getWidth() * scale, picture.getHeight() * scale, null);
+      }
+    }
+    g.setClip(before);
+  }
+
+  /** Frame of the website around an area: its corners stay as they are, and the parts between them repeat. */
+  private static void border(Graphics2D g, BufferedImage frame, int left, int top, int width, int height) {
+    int cornerX = 120;
+    int cornerY = 60;
+    int scale = 2;
+    int out = 14 * scale;
+    int[] sourceX = {0, cornerX, frame.getWidth() - cornerX, frame.getWidth()};
+    int[] sourceY = {0, cornerY, frame.getHeight() - cornerY, frame.getHeight()};
+    int[] x = {left - out, left - out + cornerX * scale, left + width + out - cornerX * scale, left + width + out};
+    int[] y = {top - out, top - out + cornerY * scale, top + height + out - cornerY * scale, top + height + out};
+    for (int row = 0; row < 3; row++) {
+      for (int column = 0; column < 3; column++) {
+        if (row != 1 || column != 1) {
+          BufferedImage part = frame.getSubimage(sourceX[column], sourceY[row], sourceX[column + 1] - sourceX[column], sourceY[row + 1] - sourceY[row]);
+          tile(g, part, x[column], y[row], x[column + 1] - x[column], y[row + 1] - y[row], scale);
+        }
+      }
+    }
   }
 
   // --- parts ---
