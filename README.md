@@ -264,7 +264,7 @@ We are looking for people who help with Profiles. Choose a job, and tell us abou
 | **Designer** | You come up with frames, decorations, and badges | [Apply](https://github.com/JoxoTV/profiles/issues/new?template=apply.yml&title=Bewerbung:%20Designer) |
 | **Mod** | You look after the players and the chat | [Apply](https://github.com/JoxoTV/profiles/issues/new?template=apply.yml&title=Bewerbung:%20Mod) |
 
-Everybody can read an application, so please leave out private things. The [website](https://joxotv.github.io/profiles/en/#team) shows who is in the team.
+You can also open a ticket on our [Discord](https://discord.gg/pgUGFPa7KV), which only the team can read. Everybody can read an application on GitHub, so please leave out private things there. The [website](https://joxotv.github.io/profiles/en/#team) shows who is in the team.
 
 ## Help
 
