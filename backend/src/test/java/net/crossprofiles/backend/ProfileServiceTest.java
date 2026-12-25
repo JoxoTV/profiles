@@ -77,9 +77,10 @@ class ProfileServiceTest {
 
   @Test
   void theStreakGrowsEveryDayAndEndsAfterAGap() {
-    assertEquals(1, this.service.heartbeat(BOB, 30).streak());
+    assertEquals(0, this.service.heartbeat(BOB, 30).streak(), "everybody starts at 0");
+    assertEquals(0, this.seen(BOB).rep, "nobody starts with reputation");
     this.backend.wait(Duration.ofDays(1));
-    assertEquals(2, this.service.heartbeat(BOB, 30).streak());
+    assertEquals(1, this.service.heartbeat(BOB, 30).streak());
     this.backend.wait(Duration.ofDays(3));
     assertEquals(0, this.service.heartbeat(BOB, 30).streak());
   }
@@ -253,7 +254,8 @@ class ProfileServiceTest {
   void aStreakOfThirtyDaysGivesABadgeThatStays() {
     this.backend.join(BOB);
     this.service.setBadge(FOUNDER, "Bob", "og", false);
-    for (int day = 1; day <= 30; day++) {
+    // The first day counts as 0.
+    for (int day = 0; day <= 30; day++) {
       assertEquals(List.of(), this.seen(BOB).badges, "before day " + day);
       this.service.heartbeat(BOB, 60);
       this.backend.wait(Duration.ofDays(1));

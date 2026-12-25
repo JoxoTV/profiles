@@ -231,7 +231,7 @@ public final class ProfilesUnitTests {
 
   private static void streaks() {
     LocalDate today = LocalDate.of(2026, 12, 22);
-    check(DailyStreak.next(0, "", today) == 1, "first login starts at 1");
+    check(DailyStreak.next(0, "", today) == 0 && DailyStreak.next(0, "2026-12-21", today) == 1, "the first login starts at 0, and the next day makes 1");
     check(DailyStreak.next(1, "2026-12-21", today) == 2, "consecutive day increments");
     check(DailyStreak.next(2, "2026-12-22", today) == 2, "same day stays unchanged");
     check(DailyStreak.next(4, "2026-12-19", today) == 0, "missed day resets to 0");
