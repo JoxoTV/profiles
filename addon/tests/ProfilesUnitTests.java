@@ -107,11 +107,12 @@ public final class ProfilesUnitTests {
     check(BioSanitizer.isPlaceholder(""), "blank bio is a placeholder");
     check(!BioSanitizer.isPlaceholder("Hallo"), "real bio is not a placeholder");
     for (String insult : List.of("Du Hurensohn", "du bist ein ARSCHLOCH!", "4rschl0ch", "H u r e", "h.u.r.e", "huuuure", "Hure69", "hure123", "Idiot!", "Fick dich", "f1ck d1ch",
-        "Mi$$geburt", "you are a b!tch", "motherfucker", "niggger", "Hundesöhne und Hundesohn", "Hur:heart:ensohn", "Vollidiot :happy:")) {
+        "Mi$$geburt", "you are a b!tch", "motherfucker", "niggger", "Hundesöhne und Hundesohn", "NEGGER", "Neger", "n1gga", "N*gger", "h*re", "f*tze", "b*tch", "huso", "HDF du", "stfu", "Hurrensohn", "Hurensonn", "Arschlch", "fck you", "Spacko", "Hur:heart:ensohn", "Vollidiot :happy:")) {
       check(BioSanitizer.clean(insult).equals(BioSanitizer.LOCKED), insult + " is locked");
     }
     for (String harmless : List.of("Marsch auf den Berg", "Barsch und Lachs", "Schlamperei im Haus", "Ich komme aus Nigeria", "spastische Spinalparalyse", "grass hole in the ground",
-        "Klasse Analyse, Assistent!", "Fan von Johnny Depp", "Uhren sind toll", "Hurra, 1000 Level!", "He sniggered", "Scunthorpe United", "Ich baue gern und mag Pixel-Art :heart:", "Massage und Passage", "1337 Punkte")) {
+        "Klasse Analyse, Assistent!", "Fan von Johnny Depp", "Uhren sind toll", "Hurra, 1000 Level!", "He sniggered", "Scunthorpe United", "Ich baue gern und mag Pixel-Art :heart:", "Massage und Passage", "1337 Punkte", "Montenegro und Niger", "Negativ denken", "5 * 3 = 15", "*** Hallo ***", "* wichtig *", "Regenbogen", "Megger und Bagger", "Headshot HS",
+        "Ich spiele auf Hypixel", "Der Neffe vom Jaeger", "Hundesport", "Hase und Igel", "nice builds", "Big fan of redstone", "Schule nervt", "Nordseekueste", "Fackeln", "Er flickt Netze", "I need a diamond hoe", "FCK Fan", "Ich bin Nigar")) {
       check(!BioSanitizer.clean(harmless).equals(BioSanitizer.LOCKED), harmless + " stays");
     }
     check(BioSanitizer.clean(BioSanitizer.LOCKED).equals(BioSanitizer.LOCKED), "a locked bio stays locked");
