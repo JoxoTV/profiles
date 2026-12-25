@@ -142,10 +142,9 @@ final class SiteStyle {
       .picks { position: absolute; z-index: 1; left: 0; right: 0; top: calc(100% + 18px); display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 4px; padding: 18px; background: #fff; font-family: var(--pixel);
         box-shadow: 0 -4px 0 0 var(--accent), 0 8px 0 0 var(--accent), 4px 0 0 0 var(--accent), -4px 0 0 0 var(--accent), 0 24px 40px rgb(0 0 0 / .22); }
       .picks.decos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-      .picks label { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 8px 4px 6px; text-align: center; cursor: pointer; font-size: 1.3rem; line-height: 1; }
+      .picks label { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 10px 4px 12px; text-align: center; cursor: pointer; font-size: 1.45rem; line-height: 1; }
       .picks label:hover { background: var(--sky); }
       .picks label > img { height: 60px; width: auto; image-rendering: pixelated; margin-bottom: 4px; }
-      .picks small { font-size: 1.12rem; color: var(--quiet); }
       .mini { position: relative; display: block; flex: none; width: 76px; height: 76px; margin-bottom: 2px; }
       .mini img { position: absolute; left: 14px; top: 14px; width: 48px; height: 48px; image-rendering: pixelated; }
       .mini i { position: absolute; inset: 0; }

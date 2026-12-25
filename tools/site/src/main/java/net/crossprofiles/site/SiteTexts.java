@@ -8,7 +8,6 @@ record SiteTexts(String language, String other, Map<String, String> texts) {
   static final SiteTexts GERMAN = new SiteTexts("de", "English", Map.ofEntries(
       Map.entry("title", "Profiles: dein Profil in Minecraft"),
       Map.entry("headline", "Dein Profil in Minecraft"),
-      Map.entry("free", "kostenlos"),
       Map.entry("coinsTitle", "Coins"),
       Map.entry("coinsInfo", "Du startest mit 500 Coins und bekommst alle 10 Minuten auf einem Server 10 dazu. Coins gibt es nur fürs Spielen, nie für echtes Geld."),
       Map.entry("badges", "Badges"),
@@ -96,7 +95,6 @@ record SiteTexts(String language, String other, Map<String, String> texts) {
   static final SiteTexts ENGLISH = new SiteTexts("en", "Deutsch", Map.ofEntries(
       Map.entry("title", "Profiles: your profile in Minecraft"),
       Map.entry("headline", "Your profile in Minecraft"),
-      Map.entry("free", "free"),
       Map.entry("coinsTitle", "Coins"),
       Map.entry("coinsInfo", "You start with 500 coins and get 10 more every 10 minutes on a server. Coins only come from playing, never from real money."),
       Map.entry("badges", "Badges"),
