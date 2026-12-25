@@ -80,11 +80,79 @@ final class SiteFrames {
       }
       all.put("frame-" + names[i] + "-" + frame, ReadmePictures.scaled(c.image(), 2));
     }
+    all.put("numbers-" + frame, numbers(tones));
     all.put("panel-" + frame, board(frame, false));
     all.put("paper-" + frame, board(frame, true));
     Canvas small = new Canvas(SMALL, SMALL);
     beams(small, random, tones, 1, 6);
     all.put("beam-" + frame, ReadmePictures.scaled(small.image(), 2));
+  }
+
+  // --- signs with numbers ---
+
+  /** Every number is ten pixels high and eight pixels wide, so it stands exactly in the middle of its sign. */
+  private static final List<String> NUMBERS = List.of("""
+      ...WW...
+      ..WWW...
+      .WWWW...
+      ...WW...
+      ...WW...
+      ...WW...
+      ...WW...
+      ...WW...
+      .WWWWWW.
+      .WWWWWW.
+      """, """
+      .WWWWWW.
+      WWWWWWWW
+      WW....WW
+      ......WW
+      .....WWW
+      ...WWWW.
+      ..WWW...
+      .WWW....
+      WWWWWWWW
+      WWWWWWWW
+      """, """
+      .WWWWWW.
+      WWWWWWWW
+      WW....WW
+      ......WW
+      ...WWWW.
+      ...WWWW.
+      ......WW
+      WW....WW
+      WWWWWWWW
+      .WWWWWW.
+      """);
+  private static final int SIGN = 28;
+
+  /** Three signs of the same wood, stone, or steel side by side: a rim, a dark middle, and a golden number. */
+  private static BufferedImage numbers(int[] tones) {
+    Canvas c = new Canvas(SIGN * NUMBERS.size(), SIGN);
+    for (int i = 0; i < NUMBERS.size(); i++) {
+      int left = i * SIGN;
+      c.notched(left, 0, SIGN, SIGN, 4, tones[0]);
+      for (int y = 1; y < SIGN - 1; y++) {
+        int inset = Math.max(1, 5 - Math.min(y, SIGN - 1 - y));
+        for (int x = inset; x < SIGN - inset; x++) {
+          int edge = Math.min(Math.min(x - inset, SIGN - 1 - inset - x), Math.min(y - 1, SIGN - 2 - y));
+          boolean bright = x + y < SIGN - 1;
+          int tone = edge == 0 ? bright ? 4 : 1 : edge == 1 ? bright ? 3 : 2 : edge == 2 ? bright ? 2 : 3 : 0;
+          c.px(left + x, y, edge < 3 ? tones[tone] : Palette.mix(tones[0], tones[1], .25 + .5 * (SIGN - y) / SIGN));
+        }
+      }
+      c.stamp(NUMBERS.get(i), Map.of('W', rgb("120c08")), left + 10, 10);
+      c.stamp(NUMBERS.get(i), Map.of('W', rgb("ffd45c")), left + 10, 9);
+      // Light on the upper edge of the number.
+      String top = NUMBERS.get(i).lines().findFirst().orElse("");
+      for (int x = 0; x < top.length(); x++) {
+        if (top.charAt(x) == 'W') {
+          c.px(left + 10 + x, 9, rgb("fff6cc"));
+        }
+      }
+    }
+    return ReadmePictures.scaled(c.image(), 2);
   }
 
   // --- what is inside of a frame ---
