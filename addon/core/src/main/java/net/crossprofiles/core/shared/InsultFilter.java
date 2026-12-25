@@ -31,7 +31,7 @@ public final class InsultFilter {
 
   /** So clear that they count anywhere, even with spaces in between. */
   private static final List<String> ANYWHERE = List.of(
-      "arschgeige", "arschgesicht", "arschloch", "cocksuck", "fickdeine", "fickdich", "fuckyou", "hackfresse", "heilhitler",
+      "arschgeige", "arschgesicht", "arschloch", "cocksuck", "fckyou", "fickdeine", "fickdich", "fuckyou", "hackfresse", "heilhitler",
       "hundesohn", "hurenkind", "hurensohn", "judensau", "killyourself", "misgeburt", "missgeburt", "motherfuck",
       "schwanzlutsch", "scheisskerl", "siegheil", "sonofabitch", "vollidiot");
 
