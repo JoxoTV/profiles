@@ -9,7 +9,7 @@ import java.util.Map;
 /** Night sky with a crescent moon, white stars, small clouds, and shooting stars. */
 final class NightTheme extends Theme {
 
-  private static final int[] STEEL = ramp("12143a 2a2f6e 3f4690 5a63b4 949ee4");
+  static final int[] STEEL = ramp("12143a 2a2f6e 3f4690 5a63b4 949ee4");
   /** Order in which a dithered area switches to the next color. */
   private static final int[][] DITHER = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
 

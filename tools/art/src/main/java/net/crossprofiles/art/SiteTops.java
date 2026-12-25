@@ -109,46 +109,130 @@ final class SiteTops {
     return c.folded(EDGE);
   }
 
+  /** Honeycomb whose cells overflow. The honey is thick and shines, and bees fly around it. */
   private static BufferedImage honey() {
     ArtRandom random = random("honey");
     Canvas c = canvas();
-    int[] honey = ramp("9c5006 cc7a0e f0a01e ffc440 ffe07c fffadc");
+    comb(c, random);
+    int[] tones = ramp("8c4404 b8640a dc8a16 f4a820 ffc23c ffd864 ffec9c fffbe0");
+    // How far the honey reaches at every place, and where the middle of the drop is.
+    double[] down = new double[WIDTH];
+    double[] middle = new double[WIDTH];
     double[] wide = new double[WIDTH];
-    int[] down = new int[WIDTH];
     for (int x = 0; x < WIDTH; x++) {
-      down[x] = soft(x, 19, 4, 7, .4);
+      down[x] = 20 + Math.sin((double) x / WIDTH * Math.TAU * 5) * 4 + Math.sin((double) x / WIDTH * Math.TAU * 13 + 1) * 3;
+      wide[x] = 1;
     }
-    for (int x = 12; x < WIDTH - 10; x += random.between(14, 44)) {
-      int half = random.between(3, 8);
-      int length = random.between(10, 52);
-      int start = soft(x, 19, 4, 7, .4);
-      // A drop grows softly out of the edge, and its end is round.
-      for (int dx = -half * 3; dx <= half * 3; dx++) {
-        int xx = Math.floorMod(x + dx, WIDTH);
-        double side = Math.abs(dx) / (double) half;
-        int end = side <= 1 ? start + length + (int) Math.round(half * Math.sqrt(1 - side * side)) : start + (int) Math.round(half * 1.4 * Math.pow(Math.max(0, 1 - (side - 1) / 2), 3));
-        if (end > down[xx]) {
-          down[xx] = end;
-          wide[xx] = side <= 1 ? (double) dx / half : 0;
+    double[] edge = down.clone();
+    for (int x = 14; x < WIDTH - 12; x += random.between(16, 46)) {
+      double half = 3 + random.next() * 5;
+      double length = 8 + random.next() * random.next() * 50;
+      for (int dx = (int) (-half * 4); dx <= half * 4; dx++) {
+        int place = Math.floorMod(x + dx, WIDTH);
+        double side = Math.abs(dx) / half;
+        // The end is a round bead, and the neck above it is thinner and gets wider at the top.
+        double end = side <= 1 ? edge[Math.floorMod(x, WIDTH)] + length + half * 1.3 * Math.sqrt(1 - side * side) : edge[place] + 9 * Math.pow(Math.max(0, 1 - (side - 1) / 3), 2.4);
+        if (end > down[place]) {
+          down[place] = end;
+          middle[place] = side <= 1 ? dx / half : 0;
+          wide[place] = side <= 1 ? 0 : 1;
         }
       }
-    }
-    for (int x = 0; x < WIDTH; x++) {
-      int left = down[Math.floorMod(x - 1, WIDTH)];
-      int right = down[(x + 1) % WIDTH];
-      for (int y = 0; y <= down[x]; y++) {
-        boolean edge = y >= down[x] - 1 || y > left || y > right;
-        boolean inner = y >= down[x] - 3 || y > down[Math.floorMod(x - 2, WIDTH)] || y > down[(x + 2) % WIDTH];
-        double light = 2.9 - wide[x] * 1.2 + (y < 6 ? 1 : 0) + (Noise.line(x / 14.0 + y / 9.0) - .5) * .9;
-        boolean shine = y > 20 && wide[x] < -.3 && wide[x] > -.75 && y % 22 < 13;
-        c.px(EDGE + x, y, edge ? honey[0] : inner ? honey[1] : shine ? honey[5] : Scenery.tone(honey, light));
+      if (random.chance(.35)) {
+        bead(c, EDGE + x, (int) (edge[x] + length + half * 1.3 + random.between(8, 20)), 1.6 + random.next() * 1.4, tones);
       }
     }
-    for (int x = 0; x < WIDTH; x += 64) {
-      c.rect(EDGE + x + 8, 5, 26, 2, honey[5]);
-      c.rect(EDGE + x + 38, 5, 6, 2, honey[5]);
+    for (int x = 0; x < WIDTH; x++) {
+      int top = 9 + (int) (Noise.line(x / 11.0) * (x > WIDTH - 11 ? (WIDTH - x) / 11.0 : 1) * 6);
+      int end = (int) Math.round(down[x]);
+      int left = (int) Math.round(down[Math.floorMod(x - 1, WIDTH)]);
+      int right = (int) Math.round(down[(x + 1) % WIDTH]);
+      for (int y = top; y <= end; y++) {
+        double light;
+        boolean drop = wide[x] == 0 && y > edge[x];
+        if (y == end || y > left || y > right) {
+          light = 0;
+        } else if (drop) {
+          // Round like glass: dark at the sides, bright inside, and a white reflection on the left.
+          double side = middle[x];
+          light = 4.6 - side * side * 3.6 - side * .8 + (end - y < 6 ? (6 - end + y) * .22 : 0);
+          light = side > -.62 && side < -.2 && y < end - 5 && (y - x) % 17 != 0 ? 7 : light;
+        } else {
+          double below = end - y;
+          light = 4.2 + (y - top < 2 ? 2 : 0) - (below < 4 ? (4 - below) * .8 : 0) + (Noise.line(x / 17.0 + y / 7.0) - .5) * 1.8;
+        }
+        c.px(EDGE + x, y, Scenery.tone(tones, light + (Scenery.threshold(x, y) - .5) * .7));
+      }
+    }
+    // Reflections and small bubbles in the honey.
+    for (int i = 0; i < 26; i++) {
+      int x = EDGE + i * 37 + random.below(20);
+      int y = 15 + random.below(4);
+      c.rect(x, y, random.between(3, 9), 1, tones[7]);
+      c.rect(x + 1, y + 1, 3, 1, tones[6]);
+      c.px(x + 14, y + 3, tones[7]);
+      c.px(x + 15, y + 4, tones[2]);
+    }
+    Map<Character, Integer> bee = key("kyYwW", "2c1409 e09a1c ffd040 bcdce4 f4ffff");
+    int[][] bees = {{40, 5}, {196, 40}, {310, 2}, {468, 52}, {612, 6}, {734, 44}, {866, 3}};
+    for (int i = 0; i < bees.length; i++) {
+      c.stamp(Sprites.BEE, bee, EDGE + bees[i][0], bees[i][1], i % 2 == 0);
     }
     return c.folded(EDGE);
+  }
+
+  /** Cells side by side. Most of them are full, some have a lid of wax, and some are empty. */
+  private static void comb(Canvas c, ArtRandom random) {
+    int[] wax = ramp("6c3406 94540e c07c1c e4a83c f8d078");
+    int[] cells = new int[WIDTH / 12 * 4];
+    for (int i = 0; i < cells.length; i++) {
+      cells[i] = random.below(6);
+    }
+    for (int y = 0; y < 28; y++) {
+      for (int x = 0; x < WIDTH; x++) {
+        // Nearest middle of a cell. The cells of every second row are moved by a half.
+        double best = 99;
+        double second = 99;
+        int kind = 0;
+        double dx = 0;
+        double dy = 0;
+        for (int row = y / 10 - 1; row <= y / 10 + 1; row++) {
+          for (int column = x / 12 - 1; column <= x / 12 + 1; column++) {
+            double cx = column * 12 + (Math.floorMod(row, 2) == 0 ? 6 : 12);
+            double cy = row * 10 + 4;
+            double far = Math.hypot(x - cx, y - cy);
+            if (far < best) {
+              second = best;
+              best = far;
+              kind = cells[Math.floorMod(row, 4) * (WIDTH / 12) + Math.floorMod(column, WIDTH / 12)];
+              dx = x - cx;
+              dy = y - cy;
+            } else if (far < second) {
+              second = far;
+            }
+          }
+        }
+        double rim = second - best;
+        int color;
+        if (rim < 2.4) {
+          color = wax[rim < 1 ? 3 : dy < 0 ? 4 : 1];
+        } else if (kind == 0) {
+          color = rgb(dy < -1 ? "2c1404" : "4a2408");
+        } else if (kind == 1) {
+          color = wax[dx + dy < -2 ? 4 : dx + dy > 4 ? 2 : 3];
+        } else {
+          color = rgb(dx + dy * 1.4 < -4 ? "ffe88c" : dy < 1 ? "f8b02c" : "d07c10");
+        }
+        c.px(EDGE + x, y, color);
+      }
+    }
+  }
+
+  /** Drop that falls. */
+  private static void bead(Canvas c, int x, int y, double r, int[] tones) {
+    Shape bead = Shape.ellipse(x, y, r, r * 1.35).and((xx, yy) -> Math.abs(xx - x) < .6 && yy < y && yy > y - r * 2.4);
+    Decoration.outlined(c, tones[0], layer -> Shape.fill(layer, bead, tones, (xx, yy) -> 4.4 - (xx - x + yy - y) * .6));
+    c.px(x - 1, y - 1, tones[7]);
   }
 
   private static BufferedImage branches() {

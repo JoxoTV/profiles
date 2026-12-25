@@ -86,6 +86,11 @@ final class EmojiPen {
     return (x, y) -> shape.contains(cx + (x - cx) * cos + (y - cy) * sin, cy + (y - cy) * cos - (x - cx) * sin);
   }
 
+  /** The same shape, but smaller or bigger. Its middle stays at the same place. */
+  static Shape scaled(Shape shape, double cx, double cy, double size) {
+    return (x, y) -> shape.contains(cx + (x - cx) / size, cy + (y - cy) / size);
+  }
+
   /** Rest of a division that is never negative, for stripes. */
   static double rest(double value, double length) {
     return value - Math.floor(value / length) * length;

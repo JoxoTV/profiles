@@ -10,8 +10,8 @@ import java.util.Map;
 /** Dark wood wrapped in a cherry tree, with lanterns and a bonsai. */
 final class BlossomTheme extends Theme {
 
-  private static final int[] WOOD = ramp("2a1018 5a2830 7c3c40 9c5650 c88474");
-  private static final int[] PINK = ramp("8a3458 c05c80 e88ca8 fcb8c8 ffe4e8");
+  static final int[] WOOD = ramp("2a1018 5a2830 7c3c40 9c5650 c88474");
+  static final int[] PINK = ramp("8a3458 c05c80 e88ca8 fcb8c8 ffe4e8");
   private static final int[] BARK = ramp("3a1c22 6a3a38 98604e");
   private static final Map<Character, Integer> PETAL = key("pP", "e88ca8 fcb8c8");
 

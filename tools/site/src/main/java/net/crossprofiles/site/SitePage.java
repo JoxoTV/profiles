@@ -91,8 +91,17 @@ final class SitePage {
     for (String section : List.of("about", "badges", "ranks", "emojis", "team", "apply")) {
       this.add("<a href=\"#%s\">%s</a>\n", section, this.text(section));
     }
-    this.add("</nav>\n<a class=\"button\" href=\"%s\"><img src=\"%simg/site-discord.png\" alt=\"\">Discord</a>\n<a class=\"language\" href=\"%s\" lang=\"%s\">%s</a>\n</div>\n</header>\n<main id=\"top\">\n",
-        ProfileLinks.DISCORD, this.root, this.german ? "en/" : "../", this.german ? "en" : "de", this.site.other());
+    this.add("</nav>\n<a class=\"button\" href=\"%s\"><img src=\"%simg/site-discord.png\" alt=\"\">Discord</a>\n", ProfileLinks.DISCORD, this.root);
+    this.languages();
+    this.add("</div>\n</header>\n<main id=\"top\">\n");
+  }
+
+  /** Menu with all languages. The one of this page is marked. */
+  private void languages() {
+    String flag = "<img src=\"" + this.root + "img/site-flag-%s.png\" alt=\"\">";
+    this.add("<details class=\"language\">\n<summary>" + flag + "<span>%s</span></summary>\n<div>\n", this.site.language(), this.german ? "Deutsch" : "English");
+    this.add("<a href=\"%s\" lang=\"de\"%s>" + flag + "Deutsch</a>\n", this.german ? "./" : "../", this.german ? " aria-current=\"page\"" : "", "de");
+    this.add("<a href=\"%s\" lang=\"en\"%s>" + flag + "English</a>\n</div>\n</details>\n", this.german ? "en/" : "./", this.german ? "" : " aria-current=\"page\"", "en");
   }
 
   private void foot() {
@@ -102,7 +111,7 @@ final class SitePage {
         <div class="ground"></div>
         <div class="soil">
         <p>%s</p>
-        <p class="links"><a class="button" href="%s">Discord</a><a class="button" href="%s">GitHub</a><a class="button" href="%sfont/LICENSE.txt">Jersey 10 (OFL)</a></p>
+        <p class="links"><a href="%s">Discord</a><a href="%s">GitHub</a><a href="%sfont/LICENSE.txt">Jersey 10 (OFL)</a></p>
         </div>
         </footer>
         <script>
@@ -254,7 +263,7 @@ final class SitePage {
             now = now === null || Math.abs(goal - now) < .0005 ? goal : now + (goal - now) * .07;
             sky.style.setProperty('--down', now.toFixed(4));
             // At the end of the page, the land goes up together with the soil.
-            sky.style.setProperty('--rise', Math.max(0, innerHeight - soil.getBoundingClientRect().top).toFixed(0) + 'px');
+            sky.style.setProperty('--rise', Math.max(0, innerHeight - soil.getBoundingClientRect().top + 90).toFixed(0) + 'px');
             running = now !== goal;
             if (running) { requestAnimationFrame(sink); }
           };
@@ -264,8 +273,32 @@ final class SitePage {
           start();
         }
         document.addEventListener('click', function (event) {
-          document.querySelectorAll('.drop[open]').forEach(function (menu) {
+          document.querySelectorAll('.drop[open], .language[open]').forEach(function (menu) {
             if (!menu.contains(event.target)) { menu.open = false; }
+          });
+        });
+        // The mouse wheel moves the row of a menu softly to the side, and an open menu starts at what is chosen.
+        document.querySelectorAll('.row').forEach(function (row) {
+          var goal = 0;
+          var place = 0;
+          var moving = false;
+          var glide = function () {
+            place += (goal - place) * .16;
+            moving = Math.abs(goal - place) > .5;
+            row.scrollLeft = moving ? place : goal;
+            if (moving) { requestAnimationFrame(glide); }
+          };
+          row.addEventListener('wheel', function (event) {
+            var most = row.scrollWidth - row.clientWidth;
+            if (event.ctrlKey || most <= 0 || Math.abs(event.deltaX) > Math.abs(event.deltaY)) { return; }
+            event.preventDefault();
+            if (!moving) { goal = place = row.scrollLeft; }
+            goal = Math.max(0, Math.min(most, goal + event.deltaY * (event.deltaMode ? 40 : 1.4)));
+            if (!moving) { moving = true; requestAnimationFrame(glide); }
+          }, { passive: false });
+          row.closest('details').addEventListener('toggle', function () {
+            var chosen = row.querySelector('label[for="' + document.querySelector('input[name=' + row.dataset.kind + ']:checked').id + '"]');
+            row.scrollLeft = chosen.offsetLeft + chosen.offsetWidth / 2 - row.clientWidth / 2;
           });
         });
         document.querySelectorAll('.emoji').forEach(function (button) {
@@ -335,11 +368,11 @@ final class SitePage {
     for (ShopItem item : catalog.items()) {
       this.add("<span class=\"now now-%s-%s\">%s%s</span>\n", kind, file(item.id()), this.picture(item, catalog), this.label(item, catalog));
     }
-    this.add("</summary>\n<div class=\"picks %ss\">\n", kind);
+    this.add("</summary>\n<div class=\"picks %ss\">\n<div class=\"row\" data-kind=\"%s\">\n", kind, kind);
     for (ShopItem item : catalog.items()) {
       this.add("<label for=\"%s-%s\">%s<span>%s</span></label>\n", kind, file(item.id()), this.picture(item, catalog), this.label(item, catalog));
     }
-    this.add("</div>\n</details>\n");
+    this.add("</div>\n</div>\n</details>\n");
   }
 
   private String label(ShopItem item, Catalog catalog) {
@@ -460,7 +493,7 @@ final class SitePage {
   private void apply() {
     this.open("apply");
     this.add("<ul class=\"grid jobs\">\n");
-    for (List<String> job : List.of(List.of("Team", image("site-wrench.png") + "<img class=\"hammer\" src=\"" + this.root + "img/site-hammer.png\" alt=\"\"><i class=\"sparks\"></i>"), List.of("Designer", "<i class=\"paint\"></i>"), List.of("Mod", image("emoji-swords.gif")))) {
+    for (List<String> job : List.of(List.of("Team", "<img class=\"wrench\" src=\"" + this.root + "img/site-wrench.png\" alt=\"\"><img class=\"hammer\" src=\"" + this.root + "img/site-hammer.png\" alt=\"\"><i class=\"sparks\"></i>"), List.of("Designer", "<i class=\"paint\"></i>"), List.of("Mod", image("emoji-swords.gif")))) {
       this.add("<li><b class=\"tool %s\">%s</b><h3>%s</h3><p>%s</p><p class=\"buttons\"><a class=\"button\" href=\"%s\">%s</a></p></li>\n",
           job.get(0).toLowerCase(Locale.ROOT), job.get(1), job.get(0), this.text("job." + job.get(0)), ProfileLinks.DISCORD, this.text("applyDiscord"));
     }

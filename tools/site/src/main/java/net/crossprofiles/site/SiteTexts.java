@@ -3,9 +3,9 @@ package net.crossprofiles.site;
 import java.util.Map;
 
 /** Texts of the website that the addon does not have itself. */
-record SiteTexts(String language, String other, Map<String, String> texts) {
+record SiteTexts(String language, Map<String, String> texts) {
 
-  static final SiteTexts GERMAN = new SiteTexts("de", "English", Map.ofEntries(
+  static final SiteTexts GERMAN = new SiteTexts("de", Map.ofEntries(
       Map.entry("title", "Profiles: dein Profil in Minecraft"),
       Map.entry("headline", "Dein Profil in Minecraft"),
       Map.entry("coinsTitle", "Coins"),
@@ -102,7 +102,7 @@ record SiteTexts(String language, String other, Map<String, String> texts) {
       Map.entry("legal", "Profiles ist ein Projekt von JoxoTV. Es gehört nicht zu Mojang, Microsoft oder LabyMod.")
   ));
 
-  static final SiteTexts ENGLISH = new SiteTexts("en", "Deutsch", Map.ofEntries(
+  static final SiteTexts ENGLISH = new SiteTexts("en", Map.ofEntries(
       Map.entry("title", "Profiles: your profile in Minecraft"),
       Map.entry("headline", "Your profile in Minecraft"),
       Map.entry("coinsTitle", "Coins"),
