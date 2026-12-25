@@ -89,12 +89,9 @@ final class SiteStyle {
       .bar { display: flex; align-items: center; gap: 8px 20px; max-width: 1200px; margin: 0 auto; padding: 8px 16px; background: #fff;
         box-shadow: 0 -4px 0 0 var(--accent), 0 8px 0 0 var(--accent), 4px 0 0 0 var(--accent), -4px 0 0 0 var(--accent); transition: box-shadow .5s steps(6); }
       .brand { display: flex; align-items: center; gap: 12px; color: var(--ink); font-size: 2.3rem; line-height: 1; text-decoration: none; }
-      .brand:hover img { animation: hop .4s steps(4); }
       nav { display: flex; gap: 2px; margin: 0 auto; }
-      nav a { display: flex; flex: none; align-items: center; gap: 8px; padding: 6px 10px; color: var(--ink); font-size: 1.4rem; line-height: 1; text-decoration: none; white-space: nowrap; }
-      nav a:hover { background: var(--sky); }
-      nav a:hover img { animation: hop .4s steps(4) infinite; }
-      nav img { width: 28px; height: 28px; object-fit: contain; image-rendering: pixelated; }
+      nav a { flex: none; padding: 6px 12px; color: var(--ink); font-size: 1.4rem; line-height: 1; text-decoration: none; white-space: nowrap; }
+      nav a:hover { color: var(--accent); }
       .bar .button { font-size: 1.35rem; padding: 6px 14px 8px; }
       .language { font: 400 1.35rem/1 var(--pixel); text-decoration: none; }
       .language:hover { text-decoration: underline; }
@@ -142,10 +139,9 @@ final class SiteStyle {
       .picks { position: absolute; z-index: 1; left: 0; right: 0; top: calc(100% + 18px); display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 4px; padding: 18px; background: #fff; font-family: var(--pixel);
         box-shadow: 0 -4px 0 0 var(--accent), 0 8px 0 0 var(--accent), 4px 0 0 0 var(--accent), -4px 0 0 0 var(--accent), 0 24px 40px rgb(0 0 0 / .22); }
       .picks.decos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-      .picks label { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 8px 4px 6px; text-align: center; cursor: pointer; font-size: 1.3rem; line-height: 1; }
+      .picks label { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 10px 4px 12px; text-align: center; cursor: pointer; font-size: 1.45rem; line-height: 1; }
       .picks label:hover { background: var(--sky); }
       .picks label > img { height: 60px; width: auto; image-rendering: pixelated; margin-bottom: 4px; }
-      .picks small { font-size: 1.12rem; color: var(--quiet); }
       .mini { position: relative; display: block; flex: none; width: 76px; height: 76px; margin-bottom: 2px; }
       .mini img { position: absolute; left: 14px; top: 14px; width: 48px; height: 48px; image-rendering: pixelated; }
       .mini i { position: absolute; inset: 0; }
@@ -224,7 +220,6 @@ final class SiteStyle {
         .brand img { width: 36px; height: 36px; }
         nav { order: 5; width: 100%; margin: 0; overflow-x: auto; }
         nav a { font-size: 1.25rem; padding: 6px 8px; }
-        nav img { width: 24px; height: 24px; }
         html { scroll-padding-top: 138px; }
         .about { grid-template-columns: minmax(0, 1fr); }
         .hero { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 24px; }
@@ -254,7 +249,7 @@ final class SiteStyle {
       }
       @media (prefers-reduced-motion: reduce) {
         html { scroll-behavior: auto; }
-        .cloud, .moves, .sun, .badges li:hover img, .jobs li:hover img, .strip:hover > img, .emoji:hover img, nav a:hover img, .brand:hover img { animation: none; }
+        .cloud, .moves, .sun, .badges li:hover img, .jobs li:hover img, .strip:hover > img, .emoji:hover img { animation: none; }
         .cloud { transform: translateX(calc(var(--stop) * 1vw)); }
         .mote { display: none; }
       }

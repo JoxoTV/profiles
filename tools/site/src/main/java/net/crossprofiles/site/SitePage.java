@@ -2,7 +2,6 @@ package net.crossprofiles.site;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.text.NumberFormat;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -31,7 +30,6 @@ final class SitePage {
 
   private final String root;
   private final boolean german;
-  private final NumberFormat numbers;
   private final StringBuilder html = new StringBuilder();
 
   /**
@@ -44,7 +42,6 @@ final class SitePage {
     this.team = team;
     this.root = root;
     this.german = site.language().equals("de");
-    this.numbers = NumberFormat.getIntegerInstance(this.german ? Locale.GERMANY : Locale.US);
   }
 
   String html() {
@@ -91,9 +88,8 @@ final class SitePage {
       this.add("<i class=\"mote\"></i>");
     }
     this.add("\n</div>\n<header>\n<div class=\"bar\">\n<a class=\"brand\" href=\"#top\"><img src=\"%simg/logo.png\" alt=\"\" width=\"48\" height=\"48\">Profiles</a>\n<nav>\n", this.root);
-    String[][] sections = {{"about", "emoji-star.gif"}, {"badges", "badge-og.png"}, {"ranks", "emoji-crown.gif"}, {"emojis", "emoji-happy.gif"}, {"team", "badge-staff.png"}, {"apply", "badge-designer.png"}};
-    for (String[] section : sections) {
-      this.add("<a href=\"#%s\"><img src=\"%simg/%s\" alt=\"\">%s</a>\n", section[0], this.root, section[1], this.text(section[0]));
+    for (String section : List.of("about", "badges", "ranks", "emojis", "team", "apply")) {
+      this.add("<a href=\"#%s\">%s</a>\n", section, this.text(section));
     }
     this.add("</nav>\n<a class=\"button\" href=\"%s\">Discord</a>\n<a class=\"language\" href=\"%s\" lang=\"%s\">%s</a>\n</div>\n</header>\n<main id=\"top\">\n",
         ProfileLinks.DISCORD, this.german ? "en/" : "../", this.german ? "en" : "de", this.site.other());
@@ -164,6 +160,20 @@ final class SitePage {
         """, this.text("soon"), this.text("headline"), this.text("intro"), ProfileLinks.DISCORD, this.text("joinDiscord"), ProfileLinks.REPOSITORY);
     this.radios("frame", Catalog.FRAMES, FIRST_FRAME);
     this.radios("deco", Catalog.DECORATIONS, FIRST_DECORATION);
+    // Every visit starts with another frame and decoration, and so with another background.
+    this.add("""
+        <script>
+        ['frame', 'deco'].forEach(function (kind) {
+          var all = Array.from(document.querySelectorAll('input[name=' + kind + ']')).filter(function (pick) { return pick.id !== 'deco-none'; });
+          var last = null;
+          try { last = localStorage.getItem(kind); } catch (blocked) { }
+          var others = all.filter(function (pick) { return pick.id !== last; });
+          var next = others[Math.floor(Math.random() * others.length)];
+          next.checked = true;
+          try { localStorage.setItem(kind, next.id); } catch (blocked) { }
+        });
+        </script>
+        """);
     this.add("<div class=\"card\">\n");
     for (ShopItem frame : Catalog.FRAMES.items()) {
       this.add("<img class=\"view frame-%s\" src=\"%simg/frame-%s.png\" alt=\"%s\">\n", file(frame.id()), this.root, file(frame.id()), this.name("frame", frame));
@@ -187,8 +197,7 @@ final class SitePage {
     }
     this.add("</summary>\n<div class=\"picks %ss\">\n", kind);
     for (ShopItem item : catalog.items()) {
-      String price = item.price() == 0 ? this.text("free") : this.numbers.format(item.price()) + " Coins";
-      this.add("<label for=\"%s-%s\">%s<span>%s</span><small>%s</small></label>\n", kind, file(item.id()), this.picture(item, catalog), this.label(item, catalog), price);
+      this.add("<label for=\"%s-%s\">%s<span>%s</span></label>\n", kind, file(item.id()), this.picture(item, catalog), this.label(item, catalog));
     }
     this.add("</div>\n</details>\n");
   }
@@ -208,7 +217,7 @@ final class SitePage {
 
   private void radios(String kind, Catalog catalog, String first) {
     for (ShopItem item : catalog.items()) {
-      this.add("<input type=\"radio\" name=\"%s\" id=\"%s-%s\"%s>\n", kind, kind, file(item.id()), item.id().equals(first) ? " checked" : "");
+      this.add("<input type=\"radio\" autocomplete=\"off\" name=\"%s\" id=\"%s-%s\"%s>\n", kind, kind, file(item.id()), item.id().equals(first) ? " checked" : "");
     }
   }
 
