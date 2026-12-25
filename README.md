@@ -243,7 +243,7 @@ Many names from the LabyMod chat work, too, such as `:smile:`, `:joy:`, `:heart_
 
 ## Installation
 
-Profiles is coming to the **LabyMod Store**. As soon as it is there:
+Profiles is coming to the **LabyMod Addon Store**. As soon as it is there:
 
 1. Open the addons in LabyMod.
 2. Search for **Profiles** and install it.
