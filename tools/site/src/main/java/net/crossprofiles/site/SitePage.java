@@ -17,6 +17,7 @@ final class SitePage {
 
   private static final String FIRST_FRAME = "mossy_forest";
   private static final String FIRST_DECORATION = "kasa";
+  private static final int TEAM_PLACES = 3;
   private static final int CLOUDS = 7;
   /** Leaves, petals, bees, or stars. The chosen frame decides which ones. */
   private static final int MOTES = 16;
@@ -105,7 +106,7 @@ final class SitePage {
         </div>
         </footer>
         <script>
-        // Boxes hop in when they come into view, and the landscape moves slower than the page.
+        // Boxes hop in when they come into view, and the view sinks slowly from the sun to the ground.
         var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (!calm && 'IntersectionObserver' in window) {
           document.documentElement.classList.add('lively');
@@ -115,12 +116,22 @@ final class SitePage {
             });
           }, { rootMargin: '0px 0px -8%% 0px' });
           document.querySelectorAll('h2, .lead, .grid > li, .strip, .plate, .emoji, .part').forEach(function (box) { seen.observe(box); });
-          var land = document.querySelectorAll('.land');
-          addEventListener('scroll', function () {
-            requestAnimationFrame(function () {
-              land.forEach(function (layer, i) { layer.style.setProperty('--walk', Math.round(scrollY * (i + 1) * -.035 / 4) * 4 + 'px'); });
-            });
-          }, { passive: true });
+          var sky = document.querySelector('.sky');
+          var now = null;
+          var running = false;
+          var sink = function () {
+            var way = document.documentElement.scrollHeight - innerHeight;
+            var goal = way > 0 ? Math.min(1, Math.max(0, scrollY / way)) : 1;
+            now = now === null || Math.abs(goal - now) < .0005 ? goal : now + (goal - now) * .07;
+            sky.style.setProperty('--down', now.toFixed(4));
+            sky.style.setProperty('--rise', document.querySelector('footer').offsetHeight - 100 + 'px');
+            running = now !== goal;
+            if (running) { requestAnimationFrame(sink); }
+          };
+          var start = function () { if (!running) { running = true; requestAnimationFrame(sink); } };
+          addEventListener('scroll', start, { passive: true });
+          addEventListener('resize', start);
+          start();
         }
         document.addEventListener('click', function (event) {
           document.querySelectorAll('.drop[open]').forEach(function (menu) {
@@ -271,8 +282,7 @@ final class SitePage {
   }
 
   private String sign(String rank) {
-    String picture = rank.equals(Team.DESIGNER) ? "site-designer.png" : RankCatalog.badgeFile(rank).replace('_', '-');
-    return "<img loading=\"lazy\" src=\"" + this.root + "img/" + picture + "\" alt=\"" + (rank.equals(RankCatalog.OWNER) ? "Founder" : rank) + "\">";
+    return "<img loading=\"lazy\" src=\"" + this.root + "img/" + RankCatalog.badgeFile(rank).replace('_', '-') + "\" alt=\"" + (rank.equals(RankCatalog.OWNER) ? "Founder" : rank) + "\">";
   }
 
   private void emojis() {
@@ -301,14 +311,18 @@ final class SitePage {
         this.root, this.text("team"), this.text("teamInfo"));
     for (String rank : Team.RANKS) {
       this.add("<div>%s\n<ul>\n", this.sign(rank));
-      boolean empty = true;
+      // Every rank has a row with at least three places, but there is only one founder.
+      int free = rank.equals(RankCatalog.OWNER) ? 0 : TEAM_PLACES;
       for (Team.Member member : this.team) {
         if (member.rank().equals(rank)) {
-          empty = false;
+          free--;
           this.add("<li><img class=\"face\" loading=\"lazy\" src=\"%simg/face-%s.png\" alt=\"\"><h3>%s</h3></li>\n", this.root, member.name(), member.name());
         }
       }
-      this.add(empty ? "<li class=\"free\"><i></i><a href=\"#apply\">" + this.text("freePlace") + "</a></li>\n</ul></div>\n" : "</ul></div>\n");
+      for (int i = 0; i < free; i++) {
+        this.add("<li class=\"free\"><a href=\"#apply\"><i></i>%s</a></li>\n", this.text("freePlace"));
+      }
+      this.add("</ul></div>\n");
     }
     this.add("</div>\n</div>\n</section>\n");
   }
@@ -316,10 +330,12 @@ final class SitePage {
   private void apply() {
     this.open("apply");
     this.add("<ul class=\"grid jobs\">\n");
-    for (List<String> job : List.of(List.of("Team", "badge-staff.png"), List.of("Designer", "badge-designer.png"), List.of("Mod", "emoji-swords.gif"))) {
+    for (List<String> job : List.of(List.of("Team", "site-wrench.png", "site-hammer.png"), List.of("Designer", "site-board.png", "site-brush.png"), List.of("Mod", "emoji-swords.gif"))) {
       String address = ProfileLinks.APPLY + URLEncoder.encode("Bewerbung: " + job.get(0), StandardCharsets.UTF_8).replace("+", "%20");
-      this.add("<li><img loading=\"lazy\" src=\"%simg/%s\" alt=\"\"><h3>%s</h3><p>%s</p><p class=\"buttons\"><a class=\"button\" href=\"%s\">%s</a><a class=\"button quiet\" href=\"%s\">%s</a></p></li>\n",
-          this.root, job.get(1), job.get(0), this.text("job." + job.get(0)), ProfileLinks.DISCORD, this.text("applyDiscord"), escape(address), this.text("applyGithub"));
+      // Two pictures on top of each other can move on their own.
+      String second = job.size() > 2 ? "<img src=\"" + this.root + "img/" + job.get(2) + "\" alt=\"\">" : "";
+      this.add("<li><b class=\"tool %s\"><img src=\"%simg/%s\" alt=\"\">%s</b><h3>%s</h3><p>%s</p><p class=\"buttons\"><a class=\"button\" href=\"%s\">%s</a><a class=\"button quiet\" href=\"%s\">%s</a></p></li>\n",
+          job.get(0).toLowerCase(Locale.ROOT), this.root, job.get(1), second, job.get(0), this.text("job." + job.get(0)), ProfileLinks.DISCORD, this.text("applyDiscord"), escape(address), this.text("applyGithub"));
     }
     this.add("</ul>\n<p class=\"note\">%s</p>\n</section>\n", this.text("applyNote"));
   }
@@ -348,7 +364,7 @@ final class SitePage {
   }
 
   private void contact() {
-    this.strip("emoji-wave.gif", "discordTitle", "discordInfo", button(ProfileLinks.DISCORD, this.text("joinDiscord")));
+    this.strip("discord.svg", "discordTitle", "discordInfo", button(ProfileLinks.DISCORD, this.text("joinDiscord")));
     this.strip("badge-bughunter4.png", "help", "helpInfo", button(ProfileLinks.REPOSITORY + "/issues/new?template=bug.yml", this.text("report")));
   }
 

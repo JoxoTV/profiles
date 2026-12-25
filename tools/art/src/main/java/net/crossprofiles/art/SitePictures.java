@@ -5,13 +5,12 @@ import static net.crossprofiles.art.Palette.ramp;
 
 import java.awt.image.BufferedImage;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 
 /** Small pictures for the background of the website. They have their real size, and the website makes them bigger. */
 final class SitePictures {
 
-  private static final int GROUND_WIDTH = 240;
-  private static final int GROUND_HEIGHT = 30;
   private static final int[][] DITHER = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
   private static final int FADE_HEIGHT = 200;
   private static final int HILLS_WIDTH = 400;
@@ -47,6 +46,11 @@ final class SitePictures {
       Gg
       """;
 
+  /** What grows on the hills of a landscape. */
+  private enum Plant {
+    FIR, ROUND, BLOSSOM, SPIKE, CRYSTAL
+  }
+
   private SitePictures() {
   }
 
@@ -61,33 +65,20 @@ final class SitePictures {
     all.put("star", Canvas.of(STAR, key("yW", "f8c838 fff0a0")).image());
     all.put("daisy", Canvas.of(Sprites.DAISY, key("wyY", "ffffff d08a1c ffd85c")).image());
     all.put("dot", Canvas.of(DOT, key("gG", "c4c8d8 dcdfea")).image());
-    all.put("ground", ground().image());
+    SiteGrounds.all().forEach((frame, ground) -> all.put("ground-" + frame, ground.image()));
+    all.put("wrench", Awards.wrench().image());
+    all.put("hammer", Awards.hammer().image());
+    all.put("board", PlayerAwards.board().image());
+    all.put("brush", PlayerAwards.brush().image());
     all.put("fade", fade());
     all.put("mountains", mountains().image());
-    all.put("hills", hills().image());
-    all.put("trees", trees().image());
+    for (Plant plant : Plant.values()) {
+      all.put("hills-" + plant.name().toLowerCase(Locale.ROOT), hills(plant).image());
+      all.put("trees-" + plant.name().toLowerCase(Locale.ROOT), trees(plant).image());
+    }
     all.put("sun", sun().image());
     all.put("head", ReadmePictures.head());
     return all;
-  }
-
-  /** Meadow for the lower end of the page. It repeats without a visible edge. */
-  private static Canvas ground() {
-    ArtRandom random = new ArtRandom(ArtRandom.seed("website"));
-    int[] leaves = ramp("2f5a1f 4a7f28 6c9f34 94c448 bcdf70");
-    Canvas c = new Canvas(GROUND_WIDTH, GROUND_HEIGHT);
-    c.rect(0, 22, GROUND_WIDTH, 8, leaves[1]);
-    Plants.grass(c, random, 0, GROUND_WIDTH - 2, 26, 4, 9, leaves);
-    Map<Character, Integer> mushroom = key("rRdwsS", "4a1512 d8543c 9c3028 fff0dc 7a5f46 ecd8b4");
-    c.stamp(Sprites.MUSHROOM_BIG, mushroom, 34, 11);
-    c.stamp(Sprites.MUSHROOM_SMALL, mushroom, 52, 18);
-    c.stamp(Sprites.MUSHROOM_SMALL, mushroom, 176, 18, true);
-    c.stamp(Sprites.CAT_SMALL, key("kKLE", "1c1b22 6b6977 a3a1ad e0bd62"), 118, 13);
-    int[] daisies = {8, 74, 98, 150, 200, 222};
-    for (int i = 0; i < daisies.length; i++) {
-      c.stamp(Sprites.DAISY, key("wyY", i % 2 == 0 ? "ffffff d08a1c ffd85c" : "f8b0c8 d08a1c ffd85c"), daisies[i], 17 + i % 2);
-    }
-    return c;
   }
 
   // --- landscape: the website gives these shapes their colors ---
@@ -113,7 +104,7 @@ final class SitePictures {
     return c;
   }
 
-  private static Canvas hills() {
+  private static Canvas hills(Plant plant) {
     Canvas c = new Canvas(HILLS_WIDTH, HILLS_HEIGHT);
     for (int x = 0; x < HILLS_WIDTH; x++) {
       int top = (int) Math.round(48 + wave(x, 2, .6) * 9 + wave(x, 5, 2) * 4);
@@ -121,12 +112,12 @@ final class SitePictures {
     }
     for (int i = 0; i < 9; i++) {
       int x = 14 + i * 43 + i * 17 % 11;
-      tree(c, x, (int) Math.round(48 + wave(x, 2, .6) * 9 + wave(x, 5, 2) * 4) + 1, i % 3 == 1 ? 3 : 4);
+      plant(plant, c, x, (int) Math.round(48 + wave(x, 2, .6) * 9 + wave(x, 5, 2) * 4) + 1, i % 3 == 1 ? 3 : 4);
     }
     return c;
   }
 
-  private static Canvas trees() {
+  private static Canvas trees(Plant plant) {
     Canvas c = new Canvas(HILLS_WIDTH, HILLS_HEIGHT);
     for (int x = 0; x < HILLS_WIDTH; x++) {
       int top = (int) Math.round(68 + wave(x, 3, 1.4) * 5 + wave(x, 7, 0) * 2);
@@ -134,9 +125,50 @@ final class SitePictures {
     }
     for (int i = 0; i < 11; i++) {
       int x = 8 + i * 36 + i * 23 % 13;
-      tree(c, x, (int) Math.round(68 + wave(x, 3, 1.4) * 5 + wave(x, 7, 0) * 2) + 2, 5 + i * 5 % 3);
+      plant(plant, c, x, (int) Math.round(68 + wave(x, 3, 1.4) * 5 + wave(x, 7, 0) * 2) + 2, 5 + i * 5 % 3);
     }
     return c;
+  }
+
+  private static void plant(Plant plant, Canvas c, int x, int ground, int size) {
+    switch (plant) {
+      case FIR -> tree(c, x, ground, size);
+      case ROUND -> {
+        c.rect(x, ground - 6, 2, 6, 0);
+        crown(c, x + 1, ground - 6 - size, size + 2, size + 1);
+      }
+      case BLOSSOM -> {
+        c.rect(x, ground - 7, 2, 7, 0);
+        crown(c, x - size + 1, ground - 7 - size / 2, size + 1, size / 2 + 1);
+        crown(c, x + size + 1, ground - 9 - size / 2, size + 1, size / 2 + 1);
+        crown(c, x + 1, ground - 10 - size, size + 2, size / 2 + 2);
+      }
+      case SPIKE -> {
+        for (int row = 0; row < size * 4; row++) {
+          int half = row / 4 + (row % 5 == 0 ? 1 : 0);
+          c.rect(x - half, ground - size * 4 + row, 1 + half * 2, 1, 0);
+        }
+      }
+      case CRYSTAL -> {
+        shard(c, x, ground, size * 3 + 2);
+        shard(c, x + 6, ground, size * 2);
+        shard(c, x - 5, ground, size + 3);
+      }
+    }
+  }
+
+  private static void crown(Canvas c, int x, int y, int rx, int ry) {
+    for (int dy = -ry; dy <= ry; dy++) {
+      int half = (int) Math.round(rx * Math.sqrt(1 - (double) dy * dy / (ry * ry + 1)));
+      c.rect(x - half, y + dy, half * 2 + 1, 1, 0);
+    }
+  }
+
+  private static void shard(Canvas c, int x, int ground, int height) {
+    for (int row = 0; row < height; row++) {
+      int width = Math.min(5, 1 + row);
+      c.rect(x - width / 2, ground - height + row, width, 1, 0);
+    }
   }
 
   /** Fir tree with some floors of branches. */

@@ -10,7 +10,7 @@ public final class RankCatalog {
   public static final String OWNER = "OWNER";
   public static final String MEMBER = "MEMBER";
   /** From the highest to the lowest rank. */
-  public static final List<String> ALL = List.of(OWNER, "MOD", "TEAM", "LEGEND", "VIP+", "VIP", MEMBER);
+  public static final List<String> ALL = List.of(OWNER, "MOD", "TEAM", "DESIGNER", "LEGEND", "VIP+", "VIP", MEMBER);
 
   private static final List<String> STAFF = List.of(OWNER, "MOD", "TEAM");
   private static final String FOUNDER_ACCOUNT = "JoxoTV";

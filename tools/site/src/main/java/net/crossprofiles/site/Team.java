@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
 import net.crossprofiles.core.shared.PlayerNames;
 import net.crossprofiles.core.shared.RankCatalog;
 
-/** Everybody in team.json who has a rank of the team or is a designer, from the highest to the lowest rank. */
+/** Everybody in team.json who has a rank of the team, in the order of the website. */
 final class Team {
 
   /** @param rank in its stored form, so OWNER for the founder */
@@ -20,9 +20,8 @@ final class Team {
 
   private static final Pattern ENTRY = Pattern.compile("\\{\\s*\"name\"\\s*:\\s*\"([^\"]*)\"\\s*,\\s*\"rank\"\\s*:\\s*\"([^\"]*)\"\\s*}");
 
-  /** Designer is a badge and not a rank, but designers belong to the team. */
-  static final String DESIGNER = "DESIGNER";
-  static final List<String> RANKS = List.of(RankCatalog.OWNER, "MOD", "TEAM", DESIGNER);
+  /** The ranks of the team, in the order of the website. */
+  static final List<String> RANKS = List.of(RankCatalog.OWNER, "TEAM", "MOD", "DESIGNER");
 
   private Team() {
   }
@@ -31,7 +30,7 @@ final class Team {
     List<Member> members = new ArrayList<>();
     Matcher entry = ENTRY.matcher(Files.readString(file));
     while (entry.find()) {
-      String rank = entry.group(2).equalsIgnoreCase(DESIGNER) ? DESIGNER : RankCatalog.parse(entry.group(2));
+      String rank = RankCatalog.parse(entry.group(2));
       if (!PlayerNames.isValid(entry.group(1)) || !RANKS.contains(rank == null ? "" : rank)) {
         throw new IOException("team.json has a wrong entry: " + entry.group());
       }

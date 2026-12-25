@@ -130,6 +130,11 @@ final class EmojiThings {
   }
 
   static void wave(EmojiCanvas c, double time) {
+    // One pixel to the right, so the outline of the hand has room on both sides.
+    moved(c, EmojiCanvas.PIXEL, 0, layer -> hand(layer, time));
+  }
+
+  private static void hand(EmojiCanvas c, double time) {
     double angle = swing(time, 0) * 12;
     String outline = "b8700c";
     double[][] fingers = {{14, 24, 9, 12}, {19, 22, 17, 7}, {25, 22, 25.4, 7}, {30.4, 24, 33, 11}};
@@ -241,14 +246,14 @@ final class EmojiThings {
         int across = x - up;
         int side = Math.abs(across);
         int color = -1;
-        if (along >= 15 && along <= 43 && side <= Math.min(2, 43 - along)) {
+        if (along >= 17 && along <= 42 && side <= Math.min(2, 42 - along)) {
           color = steel[across < -1 ? 4 : across < 0 ? 3 : across == 0 ? 1 : across == 1 ? 2 : 0];
-        } else if (along >= 12 && along <= 14 && side <= 8) {
-          color = GOLD[along == 14 ? 7 : side > 6 ? 6 : along == 13 ? 5 : 3];
-        } else if (along >= 6 && along <= 11 && side <= 1) {
+        } else if (along >= 14 && along <= 16 && side <= 8) {
+          color = GOLD[along == 16 ? 7 : side > 6 ? 6 : along == 15 ? 5 : 3];
+        } else if (along >= 9 && along <= 13 && side <= 1) {
           color = rgb(along / 2 % 2 == 0 ? "8c4c1c" : "b87838");
-        } else if (along >= 2 && along <= 5 && side <= 2) {
-          color = GOLD[along > 3 ? 6 : 4];
+        } else if (along >= 5 && along <= 8 && side <= 2) {
+          color = GOLD[along > 6 ? 6 : 4];
         }
         if (color >= 0) {
           int column = x - apart;

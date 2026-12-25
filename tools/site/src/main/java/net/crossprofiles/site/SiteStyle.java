@@ -18,17 +18,19 @@ final class SiteStyle {
    * Colors of a frame, and what moves in the sky.
    *
    * @param motion fall, fly, or shine
+   * @param plant what grows on the hills
+   * @param soil color below the ground
    */
-  private record Theme(String frame, String sky, String edge, String accent, String dark, String mote, int moteWidth, int moteHeight, String motion) {
+  private record Theme(String frame, String sky, String edge, String accent, String dark, String mote, int moteWidth, int moteHeight, String motion, String plant, String soil) {
   }
 
   private static final Theme[] THEMES = {
-      new Theme("default-gray", "#d9deea", "#cdd3e2", "#4f5a78", "#343c54", "dot", 2, 2, "fall"),
-      new Theme("stone", "#d3dfd6", "#c2d1c6", "#4c6b52", "#304635", "daisy", 6, 6, "fall"),
-      new Theme("honey-oak", "#ffe3a3", "#f6d48a", "#9c5a04", "#6a3b02", "bee", 13, 9, "fly"),
-      new Theme("cherry-blossom", "#ffd0de", "#f8bccd", "#b83266", "#7e1d43", "petal", 4, 3, "fall"),
-      new Theme("starry-sky", "#cbd6ff", "#b9c7fa", "#4153c4", "#28357f", "star", 7, 7, "shine"),
-      new Theme("mossy-forest", "#cfeab2", "#bfdd9e", "#417a18", "#29510c", "leaf", 6, 6, "fall")
+      new Theme("default-gray", "#d9deea", "#cdd3e2", "#4f5a78", "#343c54", "dot", 2, 2, "fall", "fir", "#56617a"),
+      new Theme("stone", "#d3dfd6", "#c2d1c6", "#4c6b52", "#304635", "daisy", 6, 6, "fall", "spike", "#4d5157"),
+      new Theme("honey-oak", "#ffe3a3", "#f6d48a", "#9c5a04", "#6a3b02", "bee", 13, 9, "fly", "round", "#7a4a1c"),
+      new Theme("cherry-blossom", "#ffd0de", "#f8bccd", "#b83266", "#7e1d43", "petal", 4, 3, "fall", "blossom", "#8a3f5c"),
+      new Theme("starry-sky", "#cbd6ff", "#b9c7fa", "#4153c4", "#28357f", "star", 7, 7, "shine", "crystal", "#2f3570"),
+      new Theme("mossy-forest", "#cfeab2", "#bfdd9e", "#417a18", "#29510c", "leaf", 6, 6, "fall", "fir", "#4a7f28")
   };
 
   static final String CSS = """
@@ -57,16 +59,21 @@ final class SiteStyle {
       .sky::before { content: ""; position: absolute; inset: 0; background: var(--sky); transition: background .5s steps(6);
         -webkit-mask: url("img/site-fade.png") repeat-x top / 16px 800px; mask: url("img/site-fade.png") repeat-x top / 16px 800px; image-rendering: pixelated; }
       .sun { position: absolute; right: 5vw; top: 104px; width: 104px; height: 104px; background: url("img/site-sun.png") 0 0 / 100% 100%; image-rendering: pixelated; animation: glow 4s steps(4) infinite alternate; }
-      .land { position: absolute; left: 0; right: 0; bottom: 0; height: 336px; image-rendering: pixelated; transition: background .5s steps(6); -webkit-mask: var(--shape) repeat-x bottom center / 1600px 336px; mask: var(--shape) repeat-x bottom center / 1600px 336px; -webkit-mask-position: var(--walk, 0px) bottom; mask-position: var(--walk, 0px) bottom; }
-      .mountains { --shape: url("img/site-mountains.png"); background: color-mix(in srgb, var(--sky) 45%, #fff); }
-      .hills { --shape: url("img/site-hills.png"); background: color-mix(in srgb, var(--sky) 78%, #fff); }
-      .trees { --shape: url("img/site-trees.png"); background: var(--edge); }
+      /* --down goes from 0 at the top of the page to 1 at its end. The view sinks from the sun to the ground, and near hills move more than far ones. */
+      .land { position: absolute; left: 0; right: 0; bottom: -500px; height: 836px; image-rendering: pixelated; transition: background .5s steps(6);
+        -webkit-mask: var(--shape) repeat-x top center / 1600px 336px, linear-gradient(#000 0 0) 0 334px / 100% 502px no-repeat; mask: var(--shape) repeat-x top center / 1600px 336px, linear-gradient(#000 0 0) 0 334px / 100% 502px no-repeat;
+        translate: 0 calc((1 - var(--down, 1)) * var(--deep) - var(--down, 0) * var(--rise, 0px)); }
+      .mountains { --shape: url("img/site-mountains.png"); --deep: 200px; background: color-mix(in srgb, var(--sky) 45%, #fff); }
+      .hills { --shape: var(--hills); --deep: 290px; background: color-mix(in srgb, var(--sky) 78%, #fff); }
+      .trees { --shape: var(--trees); --deep: 380px; background: var(--edge); }
+      .sun { translate: 0 calc(var(--down, 0) * -70vh); }
+      .cloud { translate: 0 calc(var(--down, 0) * -75vh); }
+      .sky::before { translate: 0 calc(var(--down, 0) * -260px); }
       .mote { opacity: .85; }
       .sky i { position: absolute; image-rendering: pixelated; background-repeat: no-repeat; background-size: 100% 100%; }
       .cloud { left: 0; width: 176px; height: 72px; background-image: url("img/site-cloud-wide.png"); aspect-ratio: auto; animation: drift 90s linear infinite; }
       """ + clouds() + motes() + themes() + """
       @keyframes glow { to { transform: scale(1.12); } }
-      @keyframes hop { 50% { transform: translateY(-8px); } }
       @keyframes float { to { transform: translateY(-10px); } }
       /* boxes hop in one after the other */
       .lively h2, .lively .lead, .lively .grid > li, .lively .strip, .lively .plate, .lively .emoji, .lively .part { opacity: 0; transform: translateY(28px); }
@@ -155,7 +162,6 @@ final class SiteStyle {
       .part { font-size: 2.2rem; margin: 40px 0 18px; }
       .badges { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
       .badges li { display: flex; gap: 18px; align-items: center; padding: 16px 18px; }
-      .badges li:hover img, .jobs li:hover img, .strip:hover > img { animation: hop .4s steps(4) infinite; }
       .badges img { flex: none; width: 72px; height: 72px; object-fit: contain; image-rendering: pixelated; }
       .badges p { margin: 0; line-height: 1.4; }
       .badges .rarity { font-size: 1.35rem; line-height: 1.1; margin: 0 0 4px; }
@@ -174,7 +180,6 @@ final class SiteStyle {
       .emojis { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 18px; }
       .emoji { display: grid; justify-items: center; gap: 8px; padding: 14px 6px 10px; border: 0; color: var(--ink); cursor: pointer; font: inherit; }
       .emoji:hover { background: var(--sky); }
-      .emoji:hover img { animation: hop .4s steps(4) infinite; }
       .emoji img { image-rendering: pixelated; }
       .emoji code { font-size: .86rem; }
 
@@ -182,16 +187,26 @@ final class SiteStyle {
       .crew { padding: 34px 28px 36px; text-align: center; }
       .crew .logo { width: 120px; height: 120px; image-rendering: pixelated; }
       .crew > p { margin: 0 auto 30px; }
-      .crewRanks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+      .crewRanks { display: grid; gap: 14px; }
       .crewRanks > div { padding: 22px 12px 10px; border-top: 4px dotted var(--edge); }
       .crewRanks > div > img { height: 48px; width: auto; image-rendering: pixelated; }
-      .crewRanks ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; margin-top: 20px; }
+      .crewRanks ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px 44px; margin-top: 20px; }
       .crewRanks .face, .crewRanks .free i { display: block; width: 144px; height: 144px; margin: 0 auto 10px; image-rendering: pixelated; }
       .crewRanks .free i { background: var(--sky); box-shadow: inset 0 0 0 4px var(--edge); }
-      .crewRanks .free a { font-size: .98rem; }
+      .crewRanks .free a { font: 400 1.4rem/1 var(--pixel); color: var(--quiet); text-decoration: none; }
+      .crewRanks .free a:hover { color: var(--accent); }
+      .crewRanks .free a:hover i { box-shadow: inset 0 0 0 4px var(--accent); }
       .crewRanks h3 { font-size: 2.1rem; }
       .jobs li { display: grid; justify-items: center; align-content: start; padding: 26px 26px 30px; text-align: center; }
-      .jobs img { width: 96px; height: 96px; object-fit: contain; image-rendering: pixelated; }
+      .tool { position: relative; display: block; width: 96px; height: 96px; }
+      .tool img { position: absolute; inset: 0; width: 96px; height: 96px; image-rendering: pixelated; }
+      /* the tools strike against each other, and the brush paints in a circle */
+      .jobs li:hover .team img:first-child { animation: strike .5s steps(5) infinite; }
+      .jobs li:hover .team img:last-child { animation: strikeBack .5s steps(5) infinite; }
+      .jobs li:hover .designer img:last-child { transform-origin: 40% 62%; animation: paint 1.2s steps(12) infinite; }
+      @keyframes strike { 50% { transform: rotate(-16deg) translate(-4px, 2px); } }
+      @keyframes strikeBack { 50% { transform: rotate(16deg) translate(4px, 2px); } }
+      @keyframes paint { to { transform: rotate(360deg); } }
       .jobs h3 { font-size: 2.3rem; margin: 10px 0 6px; }
       .jobs .buttons { justify-content: center; gap: 14px; margin: 12px 0 0; }
       .jobs .button { font-size: 1.35rem; padding: 7px 14px 9px; }
@@ -209,8 +224,8 @@ final class SiteStyle {
       .steps li::before { content: counter(step); display: block; font: 400 3rem/1 var(--pixel); color: var(--accent); margin-bottom: 4px; }
 
       footer { margin-top: 60px; }
-      .ground { height: 120px; background: url("img/site-ground.png") repeat-x bottom center / 960px 120px; image-rendering: pixelated; }
-      .soil { background: #4a7f28; color: #fff; padding: 18px max(20px, calc((100vw - 1160px) / 2)) 34px; font-size: .95rem; }
+      .ground { height: 120px; background: var(--ground) repeat-x bottom center / 960px 120px; image-rendering: pixelated; }
+      .soil { background: var(--soil); color: #fff; padding: 18px max(20px, calc((100vw - 1160px) / 2)) 34px; font-size: .95rem; }
       .soil a { color: #fff; margin-right: 18px; }
 
       @media (max-width: 900px) {
@@ -233,10 +248,10 @@ final class SiteStyle {
         .now .mini { display: none; }
         .picks, .picks.decos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 14px; }
         .picks label { font-size: 1.15rem; }
-        .crewRanks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
         .crewRanks > div { padding: 18px 4px 10px; }
-        .crewRanks > div > img { height: 32px; }
-        .crewRanks .face, .crewRanks .free i { width: 112px; height: 112px; }
+        .crewRanks > div > img { height: 36px; }
+        .crewRanks ul { gap: 14px; }
+        .crewRanks .face, .crewRanks .free i { width: 88px; height: 88px; }
         .crew { padding: 26px 12px 28px; }
         .badges { grid-template-columns: minmax(0, 1fr); }
         .emojis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
@@ -253,7 +268,7 @@ final class SiteStyle {
       }
       @media (prefers-reduced-motion: reduce) {
         html { scroll-behavior: auto; }
-        .cloud, .moves, .sun, .badges li:hover img, .jobs li:hover img, .strip:hover > img, .emoji:hover img { animation: none; }
+        .cloud, .moves, .sun, .jobs li:hover .tool img { animation: none; }
         .cloud { transform: translateX(calc(var(--stop) * 1vw)); }
         .mote { display: none; }
       }
@@ -288,8 +303,9 @@ final class SiteStyle {
     for (Theme theme : THEMES) {
       boolean first = theme.frame.equals("mossy-forest");
       String body = first ? ":root" : "body:has(#frame-" + theme.frame + ":checked)";
-      css.append(line("%s { --sky: %s; --edge: %s; --accent: %s; --dark: %s; --mote: url(\"img/site-%s.png\"); --mote-width: %dpx; --mote-height: %dpx; --motion: %s; --speed: %s; }",
-          body, theme.sky, theme.edge, theme.accent, theme.dark, theme.mote, theme.moteWidth * 4, theme.moteHeight * 4, theme.motion, theme.motion.equals("shine") ? ".3" : theme.motion.equals("fly") ? "1.7" : "1"));
+      css.append(line("%s { --sky: %s; --edge: %s; --accent: %s; --dark: %s; --mote: url(\"img/site-%s.png\"); --mote-width: %dpx; --mote-height: %dpx; --motion: %s; --speed: %s; --hills: url(\"img/site-hills-%s.png\"); --trees: url(\"img/site-trees-%s.png\"); --ground: url(\"img/site-ground-%s.png\"); --soil: %s; }",
+          body, theme.sky, theme.edge, theme.accent, theme.dark, theme.mote, theme.moteWidth * 4, theme.moteHeight * 4, theme.motion, theme.motion.equals("shine") ? ".3" : theme.motion.equals("fly") ? "1.7" : "1",
+          theme.plant, theme.plant, theme.frame, theme.soil));
       if (!theme.motion.equals("fall")) {
         // A few bees are enough. More of them would hide the texts.
         if (theme.motion.equals("fly")) {
