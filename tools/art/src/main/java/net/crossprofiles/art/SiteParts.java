@@ -268,54 +268,65 @@ final class SiteParts {
     return c;
   }
 
-  /** Gray key of a keyboard: a flat top with a white lower edge, and slanted sides that get wider on their way down. */
+  /** Gray key of a keyboard: a hollow top with a bright edge, and slanted sides that get wider on their way down. */
   private static Canvas keycap() {
     Canvas c = new Canvas(STEP, STEP);
-    int top = rgb("bebcbe");
-    int side = rgb("848284");
-    int line = rgb("656466");
-    int dark = rgb("444144");
-    int white = rgb("f2f1f2");
     int size = 50;
     int left = (STEP - size) / 2;
     int up = (STEP - size) / 2;
     int face = size - 12;
     int high = size - 14;
+    int dark = rgb("3a383c");
     // Dark edge with stepped corners. It starts a little lower than the top.
     for (int y = 6; y < size; y++) {
       int inset = Math.max(0, Math.max(8 - y, y - size + 4));
       c.rect(left + inset, up + y, size - inset * 2, 1, dark);
     }
-    // Slanted sides and the front.
+    // The left side is in the light, the right one in the shadow, and the front gets darker below.
+    int[] sides = ramp("626066 706e74 7e7c82 8e8c92 a09ea4");
+    int line = rgb("565459");
     for (int y = 2; y < size - 2; y++) {
       int inset = y < 9 ? 6 - (y - 1) / 2 : Math.max(2, y - size + 6);
-      c.rect(left + inset, up + y, size - inset * 2, 1, side);
+      for (int x = inset; x < size - inset; x++) {
+        boolean front = y >= high && x > 6 - (y - high + 1) / 2 && x < size - 7 + (y - high + 1) / 2;
+        double light = front ? 3.4 - (y - high) * .22 : x < size / 2 ? 3.6 - y * .025 : 1.7 - y * .02;
+        c.px(left + x, up + y, Scenery.tone(sides, light));
+      }
       c.px(left + inset, up + y, line);
       c.px(left + size - 1 - inset, up + y, line);
     }
-    c.rect(left + 4, up + size - 3, size - 8, 1, rgb("6e6c6e"));
+    c.rect(left + 4, up + size - 3, size - 8, 1, line);
     // The two edges between the front and the sides.
     for (int y = 0; y < 9; y++) {
       int x = 6 - (y + 1) / 2;
-      c.rect(left + x, up + high + y, 1, 1, line);
-      c.rect(left + size - 1 - x, up + high + y, 1, 1, line);
+      c.px(left + x, up + high + y, line);
+      c.px(left + size - 1 - x, up + high + y, line);
     }
+    // The top is hollow like a small bowl: its upper left part is in the shadow, and its lower right part is bright.
+    int[] tops = ramp("a3a1a7 b1afb5 bfbdc2 cccacf d9d8dc e8e7ea ffffff");
     for (int y = 0; y < high; y++) {
       int inset = y == 0 ? 2 : y < 3 ? 1 : Math.max(0, y - high + 3);
-      c.rect(left + 6 + inset, up + y, face - inset * 2, 1, y == high - 1 ? white : top);
-      if (y >= high - 3) {
-        c.px(left + 6 + inset, up + y, white);
-        c.px(left + 5 + face - inset, up + y, white);
+      for (int x = inset; x < face - inset; x++) {
+        double dx = (x - (face - 1) / 2.0) / (face / 2.0 - 3);
+        double dy = (y - (high - 2) / 2.0) / (high / 2.0 - 3);
+        double far = Math.hypot(dx, dy);
+        double light = far < 1 ? 2.3 + (dx + dy * 1.2) * 1.25 : 3.5;
+        light += far > .9 && far < 1.02 ? dx + dy > 0 ? 1.4 : -1 : 0;
+        light += y == 0 || x == inset ? 2 : y == 1 ? .8 : x == face - 1 - inset ? -1.4 : 0;
+        light = y == high - 1 || y > high - 4 && (x == inset || x == face - 1 - inset) ? 6.5 : light;
+        c.px(left + 6 + x, up + y, Scenery.tone(tops, light + (Scenery.threshold(x, y) - .5) * .25));
       }
     }
     c.rect(left + 6, up + high - 1, 2, 1, line);
     c.rect(left + 4 + face, up + high - 1, 2, 1, line);
-    int ink = rgb("2c2a2c");
+    // The letter is printed deep into the key, so its lower edges catch some light.
     String[] rows = SMALL_P.strip().split("\n");
-    for (int y = 0; y < rows.length; y++) {
-      for (int x = 0; x < rows[y].length(); x++) {
-        if (rows[y].charAt(x) == 'W') {
-          c.rect(left + 18 + x * 2, up + 9 + y * 2, 2, 2, ink);
+    for (int layer = 0; layer < 2; layer++) {
+      for (int y = 0; y < rows.length; y++) {
+        for (int x = 0; x < rows[y].length(); x++) {
+          if (rows[y].charAt(x) == 'W') {
+            c.rect(left + 19 + x * 2 - layer, up + 9 + y * 2 - layer, 2, 2, rgb(layer == 0 ? "eceaee" : y == 0 ? "19171a" : "2c2a2e"));
+          }
         }
       }
     }

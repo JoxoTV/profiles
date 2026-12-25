@@ -313,14 +313,16 @@ final class SiteStyle {
       @keyframes blink { to { opacity: 0; } }
 
       /* three steps with an arrow between them */
-      .steps { counter-reset: step; gap: 22px 58px; }
-      .steps li { position: relative; counter-increment: step; display: grid; justify-items: center; align-content: start; gap: 12px; padding: 24px 18px 22px; text-align: center; font: 400 1.6rem/1.15 var(--pixel); }
+      .steps { gap: 22px 58px; }
+      .steps li { position: relative; display: grid; justify-items: center; align-content: start; gap: 12px; padding: 24px 18px 22px; text-align: center; font: 400 1.6rem/1.15 var(--pixel); }
       .steps img { width: 112px; height: 112px; image-rendering: pixelated; transition: translate .12s steps(3); }
       /* The keyboard goes down a little, and the magnifying glass looks around. */
       .steps li:hover:last-child img { translate: 0 6px; }
       .steps li:hover:nth-child(2) img { animation: look 1.2s steps(12) infinite; }
       @keyframes look { 25% { translate: -8px 4px; } 50% { translate: 0 8px; } 75% { translate: 8px 4px; } }
-      .steps li::before { content: counter(step); position: absolute; left: 6px; top: 4px; min-width: 40px; padding: 2px 10px 6px; background: var(--dark); color: #fff; font-size: 1.9rem; line-height: 1; }
+      .steps li::before { content: ""; position: absolute; left: 6px; top: 6px; width: 56px; height: 56px; background: var(--numbers) 0 0 / 168px 56px; image-rendering: pixelated; }
+      .steps li:nth-child(2)::before { background-position: -56px 0; }
+      .steps li:nth-child(3)::before { background-position: -112px 0; }
       .steps li + li::after { content: ""; position: absolute; left: -40px; top: 50%; width: 6px; height: 6px; background: #fff;
         box-shadow: -6px -6px #fff, -12px -12px #fff, -6px 6px #fff, -12px 12px #fff, -6px 0 #fff, -12px -6px #fff, -12px 6px #fff, 0 6px 0 2px rgb(0 0 0 / .25), -12px 18px 0 2px rgb(0 0 0 / .25); }
 
@@ -448,7 +450,7 @@ final class SiteStyle {
   private static String pictures(String frame) {
     StringBuilder css = new StringBuilder();
     for (String[] picture : new String[][] {{"air", "sky"}, {"sun", "sun"}, {"cloud-wide", "cloud-wide"}, {"cloud-small", "cloud-small"}, {"far", "far"}, {"middle", "middle"},
-        {"near", "near"}, {"ground", "ground"}, {"soil", "soil"}, {"frame-a", "frame-a"}, {"frame-b", "frame-b"}, {"frame-c", "frame-c"}, {"beam", "beam"}, {"panel", "panel"}, {"paper", "paper"}, {"top", "top"}}) {
+        {"near", "near"}, {"ground", "ground"}, {"soil", "soil"}, {"frame-a", "frame-a"}, {"frame-b", "frame-b"}, {"frame-c", "frame-c"}, {"beam", "beam"}, {"numbers", "numbers"}, {"panel", "panel"}, {"paper", "paper"}, {"top", "top"}}) {
       css.append(" --").append(picture[0]).append(": url(\"img/site-").append(picture[1]).append('-').append(frame).append(".png\");");
     }
     return css.toString();
