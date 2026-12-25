@@ -20,6 +20,7 @@ final class Awards {
 
   private static final int SIZE = 24;
   private static final double MID = (SIZE - 1) / 2.0;
+  private static final int TOOL_EDGE = rgb("10122e");
 
   private Awards() {
   }
@@ -70,14 +71,23 @@ final class Awards {
 
   /** Crossed wrench and hammer. */
   private static Canvas tools() {
-    int outline = rgb("10122e");
+    Canvas c = wrench();
+    c.over(hammer());
+    return c;
+  }
+
+  static Canvas wrench() {
     Canvas c = new Canvas(SIZE, SIZE);
     Shape jaw = ellipse(5.6, 5.6, 4.6, 4.6).without(line(0, 0, 5.6, 5.6, 3.4));
     Shape wrench = line(7, 7, 18, 18, 3.8).and(jaw).and(ellipse(18.4, 18.4, 3.4, 3.4)).without(ellipse(18.6, 18.6, 1.1, 1.1));
-    Decoration.outlined(c, outline, layer -> fill(layer, wrench, ramp("5c6494 8890c4 b4bce8 dce2ff ffffff"), (x, y) -> 2.4 + (x - y) * .35));
+    Decoration.outlined(c, TOOL_EDGE, layer -> fill(layer, wrench, ramp("5c6494 8890c4 b4bce8 dce2ff ffffff"), (x, y) -> 2.4 + (x - y) * .35));
+    return c;
+  }
 
+  static Canvas hammer() {
+    Canvas c = new Canvas(SIZE, SIZE);
     Shape handle = line(3.6, 19.4, 15, 8, 3);
-    Decoration.outlined(c, outline, layer -> {
+    Decoration.outlined(c, TOOL_EDGE, layer -> {
       fill(layer, handle, ramp("5c3414 8c5424 bc7c3c e0a860 f8d090"), (x, y) -> 2.5 - (x + y - 23) * .5);
       // Leather around the grip.
       for (int y = 14; y < SIZE; y++) {
@@ -95,7 +105,7 @@ final class Awards {
       double thick = across > 4.4 ? 3.1 : across > 3.4 ? 1.9 : across > -3 ? 2.6 : 2.6 + (across + 3) * .42;
       return across > -7 && across < 7 && Math.abs(along) <= thick;
     };
-    Decoration.outlined(c, outline, layer -> fill(layer, head, ramp("2c348c 4450cc 5f70f8 8c9cff c4ccff"), (x, y) -> 2.4 + ((x - y) / Math.sqrt(2) - 7.4) * .55));
+    Decoration.outlined(c, TOOL_EDGE, layer -> fill(layer, head, ramp("2c348c 4450cc 5f70f8 8c9cff c4ccff"), (x, y) -> 2.4 + ((x - y) / Math.sqrt(2) - 7.4) * .55));
     return c;
   }
 

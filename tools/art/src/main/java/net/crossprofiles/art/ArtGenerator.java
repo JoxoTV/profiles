@@ -55,7 +55,6 @@ public final class ArtGenerator {
     for (Map.Entry<String, BufferedImage> picture : SitePictures.all().entrySet()) {
       PictureFiles.png(readme.resolve("site-" + picture.getKey() + ".png"), picture.getValue());
     }
-    PictureFiles.png(readme.resolve("site-designer.png"), ReadmePictures.ranks(List.of(RankSigns.designer())));
     PictureFiles.png(readme.resolve("ranks.png"), ReadmePictures.ranks(signs.values()));
     PictureFiles.gif(readme.resolve("decorations.gif"), ReadmePictures.decorations(decorations), 14);
   }

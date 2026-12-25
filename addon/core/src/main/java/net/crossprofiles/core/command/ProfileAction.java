@@ -12,7 +12,7 @@ public enum ProfileAction {
   BUG("bug", "bugs"),
   WEB("web", "website", "webseite"),
   DISCORD("discord", "dc"),
-  APPLY("apply", "bewerben"),
+  APPLY("apply", "bewerben", "bewerbung", "application"),
   COINS("coins");
 
   private final List<String> words;

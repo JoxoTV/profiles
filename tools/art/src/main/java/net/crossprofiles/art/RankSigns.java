@@ -32,6 +32,7 @@ final class RankSigns {
     sign("founder", "FOUNDER", "b4741c f0b63c ffe590", "5c1220 8e1f2c b8303a d4504c", "fff2cc", Texture.SPARKLE);
     sign("mod", "MOD", "7f9cc4 bcd2ee f0f7ff", "152a5e 214488 2f62b8 4c86da", "f4faff", Texture.PLATE);
     sign("team", "TEAM", "d07c74 ffb4a6 ffe6dc", "7c1e28 d24850 f66c6a ff9c92", "fffaf2", Texture.PLATE);
+    sign("designer", "DESIGNER", "3f8f8c 8ce0d4 dcfff6", "0c3a40 14585c 1f7f80 38a8a4", "f0fffb", Texture.SPARKLE);
     sign("legend", "LEGEND", "9a5cc8 d8a0f0 fae0ff", "2c1250 481f7c 6a30a8 8c4ccc", "fdeeff", Texture.STARS);
     sign("vipplus", "VIP+", "c06a1c f6ae4a ffe6a0", "7c2c0c b04c14 d8701e f0943a", "fff6dc", Texture.SPARKLE);
     sign("vip", "VIP", "4e9c4c 9cd884 dcf8bc", "0f3c26 1c5e36 2c8248 48a45c", "f2ffe8", Texture.PLATE);
@@ -65,11 +66,6 @@ final class RankSigns {
 
   private static void sign(String id, String text, String rim, String face, String letters, Texture texture) {
     SIGNS.put(id, new Sign(text, ramp(rim), ramp(face), rgb(letters), texture));
-  }
-
-  /** Designer is a badge in the game. On the website, designers belong to the team, so they get a sign, too. */
-  static Canvas designer() {
-    return draw("designer", new Sign("DESIGNER", ramp("3f8f8c 8ce0d4 dcfff6"), ramp("0c3a40 14585c 1f7f80 38a8a4"), rgb("f0fffb"), Texture.SPARKLE));
   }
 
   /** All signs, from the highest to the lowest rank. */
