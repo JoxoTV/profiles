@@ -11,10 +11,10 @@ public enum ProfileAction {
   BADGE("badge", "abzeichen", "badges"),
   EMOJIS("emojis", "emoji"),
   TEAM("team", "staff"),
-  BUG("bug", "bugs"),
+  BUG("bug", "bugs", "report", "reports", "bugreport", "melden", "fehler"),
   WEB("web", "website", "webseite"),
   DISCORD("discord", "dc", "support", "ticket"),
-  APPLY("apply", "bewerben", "bewerbung", "application"),
+  APPLY("apply", "bewerben", "bewerbung", "bewerbungen", "bewirb", "application", "join"),
   GITHUB("github"),
   VERSION("version"),
   COINS("coins");

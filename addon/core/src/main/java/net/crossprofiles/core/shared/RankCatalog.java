@@ -19,13 +19,12 @@ public final class RankCatalog {
   private RankCatalog() {
   }
 
-  /** Only this account gives out ranks. The name has to match exactly, because Joxo_TV would be somebody else. */
+  /**
+   * Only this account gives out ranks and badges, counts bugs, and sets coins. A rank is never enough for that, not even
+   * FOUNDER. The name has to match exactly, because Joxo_TV would be somebody else.
+   */
   public static boolean isFounderAccount(String username) {
     return username != null && FOUNDER_ACCOUNT.equalsIgnoreCase(username.trim());
-  }
-
-  public static boolean isOwner(String rank, String username) {
-    return OWNER.equals(parse(rank)) || isFounderAccount(username);
   }
 
   /** Founder, moderators, and team members work for Profiles. */

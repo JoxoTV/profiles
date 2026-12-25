@@ -274,7 +274,7 @@ final class ProfileService {
   Profile setCoins(Player player, int coins) {
     return this.database.transaction(() -> {
       PlayerRow row = this.players.ensure(player);
-      if (!RankCatalog.isOwner(row.rank(), row.username())) {
+      if (!RankCatalog.isFounderAccount(row.username())) {
         throw new ApiException(403, "forbidden", "Only the founder can set coins");
       }
       if (coins < 0 || coins > MAX_COINS) {

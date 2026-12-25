@@ -269,7 +269,7 @@ public final class LocalProfileStore implements ProfileGateway {
   public void setCoins(int coins, Consumer<ActionResult> callback) {
     this.answer(callback, () -> {
       StoredPlayer self = this.self();
-      if (!RankCatalog.isOwner(self.rank, self.username)) {
+      if (!RankCatalog.isFounderAccount(self.username)) {
         return ActionResult.failed("forbidden");
       }
       if (coins < 0) {

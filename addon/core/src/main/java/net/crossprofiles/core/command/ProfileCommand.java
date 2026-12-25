@@ -17,7 +17,6 @@ import net.crossprofiles.core.shared.EmojiCatalog;
 import net.crossprofiles.core.shared.PlayerNames;
 import net.crossprofiles.core.shared.ProfileLinks;
 import net.crossprofiles.core.shared.ProfileModels.ActionResult;
-import net.crossprofiles.core.shared.ProfileModels.Profile;
 import net.crossprofiles.core.shared.RankCatalog;
 import net.crossprofiles.core.ui.ProfileOpener;
 import net.labymod.api.Laby;
@@ -86,7 +85,7 @@ public class ProfileCommand extends Command {
     if (!this.addon.configuration().enabled().get()) {
       return List.of();
     }
-    return new CommandSuggestions(this.words(), RankCatalog.isFounderAccount(SessionIdentity.name()), this.text("words.remove"), onlinePlayers(), BadgeCatalog.typedNames(this.german())).after(arguments);
+    return new CommandSuggestions(this.words(), isFounder(), this.text("words.remove"), onlinePlayers(), BadgeCatalog.typedNames(this.german())).after(arguments);
   }
 
   /** The actions that this player may use, with their words in the current language. */
@@ -101,7 +100,7 @@ public class ProfileCommand extends Command {
   }
 
   private boolean allowed(ProfileAction action) {
-    return action != ProfileAction.COINS || this.isFounder();
+    return action != ProfileAction.COINS || isFounder();
   }
 
   private static List<String> onlinePlayers() {
@@ -129,7 +128,7 @@ public class ProfileCommand extends Command {
         this.helpLine(" " + entry.getValue(), entry.getKey().key());
       }
     }
-    if (RankCatalog.isFounderAccount(SessionIdentity.name())) {
+    if (isFounder()) {
       for (String word : List.of("rank", "badge", "bug")) {
         this.helpLine(" " + this.text("words." + word) + " <" + this.text("words.name") + ">", word + "Give");
       }
@@ -159,7 +158,7 @@ public class ProfileCommand extends Command {
   }
 
   private void setCoins(String[] arguments) {
-    if (!this.isFounder()) {
+    if (!isFounder()) {
       this.reply("coinsForbidden", NamedTextColor.RED);
       return;
     }
@@ -177,7 +176,7 @@ public class ProfileCommand extends Command {
       this.openPage("ranksPage", this.website("ranks"));
       return;
     }
-    if (!RankCatalog.isFounderAccount(SessionIdentity.name())) {
+    if (!isFounder()) {
       this.reply("rankForbidden", NamedTextColor.RED);
       return;
     }
@@ -198,7 +197,7 @@ public class ProfileCommand extends Command {
       this.openPage("badgesPage", this.website("badges"));
       return;
     }
-    if (!RankCatalog.isFounderAccount(SessionIdentity.name())) {
+    if (!isFounder()) {
       this.reply("badgeForbidden", NamedTextColor.RED);
       return;
     }
@@ -231,7 +230,7 @@ public class ProfileCommand extends Command {
    * badge rises by itself. Without a number, one more bug counts.
    */
   private void bug(String[] arguments) {
-    if (arguments.length < 2 || !RankCatalog.isFounderAccount(SessionIdentity.name())) {
+    if (arguments.length < 2 || !isFounder()) {
       this.openPage("bugPage", ProfileLinks.DISCORD);
       return;
     }
@@ -277,10 +276,9 @@ public class ProfileCommand extends Command {
     return this.addon.texts().get("profiles.commands." + key, (Object[]) values);
   }
 
-  private boolean isFounder() {
-    String name = SessionIdentity.name();
-    Profile own = this.addon.profiles().immediateProfile(name, name);
-    return RankCatalog.isOwner(own == null ? null : own.rank, name);
+  /** Only JoxoTV can use the commands that change other players. */
+  private static boolean isFounder() {
+    return RankCatalog.isFounderAccount(SessionIdentity.name());
   }
 
   private static int parseNumber(String text, int otherwise) {
