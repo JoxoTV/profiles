@@ -98,21 +98,16 @@ final class SiteParts {
       WWW....WWW
       """;
 
-  private static final String LETTER_P = """
-      WWWWWWWWW..
-      WWWWWWWWWW.
-      WWWWWWWWWWW
-      WWWW...WWWW
-      WWWW....WWW
-      WWWW....WWW
-      WWWW...WWWW
-      WWWWWWWWWWW
-      WWWWWWWWWW.
-      WWWWWWWWW..
-      WWWW.......
-      WWWW.......
-      WWWW.......
-      WWWW.......
+  private static final String SMALL_P = """
+      WWWWWW.
+      WWWWWWW
+      WW...WW
+      WW...WW
+      WWWWWWW
+      WWWWWW.
+      WW.....
+      WW.....
+      WW.....
       """;
 
   private SiteParts() {
@@ -233,35 +228,21 @@ final class SiteParts {
     });
   }
 
-  /** Four parts of a puzzle in four colors. The last one is just being added. */
+  /** Yellow part of a puzzle with a knob at the top and one on the right. */
   private static Canvas puzzle() {
     Canvas c = new Canvas(STEP, STEP);
-    Shape right = Shape.ellipse(29, 21, 4.6, 4.6).and(Shape.roundBox(24, 19, 28, 23, 0));
-    Shape down = Shape.ellipse(38, 33, 4.6, 4.6).and(Shape.roundBox(36, 28, 40, 33, 0));
-    Shape left = Shape.ellipse(24, 42, 4.6, 4.6).and(Shape.roundBox(25, 40, 29, 44, 0));
-    Shape up = Shape.ellipse(15, 28, 4.6, 4.6).and(Shape.roundBox(13, 29, 17, 34, 0));
-    Shape green = Shape.roundBox(4, 11, 25, 31, 2).and(right).without(grown(15, 28));
-    Shape yellow = Shape.roundBox(4, 33, 26, 53, 2).and(up).without(grown(24, 42));
-    Shape red = Shape.roundBox(28, 33, 49, 53, 2).and(left).without(grown(38, 33));
-    // The blue part comes from the upper right.
-    Shape blue = Shape.roundBox(28, 11, 49, 31, 2).and(down).without(grown(29, 21));
-    bevel(c, yellow, "9c6408 d89418 f8bc34 ffd868 fff4b8", "3c2404");
-    bevel(c, red, "7c1c24 b83038 e05050 f47c74 ffc0b0", "340c10");
-    bevel(c, green, "1c6028 2c8c38 48b850 78dc78 c4fcb8", "0c2c10");
-    bevel(c, (x, y) -> blue.contains(x - 4, y + 7), "1c3c8c 2c5cc0 4884ec 78acfc c4e0ff", "0c1c44");
-    for (int[] shine : new int[][] {{8, 15, 0xe4ffdc}, {8, 37, 0xfffbe0}, {31, 46, 0xffe0d8}, {43, 8, 0xe8f4ff}}) {
-      c.rect(shine[0], shine[1], 5, 2, shine[2]);
-      c.rect(shine[0], shine[1] + 2, 2, 3, shine[2]);
-    }
+    Shape up = Shape.ellipse(21.5, 9.5, 6.6, 6.6).and(Shape.roundBox(18, 12, 25, 20, 0));
+    Shape right = Shape.ellipse(45.5, 33.5, 6.6, 6.6).and(Shape.roundBox(36, 30, 43, 37, 0));
+    Shape part = Shape.roundBox(4, 16, 39, 51, 3).and(up).and(right).without(Shape.ellipse(6, 33.5, 6.4, 6.4)).without(Shape.ellipse(21.5, 49, 6.4, 6.4));
+    bevel(c, part, "a86c08 dc9c1c fcc03c ffdc70 fff6c0", "3c2404");
+    // Reflections of the light.
+    c.rect(8, 20, 7, 2, rgb("fffbe0"));
+    c.rect(8, 22, 2, 4, rgb("fffbe0"));
+    c.rect(18, 6, 3, 2, rgb("fffbe0"));
     return c;
   }
 
-  /** Room for the round end of the part next to it. */
-  private static Shape grown(double x, double y) {
-    return Shape.ellipse(x, y, 5.6, 5.6);
-  }
-
-  /** Magnifying glass of steel. It has found the P of Profiles. */
+  /** Magnifying glass of steel. */
   private static Canvas search() {
     Canvas c = new Canvas(STEP, STEP);
     bevel(c, Shape.line(40, 40, 50, 50, 8.4), "1c1f28 2c303c 3e4452 565e70 7c869c", "0c0e14");
@@ -284,36 +265,36 @@ final class SiteParts {
         }
       }
     });
-    c.stamp(LETTER_P, Map.of('W', rgb("1c3c74")), 17, 16);
-    c.stamp(LETTER_P, Map.of('W', rgb("ffffff")), 16, 15);
     return c;
   }
 
-  /** The key that opens the profile, as it looks on a keyboard for games: a high cap that shines from below. */
+  /** Piece of a keyboard. The key P is white, and the keys around it are dark. */
   private static Canvas keycap() {
     Canvas c = new Canvas(STEP, STEP);
-    Shape cap = (x, y) -> {
-      // The cap gets wider on its way down.
-      double wide = 20.5 + Math.max(0, y - 6) * .12;
-      return y >= 4 && y <= 49 && Math.abs(x - 27.5) <= wide - Math.max(0, 7 - y) - Math.max(0, y - 47);
-    };
-    // Light in all colors that comes out below the key.
-    int[] light = ramp("ff5c8c ff9c4c ffe05c 6ce47c 4cc8fc 8c7cfc e06cf0");
-    for (int x = 3; x < 53; x++) {
-      int color = Palette.mix(light[(x - 3) / 8 % 7], light[((x - 3) / 8 + 1) % 7], (x - 3) % 8 / 8.0);
-      c.rect(x, 48, 1, x < 5 || x > 50 ? 3 : 5, color);
-      if (x > 5 && x < 50) {
-        c.px(x, 53, Palette.mix(color, 0xffffff, .55));
+    bevel(c, Shape.roundBox(2, 5, 53, 51, 4), "14171f 1d212c 262b38 343b4c 485166", "08090e");
+    for (int row = 0; row < 3; row++) {
+      for (int column = 0; column < 3; column++) {
+        if (row != 1 || column != 1) {
+          key(c, 5 + column * 16, 8 + row * 14, 14, 12, "2c3240 3c4456 4c566c 5e6a84 7c8aa8");
+        }
       }
     }
-    Decoration.outlined(c, rgb("0a0c14"), layer -> Shape.smooth(layer, cap, ramp("1c202c 2a3040 3a4256 4e586e 6a768e"), (x, y) -> y > 42 ? 1.2 : x < 11 ? 3.2 : x > 44 ? .8 : 2.3));
-    Decoration.outlined(c, rgb("232838"), layer -> bevel(layer, Shape.roundBox(10, 5, 45, 41, 4), "56627c 66728c 78859f 94a2bc d4e0f4", "232838"));
-    // The middle is a little hollow, so a finger does not slip.
-    Shape hollow = Shape.roundBox(14, 9, 41, 37, 6);
-    Shape.smooth(c, hollow, ramp("66728c 6e7a95 8491ab a4b2cc"), (x, y) -> !hollow.contains(x - 1, y - 1) ? -1 : !hollow.contains(x + 1, y + 1) ? 3.4 : y > 30 ? 1.6 : 1);
-    c.stamp(LETTER_P, Map.of('W', rgb("2c3448")), 23, 18);
-    c.stamp(LETTER_P, Map.of('W', rgb("ffffff")), 22, 16);
+    // The key in the middle is a little bigger, so it stands out.
+    c.notched(18, 18, 20, 20, 2, rgb("08090e"));
+    key(c, 19, 19, 18, 18, "98a0b4 bcc4d4 e8ecf4 f8faff ffffff");
+    c.stamp(SMALL_P, Map.of('W', rgb("232838")), 25, 22);
     return c;
+  }
+
+  /** Cap of a key with a dark front side below it. */
+  private static void key(Canvas c, int x, int y, int width, int height, String colors) {
+    int[] tones = ramp(colors);
+    c.notched(x, y, width, height, 1, tones[0]);
+    c.notched(x, y, width, height - 3, 1, tones[2]);
+    c.rect(x + 1, y, width - 2, 1, tones[4]);
+    c.rect(x, y + 1, 1, height - 5, tones[3]);
+    c.rect(x + width - 1, y + 1, 1, height - 5, tones[1]);
+    c.rect(x + 1, y + height - 4, width - 2, 1, tones[1]);
   }
 
   /** Small flag that waves a little. */
