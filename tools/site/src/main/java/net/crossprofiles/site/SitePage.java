@@ -25,6 +25,10 @@ final class SitePage {
   private final SiteTexts site;
   private final Map<String, String> addon;
   private final List<Team.Member> team;
+  private static final List<String> TEAM_RANKS = List.of(RankCatalog.OWNER, "MOD", "TEAM");
+  /** Changes with the style, so no browser mixes a new page with an old style. */
+  private static final String STYLE_VERSION = Integer.toHexString(SiteStyle.CSS.hashCode());
+
   private final String root;
   private final boolean german;
   private final NumberFormat numbers;
@@ -74,10 +78,10 @@ final class SitePage {
         <meta property="og:description" content="%s">
         <meta property="og:image" content="%simg/thumbnail.png">
         <link rel="icon" href="%simg/logo.png">
-        <link rel="stylesheet" href="%sstyle.css">
+        <link rel="stylesheet" href="%sstyle.css?v=%s">
         </head>
         <body>
-        """, this.site.language(), this.text("title"), this.text("intro"), this.text("title"), this.text("intro"), ProfileLinks.WEBSITE, this.root, this.root);
+        """, this.site.language(), this.text("title"), this.text("intro"), this.text("title"), this.text("intro"), ProfileLinks.WEBSITE, this.root, this.root, STYLE_VERSION);
     this.add("<div class=\"sky\" aria-hidden=\"true\">\n<b class=\"sun\"></b><b class=\"land mountains\"></b><b class=\"land hills\"></b><b class=\"land trees\"></b>\n");
     for (int i = 0; i < CLOUDS; i++) {
       this.add("<i class=\"cloud\"></i>");
@@ -104,6 +108,11 @@ final class SitePage {
         </div>
         </footer>
         <script>
+        document.addEventListener('click', function (event) {
+          document.querySelectorAll('.drop[open]').forEach(function (menu) {
+            if (!menu.contains(event.target)) { menu.open = false; }
+          });
+        });
         document.querySelectorAll('.emoji').forEach(function (button) {
           button.addEventListener('click', function () {
             var code = button.querySelector('code');
@@ -145,29 +154,43 @@ final class SitePage {
         this.add("<i class=\"view moves deco-%s\" style=\"background-image:url(%simg/deco_%s.png)\"></i>\n", file(decoration.id()), this.root, decoration.id());
       }
     }
-    this.add("</div>\n<p class=\"tryInfo\"><b>%s</b> %s</p>\n<div class=\"picks frames\">\n", this.text("try"), this.text("tryInfo"));
-    for (ShopItem frame : Catalog.FRAMES.items()) {
-      this.pick("frame", frame, "<img src=\"" + this.root + "img/thumb_" + frame.id() + ".png\" alt=\"\">", this.name("frame", frame));
-    }
-    this.add("</div>\n<div class=\"picks decos\">\n");
-    for (ShopItem decoration : Catalog.DECORATIONS.items()) {
-      // The small heads wear the same moving pictures as the big card.
-      String moving = isNone(decoration) ? "" : "<i class=\"moves\" style=\"background-image:url(" + this.root + "img/deco_" + decoration.id() + ".png)\"></i>";
-      String picture = "<b class=\"mini\"><img src=\"" + this.root + "img/site-head.png\" alt=\"\">" + moving + "</b>";
-      this.pick("deco", decoration, picture, isNone(decoration) ? this.text("none") : this.name("decoration", decoration));
-    }
+    this.add("</div>\n<p class=\"tryInfo\"><b>%s</b> %s</p>\n<div class=\"drops\">\n", this.text("try"), this.text("tryInfo"));
+    this.menu("frame", Catalog.FRAMES);
+    this.menu("deco", Catalog.DECORATIONS);
     this.add("</div>\n</div>\n</section>\n");
+  }
+
+  /** Menu that opens below the card. Its button always shows what the card wears. */
+  private void menu(String kind, Catalog catalog) {
+    this.add("<details class=\"drop\" name=\"try\">\n<summary><small>%s</small>\n", this.text(kind + "Menu"));
+    for (ShopItem item : catalog.items()) {
+      this.add("<span class=\"now now-%s-%s\">%s%s</span>\n", kind, file(item.id()), this.picture(item, catalog), this.label(item, catalog));
+    }
+    this.add("</summary>\n<div class=\"picks %ss\">\n", kind);
+    for (ShopItem item : catalog.items()) {
+      String price = item.price() == 0 ? this.text("free") : this.numbers.format(item.price()) + " Coins";
+      this.add("<label for=\"%s-%s\">%s<span>%s</span><small>%s</small></label>\n", kind, file(item.id()), this.picture(item, catalog), this.label(item, catalog), price);
+    }
+    this.add("</div>\n</details>\n");
+  }
+
+  private String label(ShopItem item, Catalog catalog) {
+    return isNone(item) ? this.text("none") : this.name(catalog == Catalog.FRAMES ? "frame" : "decoration", item);
+  }
+
+  /** A small frame, or a head that wears the same moving picture as the big card. */
+  private String picture(ShopItem item, Catalog catalog) {
+    if (catalog == Catalog.FRAMES) {
+      return "<img src=\"" + this.root + "img/thumb_" + item.id() + ".png\" alt=\"\">";
+    }
+    String moving = isNone(item) ? "" : "<i class=\"moves\" style=\"background-image:url(" + this.root + "img/deco_" + item.id() + ".png)\"></i>";
+    return "<b class=\"mini\"><img src=\"" + this.root + "img/site-head.png\" alt=\"\">" + moving + "</b>";
   }
 
   private void radios(String kind, Catalog catalog, String first) {
     for (ShopItem item : catalog.items()) {
       this.add("<input type=\"radio\" name=\"%s\" id=\"%s-%s\"%s>\n", kind, kind, file(item.id()), item.id().equals(first) ? " checked" : "");
     }
-  }
-
-  private void pick(String kind, ShopItem item, String picture, String name) {
-    String price = item.price() == 0 ? this.text("free") : this.numbers.format(item.price()) + " Coins";
-    this.add("<label for=\"%s-%s\">%s<span>%s</span><small>%s</small></label>\n", kind, file(item.id()), picture, name, price);
   }
 
   private static boolean isNone(ShopItem item) {
@@ -224,22 +247,31 @@ final class SitePage {
     this.add("</div>\n</section>\n");
   }
 
+  /** The whole team in one box: its sign, and below it every rank with the people who have it. */
   private void team() {
-    this.open("team");
-    this.add("<ul class=\"grid team\">\n");
-    for (Team.Member member : this.team) {
-      this.add("<li><img class=\"face\" loading=\"lazy\" src=\"%simg/face-%s.png\" alt=\"\"><div><h3>%s</h3>%s</div></li>\n", this.root, member.name(), member.name(), this.sign(member.rank()));
+    this.add("<section id=\"team\">\n<div class=\"plate crew\">\n<img class=\"logo\" src=\"%simg/badge-staff.png\" alt=\"\">\n<h2>%s</h2>\n<p>%s</p>\n<div class=\"crewRanks\">\n",
+        this.root, this.text("team"), this.text("teamInfo"));
+    for (String rank : TEAM_RANKS) {
+      this.add("<div>%s\n<ul>\n", this.sign(rank));
+      boolean empty = true;
+      for (Team.Member member : this.team) {
+        if (member.rank().equals(rank)) {
+          empty = false;
+          this.add("<li><img class=\"face\" loading=\"lazy\" src=\"%simg/face-%s.png\" alt=\"\"><h3>%s</h3></li>\n", this.root, member.name(), member.name());
+        }
+      }
+      this.add(empty ? "<li class=\"free\"><i></i><a href=\"#apply\">" + this.text("freePlace") + "</a></li>\n</ul></div>\n" : "</ul></div>\n");
     }
-    this.add("</ul>\n</section>\n");
+    this.add("</div>\n</div>\n</section>\n");
   }
 
   private void apply() {
     this.open("apply");
     this.add("<ul class=\"grid jobs\">\n");
-    for (List<String> job : List.of(List.of("Team", "badge-champion.png"), List.of("Designer", "badge-designer.png"), List.of("Mod", "badge-staff.png"))) {
+    for (List<String> job : List.of(List.of("Team", "badge-staff.png"), List.of("Designer", "badge-designer.png"), List.of("Mod", "emoji-swords.gif"))) {
       String address = ProfileLinks.APPLY + URLEncoder.encode("Bewerbung: " + job.get(0), StandardCharsets.UTF_8).replace("+", "%20");
-      this.add("<li><img loading=\"lazy\" src=\"%simg/%s\" alt=\"\"><h3>%s</h3><p>%s</p><a class=\"button\" href=\"%s\">%s</a></li>\n",
-          this.root, job.get(1), job.get(0), this.text("job." + job.get(0)), escape(address), this.text("send"));
+      this.add("<li><img loading=\"lazy\" src=\"%simg/%s\" alt=\"\"><h3>%s</h3><p>%s</p><p class=\"buttons\"><a class=\"button\" href=\"%s\">%s</a><a class=\"button quiet\" href=\"%s\">%s</a></p></li>\n",
+          this.root, job.get(1), job.get(0), this.text("job." + job.get(0)), ProfileLinks.DISCORD, this.text("applyDiscord"), escape(address), this.text("applyGithub"));
     }
     this.add("</ul>\n<p class=\"note\">%s</p>\n</section>\n", this.text("applyNote"));
   }

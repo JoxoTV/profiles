@@ -43,7 +43,7 @@ final class SiteStyle {
       html { scroll-behavior: smooth; scroll-padding-top: 92px; }
       body { margin: 0; background: #fff; color: var(--ink); font: 17px/1.6 var(--text); overflow-x: hidden; }
       img { max-width: 100%; }
-      h1, h2, h3, .brand, nav, .button, .picks, .rarity, .soon { font-family: var(--pixel); font-weight: 400; letter-spacing: .01em; }
+      h1, h2, h3, .brand, nav, .button, .rarity, .soon { font-family: var(--pixel); font-weight: 400; letter-spacing: .01em; }
       h1 { font-size: clamp(3.4rem, 6.6vw, 5.4rem); line-height: .88; margin: 0 0 20px; text-wrap: balance; }
       h2 { font-size: clamp(2.6rem, 4.6vw, 3.6rem); line-height: 1; margin: 0 0 8px; }
       h3 { font-size: 1.7rem; line-height: 1.05; margin: 0; }
@@ -98,8 +98,9 @@ final class SiteStyle {
       .pitch { padding-top: 40px; }
       .pitch p { font-size: 1.12rem; max-width: 44ch; }
       .pitch .soon { display: inline-block; margin: 0 0 18px; padding: 2px 12px 4px; background: var(--dark); color: #fff; font-size: 1.4rem; }
-      .try { min-width: 0; }
-      .try input { position: absolute; opacity: 0; pointer-events: none; }
+      .try { position: relative; min-width: 0; }
+      /* in the middle of the card, so the page does not jump when they get the focus */
+      .try input { position: absolute; left: 50%; top: 40%; opacity: 0; pointer-events: none; }
       .card { position: relative; aspect-ratio: 454 / 295; }
       .view { position: absolute; opacity: 0; transition: opacity .2s steps(3); }
       .card img { inset: 0; width: 100%; height: 100%; }
@@ -107,16 +108,28 @@ final class SiteStyle {
       """ + places() + """
       .tryInfo { margin: 10px 0 12px; text-align: center; color: var(--quiet); }
       .tryInfo b { font: 400 1.7rem/1 var(--pixel); color: var(--ink); margin-right: 6px; }
-      .picks.frames label { font-size: 1.05rem; }
-      .picks { display: grid; gap: 14px; grid-template-columns: repeat(6, minmax(0, 1fr)); margin-bottom: 18px; }
+      .drops { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+      .drop summary { position: relative; display: flex; align-items: center; gap: 12px; min-height: 84px; margin: 4px; padding: 6px 52px 6px 18px; background: #fff; cursor: pointer; list-style: none; font: 400 1.5rem/1.05 var(--pixel);
+        box-shadow: 0 -4px 0 0 var(--accent), 0 8px 0 0 var(--accent), 4px 0 0 0 var(--accent), -4px 0 0 0 var(--accent); }
+      .drop summary::-webkit-details-marker { display: none; }
+      .drop summary:hover, .drop[open] summary { background: var(--sky); }
+      .drop summary small { position: absolute; left: 14px; top: -16px; padding: 0 8px 2px; background: var(--accent); color: #fff; font-size: 1.15rem; }
+      /* arrow of three pixel steps */
+      .drop summary::after { content: ""; position: absolute; right: 20px; top: 50%; width: 4px; height: 4px; margin-top: -4px; background: var(--accent);
+        box-shadow: -8px 0 var(--accent), -4px 0 var(--accent), 4px 0 var(--accent), 8px 0 var(--accent), -4px 4px var(--accent), 0 4px var(--accent), 4px 4px var(--accent), 0 8px var(--accent); }
+      .drop[open] summary::after { transform: rotate(180deg); }
+      .now { display: none; align-items: center; gap: 12px; }
+      .now > img { height: 44px; width: auto; image-rendering: pixelated; }
+      .picks { position: absolute; z-index: 1; left: 0; right: 0; top: calc(100% + 18px); display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 4px; padding: 18px; background: #fff; font-family: var(--pixel);
+        box-shadow: 0 -4px 0 0 var(--accent), 0 8px 0 0 var(--accent), 4px 0 0 0 var(--accent), -4px 0 0 0 var(--accent), 0 24px 40px rgb(0 0 0 / .22); }
       .picks.decos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-      .picks label { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 8px 4px 6px; text-align: center; cursor: pointer; font-size: 1.18rem; line-height: 1; }
+      .picks label { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 8px 4px 6px; text-align: center; cursor: pointer; font-size: 1.3rem; line-height: 1; }
       .picks label:hover { background: var(--sky); }
-      .picks img { height: 52px; width: auto; image-rendering: pixelated; margin-bottom: 4px; }
-      .picks .mini { position: relative; display: block; width: 76px; height: 76px; margin-bottom: 2px; }
-      .picks .mini img { position: absolute; left: 14px; top: 14px; width: 48px; height: 48px; margin: 0; }
-      .picks .mini i { position: absolute; inset: 0; }
-      .picks small { font-size: 1rem; color: var(--quiet); }
+      .picks label > img { height: 60px; width: auto; image-rendering: pixelated; margin-bottom: 4px; }
+      .picks small { font-size: 1.12rem; color: var(--quiet); }
+      .mini { position: relative; display: block; flex: none; width: 76px; height: 76px; margin-bottom: 2px; }
+      .mini img { position: absolute; left: 14px; top: 14px; width: 48px; height: 48px; image-rendering: pixelated; }
+      .mini i { position: absolute; inset: 0; }
 
       .grid { display: grid; gap: 22px; }
       .badges { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
@@ -145,15 +158,24 @@ final class SiteStyle {
       .emoji img { image-rendering: pixelated; }
       .emoji code { font-size: .86rem; }
 
-      .team, .jobs, .steps { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
-      .team li { display: flex; gap: 20px; align-items: center; padding: 18px 20px; }
-      .team .face { width: 80px; height: 80px; image-rendering: pixelated; }
-      .team h3 { font-size: 2.1rem; margin-bottom: 6px; }
-      .team div img { height: 36px; width: auto; image-rendering: pixelated; }
-      .jobs li { padding: 22px 24px 26px; }
-      .jobs img { width: 72px; height: 72px; object-fit: contain; image-rendering: pixelated; }
-      .jobs h3 { font-size: 2.2rem; margin: 8px 0 6px; }
-      .jobs .button { margin-top: 10px; }
+      .jobs, .steps { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+      .crew { padding: 34px 28px 36px; text-align: center; }
+      .crew .logo { width: 120px; height: 120px; image-rendering: pixelated; }
+      .crew > p { margin: 0 auto 30px; }
+      .crewRanks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+      .crewRanks > div { padding: 22px 12px 10px; border-top: 4px dotted var(--edge); }
+      .crewRanks > div > img { height: 48px; width: auto; image-rendering: pixelated; }
+      .crewRanks ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; margin-top: 20px; }
+      .crewRanks .face, .crewRanks .free i { display: block; width: 144px; height: 144px; margin: 0 auto 10px; image-rendering: pixelated; }
+      .crewRanks .free i { background: var(--sky); box-shadow: inset 0 0 0 4px var(--edge); }
+      .crewRanks .free a { font-size: .98rem; }
+      .crewRanks h3 { font-size: 2.1rem; }
+      .jobs li { display: grid; justify-items: center; align-content: start; padding: 26px 26px 30px; text-align: center; }
+      .jobs img { width: 96px; height: 96px; object-fit: contain; image-rendering: pixelated; }
+      .jobs h3 { font-size: 2.3rem; margin: 10px 0 6px; }
+      .jobs .buttons { justify-content: center; gap: 14px; margin: 12px 0 0; }
+      .jobs .button { font-size: 1.35rem; padding: 7px 14px 9px; }
+      .jobs + .note { margin-left: auto; margin-right: auto; text-align: center; }
       .note { margin-top: 24px; max-width: 72ch; color: var(--quiet); }
 
       dl { margin: 20px 4px 0; }
@@ -178,8 +200,15 @@ final class SiteStyle {
         .hero { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 24px; }
         .pitch { padding-top: 0; }
         section { padding: 36px 0; }
-        .picks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-        .picks.decos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .drops { gap: 14px; }
+        .drop summary { min-height: 72px; padding: 6px 34px 6px 10px; font-size: 1.25rem; }
+        .drop summary::after { right: 14px; }
+        .now { gap: 8px; }
+        .now > img { height: 30px; }
+        .now .mini { display: none; }
+        .picks, .picks.decos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 14px; }
+        .picks label { font-size: 1.15rem; }
+        .crewRanks { grid-template-columns: minmax(0, 1fr); }
         .badges { grid-template-columns: minmax(0, 1fr); }
         .emojis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
         .ranks li { grid-template-columns: 122px 1fr; gap: 16px; }
@@ -189,8 +218,7 @@ final class SiteStyle {
         .strip img { width: 64px; height: 64px; }
         .picks .mini { width: 60px; height: 60px; }
         .picks .mini img { left: 11px; top: 11px; width: 38px; height: 38px; }
-        .picks.decos label { font-size: 1rem; }
-        .picks.decos small { font-size: .92rem; }
+        .picks label > img { height: 44px; }
         .sun { right: -30px; }
         .mote:nth-of-type(2n) { display: none; }
       }
@@ -254,8 +282,9 @@ final class SiteStyle {
       for (ShopItem item : catalog.items()) {
         String id = kind + "-" + item.id().replace('_', '-');
         css.append(line("#%s:checked ~ .card .%s { opacity: 1; }", id, id));
-        css.append(line("#%s:checked ~ .picks label[for=%s] { box-shadow: 0 -4px 0 0 var(--accent), 0 4px 0 0 var(--accent), 4px 0 0 0 var(--accent), -4px 0 0 0 var(--accent); background: var(--sky); }", id, id));
-        css.append(line("#%s:focus-visible ~ .picks label[for=%s] { outline: 3px solid var(--dark); outline-offset: 6px; }", id, id));
+        css.append(line("#%s:checked ~ .drops .now-%s { display: flex; }", id, id));
+        css.append(line("#%s:checked ~ .drops label[for=%s] { box-shadow: 0 -4px 0 0 var(--accent), 0 4px 0 0 var(--accent), 4px 0 0 0 var(--accent), -4px 0 0 0 var(--accent); background: var(--sky); }", id, id));
+        css.append(line("#%s:focus-visible ~ .drops label[for=%s] { outline: 3px solid var(--dark); outline-offset: 6px; }", id, id));
       }
     }
     return css.toString();
