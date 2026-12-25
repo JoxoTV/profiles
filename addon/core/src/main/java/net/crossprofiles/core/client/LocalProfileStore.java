@@ -457,7 +457,7 @@ public final class LocalProfileStore implements ProfileGateway {
     profile.copyFrom(player, player.username);
     profile.badges = player.shownBadges();
     profile.badgeDates.putAll(player.badgeDates);
-    profile.bugs = BadgeCatalog.countedBugs(player.bugs, player.username);
+    profile.bugs = player.bugs;
     profile.playtimeSeconds = player.playtimeSeconds;
     for (StoredComment comment : this.comments) {
       if (comment.isOn(player)) {

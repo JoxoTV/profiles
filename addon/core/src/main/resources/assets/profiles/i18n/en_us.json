@@ -177,7 +177,8 @@
       "frameEquipped": "Frame equipped.",
       "decorationBought": "Decoration bought.",
       "decorationEquipped": "Decoration equipped.",
-      "badgeSince": "since"
+      "badgeSince": "since",
+      "bugsFound": "%s so far"
     },
     "frame": {
       "default": "Standard Gray",
@@ -227,19 +228,19 @@
       },
       "bughunter1": {
         "name": "Gray Bug Hunter",
-        "info": "Bugs found: %s"
+        "info": "Find 1 bug"
       },
       "bughunter2": {
         "name": "Green Bug Hunter",
-        "info": "Bugs found: %s"
+        "info": "Find 5 bugs"
       },
       "bughunter3": {
         "name": "Golden Bug Hunter",
-        "info": "Bugs found: %s"
+        "info": "Find 10 bugs"
       },
       "bughunter4": {
         "name": "Rainbow Bug Hunter",
-        "info": "Bugs found: %s"
+        "info": "Find 20 bugs"
       },
       "custom": {
         "info": "Personally awarded by JoxoTV"

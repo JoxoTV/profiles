@@ -12,28 +12,40 @@ import java.util.Set;
  */
 public final class InsultFilter {
 
-  /** Only found as a whole word, because harmless words contain them, for example Marsch, Schlamperei, or grass hole. */
+  /** Only found as whole words, because harmless words contain them, for example Marsch, Schlamperei, or grass hole. */
   private static final Set<String> WORDS = Set.of(
-      "aloch", "arsch", "arsche", "arschkrampe", "arschkriecher", "arschl", "ashole", "asshole", "assholes", "azzhole", "bastard",
-      "bastarde", "bastards", "beatch", "behindi", "biatch", "bimbo", "bimbos", "bitch", "bitches", "bstrd", "btch", "bullshitter",
-      "cunt", "cunts", "deppen", "dickhead", "dipshit", "drecksack", "drecksacke", "drecksau", "dreckskerl", "dreckskind", "dreckssau",
-      "drecksschwein", "dumbass", "dummkopf", "fag", "faggot", "faggots", "faggy", "fagot", "fags", "fcku", "fckyou", "fick", "ficken",
-      "ficker", "fickfehler", "fickgesicht", "fickt", "fku", "fotze", "fotzen", "fucker", "fuckoff", "fuk", "gefickt", "gtfo", "hdf",
-      "hitler", "hrnsn", "hrnsohn", "huansohn", "hure", "huren", "hurensohne", "hurensohnen", "hurensohni", "hurentochter", "hurnsohn",
-      "huso", "husos", "idiot", "idioten", "idiotin", "idiots", "jackass", "judenschwein", "kanacke", "kanacken", "kanake", "kanaken",
-      "kretin", "kruppel", "kys", "mistkerl", "miststuck", "mofo", "mofos", "mongo", "mongos", "moron", "nega", "neger", "negern",
-      "negga", "negger", "neggers", "nga", "ngga", "nggr", "nig", "niga", "nigg", "nigga", "niggah", "niggas", "niggaz", "nigger",
-      "niggers", "nigs", "nutte", "nutten", "penner", "pisser", "pissnelke", "polacke", "polacken", "prick", "pricks", "retard",
-      "retarded", "retards", "schlampe", "schlampen", "schwuchte", "schwuchtel", "schwuchteln", "schwuppe", "shithead", "skank", "slut",
-      "sluts", "spacken", "spacko", "spasd", "spasst", "spassti", "spast", "spasten", "spasti", "spastis", "stfu", "tard", "thot",
-      "tranny", "trottel", "twat", "vollhorst", "vollpfosten", "wanker", "whore", "whores", "wichs", "wichsa", "wichse", "wichsen",
-      "wichser", "wixa", "wixen", "wixer", "wixxa", "wixxer", "zigeuner");
+      "aloch", "aminakoyim", "aminakoyum", "amk", "ananisikim", "arsch", "arsche", "arschkrampe", "arschkriecher", "arschl", "arsehole",
+      "arseholes", "ashole", "asozialer", "asshole", "assholes", "assi", "assozialer", "azzhole", "bastard", "bastarde", "bastards",
+      "beatch", "behindi", "bellend", "biatch", "bimbo", "bimbos", "bitch", "bitches", "blodekuh", "blodesau", "blodmann", "blyat",
+      "bstrd", "btch", "bullshitter", "cabron", "cazzo", "chink", "chuj", "connard", "cunt", "cunts", "cyka", "deinemudda", "deinemudder",
+      "deppen", "dickface", "dickhead", "dipshit", "douche", "douchebag", "downie", "drecksack", "drecksacke", "drecksau", "drecksfotze",
+      "dreckshure", "dreckskerl", "dreckskind", "dreckssau", "drecksschwein", "dumbass", "dumbfuck", "dummbatz", "dummekuh", "dummesau",
+      "dummkopf", "dummkopfe", "duopfer", "encule", "fag", "faggot", "faggots", "faggy", "fagot", "fags", "fcku", "fckyou", "fettarsch",
+      "fettesau", "fettsack", "fick", "ficken", "ficker", "fickfehler", "fickgesicht", "fickt", "fku", "flittchen", "fotze", "fotzen",
+      "fotzengesicht", "fotzenkopf", "fucked", "fucker", "fuckface", "fuckoff", "fucktard", "fuk", "gavat", "gefickt", "gehsterben",
+      "gook", "gtfo", "haltsmaul", "hdf", "hirntoter", "hitler", "hooker", "hrnsn", "hrnsohn", "huansohn", "hure", "huren",
+      "hurenbastard", "hurenbock", "hurensohne", "hurensohnen", "hurensohni", "hurentochter", "hurnsohn", "huso", "husos", "ibne",
+      "idiot", "idioten", "idiotin", "idiots", "imbecile", "itaker", "jackass", "jebac", "judenschwein", "kackbratze", "kackvogel",
+      "kahba", "kahpe", "kameltreiber", "kanacke", "kanacken", "kanake", "kanaken", "kike", "knobhead", "kretin", "kruppel",
+      "kummelturke", "kurwa", "kys", "leckmich", "loser", "losers", "luder", "maricon", "mierda", "mistkerl", "miststuck", "mofo",
+      "mofos", "mongo", "mongos", "moron", "nazi", "nazis", "neckyourself", "nega", "neger", "negern", "negga", "negger", "neggers",
+      "nga", "ngga", "nggr", "nig", "niga", "nigg", "nigga", "niggah", "niggas", "niggaz", "nigger", "niggers", "nigs", "nutte", "nutten",
+      "nuttenkind", "nuttensohn", "orospu", "paki", "pendejo", "penner", "pidor", "pimmelgesicht", "pimmelkopf", "pisser", "pissnelke",
+      "polacke", "polacken", "prick", "pricks", "pussies", "pussy", "puta", "putain", "putas", "raghead", "retard", "retarded", "retards",
+      "sackgesicht", "salope", "saukerl", "scharmuta", "schlampe", "schlampen", "schlitzauge", "schlitzaugen", "schwachkopf",
+      "schwachmat", "schwanzgesicht", "schwuchte", "schwuchtel", "schwuchteln", "schwuppe", "scumbag", "sharmuta", "shitbag", "shitface",
+      "shithead", "sikerim", "siktir", "skank", "slut", "sluts", "spacken", "spacko", "spasd", "spasst", "spassti", "spast", "spasten",
+      "spasti", "spastis", "spermakopf", "spic", "spierdalaj", "stfu", "stronzo", "tard", "thot", "tosser", "towelhead", "tranny",
+      "transe", "trottel", "tussi", "twat", "vaffanculo", "verpissdich", "verrecke", "vollhorst", "vollpfosten", "wanker", "wetback",
+      "whore", "whores", "whoreson", "wichs", "wichsa", "wichse", "wichsen", "wichser", "wichsgesicht", "wichskopf", "wixa", "wixen",
+      "wixer", "wixxa", "wixxer", "yarrak", "zamel", "zicke", "ziegenficker", "zigeuner");
 
   /** So clear that they count anywhere, even with spaces in between. */
   private static final List<String> ANYWHERE = List.of(
-      "arschgeige", "arschgesicht", "arschloch", "cocksuck", "fckyou", "fickdeine", "fickdich", "fuckyou", "hackfresse", "heilhitler",
-      "hundesohn", "hurenkind", "hurensohn", "judensau", "killyourself", "misgeburt", "missgeburt", "motherfuck",
-      "schwanzlutsch", "scheisskerl", "siegheil", "sonofabitch", "vollidiot");
+      "arschgeige", "arschgesicht", "arschloch", "cocksuck", "einerhure", "fckyou", "fickdeine", "fickdich", "fuckyou",
+      "hackfresse", "haltdeinefresse", "haltdeinmaul", "haltdiefresse", "heilhitler", "hijodeputa", "hundesohn", "hurenkind",
+      "hurensohn", "judensau", "killyourself", "misgeburt", "missgeburt", "motherfuck", "orospucocugu", "scheisskerl",
+      "schwanzlutsch", "siegheil", "sonofabitch", "spastkind", "vollidiot");
 
   /** From this length on, an insult is also found with a small mistake. */
   private static final int LONG = 9;
@@ -58,10 +70,13 @@ public final class InsultFilter {
   }
 
   private static boolean found(String plain) {
+    String before = "";
     for (String word : words(plain)) {
-      if (WORDS.contains(word) || misspelled(word) || word.contains("*") && censored(word)) {
+      // Two words can form an insult together, as in "ass hole".
+      if (WORDS.contains(word) || WORDS.contains(before + word) || misspelled(word) || word.contains("*") && censored(word)) {
         return true;
       }
+      before = word.isEmpty() ? before : word;
     }
     String joined = plain.replaceAll("[^a-z]+", "");
     for (String insult : ANYWHERE) {
@@ -146,7 +161,7 @@ public final class InsultFilter {
   }
 
   private static String plain(String text) {
-    return Normalizer.normalize(text.toLowerCase(Locale.ROOT).replace("ß", "ss"), Normalizer.Form.NFKD).replaceAll("\\p{M}+", "");
+    return Normalizer.normalize(text.toLowerCase(Locale.ROOT).replace("ß", "ss"), Normalizer.Form.NFKD).replaceAll("[\\p{M}'’`´]+", "");
   }
 
   /** Signs and numbers that look like letters become these letters. */

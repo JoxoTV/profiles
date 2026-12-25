@@ -98,7 +98,7 @@ final class ProfileService {
     this.players.giveEarnedBadges(row);
     profile.badgeDates = this.players.badges(row);
     profile.badges = List.copyOf(profile.badgeDates.keySet());
-    profile.bugs = BadgeCatalog.countedBugs(row.bugs(), row.username());
+    profile.bugs = row.bugs();
     profile.comments = this.players.comments(row.uuid());
     profile.commentCount = profile.comments.size();
     profile.playtimeSeconds = row.playtimeSeconds();

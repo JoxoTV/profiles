@@ -187,7 +187,10 @@ public final class ProfileView {
       BadgeCatalog.Custom custom = this.hoveredBadge.custom();
       String key = "profiles.badge." + (custom == null ? this.hoveredBadge.id() : "custom");
       String name = custom == null ? ProfileView.this.texts.get(key + ".name") : custom.text();
-      String info = ProfileView.this.texts.get(key + ".info", this.profile.bugs);
+      String info = ProfileView.this.texts.get(key + ".info");
+      if (BadgeCatalog.bugGoal(this.hoveredBadge.id()) > 0 && this.profile.bugs > 0) {
+        info += " · " + ProfileView.this.texts.get("profiles.ui.bugsFound", this.profile.bugs);
+      }
       String rarity = ProfileView.this.texts.get("profiles.rarity." + this.hoveredBadge.rarity().name().toLowerCase(Locale.ROOT));
       Long date = this.profile.badgeDates == null ? null : this.profile.badgeDates.get(this.hoveredBadge.id());
       String since = date == null ? "" : " · " + this.text("badgeSince") + " " + CommentDate.format(date, ZoneId.systemDefault());
