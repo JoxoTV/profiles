@@ -1,22 +1,29 @@
-Press `P` and your own profile card opens, drawn in pixel art down to the last leaf.
+**Your own profile in Minecraft, drawn in pixel art down to the last leaf.** Press `P`, and your profile card opens.
 
 **Make it yours**
-- Write a few words about yourself, with 50 emojis such as `:happy:`, and choose your favorite person
-- Put your card into one of six frames, from old stone to a blossoming cherry tree
-- Decorate your head with one of seven animations: swaying jungle leaves, a ring of water, a bamboo hat that bows, or an Italian suit with a flat cap that greets
+- **Description:** a few words about yourself, with 50 emojis made for Profiles. Type `:happy:` or `:fire:`, for example. Many of them move
+- **Favorite person:** show everybody who is important to you
+- **6 frames:** from old stone to honey, cherry blossoms, and a forest full of moss
+- **7 animated decorations:** jungle, autumn, water ring, bamboo hat, star clouds, terrarium, and Italian suit
 
 **Play and collect**
-- You start with 500 coins and get 10 more every 10 minutes on a server
-- Come back every day and keep your streak burning
-- Collect badges: the golden OG if you use Profiles by March 1, 2027, and the Bug Hunter that rises from gray to rainbow
+- **Coins:** you start with 500 and get 10 more every 10 minutes on a server. Coins never cost real money
+- **Streak:** come back every day and keep your flame burning
+- **Badges:** you only get OG until March 1, 2027. There are also Bug Hunter, On Fire, Chatterbox, Crowd Favorite, and more, each with its own rarity
+- **Ranks:** from Member to Founder
 
 **Meet others**
-- Open the profile of any player with `/profile <name>` or a middle click
+- Open the profile of somebody else with `/profile <name>` or a middle click
 - Leave a comment and give reputation
 
-**Easy to use**
-- Suggestions appear while you type, and `/profile help` shows every command
-- English and German, switch at any time with `/profile language`
-- Coins only come from playing, never from real money
+**Commands**
+- `/profile` opens your profile
+- `/profile <name>` opens the profile of somebody else
+- `/profile language` switches between English and German
+- `/profile bug` opens the page where you can report a bug
+- `/profile help` shows every command
 
+**Good to know**
 There is no public Profiles server yet. Until then, your profile, coins, and comments are saved on your own computer, and other players cannot see them.
+
+All frames, decorations, ranks, badges, and emojis with pictures: https://github.com/JoxoTV/profiles

@@ -3,19 +3,22 @@ package net.crossprofiles.art;
 import java.awt.image.BufferedImage;
 
 /**
- * Picture of an emoji. Everything is drawn four times as fine as the result and becomes smaller at the end, so round
- * shapes get soft edges. All positions belong to the finished picture with 48 pixels.
+ * Picture of an emoji in real pixel art. The drawings use positions from 0 to 48, and two of them are one pixel.
+ * A pixel belongs to a shape if the shape covers enough of it, so round shapes get clean steps instead of soft edges.
  */
 final class EmojiCanvas {
 
   static final int SIZE = 48;
-  private static final int FINE = 4;
-  private static final int WIDTH = SIZE * FINE;
+  static final int PIXELS = 24;
+  /** Length of a pixel in the positions of the drawings. */
+  static final double PIXEL = (double) SIZE / PIXELS;
+  private static final int CHECKS = 5;
+  private static final double COVERED = .46;
 
-  private final int[] colors = new int[WIDTH * WIDTH];
-  private final boolean[] filled = new boolean[WIDTH * WIDTH];
+  private final int[] colors = new int[PIXELS * PIXELS];
+  private final boolean[] filled = new boolean[PIXELS * PIXELS];
 
-  /** Picks a color for a place in the picture. */
+  /** Picks a color for a pixel with its middle at this place. */
   interface Paint {
     int at(double x, double y);
   }
@@ -25,27 +28,37 @@ final class EmojiCanvas {
     double at(double x, double y);
   }
 
-  private static double place(int fine) {
-    return (fine + .5) / FINE - .5;
+  private static double middle(int pixel) {
+    return (pixel + .5) * PIXEL - .5;
+  }
+
+  private static boolean covers(Shape shape, double x, double y) {
+    int hits = 0;
+    for (int i = 0; i < CHECKS * CHECKS; i++) {
+      double dx = ((i % CHECKS + .5) / CHECKS - .5) * PIXEL;
+      double dy = ((i / CHECKS + .5) / CHECKS - .5) * PIXEL;
+      hits += shape.contains(x + dx, y + dy) ? 1 : 0;
+    }
+    return hits >= COVERED * CHECKS * CHECKS;
   }
 
   void paint(Shape shape, Paint paint) {
     for (int i = 0; i < this.colors.length; i++) {
-      double x = place(i % WIDTH);
-      double y = place(i / WIDTH);
-      if (shape.contains(x, y)) {
+      double x = middle(i % PIXELS);
+      double y = middle(i / PIXELS);
+      if (covers(shape, x, y)) {
         this.colors[i] = paint.at(x, y);
         this.filled[i] = true;
       }
     }
   }
 
-  /** Mixes a color into everything that is already there. */
+  /** Mixes a color into everything that is already there, in a few steps like all other colors. */
   void tint(int color, Strength strength) {
     for (int i = 0; i < this.colors.length; i++) {
-      if (this.filled[i]) {
-        double part = strength.at(place(i % WIDTH), place(i / WIDTH));
-        this.colors[i] = part <= 0 ? this.colors[i] : Palette.mix(this.colors[i], color, Math.min(1, part));
+      double part = Math.rint(Math.min(1, strength.at(middle(i % PIXELS), middle(i / PIXELS))) * 4) / 4;
+      if (this.filled[i] && part > 0) {
+        this.colors[i] = Palette.mix(this.colors[i], color, part);
       }
     }
   }
@@ -54,21 +67,29 @@ final class EmojiCanvas {
     this.paint((px, py) -> px >= x - .5 && px < x + width - .5 && py >= y - .5 && py < y + height - .5, (px, py) -> color);
   }
 
+  /** One pixel, for small pieces that fly around. */
+  void dot(double x, double y, int color) {
+    this.pixel((int) Math.floor((x + .5) / PIXEL), (int) Math.floor((y + .5) / PIXEL), color);
+  }
+
+  void pixel(int x, int y, int color) {
+    if (x >= 0 && x < PIXELS && y >= 0 && y < PIXELS) {
+      this.colors[y * PIXELS + x] = color;
+      this.filled[y * PIXELS + x] = true;
+    }
+  }
+
   void over(EmojiCanvas layer) {
     this.over(layer, 0, 0);
   }
 
-  /** Puts another picture on top and moves it a little. */
+  /** Puts another picture on top and moves it by whole pixels. */
   void over(EmojiCanvas layer, double right, double down) {
-    int dx = (int) Math.round(right * FINE);
-    int dy = (int) Math.round(down * FINE);
-    for (int y = Math.max(0, dy); y < Math.min(WIDTH, WIDTH + dy); y++) {
-      for (int x = Math.max(0, dx); x < Math.min(WIDTH, WIDTH + dx); x++) {
-        int from = (y - dy) * WIDTH + x - dx;
-        if (layer.filled[from]) {
-          this.colors[y * WIDTH + x] = layer.colors[from];
-          this.filled[y * WIDTH + x] = true;
-        }
+    int dx = (int) Math.round(right / PIXEL);
+    int dy = (int) Math.round(down / PIXEL);
+    for (int i = 0; i < layer.colors.length; i++) {
+      if (layer.filled[i]) {
+        this.pixel(i % PIXELS + dx, i / PIXELS + dy, layer.colors[i]);
       }
     }
   }
@@ -76,58 +97,30 @@ final class EmojiCanvas {
   EmojiCanvas upsideDown() {
     EmojiCanvas turned = new EmojiCanvas();
     for (int i = 0; i < this.colors.length; i++) {
-      int to = (WIDTH - 1 - i / WIDTH) * WIDTH + i % WIDTH;
-      turned.colors[to] = this.colors[i];
-      turned.filled[to] = this.filled[i];
+      if (this.filled[i]) {
+        turned.pixel(i % PIXELS, PIXELS - 1 - i / PIXELS, this.colors[i]);
+      }
     }
     return turned;
   }
 
-  /** Line around everything that is there. */
-  void outline(int color, double width) {
+  /** One pixel around everything that is there. */
+  void outline(int color) {
     boolean[] before = this.filled.clone();
-    int reach = (int) Math.round(width * FINE);
     for (int i = 0; i < before.length; i++) {
-      if (!before[i] && near(before, i % WIDTH, i / WIDTH, reach)) {
-        this.colors[i] = color;
-        this.filled[i] = true;
+      int x = i % PIXELS;
+      boolean edge = x > 0 && before[i - 1] || x < PIXELS - 1 && before[i + 1]
+          || i >= PIXELS && before[i - PIXELS] || i < before.length - PIXELS && before[i + PIXELS];
+      if (edge && !before[i]) {
+        this.pixel(x, i / PIXELS, color);
       }
     }
   }
 
-  private static boolean near(boolean[] filled, int x, int y, int reach) {
-    for (int dy = -reach; dy <= reach; dy++) {
-      for (int dx = -reach; dx <= reach; dx++) {
-        boolean inside = x + dx >= 0 && x + dx < WIDTH && y + dy >= 0 && y + dy < WIDTH && dx * dx + dy * dy <= reach * reach;
-        if (inside && filled[(y + dy) * WIDTH + x + dx]) {
-          return true;
-        }
-      }
-    }
-    return false;
-  }
-
-  /** The finished picture. Every pixel is the mean of a small square. */
-  BufferedImage image(int size) {
-    int square = WIDTH / size;
-    BufferedImage image = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
-    for (int y = 0; y < size; y++) {
-      for (int x = 0; x < size; x++) {
-        int count = 0;
-        int[] sums = new int[3];
-        for (int i = 0; i < square * square; i++) {
-          int from = (y * square + i / square) * WIDTH + x * square + i % square;
-          if (this.filled[from]) {
-            count++;
-            for (int channel = 0; channel < 3; channel++) {
-              sums[channel] += this.colors[from] >> channel * 8 & 0xFF;
-            }
-          }
-        }
-        if (count > 0) {
-          image.setRGB(x, y, count * 255 / (square * square) << 24 | sums[2] / count << 16 | sums[1] / count << 8 | sums[0] / count);
-        }
-      }
+  BufferedImage image() {
+    BufferedImage image = new BufferedImage(PIXELS, PIXELS, BufferedImage.TYPE_INT_ARGB);
+    for (int i = 0; i < this.colors.length; i++) {
+      image.setRGB(i % PIXELS, i / PIXELS, this.filled[i] ? 0xFF000000 | this.colors[i] : 0);
     }
     return image;
   }

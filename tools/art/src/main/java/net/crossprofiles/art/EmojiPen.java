@@ -93,24 +93,27 @@ final class EmojiPen {
 
   // --- drawing ---
 
-  /** How bright a place is. 0 is the first color of a ramp, and places between two colors get a mixture. */
+  /** How bright a place is. 0 is the first color of a ramp. */
   interface Light {
     double at(double x, double y);
   }
 
-  private static int tone(int[] tones, double light) {
-    double place = Math.max(0, Math.min(tones.length - 1.001, light));
-    int index = (int) place;
-    return tones.length == 1 ? tones[0] : Palette.mix(tones[index], tones[index + 1], place - index);
-  }
-
-  /** Fills a shape with a soft gradient. Its lower right edge is a little darker. */
+  /** Fills a shape with a few tones and grain, like the frames. Its upper left edge is bright and the lower right one dark. */
   static void fill(EmojiCanvas c, Shape shape, int[] tones, Light light) {
     c.paint(shape, (x, y) -> {
-      double edge = shape.contains(x + 1.1, y + 1.3) ? 0 : -.7;
-      double shine = shape.contains(x - .9, y - 1.1) ? 0 : .5;
-      return tone(tones, light.at(x, y) + edge + shine);
+      double pixel = EmojiCanvas.PIXEL;
+      double edge = shape.contains(x + pixel, y + pixel) ? 0 : -1;
+      double shine = shape.contains(x - pixel, y - pixel) ? 0 : .8;
+      int tone = (int) Math.floor(light.at(x, y) + edge + shine + grain(x, y));
+      return tones[Math.max(0, Math.min(tones.length - 1, tone))];
     });
+  }
+
+  /** Small change of the light that always stays the same at the same place, so nothing flickers. */
+  private static double grain(double x, double y) {
+    ArtRandom random = new ArtRandom((int) (x * 31 + y * 1009) + 17);
+    random.next();
+    return Shape.grain(random) * .8 + .5;
   }
 
   /** Filled shape in a single color. */
@@ -123,15 +126,36 @@ final class EmojiPen {
     c.tint(rgb(color), (x, y) -> strength * (1 - Math.pow((x - cx) / rx, 2) - Math.pow((y - cy) / ry, 2)));
   }
 
-  /** Filled shape with a thin outline. */
+  /** Filled shape with a dark outline. */
   static void part(EmojiCanvas c, String outline, Shape shape, int[] tones, Light light) {
-    outlined(c, outline, 1.1, layer -> fill(layer, shape, tones, light));
+    outlined(c, outline, layer -> fill(layer, shape, tones, light));
   }
 
-  static void outlined(EmojiCanvas c, String outline, double width, Consumer<EmojiCanvas> drawing) {
+  /** Sets single pixels by hand. A # gets the color, w is white, and every other sign stays empty. */
+  static void stamp(EmojiCanvas c, int x, int y, int color, String... rows) {
+    for (int row = 0; row < rows.length; row++) {
+      for (int column = 0; column < rows[row].length(); column++) {
+        char sign = rows[row].charAt(column);
+        if (sign == '#' || sign == 'w') {
+          c.pixel(x + column, y + row, sign == 'w' ? WHITE : color);
+        }
+      }
+    }
+  }
+
+  /** The same stamp on the left and, mirrored, on the right side. */
+  static void pair(EmojiCanvas c, int x, int y, int color, String... rows) {
+    stamp(c, x, y, color, rows);
+    for (int row = 0; row < rows.length; row++) {
+      stamp(c, EmojiCanvas.PIXELS - x - rows[row].length(), y + row, color, new StringBuilder(rows[row]).reverse().toString());
+    }
+  }
+
+  /** Something with a dark outline of one pixel. */
+  static void outlined(EmojiCanvas c, String outline, Consumer<EmojiCanvas> drawing) {
     EmojiCanvas layer = new EmojiCanvas();
     drawing.accept(layer);
-    layer.outline(rgb(outline), width);
+    layer.outline(Palette.mix(rgb(outline), 0x120400, .6));
     c.over(layer);
   }
 
@@ -142,12 +166,19 @@ final class EmojiPen {
     c.over(layer, right, down);
   }
 
-  /** Star of light with four rays of this length. */
+  /** Star of light: a dot, a small cross, or a cross with long rays. */
   static void twinkle(EmojiCanvas c, double x, double y, double size) {
-    if (size > .8) {
-      double length = size * 1.5;
-      flat(c, (px, py) -> Math.sqrt(Math.abs(px - x)) + Math.sqrt(Math.abs(py - y)) <= Math.sqrt(length), rgb("fff6c8"));
-      flat(c, ellipse(x, y, length * .26, length * .26), WHITE);
+    if (size < 1) {
+      return;
+    }
+    c.dot(x, y, WHITE);
+    for (int far = 1; far <= (size > 3 ? 2 : size > 1.8 ? 1 : 0); far++) {
+      int color = far == 1 && size > 3 ? WHITE : rgb("ffe890");
+      double way = far * EmojiCanvas.PIXEL;
+      c.dot(x - way, y, color);
+      c.dot(x + way, y, color);
+      c.dot(x, y - way, color);
+      c.dot(x, y + way, color);
     }
   }
 }

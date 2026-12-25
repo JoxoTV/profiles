@@ -12,6 +12,7 @@ import java.util.Map;
 import javax.imageio.ImageIO;
 import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.Catalog;
+import net.crossprofiles.core.shared.EmojiCatalog;
 import net.crossprofiles.core.shared.ProfileModels.Comment;
 import net.crossprofiles.core.shared.ProfileModels.Profile;
 import net.crossprofiles.core.shared.RankCatalog;
@@ -68,9 +69,11 @@ public final class StorePictures {
     pictures.card("5-comments", "Visit others and leave a comment", "cherry_blossom", visit);
     pictures.ranks();
     ProfileView.Scene writing = own("mossy_forest", "leaves");
-    writing.edit.startBio("I build castles, tame dragons, and always share my cookies.", 0L);
+    writing.edit.startBio(EmojiCatalog.encode("I build castles :crown: tame dragons :fire: and always share my cookies :love:"), 0L);
+    writing.edit.toggleEmojis();
     writing.bio = writing.edit.bioDraft;
     pictures.card("7-description", "Write something about yourself", "mossy_forest", writing);
+    pictures.emojis();
     pictures.readme(Path.of(args[3]));
   }
 
@@ -154,6 +157,23 @@ public final class StorePictures {
     }
     this.centered(g, "Golden OG badge for everybody who uses Profiles by March 1, 2027", WIDTH / 2, 910, 4, GOLD);
     this.save(image, g, "6-ranks");
+  }
+
+  /** All emojis with the names that players type. */
+  private void emojis() throws IOException {
+    BufferedImage image = background(0x141838, 0x3C4690);
+    Graphics2D g = image.createGraphics();
+    this.title(g, "50 emojis for your description");
+    ImageSurface surface = new ImageSurface(g, this.assets, 1);
+    List<EmojiCatalog.Emoji> emojis = EmojiCatalog.all();
+    for (int i = 0; i < emojis.size(); i++) {
+      EmojiCatalog.Emoji emoji = emojis.get(i);
+      int x = 60 + i % 10 * 180;
+      int y = 185 + i / 10 * 172;
+      surface.sprite(emoji.file(), emoji.picture(TIME), emoji.pictures(), EmojiCatalog.Emoji.SIZE, x + 30, y, 120, 120);
+      this.centered(g, ":" + emoji.name() + ":", x + 90, y + 128, 2, GOLD);
+    }
+    this.save(image, g, "8-emojis");
   }
 
   /** Every frame on a transparent background. */
@@ -241,10 +261,10 @@ public final class StorePictures {
     scene.own = true;
     scene.coins = 12_450;
     scene.profile.rank = "OWNER";
-    scene.profile.badges = List.of("og", "staff", "bughunter4");
+    scene.profile.badges = BadgeCatalog.shown(null, "JoxoTV", "OWNER", 0);
     scene.profile.rep = 1284;
     scene.profile.streak = 27;
-    scene.bio = "Hey, I am Joxo! I like building, pixel art, and good company. Say hi!";
+    scene.bio = EmojiCatalog.encode("Hey, I am Joxo! :wave: I like building, pixel art :heart: and good company. Say hi! :happy:");
     scene.wardrobe.ownedFrames = Catalog.FRAMES.ids();
     scene.deletable = comment -> true;
     return scene;

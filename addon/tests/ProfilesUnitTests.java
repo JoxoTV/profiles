@@ -379,7 +379,6 @@ public final class ProfilesUnitTests {
     }
     for (EmojiCatalog.Emoji emoji : EmojiCatalog.all()) {
       texture(folder, emoji.file(), EmojiCatalog.Emoji.SIZE * emoji.pictures(), EmojiCatalog.Emoji.SIZE);
-      texture(folder, emoji.smallFile(), EmojiCatalog.Emoji.SMALL_SIZE * emoji.pictures(), EmojiCatalog.Emoji.SMALL_SIZE);
       check(emoji.picture(Long.MAX_VALUE) < emoji.pictures() && emoji.picture(0L) == 0, "the movement of " + emoji.name() + " repeats");
     }
     for (String rank : RankCatalog.ALL) {
