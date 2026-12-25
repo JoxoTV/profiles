@@ -143,7 +143,7 @@ Badges are small awards in the box below your head. Point at one to see its name
 | <img src="assets/badge-creator.png" alt="Creator" width="32" /> | **Creator** | Epic | Show Profiles in videos or streams | When JoxoTV gives it to you |
 | <img src="assets/badge-beta.png" alt="Beta Tester" width="32" /> | **Beta Tester** | Epic | Help to build Profiles in the beta | When JoxoTV gives it to you |
 | <img src="assets/badge-favorite.png" alt="Crowd Favorite" width="32" /> | **Crowd Favorite** | Epic | Collect 1,000 reputation | At once, and it stays forever |
-| <img src="assets/badge-flame.png" alt="On Fire" width="32" /> | **On Fire** | Rare | Come back 30 days in a row | On the 30th day, and it stays forever |
+| <img src="assets/badge-flame.png" alt="On Fire" width="32" /> | **On Fire** | Rare | Come back 30 days in a row | When your streak reaches 30, and it stays forever |
 | <img src="assets/badge-chatterbox.png" alt="Chatterbox" width="32" /> | **Chatterbox** | Uncommon | Write a comment on 100 different profiles | With the 100th comment, and it stays forever |
 | <img src="assets/badge-bughunter1.png" alt="Gray Bug Hunter" width="32" /> | **Gray Bug Hunter** | Common | Find 1 bug | With your 1st bug |
 | <img src="assets/badge-bughunter2.png" alt="Green Bug Hunter" width="32" /> | **Green Bug Hunter** | Uncommon | Find 5 bugs | With your 5th bug, instead of the gray one |
