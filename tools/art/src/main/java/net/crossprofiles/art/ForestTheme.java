@@ -11,7 +11,7 @@ import java.util.Map;
 final class ForestTheme extends Theme {
 
   private static final int[] LEAVES = ramp("1f3a17 2f5a1f 4a7f28 74a834 a9cf4c");
-  private static final int[] BARK = ramp("33210f 6b4c2c 93703f b8935a dcbd84");
+  static final int[] BARK = ramp("33210f 6b4c2c 93703f b8935a dcbd84");
 
   ForestTheme() {
     super("mossy_forest", "16210f");

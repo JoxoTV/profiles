@@ -10,7 +10,7 @@ import java.util.Map;
 /** Warm oak with dripping honey, bee hives, and wildflowers. */
 final class HoneyTheme extends Theme {
 
-  private static final int[] WOOD = ramp("33170b 6b351a 8f4c25 b06a34 d8984e");
+  static final int[] WOOD = ramp("33170b 6b351a 8f4c25 b06a34 d8984e");
   private static final int[] HONEY = ramp("a85a0c e08c18 f8b42c ffd85c fff4b8");
   private static final int[] BRASS = ramp("3a1c06 9a5a10 d08a1c f0b030 ffe07a");
   private static final int[] MEADOW = ramp("38501c 527024 74922f 9cb844");

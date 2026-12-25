@@ -45,7 +45,7 @@ final class SiteStyle {
       body { margin: 0; background: #fff; color: var(--ink); font: 17px/1.6 var(--text); overflow-x: hidden; }
       img { max-width: 100%; }
       h1, h2, h3, .brand, nav, .button, .rarity, .soon { font-family: var(--pixel); font-weight: 400; letter-spacing: .01em; }
-      h1 { font-size: clamp(3.2rem, 5.6vw, 4.6rem); line-height: .9; margin: 0 0 20px; text-wrap: balance; }
+      h1 { font-size: clamp(3rem, 4.7vw, 4rem); line-height: .92; margin: 0 0 20px; text-wrap: balance; }
       h2 { font-size: clamp(2.6rem, 4.6vw, 3.6rem); line-height: 1; margin: 0 0 8px; }
       h3 { font-size: 1.7rem; line-height: 1.05; margin: 0; }
       p { margin: 0 0 12px; }
@@ -97,51 +97,68 @@ final class SiteStyle {
       @keyframes shine { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
       @keyframes deco { to { background-position: 100% 0; } }
 
-      /* wooden or stone frame around the boxes, the same as around the card */
-      .bar, .pitch, section > h2, .about li, .badges li, .jobs li, .steps li, .strip, .plate, .drop summary, .picks {
-        border: 14px solid transparent; border-image: var(--frame) 32 / 32px stretch; background: var(--plate); background-clip: padding-box; }
+      /* Frames of the same wood, stone, and steel as the ones of the card. There are three kinds, so neighbors do not look the same. */
+      .pitch, .about li, .badges li, .jobs li, .steps li, .strip, .plate, .picks {
+        border: 18px solid transparent; border-image: var(--frame-a) 60 120 / 60px 120px / 14px round; background: var(--plate); background-clip: padding-box; }
+      .grid > li:nth-child(3n+2), .strip.chat, #commands .plate, .picks.decos { border-image-source: var(--frame-b); }
+      .grid > li:nth-child(3n), .strip.bugs, .crew { border-image-source: var(--frame-c); }
+      .bar, section > h2, .drop summary, .language div { border: 14px solid transparent; border-image: var(--beam) 20 / 20px round; background: var(--plate); background-clip: padding-box; }
 
       /* bar: a sign that hangs on two chains */
       header { position: sticky; top: 0; z-index: 3; padding: 20px 20px 0; }
-      .bar { position: relative; display: flex; align-items: center; gap: 8px 20px; max-width: 1200px; margin: 0 auto; padding: 8px 18px 10px; }
-      .bar::before, .bar::after { content: ""; position: absolute; top: -40px; width: 20px; height: 36px; background: url("img/site-chain.png") repeat-y bottom / 20px 24px; image-rendering: pixelated; }
+      .bar { position: relative; display: flex; align-items: center; gap: 8px 20px; max-width: 1200px; margin: 0 auto; padding: 8px 16px; }
+      .bar::before, .bar::after { content: ""; position: absolute; top: -38px; width: 20px; height: 32px; background: url("img/site-chain.png") repeat-y bottom / 20px 24px; image-rendering: pixelated; }
       .bar::before { left: 72px; }
       .bar::after { right: 72px; }
-      .brand { display: flex; align-items: center; gap: 12px; color: var(--ink); font-size: 2.3rem; line-height: 1; text-decoration: none; }
+      .brand { display: flex; align-items: center; gap: 12px; color: var(--ink); font-size: 2.2rem; line-height: 1; text-decoration: none; }
+      .brand img { width: 44px; height: 44px; }
       nav { display: flex; gap: 6px; margin: 0 auto; }
       nav a { flex: none; margin: 4px; padding: 5px 10px 7px; color: var(--ink); font-size: 1.45rem; line-height: 1; text-decoration: none; white-space: nowrap; }
-      nav a:hover { translate: 0 2px; background: linear-gradient(#fff 45%, var(--sky) 45%); box-shadow: inset 0 2px 0 #fff, inset 0 -2px 0 var(--edge), 0 0 0 2px var(--accent), 0 -4px 0 0 var(--accent), 0 4px 0 0 var(--accent), 4px 0 0 0 var(--accent), -4px 0 0 0 var(--accent), 0 0 12px 4px rgb(255 255 255 / .9); }
-      .bar .button { display: flex; align-items: center; gap: 10px; font-size: 1.4rem; padding: 5px 14px 7px; }
-      .bar .button img { width: 24px; height: 20px; image-rendering: pixelated; }
-      .language { font: 400 1.4rem/1 var(--pixel); text-decoration: none; }
-      .language:hover { text-decoration: underline; }
+      nav a:hover { color: var(--accent); box-shadow: 0 4px 0 0 var(--accent); }
+      /* Nothing in the bar goes down when somebody points at it. */
+      .bar .button { --low: 4px; display: flex; align-items: center; gap: 10px; margin: 0 4px 4px; padding: 5px 14px 6px; font-size: 1.4rem; }
+      .bar .button:is(:hover, :active) { --low: 4px; translate: none; }
+      .bar .button img { width: 30px; height: auto; }
+
+      /* language: a small menu with flags */
+      .language { position: relative; font: 400 1.4rem/1 var(--pixel); }
+      .language summary { display: flex; align-items: center; gap: 8px; padding: 8px 4px; cursor: pointer; list-style: none; }
+      .language summary::-webkit-details-marker { display: none; }
+      .language summary::after { content: ""; width: 4px; height: 4px; margin: -4px 6px 0; background: var(--accent);
+        box-shadow: -8px 0 var(--accent), -4px 0 var(--accent), 4px 0 var(--accent), 8px 0 var(--accent), -4px 4px var(--accent), 0 4px var(--accent), 4px 4px var(--accent), 0 8px var(--accent); }
+      .language[open] summary::after { transform: translateY(4px) rotate(180deg); }
+      .language summary:hover { color: var(--accent); }
+      .language img { width: 33px; height: 24px; image-rendering: pixelated; }
+      .language div { position: absolute; right: -14px; top: calc(100% + 24px); display: grid; gap: 4px; min-width: 190px; padding: 4px; }
+      .language div a { display: flex; align-items: center; gap: 12px; padding: 8px 12px; color: var(--ink); text-decoration: none; }
+      .language div a:hover, .language div a[aria-current] { background: var(--sky); }
 
       main { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
       section { padding: 52px 0; }
-      /* the title is a dark sign, and its text hangs right below it */
-      section > h2 { position: relative; z-index: 1; width: fit-content; margin: 0 0 0 -4px; padding: 0 20px 8px; background: var(--dark); background-clip: padding-box; color: #fff; }
+      /* the title is a dark sign, and its text has a box of its own */
+      section > h2 { width: fit-content; margin: 0 0 18px; padding: 2px 20px 8px; background: var(--dark); background-clip: padding-box; color: #fff; }
       .lead, .note { width: fit-content; background: var(--plate); box-shadow: 0 -4px 0 0 var(--dark), 0 4px 0 0 var(--dark), 4px 0 0 0 var(--dark), -4px 0 0 0 var(--dark); }
-      .lead { max-width: 66ch; margin: -6px 0 34px 18px; padding: 16px 22px 14px; }
+      .lead { max-width: 66ch; margin: 0 0 40px 4px; padding: 14px 22px; }
 
       /* small boxes with the notched corners of the plates in the game, and buttons with a bright and a dark edge */
-      .emoji, .picks label { --low: 8px; position: relative; margin: 4px; background: linear-gradient(#fff 50%, var(--plate) 50%);
+      .emoji, .picks label { --low: 6px; position: relative; margin: 4px; background: linear-gradient(#fff 50%, var(--plate) 50%);
         box-shadow: inset 0 2px 0 #fff, inset 0 -4px 0 var(--edge), inset 2px 0 0 #fff, inset -2px 0 0 var(--sky),
           0 0 0 2px var(--dark), 0 -4px 0 0 var(--dark), 4px 0 0 0 var(--dark), -4px 0 0 0 var(--dark), 0 calc(var(--low) - 2px) 0 2px var(--dark), 0 var(--low) 0 0 var(--dark), 0 calc(var(--low) + 4px) 0 0 rgb(0 0 0 / .18); }
-      :is(.emoji, .picks label):hover { --low: 4px; translate: 0 4px; filter: drop-shadow(0 0 6px #fff); }
-      .emoji:active { --low: 2px; translate: 0 6px; }
-      .button { --low: 8px; position: relative; display: inline-block; overflow: hidden; margin: 4px; padding: 9px 20px 11px; color: #fff; font-size: 1.55rem; line-height: 1.2; text-decoration: none; text-shadow: 0 2px 0 rgb(0 0 0 / .4);
+      :is(.emoji, .picks label):hover { --low: 4px; translate: 0 2px; filter: drop-shadow(0 0 6px #fff); }
+      .emoji:active { --low: 2px; translate: 0 4px; }
+      .button { --low: 6px; position: relative; display: inline-block; overflow: hidden; margin: 4px; padding: 9px 20px 11px; color: #fff; font-size: 1.55rem; line-height: 1.2; text-decoration: none; text-shadow: 0 2px 0 rgb(0 0 0 / .4);
         background: linear-gradient(color-mix(in srgb, var(--accent) 82%, #fff) 45%, var(--accent) 45% 80%, color-mix(in srgb, var(--accent) 86%, #000) 80%);
         box-shadow: inset 0 2px 0 rgb(255 255 255 / .75), inset 0 4px 0 rgb(255 255 255 / .28), inset 2px 0 0 rgb(255 255 255 / .28), inset -2px 0 0 rgb(0 0 0 / .18), inset 0 -4px 0 rgb(0 0 0 / .2),
           0 0 0 2px var(--dark), 0 -4px 0 0 var(--dark), 4px 0 0 0 var(--dark), -4px 0 0 0 var(--dark), 0 calc(var(--low) - 2px) 0 2px var(--dark), 0 var(--low) 0 0 var(--dark), 0 calc(var(--low) + 4px) 0 0 rgb(0 0 0 / .22); }
       /* light that runs over the button */
       .button::after { content: ""; position: absolute; top: 0; bottom: 0; left: -72px; width: 48px; background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / .7) 20% 48%, transparent 48% 60%, rgb(255 255 255 / .5) 60% 74%, transparent 74%); }
       /* A button goes down and gets a white glow when somebody points at it, and it goes down all the way with a click. */
-      .button:hover { --low: 4px; translate: 0 4px; filter: brightness(1.08) drop-shadow(0 0 0 #fff) drop-shadow(0 0 7px rgb(255 255 255 / .95)); }
+      .button:hover { --low: 4px; translate: 0 2px; filter: brightness(1.08) drop-shadow(0 0 0 #fff) drop-shadow(0 0 7px rgb(255 255 255 / .95)); }
       .button:hover::after { left: calc(100% + 24px); transition: left .55s steps(16); }
-      .button:active { --low: 2px; translate: 0 6px; filter: brightness(.94) drop-shadow(0 0 4px rgb(255 255 255 / .8)); }
+      .button:active { --low: 2px; translate: 0 4px; filter: brightness(.94) drop-shadow(0 0 4px rgb(255 255 255 / .8)); }
       .button.quiet { color: var(--dark); text-shadow: none; background: linear-gradient(#fff 45%, var(--plate) 45% 80%, var(--sky) 80%); }
       .button.quiet::after { background: linear-gradient(100deg, transparent 20%, color-mix(in srgb, var(--accent) 34%, transparent) 20% 48%, transparent 48% 60%, color-mix(in srgb, var(--accent) 24%, transparent) 60% 74%, transparent 74%); }
-      .button, .emoji, .picks label, .drop summary, nav a { transition: translate .12s steps(2), filter .2s steps(4); }
+      .button, .emoji, .picks label, .drop summary { transition: translate .12s steps(2), filter .2s steps(4); }
       .buttons { display: flex; flex-wrap: wrap; gap: 18px; margin: 26px 0 8px; }
 
       /* card to try out */
@@ -151,7 +168,7 @@ final class SiteStyle {
         .hero { width: 1348px; margin-left: calc(50% - 674px); grid-template-columns: minmax(0, 1fr) 908px; }
       }
       .pitch { margin-top: 20px; padding: 26px 26px 22px; }
-      .pitch p { font-size: 1.12rem; max-width: 44ch; }
+      .pitch p { font-size: 1.12rem; max-width: 44ch; text-wrap: pretty; }
       .pitch .soon { display: inline-block; margin: 0 0 18px; padding: 2px 12px 4px; background: var(--dark); color: #fff; font-size: 1.4rem; }
       .try { position: relative; min-width: 0; }
       /* in the middle of the card, so the page does not jump when they get the focus */
@@ -164,7 +181,7 @@ final class SiteStyle {
       .drops { position: relative; margin-top: 34px; display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
       .drop summary { position: relative; display: flex; align-items: center; gap: 12px; min-height: 126px; padding: 6px 48px 6px 14px; cursor: pointer; list-style: none; font: 400 1.5rem/1.05 var(--pixel); }
       .drop summary::-webkit-details-marker { display: none; }
-      .drop summary:hover { translate: 0 3px; filter: brightness(1.04) drop-shadow(0 0 6px #fff); }
+      .drop summary:hover { filter: brightness(1.04) drop-shadow(0 0 6px #fff); }
       .drop[open] summary { background-color: var(--sky); }
       .drop summary small { position: absolute; left: 24px; top: -22px; padding: 0 10px 3px; background: var(--dark); color: #fff; font-size: 1.15rem; }
       /* arrow of three pixel steps */
@@ -173,8 +190,10 @@ final class SiteStyle {
       .drop[open] summary::after { transform: rotate(180deg); }
       .now { display: none; align-items: center; gap: 12px; }
       .now > img { height: 44px; width: auto; image-rendering: pixelated; }
-      .picks { position: absolute; z-index: 1; left: 0; right: 0; top: calc(100% + 18px); display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 18px; font-family: var(--pixel); }
-      .picks.decos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .picks { position: absolute; z-index: 1; left: 0; right: 0; top: calc(100% + 14px); font-family: var(--pixel); }
+      /* one row that glides to the side with the mouse wheel or a finger */
+      .row { display: flex; gap: 16px; overflow-x: auto; padding: 12px 12px 20px; scrollbar-width: thin; scrollbar-color: var(--accent) var(--sky); overscroll-behavior: contain; }
+      .row label { flex: 0 0 152px; }
       .picks label { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 10px 4px 12px; text-align: center; cursor: pointer; font-size: 1.45rem; line-height: 1; }
       .picks label > img { height: 60px; width: auto; image-rendering: pixelated; margin-bottom: 4px; }
       .mini { position: relative; display: block; flex: none; width: 76px; height: 76px; margin-bottom: 2px; }
@@ -201,7 +220,7 @@ final class SiteStyle {
       .strip { display: flex; gap: 26px; align-items: center; padding: 22px 28px; margin: 28px 0; }
       .strip img { flex: none; image-rendering: pixelated; }
       .strip.chat { --accent: #5865f2; --dark: #343d9c; }
-      .strip.chat img { width: 120px; height: 100px; }
+      .strip.chat img { width: 120px; height: 98px; }
       .strip p { margin: 0; max-width: 64ch; }
       .strip .buttons { margin: 18px 0 8px; }
 
@@ -232,17 +251,22 @@ final class SiteStyle {
       .tool { position: relative; display: block; width: 96px; height: 96px; }
       .tool img { position: absolute; inset: 0; width: 96px; height: 96px; image-rendering: pixelated; }
       .tool.mod img { top: 8px; }
-      /* The hammer hits the wrench, and sparks fly. The brush dabs into its colors, and paint splashes around. */
+      /* Hammer and wrench swing apart and hit each other, and sparks fly. The brush dabs into its colors, and paint splashes around. */
       .tool i { position: absolute; left: -24px; top: -24px; width: 144px; height: 144px; image-rendering: pixelated; }
       .tool .sparks { background: url("img/site-sparks.png") 0 0 / 1152px 144px; }
       .tool .paint { background: url("img/site-paint.png") 0 0 / 2592px 144px; }
-      .lively .jobs .here .hammer { transform-origin: 16% 82%; animation: hammer .96s .6s steps(8) 2; }
+      .tool .hammer { transform-origin: 16% 84%; }
+      .tool .wrench { transform-origin: 84% 84%; }
+      .lively .jobs .here .hammer { animation: hammer .96s .6s 2; }
+      .lively .jobs .here .wrench { animation: wrench .96s .6s 2; }
       .lively .jobs .here .sparks { animation: sparks .96s .6s steps(8) 2; }
       .lively .jobs .here .paint { animation: paint 1.98s .6s steps(18); }
-      .jobs li:hover .hammer.hammer.hammer { transform-origin: 16% 82%; animation: hammer .96s linear infinite; }
+      .jobs li:hover .hammer.hammer.hammer { animation: hammer .96s infinite; }
+      .jobs li:hover .wrench.wrench.wrench { animation: wrench .96s infinite; }
       .jobs li:hover .sparks.sparks.sparks { animation: sparks .96s steps(8) infinite; }
       .jobs li:hover .paint.paint.paint { animation: paint 1.98s steps(18) infinite; }
-      @keyframes hammer { 0%, 62%, 100% { transform: none; } 24%, 30% { transform: rotate(26deg); } 37% { transform: rotate(-5deg); } 46% { transform: rotate(4deg); } }
+      @keyframes hammer { 0%, 64%, 100% { transform: none; } 22%, 29% { transform: rotate(24deg); } 37% { transform: rotate(-7deg); } 48% { transform: rotate(5deg); } }
+      @keyframes wrench { 0%, 64%, 100% { transform: none; } 22%, 29% { transform: rotate(-24deg); } 37% { transform: rotate(7deg); } 48% { transform: rotate(-5deg); } }
       @keyframes sparks { to { background-position: -1152px 0; } }
       @keyframes paint { to { background-position: -2592px 0; } }
       .jobs h3 { font-size: 2.3rem; margin: 10px 0 6px; }
@@ -263,21 +287,24 @@ final class SiteStyle {
 
       /* The end of the page leaves room for the landscape. */
       footer { margin-top: 460px; }
-      .ground { height: 144px; background: var(--ground) repeat-x bottom center / 960px 144px; image-rendering: pixelated; }
+      .ground { height: 216px; background: var(--ground) repeat-x bottom center / 960px 216px; image-rendering: pixelated; }
       .soil { background: var(--soil) top center / 960px 320px; image-rendering: pixelated; color: #fff; padding: 26px max(20px, calc((100vw - 1160px) / 2)) 44px; }
       .soil p { width: fit-content; max-width: 76ch; padding: 8px 14px; background: rgb(0 0 0 / .45); }
-      .soil p.links { display: flex; flex-wrap: wrap; gap: 12px 18px; margin: 18px 0 0; padding: 0; background: none; }
-      .soil .button { font-size: 1.35rem; padding: 5px 14px 7px; }
+      .soil p.links { display: flex; flex-wrap: wrap; gap: 6px 26px; margin: 12px 0 0; font: 400 1.4rem/1.2 var(--pixel); }
+      .soil a { color: #fff; text-decoration: none; }
+      .soil a:hover { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 6px; }
 
       @media (max-width: 900px) {
         header { padding: 6px 6px 0; }
-        .bar { flex-wrap: wrap; gap: 2px 14px; padding: 5px 10px 4px; border-width: 8px; border-image-width: 16px; }
+        .bar { flex-wrap: wrap; gap: 2px 8px; padding: 4px 8px; border-width: 10px; border-image-width: 14px; }
         .bar::before, .bar::after { display: none; }
-        .brand { font-size: 1.8rem; margin-right: auto; }
+        .brand { gap: 8px; font-size: 1.7rem; margin-right: auto; }
         .language { order: -1; }
         .brand { order: -2; }
-        .bar .button { font-size: 1.25rem; padding: 3px 10px 5px; }
+        .bar .button { gap: 7px; margin: 0 4px 4px; padding: 3px 8px 5px; font-size: 1.2rem; }
         .brand img { width: 36px; height: 36px; }
+        .language summary span { display: none; }
+        .language { font-size: 1.25rem; }
         nav { order: 5; width: 100%; margin: 0; overflow-x: auto; }
         nav a { font-size: 1.2rem; padding: 4px 6px 6px; }
         html { scroll-padding-top: 126px; }
@@ -290,11 +317,12 @@ final class SiteStyle {
         .drops { gap: 14px; }
         .drop summary { min-height: 84px; padding: 4px 28px 4px 8px; font-size: 1.2rem; }
         .drop summary::after { right: 12px; }
-        .drop summary small { left: 14px; }
+        .drop summary small { left: 10px; }
         .now { gap: 8px; }
         .now > img { height: 30px; }
         .now .mini { display: none; }
-        .picks, .picks.decos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 14px; }
+        .row { gap: 12px; padding: 8px 6px 16px; }
+        .row label { flex-basis: 112px; }
         .picks label { font-size: 1.15rem; }
         .crewRanks > div { padding: 18px 4px 10px; }
         .crewRanks > div > img { height: 36px; }
@@ -372,7 +400,7 @@ final class SiteStyle {
   private static String pictures(String frame) {
     StringBuilder css = new StringBuilder();
     for (String[] picture : new String[][] {{"air", "sky"}, {"sun", "sun"}, {"cloud-wide", "cloud-wide"}, {"cloud-small", "cloud-small"}, {"far", "far"}, {"middle", "middle"},
-        {"near", "near"}, {"ground", "ground"}, {"soil", "soil"}, {"frame", "frame"}, {"top", "top"}}) {
+        {"near", "near"}, {"ground", "ground"}, {"soil", "soil"}, {"frame-a", "frame-a"}, {"frame-b", "frame-b"}, {"frame-c", "frame-c"}, {"beam", "beam"}, {"top", "top"}}) {
       css.append(" --").append(picture[0]).append(": url(\"img/site-").append(picture[1]).append('-').append(frame).append(".png\");");
     }
     return css.toString();
@@ -388,7 +416,7 @@ final class SiteStyle {
         String id = kind + "-" + item.id().replace('_', '-');
         css.append(line("#%s:checked ~ .card .%s { opacity: 1; }", id, id));
         css.append(line("#%s:checked ~ .drops .now-%s { display: flex; }", id, id));
-        css.append(line("#%s:checked ~ .drops label[for=%s] { --low: 4px; translate: 0 4px; background: var(--sky); }", id, id));
+        css.append(line("#%s:checked ~ .drops label[for=%s] { --low: 4px; translate: 0 2px; background: var(--sky); }", id, id));
         css.append(line("#%s:focus-visible ~ .drops label[for=%s] { outline: 3px solid var(--dark); outline-offset: 6px; }", id, id));
       }
     }

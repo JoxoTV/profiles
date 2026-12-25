@@ -8,35 +8,60 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Frames around the boxes of the website, the moving tools of the team, and the logo of Discord. */
+/** The moving tools of the team, the logo of Discord, and the flags of the languages on the website. */
 final class SiteParts {
 
-  private static final int CORNER = 16;
-  private static final int FRAME = CORNER * 2 + 4;
   /** The pictures of the tools have room for paint and sparks that fly around. */
   private static final int TOOL = 36;
   private static final int AROUND = 6;
   private static final int PAINT_FRAMES = 18;
   private static final int SPARK_FRAMES = 8;
 
+  /** Left half of the Discord logo. The right half is the same. */
   private static final String DISCORD = """
-      ......##......##......
-      ...################...
-      ...################...
-      ..##################..
-      ..##################..
-      .####################.
-      .####################.
-      .#####..######..#####.
-      ######...####...######
-      #####....####....#####
-      ######...####...######
-      #######.######.#######
-      ######################
-      ######################
-      .#####.########.#####.
-      ..#####........#####..
-      ....##..........##....
+      .................###........
+      ..............#######.......
+      ...........##########.......
+      .........###################
+      ........####################
+      .......#####################
+      .......#####################
+      ......######################
+      ......######################
+      .....#######################
+      .....#######################
+      ....########################
+      ....########################
+      ...#########################
+      ...#########################
+      ...#########################
+      ..##########################
+      ..##########################
+      ..###############....#######
+      .##############.......######
+      .##############........#####
+      .#############.........#####
+      .#############..........####
+      .#############..........####
+      ##############..........####
+      ##############.........#####
+      ##############.........#####
+      ###############.......######
+      ################.....#######
+      ############################
+      ############################
+      ############################
+      ############################
+      ############################
+      ############################
+      #############..#############
+      .#############....##########
+      ...#############......######
+      ....#############...........
+      ......###########...........
+      ........########............
+      ..........#####.............
+      .............##.............
       """;
 
   private SiteParts() {
@@ -44,88 +69,12 @@ final class SiteParts {
 
   static Map<String, BufferedImage> all() {
     Map<String, BufferedImage> all = new LinkedHashMap<>();
-    // Five tones of a beam from dark to light, and four or five of the ornaments on its corners.
-    all.put("frame-default-gray", frame("1e2433 465470 6c7c9c 94a6c4 ccd8ec", Corner.PLATE, "3c78b8 6cb0e8 b4e0ff ffffff"));
-    all.put("frame-stone", frame("1f2326 454d53 687278 8c979c b8c0c2", Corner.MOSS, "284c22 3e6c2c 5e8e3a 8ab452 b8d678"));
-    all.put("frame-honey-oak", frame("321806 6c380e 9c5c1c c8842c f0b45c", Corner.PLATE, "c0700c f0a820 ffd45c fff4c0"));
-    all.put("frame-cherry-blossom", frame("34101e 742a40 a04864 c86c88 eca0b4", Corner.BLOSSOM, "a83464 f088ac fcb8cc fff0f4"));
-    all.put("frame-starry-sky", frame("0e1036 2a3078 444ea4 6874cc a0acf4", Corner.STAR, "8c5410 f0a828 ffd850 fff4b8"));
-    all.put("frame-mossy-forest", frame("24140a 54361a 7c542a a87840 d4a868", Corner.MOSS, "184818 286c22 46902c 70b83c a8dc60"));
-
     all.put("paint", paint());
     all.put("sparks", sparks());
     all.put("discord", discord().image());
+    all.put("flag-de", flag("202020 dc2c2c ffcc28", "de").image());
+    all.put("flag-en", flag("24408c d42c3c ffffff", "en").image());
     return all;
-  }
-
-  // --- frames ---
-
-  /** What sits on the corners of a frame. */
-  private enum Corner {
-    PLATE, MOSS, BLOSSOM, STAR
-  }
-
-  /** Frame that is cut into nine parts: four corners with an ornament, and beams that stretch between them. */
-  private static BufferedImage frame(String beam, Corner corner, String ornament) {
-    int[] tones = ramp(beam);
-    int[] top = {0, 4, 3, 3, 2, 2, 1, 0};
-    int[] bottom = {0, 3, 2, 2, 1, 1, 1, 0};
-    Canvas c = new Canvas(FRAME, FRAME);
-    for (int i = 0; i < top.length; i++) {
-      c.rect(6, 3 + i, FRAME - 12, 1, tones[top[i]]);
-      c.rect(3 + i, 6, 1, FRAME - 12, tones[top[i]]);
-      c.rect(6, FRAME - 11 + i, FRAME - 12, 1, tones[bottom[i]]);
-      c.rect(FRAME - 11 + i, 6, 1, FRAME - 12, tones[bottom[i]]);
-    }
-    int[] light = ramp(ornament);
-    int far = FRAME - CORNER;
-    for (int[] at : new int[][] {{0, 0}, {far, 0}, {0, far}, {far, far}}) {
-      // An own small canvas, so nothing of a corner gets onto the beams that stretch.
-      Canvas part = new Canvas(CORNER, CORNER);
-      corner(part, corner, tones, light, at[0] * 31L + at[1] + 5);
-      c.over(part, at[0], at[1]);
-    }
-    return ReadmePictures.scaled(c.image(), 2);
-  }
-
-  private static void corner(Canvas c, Corner corner, int[] tones, int[] light, long seed) {
-    // A block that holds the two beams together.
-    c.notched(0, 0, CORNER, CORNER, 2, tones[0]);
-    for (int dy = 1; dy < CORNER - 1; dy++) {
-      for (int dx = 1; dx < CORNER - 1; dx++) {
-        if (dx + dy > 2 && CORNER * 2 - 2 - dx - dy > 2 && Math.abs(dx - dy) < CORNER - 3) {
-          double shade = 3.6 - (dx + dy) * .16 + (dx == 1 || dy == 1 ? 1 : 0) - (dx == CORNER - 2 || dy == CORNER - 2 ? .9 : 0);
-          c.px(dx, dy, tones[Math.max(1, Math.min(4, (int) shade))]);
-        }
-      }
-    }
-    double cx = (CORNER - 1) / 2.0;
-    double cy = cx;
-    switch (corner) {
-      case PLATE -> {
-        Shape.fill(c, Shape.ellipse(cx, cy, 4.6, 4.6), new int[] {tones[0]}, (xx, yy) -> 0);
-        Shape.fill(c, Shape.ellipse(cx, cy, 3.6, 3.6), light, (xx, yy) -> 2.1 - (xx - cx + yy - cy) * .34);
-        c.rect((int) cx - 1, (int) cy - 1, 2, 1, rgb("ffffff"));
-      }
-      case MOSS -> {
-        ArtRandom random = new ArtRandom(seed);
-        Plants.foliage(c, random, light, 1.1, Plants.blob(6, 5, 6, 5), Plants.blob(10, 10, 5, 4), Plants.blob(4, 10, 4, 4));
-      }
-      case BLOSSOM -> {
-        for (int petal = 0; petal < 5; petal++) {
-          double angle = petal * Math.TAU / 5 - Math.PI / 2;
-          double px = cx + Math.cos(angle) * 4;
-          double py = cy + Math.sin(angle) * 4;
-          Decoration.outlined(c, light[0], layer -> Shape.fill(layer, Shape.ellipse(px, py, 3, 3), new int[] {light[1], light[2], light[3]}, (xx, yy) -> 1.7 - (xx - px + yy - py) * .2));
-        }
-        Shape.fill(c, Shape.ellipse(cx, cy, 1.8, 1.8), ramp("f0a030 ffdc60"), (xx, yy) -> 1.2);
-      }
-      case STAR -> {
-        Shape star = (xx, yy) -> Math.pow(Math.abs(xx - cx) / 7.6, .62) + Math.pow(Math.abs(yy - cy) / 7.6, .62) <= 1 || Math.hypot(xx - cx, yy - cy) < 3.4;
-        Decoration.outlined(c, light[0], layer -> Shape.fill(layer, star, new int[] {light[1], light[2], light[3]}, (xx, yy) -> 1.7 - (xx - cx + yy - cy) * .22));
-        c.rect((int) cx - 1, (int) cy - 1, 2, 2, rgb("ffffff"));
-      }
-    }
   }
 
   // --- tools ---
@@ -170,6 +119,28 @@ final class SiteParts {
     }
   }
 
+  /** Small flag that waves a little. */
+  private static Canvas flag(String colors, String language) {
+    int[] tones = ramp(colors);
+    Canvas c = new Canvas(22, 16);
+    for (int x = 0; x < 20; x++) {
+      int wave = (int) Math.round(Math.sin(x / 3.4));
+      for (int y = 0; y < 12; y++) {
+        int color;
+        if (language.equals("de")) {
+          color = tones[y / 4];
+        } else {
+          double slant = Math.abs(Math.abs(x - 9.5) * .6 - Math.abs(y - 5.5));
+          boolean cross = x > 7 && x < 12 || y > 3 && y < 8;
+          color = x > 8 && x < 11 || y > 4 && y < 7 ? tones[1] : cross || slant < 1.2 ? tones[2] : tones[0];
+        }
+        c.px(1 + x, 2 + y + wave, Palette.mix(color, Math.cos(x / 3.4) > 0 ? 0xffffff : 0, .12));
+      }
+    }
+    c.outline(rgb("2a2119"));
+    return c;
+  }
+
   /** Small sparks that jump away from the place where two tools hit each other. */
   private static BufferedImage sparks() {
     int[] tones = ramp("fff8d0 ffd84c f08a28");
@@ -208,27 +179,53 @@ final class SiteParts {
     }
   }
 
-  /** The Discord logo in pixels, with a bright upper and a dark lower edge. */
+  /** The Discord logo in fine pixels, with light from above, a reflection, and shining eyes. */
   private static Canvas discord() {
-    Canvas shape = Canvas.of(DISCORD, Map.of('#', 0));
-    Canvas c = new Canvas(shape.width + 2, shape.height + 3);
-    int[] tones = ramp("2c3494 4752d0 5865f2 7f8aff a9b2ff");
-    c.stamp(DISCORD, Map.of('#', tones[0]), 1, 2);
-    c.outline(tones[0]);
-    for (int y = 0; y < shape.height; y++) {
-      for (int x = 0; x < shape.width; x++) {
-        if (shape.filled(x, y)) {
-          boolean above = y > 0 && shape.filled(x, y - 1);
-          boolean below = y < shape.height - 1 && shape.filled(x, y + 1);
-          c.px(x + 1, y + 1, tones[!above ? 4 : !below ? 1 : y < 5 ? 3 : 2]);
+    String[] rows = DISCORD.strip().split("\n");
+    int half = rows[0].length();
+    int width = half * 2;
+    Canvas shape = new Canvas(width, rows.length);
+    for (int y = 0; y < rows.length; y++) {
+      for (int x = 0; x < half; x++) {
+        if (rows[y].charAt(x) == '#') {
+          shape.px(x, y, 0);
+          shape.px(width - 1 - x, y, 0);
         }
       }
     }
-    // The eyes are white, so the face can be seen on every background.
-    for (int y = 6; y < 12; y++) {
-      for (int x = 5; x < 17; x++) {
+    int[] tones = ramp("3038a0 434cc4 5058dc 5865f2 6c78fa 8893ff b0b8ff dce0ff");
+    int[] eye = ramp("aab2ec dfe3ff ffffff");
+    Canvas c = new Canvas(width + 4, rows.length + 6);
+    // A dark edge, and a shadow below it.
+    for (int[] way : new int[][] {{-1, 0}, {1, 0}, {0, -1}, {0, 1}, {0, 2}, {0, 3}, {1, 2}, {-1, 2}}) {
+      c.over(recolored(shape, rgb("1e2470")), 2 + way[0], 2 + way[1]);
+    }
+    for (int y = 0; y < shape.height; y++) {
+      for (int x = 0; x < width; x++) {
         if (!shape.filled(x, y)) {
-          c.px(x + 1, y + 1, rgb("ffffff"));
+          if (y > 15 && y < 29 && x > 10 && x < width - 11) {
+            c.px(x + 2, y + 2, Scenery.tone(eye, 2.7 - (y - 17) * .14));
+          }
+          continue;
+        }
+        double light = 4.5 - y * .068;
+        double shine = Math.pow((x - 15) / 11.0, 2) + Math.pow((y - 9) / 4.2, 2);
+        light += shine < 1 ? (1 - shine) * 2.4 : 0;
+        light += y == 0 || !shape.filled(x, y - 1) ? 2 : y == 1 || !shape.filled(x, y - 2) ? 1 : 0;
+        light -= y == shape.height - 1 || !shape.filled(x, y + 1) ? 2 : 0;
+        light -= x == width - 1 || !shape.filled(x + 1, y) ? 1 : 0;
+        c.px(x + 2, y + 2, Scenery.tone(tones, light));
+      }
+    }
+    return c;
+  }
+
+  private static Canvas recolored(Canvas shape, int color) {
+    Canvas c = new Canvas(shape.width, shape.height);
+    for (int y = 0; y < shape.height; y++) {
+      for (int x = 0; x < shape.width; x++) {
+        if (shape.filled(x, y)) {
+          c.px(x, y, color);
         }
       }
     }

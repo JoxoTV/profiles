@@ -69,6 +69,7 @@ final class SitePictures {
     all.putAll(SiteGrounds.all());
     all.putAll(SiteLandscapes.all());
     all.putAll(SiteTops.all());
+    all.putAll(SiteFrames.all());
     all.putAll(SiteParts.all());
     all.put("wrench", Awards.wrench().image());
     all.put("hammer", Awards.hammer().image());

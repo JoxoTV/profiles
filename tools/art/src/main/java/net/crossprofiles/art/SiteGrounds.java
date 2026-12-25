@@ -14,7 +14,7 @@ import java.util.Map;
 final class SiteGrounds {
 
   private static final int WIDTH = 480;
-  private static final int HEIGHT = 72;
+  private static final int HEIGHT = 108;
   private static final int EDGE = 60;
   /** From here on, the soil fills everything. */
   private static final int SOIL = 52;
@@ -93,7 +93,7 @@ final class SiteGrounds {
   static Map<String, BufferedImage> all() {
     Map<String, BufferedImage> all = new LinkedHashMap<>();
     add(all, "default-gray", new SiteGrounds("default-gray", "3a4660 46536f 525f7c 60708e").snow(), "6c7c9c 8c9cba acbcd4", "");
-    add(all, "stone", new SiteGrounds("stone", "33373c 3f444a 4b5157 585f65").wall(), "646c74 808a90 a0a8ac", "4fe0dc f4c84a 3ccf6a e0a888");
+    add(all, "stone", new SiteGrounds("stone", "33373c 3f444a 4b5157 585f65").rocks(), "646c74 808a90 a0a8ac", "4fe0dc f4c84a 3ccf6a e0a888");
     add(all, "honey-oak", new SiteGrounds("honey-oak", "50300f 623c14 744a1a 885a24").honey(), "8c6030 ac7c44 cc9c60", "ffc840 f0a020");
     add(all, "cherry-blossom", new SiteGrounds("cherry-blossom", "472631 57303d 683a49 7a4857").blossom(), "845464 a07080 bc909c", "f8a8c0 ffd0dc");
     add(all, "starry-sky", new SiteGrounds("starry-sky", "1a1d50 232760 2d3270 393f84").moon(), "3f4690 5a64b4 7c88d4", "4cc0e0 a470ec ff8cd8");
@@ -156,15 +156,62 @@ final class SiteGrounds {
     return SOIL - 9 + (int) Math.round(Math.sin(part * 2 + 1) * 2.4 + Math.sin(part * 5) * 1.5);
   }
 
-  /** The soil with a soft layer on top, whose lower edge hangs down in drops. */
-  private void land(int[] tones, int thick) {
+  /**
+   * The soil below the meadow. The turf ends in uneven clumps, blades and roots hang over its edge, stones stick in the
+   * soil, and the shadow under the turf gets softer on its way down.
+   */
+  private void land(int[] tones, int thick, int[] stones) {
     int last = tones.length - 1;
+    int[] root = {Palette.mix(this.earth[3], tones[0], .25), Palette.mix(this.earth[3], 0xffffff, .22)};
+    int[] ends = new int[WIDTH];
     for (int x = 0; x < WIDTH; x++) {
       int top = line(x);
-      int end = top + thick + (int) (this.noise.at(x, 3, 6, 4) * 7 + this.noise.at(x, 9, 2, 4) * 3);
+      ends[x] = top + thick + (int) (this.noise.at(x, 3, 30, 4) * 13 + this.noise.at(x, 9, 8, 4) * 6 + this.noise.at(x, 5, 2, 4) * 2);
       for (int y = top; y < HEIGHT; y++) {
-        double light = last - .3 - (y - top) * last * .8 / thick + (this.noise.at(x, y, 8, 3) - .5) * 1.8;
-        c.px(EDGE + x, y, y < end ? tone(tones, y == top ? last : y >= end - 2 ? 0 : light) : y < end + 2 ? this.earth[0] : this.soil(x, y - HEIGHT + DEEP));
+        double deep = (double) (y - ends[x]) / 26;
+        int ground = this.soil(x, y - HEIGHT + DEEP);
+        if (y >= ends[x]) {
+          // Dark right under the turf, and as bright as the rest further down.
+          double shadow = Math.max(0, 1 - deep) * .62;
+          c.px(EDGE + x, y, Palette.mix(ground, this.earth[0], Math.floor(shadow * 6 + Scenery.threshold(x, y)) / 6));
+        }
+      }
+    }
+    for (int i = 0; i < 38; i++) {
+      double rx = 2.5 + this.random.next() * 7;
+      double ry = rx * (.55 + this.random.next() * .3);
+      int x = this.random.below(WIDTH);
+      double cx = EDGE + x;
+      double cy = ends[x] + ry * .4 + this.random.next() * this.random.next() * 34;
+      Shape.fill(this.c, Shape.ellipse(cx, cy + 1.4, rx + 1, ry + .7), new int[] {this.earth[0]}, (xx, yy) -> 0);
+      Shape.fill(this.c, Shape.ellipse(cx, cy, rx, ry), stones, (xx, yy) -> 1.2 + (xx - cx - (yy - cy) * 1.6) * .15);
+    }
+    for (int i = 0; i < 46; i++) {
+      int x = this.random.below(WIDTH);
+      int length = this.random.between(5, 20);
+      double wild = this.random.next() * 60;
+      for (int row = 0; row < length; row++) {
+        int px = EDGE + x + (int) Math.round((Noise.line(wild + row / 4.0) - .5) * 7);
+        c.px(px, ends[x] - 1 + row, root[row < length / 2 ? 0 : 1]);
+        if (row == length / 2 && length > 11) {
+          c.rect(px + 1, ends[x] + row, 2, 1, root[1]);
+          c.px(px + 3, ends[x] + row + 1, root[1]);
+        }
+      }
+    }
+    for (int x = 0; x < WIDTH; x++) {
+      int top = line(x);
+      for (int y = top; y < ends[x]; y++) {
+        double part = (double) (y - top) / (ends[x] - top);
+        double light = last + .3 - part * (last + .4) + (this.noise.at(x, y, 10, 5) - .5) * 2 + (this.noise.at(x, y, 2, 4) - .5) * 1.4;
+        c.px(EDGE + x, y, tone(tones, y == top ? last : light));
+      }
+    }
+    // Blades that hang over the edge.
+    for (int x = 0; x < WIDTH; x += this.random.between(2, 5)) {
+      int length = this.random.between(2, 6);
+      for (int row = 0; row < length; row++) {
+        c.px(EDGE + x, ends[x] - 1 + row, tones[Math.min(last, row < length / 2 ? 1 : 0)]);
       }
     }
   }
@@ -185,7 +232,7 @@ final class SiteGrounds {
     }
     this.snowman(EDGE + 150, line(150) + 4);
     this.snowman(EDGE + 330, line(330) + 4);
-    this.land(white, 11);
+    this.land(white, 10, ramp("6c7c9c 8c9cba acbcd4"));
     return this;
   }
 
@@ -218,40 +265,17 @@ final class SiteGrounds {
     }
   }
 
-  private SiteGrounds wall() {
+  private SiteGrounds rocks() {
     int[] rock = ramp("33383d 4c535a 68727a 87929a a8b2b6");
     int[] moss = ramp("2c5226 44722f 68963e 94bc58 bcd87c");
     for (int[] at : new int[][] {{30, 20, 26}, {62, 13, 15}, {250, 24, 32}, {284, 14, 17}, {410, 17, 22}}) {
       Scenery.rock(this.c, EDGE + at[0], line(at[0]) + 8, at[1], at[2], rock, moss);
     }
-    this.land(moss, 7);
-    // A wall of old stones carries the meadow.
-    for (int row = 0; row < 3; row++) {
-      for (int i = 0; i < WIDTH / 24; i++) {
-        int x = i * 24 + row % 2 * 12;
-        int y = SOIL - 1 + row * 8;
-        for (int yy = 0; yy < 7; yy++) {
-          for (int xx = 0; xx < 23; xx++) {
-            boolean corner = (xx == 0 || xx == 22) && (yy == 0 || yy == 6);
-            double light = 2.1 + (this.noise.at(i * 24 + 3, row * 40, 24, 8) - .5) * 1.6 + (yy == 0 ? 1.2 : yy == 6 ? -1.1 : 0) + (xx == 22 ? -.6 : xx == 0 ? .5 : 0) + (this.noise.at(x + xx, y + yy, 3, 2) - .5) * 1.2;
-            this.c.px(EDGE + x + xx, y + yy, corner ? rgb("24282c") : tone(rock, light));
-          }
-          this.c.px(EDGE + x + 23, y + yy, rgb("24282c"));
-        }
-        this.c.rect(EDGE + x, y + 7, 24, 1, rgb("24282c"));
-      }
-    }
-    for (int x = 0; x < WIDTH; x++) {
-      int hang = (int) (this.noise.at(x, 3, 12, 4) * 13 + this.noise.at(x, 7, 3, 4) * 4) - 6;
-      for (int y = 0; y < hang; y++) {
-        this.c.px(EDGE + x, SOIL - 2 + y, tone(moss, 3 - y * .4 + this.noise.at(x, y, 2, 2)));
-      }
-    }
+    this.land(moss, 9, ramp("646c74 808a90 a0a8ac"));
     Map<Character, Integer> torch = key("yYWobBk", "ffc83c ffe880 ffffff f07818 6a4424 9c6c3c 2c1a0c");
     for (int x : new int[] {110, 200, 350, 460}) {
       this.c.stamp(TORCH, torch, EDGE + x, line(x) - 13);
     }
-    this.c.stamp(Sprites.CAT_SMALL, key("kKLE", "1c1b22 6b6977 a3a1ad e0bd62"), EDGE + 244, line(250) - 35);
     this.grass(4, 10, ramp("2c5226 44722f 68963e 94bc58 bcd87c"));
     this.flowers(new String[] {"ffffff d08a1c ffd85c"}, 12);
     return this;
@@ -270,7 +294,7 @@ final class SiteGrounds {
     for (int[] at : new int[][] {{14, 32, 7}, {130, 40, 9}, {148, 28, 7}, {200, 34, 8}, {250, 26, 7}, {368, 38, 9}, {430, 30, 8}, {452, 40, 9}}) {
       Scenery.sunflower(this.c, EDGE + at[0], line(at[0]) + 4, at[1], at[2]);
     }
-    this.land(straw, 9);
+    this.land(straw, 8, ramp("8c6030 ac7c44 cc9c60"));
     this.grass(6, 14, straw);
     Map<Character, Integer> bee = key("kyYwW", "2c1409 e09a1c ffd040 bcdce4 f4ffff");
     for (int[] at : new int[][] {{66, 14}, {174, 8}, {310, 10}, {410, 16}}) {
@@ -289,8 +313,8 @@ final class SiteGrounds {
     for (int x : new int[] {120, 290, 440}) {
       this.c.stamp(STONE_LANTERN, lantern, EDGE + x, line(x + 8) - 17);
     }
-    this.land(ramp("a03c64 cc6c90 ec98b4 fabcce ffe0ea"), 8);
-    this.grass(5, 11, ramp("a03c64 cc6c90 ec98b4 fabcce ffe0ea"));
+    this.land(ramp("5c7c44 7c9c58 a0bc74 c4d898 e2eebc"), 8, ramp("845464 a07080 bc909c"));
+    this.grass(5, 11, ramp("5c7c44 7c9c58 a0bc74 c4d898 e2eebc"));
     Map<Character, Integer> bloom = key("pPwy", "f08cac fcb8cc fff4f8 ffc850");
     for (int i = 0; i < 22; i++) {
       int x = 8 + i * 21 + this.random.below(12);
@@ -309,7 +333,7 @@ final class SiteGrounds {
     for (int[] at : new int[][] {{66, 12, 10}, {216, 15, 13}, {380, 13, 11}}) {
       Scenery.rock(this.c, EDGE + at[0], line(at[0]) + 7, at[1], at[2], ramp("262a68 363c84 4c54a2 6a74c0 929ce0"), null);
     }
-    this.land(dust, 10);
+    this.land(dust, 9, ramp("3f4690 5a64b4 7c88d4"));
     for (int x : new int[] {52, 140, 240, 300, 456}) {
       int y = line(x) + 4;
       Shape.fill(this.c, Shape.ellipse(EDGE + x, y, 9, 2.6), ramp("2c3174 3c428c"), (xx, yy) -> yy < y ? 0 : 1);
@@ -335,11 +359,10 @@ final class SiteGrounds {
     for (int x : new int[] {110, 160, 296, 392}) {
       this.c.stamp(Sprites.FERN, fern, EDGE + x, line(x) - 11, x % 4 == 0);
     }
-    this.c.stamp(Sprites.CAT_SMALL, key("kKLE", "1c1b22 6b6977 a3a1ad e0bd62"), EDGE + 134, line(140) - 9);
     for (int x : new int[] {14, 218, 366, 470}) {
       Scenery.bush(this.c, this.random, EDGE + x, line(x) + 6, 11, green);
     }
-    this.land(green, 9);
+    this.land(green, 9, ramp("70543a 8c7050 ac9070"));
     this.grass(6, 13, green);
     this.flowers(new String[] {"ffffff d08a1c ffd85c", "f8b0c8 d08a1c ffd85c"}, 18);
     return this;

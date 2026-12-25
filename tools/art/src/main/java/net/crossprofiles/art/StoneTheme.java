@@ -8,7 +8,7 @@ import static net.crossprofiles.art.Plants.blob;
 /** Old stone wall with moss, where a small stone cat keeps watch below the portrait. */
 final class StoneTheme extends Theme {
 
-  private static final int[] STONE = ramp("2b2a33 4a4854 62606d 7b7986 a3a1ad");
+  static final int[] STONE = ramp("2b2a33 4a4854 62606d 7b7986 a3a1ad");
   private static final int BRASS = rgb("c9a24a");
 
   StoneTheme() {
