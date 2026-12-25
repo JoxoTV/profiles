@@ -268,33 +268,58 @@ final class SiteParts {
     return c;
   }
 
-  /** Piece of a keyboard. The key P is white, and the keys around it are dark. */
+  /** Gray key of a keyboard: a flat top with a white lower edge, and slanted sides that get wider on their way down. */
   private static Canvas keycap() {
     Canvas c = new Canvas(STEP, STEP);
-    bevel(c, Shape.roundBox(2, 5, 53, 51, 4), "14171f 1d212c 262b38 343b4c 485166", "08090e");
-    for (int row = 0; row < 3; row++) {
-      for (int column = 0; column < 3; column++) {
-        if (row != 1 || column != 1) {
-          key(c, 5 + column * 16, 8 + row * 14, 14, 12, "2c3240 3c4456 4c566c 5e6a84 7c8aa8");
+    int top = rgb("bebcbe");
+    int side = rgb("848284");
+    int line = rgb("656466");
+    int dark = rgb("444144");
+    int white = rgb("f2f1f2");
+    int size = 50;
+    int left = (STEP - size) / 2;
+    int up = (STEP - size) / 2;
+    int face = size - 12;
+    int high = size - 14;
+    // Dark edge with stepped corners. It starts a little lower than the top.
+    for (int y = 6; y < size; y++) {
+      int inset = Math.max(0, Math.max(8 - y, y - size + 4));
+      c.rect(left + inset, up + y, size - inset * 2, 1, dark);
+    }
+    // Slanted sides and the front.
+    for (int y = 2; y < size - 2; y++) {
+      int inset = y < 9 ? 6 - (y - 1) / 2 : Math.max(2, y - size + 6);
+      c.rect(left + inset, up + y, size - inset * 2, 1, side);
+      c.px(left + inset, up + y, line);
+      c.px(left + size - 1 - inset, up + y, line);
+    }
+    c.rect(left + 4, up + size - 3, size - 8, 1, rgb("6e6c6e"));
+    // The two edges between the front and the sides.
+    for (int y = 0; y < 9; y++) {
+      int x = 6 - (y + 1) / 2;
+      c.rect(left + x, up + high + y, 1, 1, line);
+      c.rect(left + size - 1 - x, up + high + y, 1, 1, line);
+    }
+    for (int y = 0; y < high; y++) {
+      int inset = y == 0 ? 2 : y < 3 ? 1 : Math.max(0, y - high + 3);
+      c.rect(left + 6 + inset, up + y, face - inset * 2, 1, y == high - 1 ? white : top);
+      if (y >= high - 3) {
+        c.px(left + 6 + inset, up + y, white);
+        c.px(left + 5 + face - inset, up + y, white);
+      }
+    }
+    c.rect(left + 6, up + high - 1, 2, 1, line);
+    c.rect(left + 4 + face, up + high - 1, 2, 1, line);
+    int ink = rgb("2c2a2c");
+    String[] rows = SMALL_P.strip().split("\n");
+    for (int y = 0; y < rows.length; y++) {
+      for (int x = 0; x < rows[y].length(); x++) {
+        if (rows[y].charAt(x) == 'W') {
+          c.rect(left + 18 + x * 2, up + 9 + y * 2, 2, 2, ink);
         }
       }
     }
-    // The key in the middle is a little bigger, so it stands out.
-    c.notched(18, 18, 20, 20, 2, rgb("08090e"));
-    key(c, 19, 19, 18, 18, "98a0b4 bcc4d4 e8ecf4 f8faff ffffff");
-    c.stamp(SMALL_P, Map.of('W', rgb("232838")), 25, 22);
     return c;
-  }
-
-  /** Cap of a key with a dark front side below it. */
-  private static void key(Canvas c, int x, int y, int width, int height, String colors) {
-    int[] tones = ramp(colors);
-    c.notched(x, y, width, height, 1, tones[0]);
-    c.notched(x, y, width, height - 3, 1, tones[2]);
-    c.rect(x + 1, y, width - 2, 1, tones[4]);
-    c.rect(x, y + 1, 1, height - 5, tones[3]);
-    c.rect(x + width - 1, y + 1, 1, height - 5, tones[1]);
-    c.rect(x + 1, y + height - 4, width - 2, 1, tones[1]);
   }
 
   /** Small flag that waves a little. */
