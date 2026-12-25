@@ -15,18 +15,18 @@ Upload it on [laby.net/organizations](https://laby.net/organizations).
 | Source code | https://github.com/JoxoTV/profiles |
 | Icon | `addon/core/src/main/resources/assets/profiles/textures/icon.png` (512 x 512) |
 | Thumbnail | `store/thumbnail.png` |
-| Pictures | `store/1-profile.png` to `store/7-description.png` (1920 x 1080) |
+| Pictures | `store/1-profile.png` to `store/8-emojis.png` (1920 x 1080) |
 | File | `profiles-release.jar` from the [latest release](https://github.com/JoxoTV/profiles/releases/latest) |
 
 ## Short description
 
 **English**
 
-> Your own pixel-art profile: collect frames, animated decorations, ranks, and badges.
+> Your own pixel-art profile with frames, animated decorations, badges, ranks, and emojis.
 
 **Deutsch**
 
-> Dein eigenes Profil in Pixel-Art: Sammle Frames, animierte Dekos, Ränge und Badges.
+> Dein eigenes Profil in Pixel-Art mit Frames, animierten Dekos, Badges, Rängen und Emojis.
 
 ## Description
 
@@ -39,7 +39,7 @@ Copy the text from [description-en.md](description-en.md) and [description-de.md
 ## Notes for the reviewer
 
 - **Backend:** the addon sends the UUID and name of the player and the action they started to the backend address in its advanced settings. The default is `http://localhost:3000`, so this data does not leave the computer.
-- **Names and heads:** the addon looks up player names, UUIDs, and heads with the LabyMod API (`labyNetController` and `Icon.head`), for example for the author of a comment. It opens no other connections.
+- **Names and heads:** the addon looks up player names, UUIDs, and heads with the LabyMod API (`labyNetController` and `Icon.head`), for example for the author of a comment. It opens no other connections. `/profile bug` opens a GitHub page in the browser after LabyMod has asked the player.
 - **Files:** the addon only writes `~/.crossprofiles/preview-store.json`. It keeps the profiles while there is no backend.
 - **Coins** are earned by playing. They cannot be bought with real money.
 - **Texts:** `ProfileTexts` reads the same translation files as LabyMod, because players can choose the language of the addon.

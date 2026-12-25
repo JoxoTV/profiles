@@ -30,8 +30,7 @@ public final class ArtGenerator {
     save(textures, "badge_", Awards.all());
     Map<String, List<EmojiCanvas>> emojis = Emojis.all();
     for (Map.Entry<String, List<EmojiCanvas>> emoji : emojis.entrySet()) {
-      PictureFiles.png(textures.resolve("emoji_" + emoji.getKey() + ".png"), Emojis.sheet(emoji.getValue(), EmojiCanvas.SIZE));
-      PictureFiles.png(textures.resolve("emoji_" + emoji.getKey() + "_small.png"), Emojis.sheet(emoji.getValue(), EmojiCanvas.SIZE / 2));
+      PictureFiles.png(textures.resolve("emoji_" + emoji.getKey() + ".png"), Emojis.sheet(emoji.getValue()));
     }
     Map<String, Canvas> signs = RankSigns.all();
     save(textures, "rank_", signs);
@@ -46,7 +45,7 @@ public final class ArtGenerator {
     for (Map.Entry<String, List<EmojiCanvas>> emoji : emojis.entrySet()) {
       List<BufferedImage> pictures = new ArrayList<>();
       for (EmojiCanvas picture : emoji.getValue()) {
-        pictures.add(picture.image(EmojiCanvas.SIZE * 2));
+        pictures.add(ReadmePictures.scaled(picture.image(), 4));
       }
       PictureFiles.gif(readme.resolve("emoji-" + emoji.getKey() + ".gif"), pictures, 12);
     }

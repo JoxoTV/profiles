@@ -37,7 +37,11 @@ Press `P` and your profile card opens. Write something about yourself, choose yo
   </tr>
   <tr>
     <td align="center" width="50%"><img src="store/5-comments.png" alt="Profile of another player" /><br />A visit with a comment</td>
-    <td align="center" width="50%"><img src="store/7-description.png" alt="Writing a description" /><br />A few words about yourself</td>
+    <td align="center" width="50%"><img src="store/7-description.png" alt="Writing a description with emojis" /><br />A description with emojis</td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="store/6-ranks.png" alt="Ranks and badges" /><br />Ranks and badges</td>
+    <td align="center" width="50%"><img src="store/8-emojis.png" alt="All emojis" /><br />All 50 emojis</td>
   </tr>
 </table>
 
@@ -143,37 +147,6 @@ Badges are small awards in the box below your head. Point at one to see its name
 2. Type `/profile bug` in the game, or [report it here](https://github.com/JoxoTV/profiles/issues/new?template=bug.yml). Add your Minecraft name.
 3. If the bug is new and can be confirmed, it counts. Your badge rises by itself.
 
-## Installation
-
-**With the updater:** open [Profiles-Update.jar](https://github.com/JoxoTV/profiles/releases/latest/download/Profiles-Update.jar) with a double click.
-It finds your LabyMod folders and installs the newest version. On Windows, it can also keep Profiles up to date by itself. It needs Java.
-
-<details>
-<summary><b>By hand</b></summary>
-
-1. Download [profiles-release.jar](https://github.com/JoxoTV/profiles/releases/latest/download/profiles-release.jar).
-2. Close Minecraft and put the file into the `addons` folder:
-   - Windows, Laby Launcher: `%appdata%\LabyMod\instances\<instance>\addons`
-   - Windows, older setups: `%appdata%\.minecraft\labymod-neo\addons`
-   - Linux: `~/.minecraft/labymod-neo/addons`
-   - macOS: `~/Library/Application Support/minecraft/labymod-neo/addons`
-3. Start LabyMod and press `P`.
-
-</details>
-
-> [!NOTE]
-> There is no public Profiles server yet. Until then, your profile, coins, and comments are saved on your own computer.
-
-## Good to know
-
-- Profiles speaks **English and German**, in the game and in every command.
-- The whole project is written in **Java**: the addon, the backend, the updater, and the code that draws every picture.
-- [DEVELOPMENT.md](DEVELOPMENT.md) explains how to build the addon, change the artwork, or run your own backend.
-
-## Help
-
-Something does not work, or you have an idea? [Open an issue](https://github.com/JoxoTV/profiles/issues/new).
-
 ## Emojis
 
 Put emojis into your description. Click the button with the face next to **Save**, or type a name between two colons, for example `:happy:`. Every emoji only counts as one character.
@@ -258,4 +231,35 @@ These emojis move, in the game and here.
   </tr>
 </table>
 
-Many names from the LabyMod chat work, too, such as `:smile:`, `:joy:`, `:heart_eyes:`, `:thumbsup:`, `:tada:`, and `:crossed_swords:`. Pasted emojis turn into these pictures.
+Many names from the LabyMod chat work, too, such as `:smile:`, `:joy:`, `:heart_eyes:`, `:thumbsup:`, `:tada:`, and `:crossed_swords:`. Pasted emojis turn into pixel art.
+
+## Installation
+
+**With the updater:** open [Profiles-Update.jar](https://github.com/JoxoTV/profiles/releases/latest/download/Profiles-Update.jar) with a double click.
+It finds your LabyMod folders and installs the newest version. On Windows, it can also keep Profiles up to date by itself. It needs Java.
+
+<details>
+<summary><b>By hand</b></summary>
+
+1. Download [profiles-release.jar](https://github.com/JoxoTV/profiles/releases/latest/download/profiles-release.jar).
+2. Close Minecraft and put the file into the `addons` folder:
+   - Windows, Laby Launcher: `%appdata%\LabyMod\instances\<instance>\addons`
+   - Windows, older setups: `%appdata%\.minecraft\labymod-neo\addons`
+   - Linux: `~/.minecraft/labymod-neo/addons`
+   - macOS: `~/Library/Application Support/minecraft/labymod-neo/addons`
+3. Start LabyMod and press `P`.
+
+</details>
+
+> [!NOTE]
+> There is no public Profiles server yet. Until then, your profile, coins, and comments are saved on your own computer.
+
+## Good to know
+
+- Profiles speaks **English and German**, in the game and in every command.
+- The whole project is written in **Java**: the addon, the backend, the updater, and the code that draws every picture.
+- [DEVELOPMENT.md](DEVELOPMENT.md) explains how to build the addon, change the artwork, or run your own backend.
+
+## Help
+
+Something does not work, or you have an idea? [Open an issue](https://github.com/JoxoTV/profiles/issues/new).

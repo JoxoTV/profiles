@@ -23,9 +23,8 @@ public final class EmojiCatalog {
    */
   public record Emoji(char sign, String common, int pictures, List<String> names) {
 
-    /** Texture pixels of one picture in the picker and in a text. */
-    public static final int SIZE = 48;
-    public static final int SMALL_SIZE = 24;
+    /** Texture pixels of one picture. */
+    public static final int SIZE = 24;
 
     public String name() {
       return this.names.get(0);
@@ -33,10 +32,6 @@ public final class EmojiCatalog {
 
     public String file() {
       return "emoji_" + this.name() + ".png";
-    }
-
-    public String smallFile() {
-      return "emoji_" + this.name() + "_small.png";
     }
 
     /** The picture to show at this time in milliseconds. */

@@ -1,22 +1,29 @@
-Drück `P`, und deine eigene Profilkarte geht auf, bis zum letzten Blatt in Pixel-Art gezeichnet.
+**Dein eigenes Profil in Minecraft, bis zum letzten Blatt in Pixel-Art gezeichnet.** Drück `P`, und deine Profilkarte geht auf.
 
 **Mach sie zu deiner**
-- Schreib ein paar Worte über dich, mit 50 Emojis wie `:happy:`, und wähl deine Lieblingsperson
-- Steck deine Karte in einen von sechs Frames, vom alten Stein bis zum blühenden Kirschbaum
-- Schmück deinen Kopf mit einer von sieben Animationen: wiegende Dschungelblätter, ein Ring aus Wasser, ein Bambushut, der sich verneigt, oder ein Italien-Anzug mit grüßender Schiebermütze
+- **Beschreibung:** ein paar Worte über dich, mit 50 eigenen Emojis. Tipp zum Beispiel `:happy:` oder `:fire:`, viele davon bewegen sich
+- **Lieblingsperson:** zeig allen, wer dir wichtig ist
+- **6 Frames:** vom alten Stein über Honig und Kirschblüte bis zum Wald voller Moos
+- **7 animierte Dekos:** Dschungel, Herbst, Wasserring, Bambushut, Sternenwolken, Terrarium und Italien-Anzug
 
 **Spielen und sammeln**
-- Du startest mit 500 Coins und bekommst alle 10 Minuten auf einem Server 10 dazu
-- Komm jeden Tag wieder und halte deinen Streak am Brennen
-- Sammle Badges: das goldene OG, wenn du Profiles bis zum 1. März 2027 benutzt, und den Bug Hunter, der von Grau bis Regenbogen aufsteigt
+- **Coins:** Du startest mit 500 und bekommst alle 10 Minuten auf einem Server 10 dazu. Coins gibt es nie für echtes Geld
+- **Streak:** Komm jeden Tag wieder und halte deine Flamme am Brennen
+- **Badges:** OG gibt es nur bis zum 1. März 2027. Dazu kommen Bug Hunter, Dauerbrenner, Plaudertasche, Publikumsliebling und mehr, jedes mit eigener Seltenheit
+- **Ränge:** von Member bis Founder
 
 **Triff andere**
-- Öffne das Profil von jedem Spieler mit `/profile <Name>` oder einem Mittelklick
+- Öffne das Profil von jemand anderem mit `/profile <Name>` oder einem Mittelklick
 - Hinterlass einen Kommentar und gib Reputation
 
-**Ganz einfach**
-- Beim Tippen erscheinen Vorschläge, und `/profile hilfe` zeigt alle Befehle
-- Deutsch und Englisch, jederzeit umschaltbar mit `/profile sprache`
-- Coins gibt es nur fürs Spielen, nie für echtes Geld
+**Befehle**
+- `/profile` öffnet dein Profil
+- `/profile <Name>` öffnet das Profil von jemand anderem
+- `/profile sprache` wechselt zwischen Deutsch und Englisch
+- `/profile bug` öffnet die Seite, auf der du einen Fehler melden kannst
+- `/profile hilfe` zeigt alle Befehle
 
+**Gut zu wissen**
 Es gibt noch keinen öffentlichen Profiles-Server. Bis dahin liegen dein Profil, deine Coins und deine Kommentare auf deinem eigenen Computer, und andere Spieler sehen sie nicht.
+
+Alle Frames, Dekos, Ränge, Badges und Emojis mit Bildern: https://github.com/JoxoTV/profiles

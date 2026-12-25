@@ -34,7 +34,7 @@ final class EmojiText {
         String letters = text.substring(start, i);
         painter.text(letters, x, y, color, BioLayout.TEXT_SCALE);
         x += painter.textWidth(letters, BioLayout.TEXT_SCALE);
-        painter.sprite(emoji.smallFile(), emoji.picture(time), emoji.pictures(), EmojiCatalog.Emoji.SMALL_SIZE, x, y, SIZE);
+        painter.sprite(emoji.file(), emoji.picture(time), emoji.pictures(), EmojiCatalog.Emoji.SIZE, x, y, SIZE);
         x += ADVANCE;
         start = i + 1;
       }

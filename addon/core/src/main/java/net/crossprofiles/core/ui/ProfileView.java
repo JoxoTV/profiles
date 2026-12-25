@@ -176,7 +176,7 @@ public final class ProfileView {
         return;
       }
       EmojiCatalog.Emoji emoji = badge.custom().emoji();
-      this.p.sprite(emoji.smallFile(), emoji.picture(this.scene.time), emoji.pictures(), EmojiCatalog.Emoji.SMALL_SIZE, x, y, badge.width() * size);
+      this.p.sprite(emoji.file(), emoji.picture(this.scene.time), emoji.pictures(), EmojiCatalog.Emoji.SIZE, x, y, badge.width() * size);
     }
 
     /** Big picture, name, and meaning of the badge under the mouse. */
@@ -263,7 +263,7 @@ public final class ProfileView {
       if (editing) {
         float[] button = GuiSlots.EMOJI_BUTTON;
         this.p.button(button, this.theme.button(), this.hovered(button));
-        this.p.texture("emoji_happy_small.png", button[0] + 3.5F, button[1] + 1, 8, 8);
+        this.p.texture("emoji_happy.png", button[0] + 3.5F, button[1] + 1, 8, 8);
       }
       this.editButton(GuiSlots.BIO_EDIT, editing);
     }

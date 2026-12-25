@@ -89,12 +89,12 @@ final class Emojis {
     return pictures;
   }
 
-  /** All pictures side by side, each of them this wide. */
-  static BufferedImage sheet(List<EmojiCanvas> pictures, int size) {
+  /** All pictures side by side. */
+  static BufferedImage sheet(List<EmojiCanvas> pictures) {
+    int size = EmojiCanvas.PIXELS;
     BufferedImage sheet = new BufferedImage(size * pictures.size(), size, BufferedImage.TYPE_INT_ARGB);
     for (int i = 0; i < pictures.size(); i++) {
-      BufferedImage picture = pictures.get(i).image(size);
-      sheet.setRGB(i * size, 0, size, size, picture.getRGB(0, 0, size, size, null, 0, size), 0, size);
+      sheet.setRGB(i * size, 0, size, size, pictures.get(i).image().getRGB(0, 0, size, size, null, 0, size), 0, size);
     }
     return sheet;
   }

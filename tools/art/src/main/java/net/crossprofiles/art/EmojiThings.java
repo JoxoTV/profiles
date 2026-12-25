@@ -14,6 +14,7 @@ import static net.crossprofiles.art.EmojiPen.outlined;
 import static net.crossprofiles.art.EmojiPen.part;
 import static net.crossprofiles.art.EmojiPen.polygon;
 import static net.crossprofiles.art.EmojiPen.rest;
+import static net.crossprofiles.art.EmojiPen.stamp;
 import static net.crossprofiles.art.EmojiPen.star;
 import static net.crossprofiles.art.EmojiPen.swing;
 import static net.crossprofiles.art.EmojiPen.turned;
@@ -25,7 +26,6 @@ import static net.crossprofiles.art.Shape.ellipse;
 import static net.crossprofiles.art.Shape.line;
 import static net.crossprofiles.art.Shape.roundBox;
 
-import java.util.function.UnaryOperator;
 
 /** Emojis without a face. */
 final class EmojiThings {
@@ -79,7 +79,7 @@ final class EmojiThings {
     for (int i = 0; i < 3; i++) {
       double way = (time + i / 3.0) % 1;
       int x = new int[] {12, 34, 40}[i] + (int) Math.round(swing(way, 0) * 1.4);
-      c.rect(x, 16 - (int) (way * 14), way < .6 ? 2 : 1, way < .6 ? 2 : 1, rgb(way < .5 ? "ffd860" : "ff8c30"));
+      c.dot(x, 16 - (int) (way * 14), rgb(way < .5 ? "ffd860" : "ff8c30"));
     }
   }
 
@@ -138,7 +138,7 @@ final class EmojiThings {
     }
     part(c, outline, turned(line(30, 36, 38.6, 27, 6.4), MID, 46, angle), SKIN, (x, y) -> 5.4);
     Shape palm = turned(roundBox(11, 20, 33.6, 43, 8), MID, 46, angle);
-    outlined(c, outline, 1, layer -> fill(layer, within(palm, (x, y) -> y > 27), SKIN, (x, y) -> 6 - (y - 18) * .1));
+    outlined(c, outline, layer -> fill(layer, within(palm, (x, y) -> y > 27), SKIN, (x, y) -> 6 - (y - 18) * .1));
     fill(c, palm, SKIN, (x, y) -> 6 - (y - 18) * .1);
     flat(c, turned(line(16, 31, 27, 29, 1.2).and(line(17, 36, 24, 35.4, 1.2)), MID, 46, angle), SKIN[1]);
   }
@@ -168,17 +168,14 @@ final class EmojiThings {
     fill(c, ellipse(MID, 38, 19, 3), ramp("5c0416 840c20"), (x, y) -> 1);
     Shape crown = polygon(3, 14, 13, 25, 23.8, 7, 34.6, 25, 45, 14, 41, 42, 7, 42);
     part(c, outline, crown, GOLD, (x, y) -> 7 - (y - 8) * .1 - (x - MID) * .03);
-    outlined(c, outline, 1, layer -> fill(layer, roundBox(6, 35, 41, 42, 1), GOLD, (x, y) -> 6 - (y - 35) * .4));
+    outlined(c, outline, layer -> fill(layer, roundBox(6, 35, 41, 42, 1), GOLD, (x, y) -> 6 - (y - 35) * .4));
     for (double[] ball : new double[][] {{23.8, 6}, {4, 13}, {43.4, 13}}) {
       part(c, outline, ellipse(ball[0], ball[1], 2.8, 2.8), GOLD, (x, y) -> 7 - (y - ball[1]) * .6);
     }
-    outlined(c, "8c0c1c", 1, layer -> fill(layer, polygon(23.8, 18, 29, 25, 23.8, 32, 18.6, 25), RED, (x, y) -> 5 - (x + y - 45) * .2));
+    outlined(c, "8c0c1c", layer -> fill(layer, polygon(23.8, 18, 29, 25, 23.8, 32, 18.6, 25), RED, (x, y) -> 5 - (x + y - 45) * .2));
     c.rect(22, 21, 2, 2, WHITE);
-    for (int i = 0; i < 4; i++) {
-      double x = 11 + i * 8.5;
-      int[] color = i % 2 == 0 ? ramp("1c60b8 3c98f8 a8dcff") : ramp("147838 38c868 b0ffc4");
-      outlined(c, outline, 1, layer -> fill(layer, ellipse(x, 38.5, 1.9, 1.9), color, (px, py) -> 1.5));
-    }
+    stamp(c, 5, 19, rgb("3c98f8"), "#...........#");
+    stamp(c, 8, 19, rgb("38c868"), "#.....#");
   }
 
   static void trophy(EmojiCanvas c, double time) {
@@ -219,46 +216,46 @@ final class EmojiThings {
   // --- swords ---
 
   static void swords(EmojiCanvas c, double time) {
-    // The blades strike against each other and spray sparks.
-    double strike = Math.max(0, swing(time, 0)) * 5;
-    sword(c, true, strike);
-    sword(c, false, strike);
-    if (time > .45 && time < .95) {
-      double way = (time - .45) / .5;
-      twinkle(c, 24, 20, 4.6 * (1 - way) + 1);
-      for (int i = 0; i < 6; i++) {
-        double angle = Math.toRadians(-160 + i * 28);
-        int x = (int) Math.round(24 + Math.cos(angle) * (4 + way * 13));
-        int y = (int) Math.round(20 + Math.sin(angle) * (4 + way * 12) + way * way * 5);
-        c.rect(x, y, way < .6 ? 2 : 1, way < .6 ? 2 : 1, rgb(i % 2 == 0 ? "ffe470" : "ffb040"));
+    // The swords move apart and strike against each other, which sprays sparks.
+    int apart = time < .13 ? 0 : time < .4 ? 1 : 0;
+    sword(c, true, apart);
+    sword(c, false, apart);
+    if (time > .45) {
+      double way = (time - .45) / .55;
+      twinkle(c, MID, 21, 4 * (1 - way));
+      for (int i = 0; i < 7; i++) {
+        double angle = Math.toRadians(-170 + i * 27);
+        c.dot(MID + Math.cos(angle) * (6 + way * 14), 20 + Math.sin(angle) * (6 + way * 12) + way * way * 6, rgb(i % 2 == 0 ? "fff0a0" : "ffb040"));
       }
     }
   }
 
-  /** One sword from the lower corner to the opposite upper corner. */
-  private static void sword(EmojiCanvas c, boolean mirrored, double open) {
-    double degrees = -open;
-    String outline = "48587c";
-    // The sword stands upright here: the tip is at the top, and it is turned afterwards.
-    Shape blade = (x, y) -> {
-      double off = Math.abs(x - MID);
-      return y >= -8 && y <= 32 && off <= (y < 0 ? 3.9 * (y + 8) / 8 : 3.9);
-    };
-    Shape guard = roundBox(MID - 9, 31.6, MID + 9, 35.4, 1.8).and(ellipse(MID - 9, 32.4, 2.5, 2.5)).and(ellipse(MID + 9, 32.4, 2.5, 2.5));
-    Shape grip = roundBox(MID - 2, 35, MID + 2, 45, .6);
-    Shape pommel = ellipse(MID, 47, 3.2, 3.2);
-    UnaryOperator<Shape> place = shape -> {
-      Shape turned = turned(shape, MID, 23.5, 45 + degrees);
-      return mirrored ? (x, y) -> turned.contains(47 - x, y) : turned;
-    };
-    part(c, outline, place.apply(grip), ramp("4c2008 6c3410 8c4c1c b06c30"), (x, y) -> (x + (mirrored ? 47 - y : y)) % 4 < 2 ? 1.2 : 2.6);
-    part(c, outline, place.apply(pommel), GOLD, (x, y) -> 6);
-    Shape light = place.apply(within(blade, (x, y) -> x < MID));
-    part(c, outline, place.apply(blade), ramp("5c6888 7c8cac 9cacc8 bccce0 dce6f4 f4f8ff ffffff"), (x, y) -> light.contains(x, y) ? 5 : 2.6);
-    // Groove in the middle of the blade.
-    fill(c, place.apply(roundBox(MID - .7, 4, MID + .7, 29, 0)), ramp("6c7898 8898b8"), (x, y) -> 1.2);
-    part(c, outline, place.apply(guard), GOLD, (x, y) -> 6);
-    flat(c, place.apply(ellipse(MID, 33.4, 1.5, 1.5)), rgb("e02c48"));
+  /** One sword from the lower corner to the opposite upper corner. It follows the diagonal, so its edges are clean. */
+  private static void sword(EmojiCanvas c, boolean mirrored, int apart) {
+    int[] steel = ramp("6c7c9c 98a8c4 c4d0e4 e8f0fa ffffff");
+    outlined(c, "2c3450", layer -> {
+      for (int i = 0; i < EmojiCanvas.PIXELS * EmojiCanvas.PIXELS; i++) {
+        int x = i % EmojiCanvas.PIXELS;
+        int up = EmojiCanvas.PIXELS - 1 - i / EmojiCanvas.PIXELS;
+        int along = x + up;
+        int across = x - up;
+        int side = Math.abs(across);
+        int color = -1;
+        if (along >= 15 && along <= 43 && side <= Math.min(2, 43 - along)) {
+          color = steel[across < -1 ? 4 : across < 0 ? 3 : across == 0 ? 1 : across == 1 ? 2 : 0];
+        } else if (along >= 12 && along <= 14 && side <= 8) {
+          color = GOLD[along == 14 ? 7 : side > 6 ? 6 : along == 13 ? 5 : 3];
+        } else if (along >= 6 && along <= 11 && side <= 1) {
+          color = rgb(along / 2 % 2 == 0 ? "8c4c1c" : "b87838");
+        } else if (along >= 2 && along <= 5 && side <= 2) {
+          color = GOLD[along > 3 ? 6 : 4];
+        }
+        if (color >= 0) {
+          int column = x - apart;
+          layer.pixel(mirrored ? EmojiCanvas.PIXELS - 1 - column : column, i / EmojiCanvas.PIXELS, color);
+        }
+      }
+    });
   }
 
   // --- others ---
@@ -292,7 +289,7 @@ final class EmojiThings {
       double way = (time + i * .5) % 1;
       int x = (i == 0 ? 3 : 42) + (int) Math.round(swing(way, 0) * 1.6);
       int y = 28 - (int) (way * 24);
-      outlined(c, "1880c0", 1, layer -> {
+      outlined(c, "1880c0", layer -> {
         layer.rect(x, y + 5, 3, 2, rgb("58d8ff"));
         layer.rect(x + 2, y, 1, 6, rgb("58d8ff"));
         layer.rect(x + 3, y, 1, 2, rgb("58d8ff"));
@@ -356,7 +353,7 @@ final class EmojiThings {
     part(c, "0c0e18", turned(roundBox(25, 9, 34, 16, 1), 30, 14, 32), iron, (x, y) -> 3);
     part(c, "0c0e18", ellipse(20, 29, 17, 16.4), iron, (x, y) -> 3.8 - (x + y - 34) * .1);
     fill(c, turned(ellipse(12, 21, 4.4, 2.4), 12, 21, -40), ramp("a8b8dc ffffff"), (x, y) -> 1.2);
-    outlined(c, "8c5c28", 1, layer -> flat(layer, arc(38, 9, 5.4, 5, 2, false).without((x, y) -> x > 39.4), rgb("c89858")));
+    outlined(c, "8c5c28", layer -> flat(layer, arc(38, 9, 5.4, 5, 2, false).without((x, y) -> x > 39.4), rgb("c89858")));
     double glow = 3 + swing(time * 2, 0);
     fill(c, star(40, 6, glow + 3, glow * .6), ramp("ff7c20 ffb838 ffec80 ffffff"), (x, y) -> 3.4 - Math.hypot(x - 40, y - 6) * .6);
     for (int i = 0; i < 4; i++) {
@@ -389,7 +386,7 @@ final class EmojiThings {
     part(c, outline, turned(ellipse(MID, 6, 3.6, 3.6), MID, 5, angle), GOLD, (x, y) -> 6);
     Shape bell = (x, y) -> y >= 7 && y <= 37 && Math.abs(x - MID) <= (y < 18 ? 11 * Math.sqrt(1 - Math.pow((18 - y) / 11.4, 2)) : 11 + Math.pow((y - 18) / 19, 2) * 6.4);
     part(c, outline, turned(bell, MID, 5, angle), GOLD, (x, y) -> 6.6 - (x - 14) * .14);
-    outlined(c, outline, 1, layer -> fill(layer, turned(roundBox(4.6, 33.6, 42.4, 38, 2), MID, 5, angle), GOLD, (x, y) -> 6 - (x - 10) * .07));
+    outlined(c, outline, layer -> fill(layer, turned(roundBox(4.6, 33.6, 42.4, 38, 2), MID, 5, angle), GOLD, (x, y) -> 6 - (x - 10) * .07));
     fill(c, turned(line(16, 16, 14.6, 28, 2.4), MID, 5, angle), ramp("fff2a8 fffde4"), (x, y) -> 1);
     if (Math.abs(angle) > 9) {
       boolean right = angle < 0;
@@ -399,18 +396,24 @@ final class EmojiThings {
   }
 
   static void snowflake(EmojiCanvas c, double time) {
-    Shape arms = (x, y) -> false;
-    for (int i = 0; i < 3; i++) {
-      Shape arm = line(MID, 3, MID, 44, 3.2);
-      for (int side : new int[] {-1, 1}) {
-        for (double[] branch : new double[][] {{12, 7}, {18, 5}}) {
-          arm = arm.and(line(MID, branch[0], MID + side * branch[1], branch[0] - branch[1], 2.6))
-              .and(line(MID, 47 - branch[0], MID + side * branch[1], 47 - branch[0] + branch[1], 2.6));
+    String[] quarter = {
+        "...........#", "........#..#", ".........#.#", "...#......##", "....#......#", ".#..##..#..#",
+        "..#.###..#.#", "...#.##...##", ".....####..#", ".#.....##..#", "..#.#...####", "############"};
+    boolean bright = time < .5;
+    outlined(c, "2c6cb8", layer -> {
+      for (int y = 0; y < 12; y++) {
+        for (int x = 0; x < 12; x++) {
+          if (quarter[y].charAt(x) == '#') {
+            int color = rgb(x + y > 18 ? "ffffff" : (x + y) % 4 < 2 == bright ? "c8f0ff" : "8cd0ff");
+            layer.pixel(x, y, color);
+            layer.pixel(22 - x, y, color);
+            layer.pixel(x, 22 - y, color);
+            layer.pixel(22 - x, 22 - y, color);
+          }
         }
       }
-      arms = arms.and(turned(arm, MID, 23.5, i * 60 + time * 60));
-    }
-    part(c, "3c88d0", arms.and(ellipse(MID, 23.5, 4.4, 4.4)), ramp("58acf0 84ccff b0e4ff d8f6ff ffffff"), (x, y) -> 3.8 - Math.hypot(x - MID, y - 23.5) * .1);
+    });
+    twinkle(c, bright ? 7 : 39, bright ? 9 : 37, 3.4 * Math.abs(swing(time, 0)));
   }
 
   static void gift(EmojiCanvas c, double time) {
