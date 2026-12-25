@@ -128,7 +128,7 @@ final class SiteStyle {
       /* In the bar, a button only shines when somebody points at it. It goes down with a click. */
       .bar .button { --low: 6px; display: flex; align-items: center; gap: 10px; margin: 0 4px 6px; padding: 4px 14px 6px; font-size: 1.4rem; }
       .bar .button:hover { --low: 6px; translate: none; }
-      .bar .button:active { --low: 2px; translate: 0 4px; }
+      .bar .button:active { --low: 2px; translate: 0 4px; filter: brightness(1.12) drop-shadow(0 0 2px #fff) drop-shadow(0 0 10px #fff); }
       .bar .button img { width: 30px; height: auto; }
 
       /* language: a small menu with flags */
@@ -316,8 +316,8 @@ final class SiteStyle {
       .steps { counter-reset: step; gap: 22px 58px; }
       .steps li { position: relative; counter-increment: step; display: grid; justify-items: center; align-content: start; gap: 12px; padding: 24px 18px 22px; text-align: center; font: 400 1.6rem/1.15 var(--pixel); }
       .steps img { width: 112px; height: 112px; image-rendering: pixelated; transition: translate .12s steps(3); }
-      /* Somebody presses the key, and the magnifying glass looks around. */
-      .steps li:hover:last-child img { translate: 0 8px; }
+      /* The keyboard goes down a little, and the magnifying glass looks around. */
+      .steps li:hover:last-child img { translate: 0 6px; }
       .steps li:hover:nth-child(2) img { animation: look 1.2s steps(12) infinite; }
       @keyframes look { 25% { translate: -8px 4px; } 50% { translate: 0 8px; } 75% { translate: 8px 4px; } }
       .steps li::before { content: counter(step); position: absolute; left: 6px; top: 4px; min-width: 40px; padding: 2px 10px 6px; background: var(--dark); color: #fff; font-size: 1.9rem; line-height: 1; }
