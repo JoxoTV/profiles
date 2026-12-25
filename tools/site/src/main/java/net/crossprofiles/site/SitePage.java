@@ -88,9 +88,8 @@ final class SitePage {
       this.add("<i class=\"mote\"></i>");
     }
     this.add("\n</div>\n<header>\n<div class=\"bar\">\n<a class=\"brand\" href=\"#top\"><img src=\"%simg/logo.png\" alt=\"\" width=\"48\" height=\"48\">Profiles</a>\n<nav>\n", this.root);
-    String[][] sections = {{"about", "emoji-star.gif"}, {"badges", "badge-og.png"}, {"ranks", "emoji-crown.gif"}, {"emojis", "emoji-happy.gif"}, {"team", "badge-staff.png"}, {"apply", "badge-designer.png"}};
-    for (String[] section : sections) {
-      this.add("<a href=\"#%s\"><img src=\"%simg/%s\" alt=\"\">%s</a>\n", section[0], this.root, section[1], this.text(section[0]));
+    for (String section : List.of("about", "badges", "ranks", "emojis", "team", "apply")) {
+      this.add("<a href=\"#%s\">%s</a>\n", section, this.text(section));
     }
     this.add("</nav>\n<a class=\"button\" href=\"%s\">Discord</a>\n<a class=\"language\" href=\"%s\" lang=\"%s\">%s</a>\n</div>\n</header>\n<main id=\"top\">\n",
         ProfileLinks.DISCORD, this.german ? "en/" : "../", this.german ? "en" : "de", this.site.other());
