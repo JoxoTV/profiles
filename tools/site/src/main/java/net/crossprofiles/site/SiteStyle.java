@@ -211,6 +211,7 @@ final class SiteStyle {
       .jobs li { display: grid; justify-items: center; align-content: start; padding: 26px 26px 30px; text-align: center; }
       .tool { position: relative; display: block; width: 96px; height: 96px; }
       .tool img { position: absolute; inset: 0; width: 96px; height: 96px; image-rendering: pixelated; }
+      .tool.mod img { top: 8px; }
       /* the tools strike against each other, and the brush paints in a circle */
       .jobs li:hover .team img:first-child { animation: strike .5s steps(5) infinite; }
       .jobs li:hover .team img:last-child { animation: strikeBack .5s steps(5) infinite; }
