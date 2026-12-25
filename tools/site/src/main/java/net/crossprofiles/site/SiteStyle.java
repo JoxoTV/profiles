@@ -1,134 +1,267 @@
 package net.crossprofiles.site;
 
-/** Look of the website. Its boxes have the same notched corners as the plates in the game. */
+import java.util.Locale;
+import net.crossprofiles.core.shared.Catalog;
+import net.crossprofiles.core.shared.ShopItem;
+
+/** Look of the website: a bright pixel sky. Its colors and what flies through it follow the frame that somebody tries on. */
 final class SiteStyle {
+
+  /** Size of the pictures of the card and places on it, in the pixels of the addon. */
+  private static final double CARD_WIDTH = 454;
+  private static final double CARD_HEIGHT = 295;
+  private static final double DECORATION_X = 8 + 43;
+  private static final double DECORATION_Y = 6 + 49;
+  private static final double DECORATION_SIZE = 76;
+
+  /**
+   * Colors of a frame, and what moves in the sky.
+   *
+   * @param motion fall, fly, or shine
+   */
+  private record Theme(String frame, String sky, String edge, String accent, String dark, String mote, int moteWidth, int moteHeight, String motion) {
+  }
+
+  private static final Theme[] THEMES = {
+      new Theme("default-gray", "#d9deea", "#cdd3e2", "#4f5a78", "#343c54", "dot", 2, 2, "fall"),
+      new Theme("stone", "#d3dfd6", "#c2d1c6", "#4c6b52", "#304635", "daisy", 6, 6, "fall"),
+      new Theme("honey-oak", "#ffe3a3", "#f6d48a", "#9c5a04", "#6a3b02", "bee", 13, 9, "fly"),
+      new Theme("cherry-blossom", "#ffd0de", "#f8bccd", "#b83266", "#7e1d43", "petal", 4, 3, "fall"),
+      new Theme("starry-sky", "#cbd6ff", "#b9c7fa", "#4153c4", "#28357f", "star", 7, 7, "shine"),
+      new Theme("mossy-forest", "#cfeab2", "#bfdd9e", "#417a18", "#29510c", "leaf", 6, 6, "fall")
+  };
 
   static final String CSS = """
       @font-face { font-family: "Jersey 10"; src: url("font/jersey-10-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+      .mini { font-weight: 400; }
       :root {
-        --ground: #191511; --plate: #2a211a; --rim: #6f5337; --ink: #f4eadb; --quiet: #bfae98; --leaf: #8cc63f; --leaf-dark: #4a7f28;
-        --common: #c4c8d0; --uncommon: #78e070; --rare: #6cb8ff; --epic: #c890ff; --legendary: #ffc040; --mythic: #ff8ce8;
+        --ink: #2a2119; --quiet: #4d4439; --plate: #ffffff;
+        --common: #666c7c; --uncommon: #2a7f27; --rare: #1a6bb8; --epic: #7f3bcf; --legendary: #966000; --mythic: #b92c8f;
         --pixel: "Jersey 10", ui-monospace, monospace; --text: system-ui, "Segoe UI", Roboto, sans-serif;
       }
       * { box-sizing: border-box; }
-      html { scroll-behavior: smooth; scroll-padding-top: 84px; color-scheme: dark; }
-      body { margin: 0; background: var(--ground); color: var(--ink); font: 17px/1.6 var(--text); }
+      html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+      body { margin: 0; background: #fff; color: var(--ink); font: 17px/1.6 var(--text); overflow-x: hidden; }
       img { max-width: 100%; }
-      h1, h2, h3, .brand, nav, .button, legend, .picks, .price, .rarity { font-family: var(--pixel); font-weight: 400; letter-spacing: .01em; }
-      h1 { font-size: clamp(3.4rem, 7.4vw, 5.8rem); line-height: .88; margin: 0 0 20px; text-wrap: balance; }
+      h1, h2, h3, .brand, nav, .button, .picks, .rarity, .soon { font-family: var(--pixel); font-weight: 400; letter-spacing: .01em; }
+      h1 { font-size: clamp(3.4rem, 6.6vw, 5.4rem); line-height: .88; margin: 0 0 20px; text-wrap: balance; }
       h2 { font-size: clamp(2.6rem, 4.6vw, 3.6rem); line-height: 1; margin: 0 0 8px; }
-      h3 { font-size: 1.65rem; line-height: 1.05; margin: 0; }
+      h3 { font-size: 1.7rem; line-height: 1.05; margin: 0; }
       p { margin: 0 0 12px; }
-      a { color: var(--leaf); }
-      :focus-visible { outline: 3px solid var(--leaf); outline-offset: 4px; }
-      ul { list-style: none; margin: 0; padding: 0; }
+      a { color: var(--accent); }
+      ul, ol { list-style: none; margin: 0; padding: 0; }
+      :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 
-      header { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 12px 28px; padding: 12px max(20px, calc((100vw - 1160px) / 2)); background: var(--ground); border-bottom: 4px solid var(--plate); }
-      .brand { display: flex; align-items: center; gap: 12px; color: var(--ink); font-size: 2.1rem; text-decoration: none; }
-      nav { display: flex; gap: 4px 20px; margin-left: auto; overflow-x: auto; }
-      nav a { color: var(--quiet); font-size: 1.4rem; text-decoration: none; white-space: nowrap; padding: 6px 0; }
-      nav a:hover { color: var(--ink); }
-      nav .language { color: var(--leaf); }
+      /* sky */
+      .sky { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: #fff; }
+      .sky::before { content: ""; position: absolute; inset: 0; background: var(--sky); transition: background .5s steps(6);
+        -webkit-mask: url("img/site-fade.png") repeat-x top / 16px 800px; mask: url("img/site-fade.png") repeat-x top / 16px 800px; image-rendering: pixelated; }
+      .sun { position: absolute; right: 5vw; top: 104px; width: 104px; height: 104px; background: url("img/site-sun.png") 0 0 / 100% 100%; image-rendering: pixelated; }
+      .land { position: absolute; left: 0; right: 0; bottom: 0; height: 336px; image-rendering: pixelated; transition: background .5s steps(6); -webkit-mask: var(--shape) repeat-x bottom center / 1600px 336px; mask: var(--shape) repeat-x bottom center / 1600px 336px; }
+      .mountains { --shape: url("img/site-mountains.png"); background: color-mix(in srgb, var(--sky) 45%, #fff); }
+      .hills { --shape: url("img/site-hills.png"); background: color-mix(in srgb, var(--sky) 78%, #fff); }
+      .trees { --shape: url("img/site-trees.png"); background: var(--edge); }
+      .mote { opacity: .85; }
+      .sky i { position: absolute; image-rendering: pixelated; background-repeat: no-repeat; background-size: 100% 100%; }
+      .cloud { left: 0; width: 176px; height: 72px; background-image: url("img/site-cloud-wide.png"); aspect-ratio: auto; animation: drift 90s linear infinite; }
+      """ + clouds() + motes() + themes() + """
+      @keyframes drift { from { transform: translateX(-260px); } to { transform: translateX(104vw); } }
+      @keyframes fall { from { transform: translate(0, -40px); } 50% { transform: translate(46px, 50vh); } to { transform: translate(-12px, 104vh); } }
+      @keyframes fly { from { transform: translate(-60px, 0); } 25% { transform: translate(26vw, -34px); } 50% { transform: translate(52vw, 10px); } 75% { transform: translate(78vw, -28px); } to { transform: translate(106vw, 0); } }
+      @keyframes shine { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+      @keyframes deco { to { background-position: 100% 0; } }
+
+      header { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px 28px; padding: 10px max(20px, calc((100vw - 1160px) / 2)); background: #fff; border-bottom: 4px solid var(--edge); }
+      .brand { display: flex; align-items: center; gap: 12px; color: var(--ink); font-size: 2.2rem; text-decoration: none; }
+      nav { display: flex; gap: 4px 22px; margin-left: auto; overflow-x: auto; }
+      nav a { color: var(--quiet); font-size: 1.45rem; text-decoration: none; white-space: nowrap; padding: 6px 0; }
+      nav a:hover { color: var(--accent); }
+      nav .language { color: var(--accent); }
 
       main { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
-      section { padding: 56px 0; }
-      .lead { color: var(--quiet); max-width: 60ch; margin-bottom: 28px; }
+      section { padding: 52px 0; }
+      .lead { max-width: 60ch; margin-bottom: 26px; }
 
-      .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; align-items: center; padding: 56px 0 40px; }
-      .pitch p { color: var(--quiet); font-size: 1.12rem; max-width: 46ch; }
-      .buttons { display: flex; flex-wrap: wrap; gap: 16px; margin: 28px 0 0; }
-      .button { display: inline-block; padding: 10px 20px 12px; margin: 4px; background: var(--leaf); color: #14200a; font-size: 1.5rem; line-height: 1.2; text-decoration: none;
-        box-shadow: 0 -4px 0 0 var(--leaf-dark), 0 4px 0 0 var(--leaf-dark), 4px 0 0 0 var(--leaf-dark), -4px 0 0 0 var(--leaf-dark); }
-      .button:hover { background: #a9dc55; }
-      .button:active { transform: translateY(2px); }
-      .button.quiet { background: var(--plate); color: var(--ink); box-shadow: 0 -4px 0 0 var(--rim), 0 4px 0 0 var(--rim), 4px 0 0 0 var(--rim), -4px 0 0 0 var(--rim); }
-      .button.quiet:hover { background: #3a2e24; }
+      /* boxes with the notched corners of the plates in the game */
+      .grid li, .emoji, .plate, .strip, .button, .picks label { position: relative; background: var(--plate); margin: 4px;
+        box-shadow: 0 -4px 0 0 var(--edge), 0 4px 0 0 var(--edge), 4px 0 0 0 var(--edge), -4px 0 0 0 var(--edge); }
+      .button { display: inline-block; padding: 9px 20px 11px; background: var(--accent); color: #fff; font-size: 1.55rem; line-height: 1.2; text-decoration: none;
+        box-shadow: 0 -4px 0 0 var(--dark), 0 8px 0 0 var(--dark), 4px 0 0 0 var(--dark), -4px 0 0 0 var(--dark); }
+      .button:hover { background: var(--dark); }
+      .button:active { transform: translateY(4px); box-shadow: 0 -4px 0 0 var(--dark), 0 4px 0 0 var(--dark), 4px 0 0 0 var(--dark), -4px 0 0 0 var(--dark); }
+      .button.quiet { background: #fff; color: var(--dark); }
+      .button.quiet:hover { background: var(--sky); }
+      .buttons { display: flex; flex-wrap: wrap; gap: 18px; margin: 26px 0 8px; }
 
-      .card { border: 0; margin: 0; padding: 0; min-width: 0; }
-      .card legend, .card input { position: absolute; opacity: 0; pointer-events: none; }
-      .views { display: grid; }
-      .views img { grid-area: 1 / 1; width: 100%; height: auto; opacity: 0; transition: opacity .18s steps(3); }
-      .picks { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin-top: 14px; }
-      .picks label { cursor: pointer; font-size: 1.35rem; line-height: 1.2; color: var(--quiet); padding: 4px 0; border-bottom: 4px solid transparent; }
-      .picks label:hover { color: var(--ink); }
-      """ + frames() + """
+      /* card to try out */
+      .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 36px; align-items: start; padding: 44px 0 40px; }
+      .pitch { padding-top: 40px; }
+      .pitch p { font-size: 1.12rem; max-width: 44ch; }
+      .pitch .soon { display: inline-block; margin: 0 0 18px; padding: 2px 12px 4px; background: var(--dark); color: #fff; font-size: 1.4rem; }
+      .try { min-width: 0; }
+      .try input { position: absolute; opacity: 0; pointer-events: none; }
+      .card { position: relative; aspect-ratio: 454 / 295; }
+      .view { position: absolute; opacity: 0; transition: opacity .2s steps(3); }
+      .card img { inset: 0; width: 100%; height: 100%; }
+      .moves { background-size: 1600% 100%; background-position: 0 0; image-rendering: pixelated; animation: deco 2.24s steps(16, jump-none) infinite; }
+      """ + places() + """
+      .tryInfo { margin: 10px 0 12px; text-align: center; color: var(--quiet); }
+      .tryInfo b { font: 400 1.7rem/1 var(--pixel); color: var(--ink); margin-right: 6px; }
+      .picks.frames label { font-size: 1.05rem; }
+      .picks { display: grid; gap: 14px; grid-template-columns: repeat(6, minmax(0, 1fr)); margin-bottom: 18px; }
+      .picks.decos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .picks label { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 8px 4px 6px; text-align: center; cursor: pointer; font-size: 1.18rem; line-height: 1; }
+      .picks label:hover { background: var(--sky); }
+      .picks img { height: 52px; width: auto; image-rendering: pixelated; margin-bottom: 4px; }
+      .picks .mini { position: relative; display: block; width: 76px; height: 76px; margin-bottom: 2px; }
+      .picks .mini img { position: absolute; left: 14px; top: 14px; width: 48px; height: 48px; margin: 0; }
+      .picks .mini i { position: absolute; inset: 0; }
+      .picks small { font-size: 1rem; color: var(--quiet); }
 
-      .grid { display: grid; gap: 20px; }
-      .grid li, .emoji, #install ol li { background: var(--plate); margin: 4px; box-shadow: 0 -4px 0 0 #3d3026, 0 4px 0 0 #3d3026, 4px 0 0 0 #3d3026, -4px 0 0 0 #3d3026; }
-      .frames { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
-      .frames li, .decorations li { padding: 18px; text-align: center; }
-      .frames img { display: block; width: 100%; height: auto; margin-bottom: 12px; }
-      .decorations { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
-      .decorations img { display: block; margin: 0 auto 10px; width: 152px; height: 152px; image-rendering: pixelated; }
-      .price { color: var(--legendary); font-size: 1.35rem; line-height: 1.2; margin: 2px 0 0; }
-
-      .strip { display: flex; gap: 28px; align-items: center; padding: 40px 0; border-top: 4px solid var(--plate); border-bottom: 4px solid var(--plate); }
-      .strip img { flex: none; image-rendering: pixelated; }
-      .strip p { margin: 0; color: var(--quiet); max-width: 64ch; }
-      .strip .buttons { margin-top: 18px; }
-
+      .grid { display: grid; gap: 22px; }
       .badges { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
       .badges li { display: flex; gap: 18px; align-items: center; padding: 16px 18px; }
+      .badges li:hover img { animation: hop .4s steps(4) 2; }
+      @keyframes hop { 50% { transform: translateY(-8px); } }
       .badges img { flex: none; width: 72px; height: 72px; object-fit: contain; image-rendering: pixelated; }
-      .badges p { margin: 0; line-height: 1.4; color: var(--quiet); }
-      .badges .rarity { font-size: 1.3rem; line-height: 1.1; margin: 0 0 4px; }
+      .badges p { margin: 0; line-height: 1.4; }
+      .badges .rarity { font-size: 1.35rem; line-height: 1.1; margin: 0 0 4px; }
       .common .rarity { color: var(--common); } .uncommon .rarity { color: var(--uncommon); } .rare .rarity { color: var(--rare); }
       .epic .rarity { color: var(--epic); } .legendary .rarity { color: var(--legendary); } .mythic .rarity { color: var(--mythic); }
 
-      .ranks { display: grid; gap: 14px; }
-      .ranks li { display: grid; grid-template-columns: 200px 1fr; gap: 24px; align-items: center; }
-      .ranks img { height: 40px; width: auto; justify-self: end; image-rendering: pixelated; }
-      .ranks span { color: var(--quiet); }
+      .strip { display: flex; gap: 26px; align-items: center; padding: 26px 30px; margin: 28px 4px; }
+      .strip img { flex: none; image-rendering: pixelated; }
+      .strip p { margin: 0; max-width: 64ch; }
+      .strip .buttons { margin: 18px 0 8px; }
 
-      .emojis { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 16px; }
-      .emoji { display: grid; justify-items: center; gap: 8px; padding: 14px 6px 10px; border: 0; color: var(--quiet); cursor: pointer; font: inherit; }
-      .emoji:hover { background: #3a2e24; color: var(--ink); }
+      .plate { padding: 14px 24px; }
+      .ranks li { display: grid; grid-template-columns: 190px 1fr; gap: 24px; align-items: center; padding: 8px 0; }
+      .ranks img { height: 42px; width: auto; justify-self: end; image-rendering: pixelated; }
+
+      .emojis { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 18px; }
+      .emoji { display: grid; justify-items: center; gap: 8px; padding: 14px 6px 10px; border: 0; color: var(--ink); cursor: pointer; font: inherit; }
+      .emoji:hover { background: var(--sky); }
+      .emoji:hover img { transform: scale(1.25); }
       .emoji img { image-rendering: pixelated; }
       .emoji code { font-size: .86rem; }
 
-      dl { margin: 20px 0 0; }
-      dl div { display: grid; grid-template-columns: minmax(200px, 260px) 1fr; gap: 6px 24px; padding: 12px 0; border-top: 2px solid var(--plate); }
-      dt code { color: var(--leaf); font-size: 1rem; }
-      dd { margin: 0; color: var(--quiet); }
+      .team, .jobs, .steps { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+      .team li { display: flex; gap: 20px; align-items: center; padding: 18px 20px; }
+      .team .face { width: 80px; height: 80px; image-rendering: pixelated; }
+      .team h3 { font-size: 2.1rem; margin-bottom: 6px; }
+      .team div img { height: 36px; width: auto; image-rendering: pixelated; }
+      .jobs li { padding: 22px 24px 26px; }
+      .jobs img { width: 72px; height: 72px; object-fit: contain; image-rendering: pixelated; }
+      .jobs h3 { font-size: 2.2rem; margin: 8px 0 6px; }
+      .jobs .button { margin-top: 10px; }
+      .note { margin-top: 24px; max-width: 72ch; color: var(--quiet); }
 
-      #install ol { list-style: none; counter-reset: step; margin: 24px 0 0; padding: 0; display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-      #install ol li { counter-increment: step; padding: 18px 20px; }
-      #install ol li::before { content: counter(step); display: block; font: 400 2.8rem/1 var(--pixel); color: var(--leaf); margin-bottom: 8px; }
-      .note { margin-top: 28px; color: var(--quiet); max-width: 70ch; }
+      dl { margin: 20px 4px 0; }
+      dl div { display: grid; grid-template-columns: minmax(200px, 260px) 1fr; gap: 4px 24px; padding: 10px 0; }
+      dl div + div { border-top: 4px dotted var(--edge); }
+      dt code { color: var(--accent); font-size: 1rem; font-weight: 600; }
+      dd { margin: 0; }
 
-      footer { max-width: 1160px; margin: 0 auto; padding: 32px 20px 48px; color: var(--quiet); font-size: .92rem; }
-      footer a { margin-right: 18px; }
+      .steps { counter-reset: step; }
+      .steps li { counter-increment: step; padding: 18px 22px; }
+      .steps li::before { content: counter(step); display: block; font: 400 3rem/1 var(--pixel); color: var(--accent); margin-bottom: 4px; }
 
-      @media (max-width: 860px) {
+      footer { margin-top: 60px; }
+      .ground { height: 120px; background: url("img/site-ground.png") repeat-x bottom center / 960px 120px; image-rendering: pixelated; }
+      .soil { background: #4a7f28; color: #fff; padding: 18px max(20px, calc((100vw - 1160px) / 2)) 34px; font-size: .95rem; }
+      .soil a { color: #fff; margin-right: 18px; }
+
+      @media (max-width: 900px) {
         header { flex-wrap: wrap; }
         nav { margin-left: 0; width: 100%; }
-        html { scroll-padding-top: 124px; }
-        .hero { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-top: 32px; }
-        section { padding: 40px 0; }
-        .frames, .badges { grid-template-columns: minmax(0, 1fr); }
-        .decorations { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-        .decorations img { width: 114px; height: 114px; }
-        .emojis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-        .ranks li { grid-template-columns: 128px 1fr; gap: 16px; }
+        html { scroll-padding-top: 132px; }
+        .hero { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 24px; }
+        .pitch { padding-top: 0; }
+        section { padding: 36px 0; }
+        .picks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+        .picks.decos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .badges { grid-template-columns: minmax(0, 1fr); }
+        .emojis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+        .ranks li { grid-template-columns: 122px 1fr; gap: 16px; }
         .ranks img { height: 30px; }
         dl div { grid-template-columns: minmax(0, 1fr); }
-        .strip { align-items: flex-start; gap: 18px; }
+        .strip { align-items: flex-start; gap: 16px; padding: 20px 18px; }
+        .strip img { width: 64px; height: 64px; }
+        .picks .mini { width: 60px; height: 60px; }
+        .picks .mini img { left: 11px; top: 11px; width: 38px; height: 38px; }
+        .picks.decos label { font-size: 1rem; }
+        .picks.decos small { font-size: .92rem; }
+        .sun { right: -30px; }
+        .mote:nth-of-type(2n) { display: none; }
       }
-      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .views img { transition: none; } }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .cloud, .moves, .badges li:hover img { animation: none; }
+        .cloud { transform: translateX(calc(var(--stop) * 1vw)); }
+        .mote { display: none; }
+      }
       """;
 
   private SiteStyle() {
   }
 
-  /** The chosen frame becomes visible, and its name gets a line. */
-  private static String frames() {
+  /** Every cloud has its own height, size, and speed. */
+  private static String clouds() {
+    int[][] clouds = {{9, 100, 95}, {22, 64, 140}, {38, 120, 80}, {52, 72, 125}, {66, 96, 105}, {80, 60, 150}, {90, 110, 88}};
     StringBuilder css = new StringBuilder();
-    for (var frame : net.crossprofiles.core.shared.Catalog.FRAMES.items()) {
-      String id = frame.id().replace('_', '-');
-      css.append("#pick-").append(id).append(":checked ~ .views .view-").append(id).append(" { opacity: 1; }\n");
-      css.append("#pick-").append(id).append(":checked ~ .picks label[for=pick-").append(id).append("] { color: var(--ink); border-color: var(--leaf); }\n");
-      css.append("#pick-").append(id).append(":focus-visible ~ .picks label[for=pick-").append(id).append("] { outline: 3px solid var(--leaf); outline-offset: 4px; }\n");
+    for (int i = 0; i < clouds.length; i++) {
+      int width = 176 * clouds[i][1] / 100;
+      css.append(line(".cloud:nth-of-type(%d) { top: %dvh; width: %dpx; height: %dpx; animation-duration: %ds; animation-delay: -%ds; --stop: %d;%s }",
+          i + 1, clouds[i][0], width, width * 10 / 24, clouds[i][2], clouds[i][2] * (i * 3 % 7) / 7, i * 13 % 90, i % 2 == 0 ? "" : " background-image: url(\"img/site-cloud-small.png\");"));
     }
     return css.toString();
+  }
+
+  private static String motes() {
+    StringBuilder css = new StringBuilder(".mote { top: 0; animation: var(--motion) 14s linear infinite; background-image: var(--mote); width: var(--mote-width); height: var(--mote-height); }\n");
+    for (int i = 0; i < 16; i++) {
+      // The places are spread evenly, but not in order. Bees use the height, and everything else the width.
+      css.append(line(".mote:nth-of-type(%d) { --place: %d; --height: %d; animation-duration: calc(%ds * var(--speed, 1)); animation-delay: -%ds; }", 8 + i, (i * 37 + 11) % 97, (i * 61 + 7) % 90, 11 + i * 5 % 9, i * 7 % 19));
+    }
+    return css.toString();
+  }
+
+  private static String themes() {
+    StringBuilder css = new StringBuilder();
+    for (Theme theme : THEMES) {
+      boolean first = theme.frame.equals("mossy-forest");
+      String body = first ? ":root" : "body:has(#frame-" + theme.frame + ":checked)";
+      css.append(line("%s { --sky: %s; --edge: %s; --accent: %s; --dark: %s; --mote: url(\"img/site-%s.png\"); --mote-width: %dpx; --mote-height: %dpx; --motion: %s; --speed: %s; }",
+          body, theme.sky, theme.edge, theme.accent, theme.dark, theme.mote, theme.moteWidth * 4, theme.moteHeight * 4, theme.motion, theme.motion.equals("shine") ? ".3" : theme.motion.equals("fly") ? "1.7" : "1"));
+      if (!theme.motion.equals("fall")) {
+        // A few bees are enough. More of them would hide the texts.
+        if (theme.motion.equals("fly")) {
+          css.append(line("%s .mote:nth-of-type(n+14) { display: none; }", body));
+        }
+        css.append(line("%s .mote { %s }", body, theme.motion.equals("fly") ? "left: 0; top: calc(var(--place) * 1vh);" : "left: calc(var(--place) * 1vw); top: calc(var(--height) * 1vh);"));
+      }
+    }
+    css.append(".mote { left: calc(var(--place) * 1vw); }\n");
+    return css.toString();
+  }
+
+  /** Where the decoration sits on the card, and which frame and decoration are visible. */
+  private static String places() {
+    StringBuilder css = new StringBuilder(line(".card i { left: %.3f%%; top: %.3f%%; width: %.3f%%; height: %.3f%%; }",
+        DECORATION_X / CARD_WIDTH * 100, DECORATION_Y / CARD_HEIGHT * 100, DECORATION_SIZE / CARD_WIDTH * 100, DECORATION_SIZE / CARD_HEIGHT * 100));
+    for (Catalog catalog : Catalog.values()) {
+      String kind = catalog == Catalog.FRAMES ? "frame" : "deco";
+      for (ShopItem item : catalog.items()) {
+        String id = kind + "-" + item.id().replace('_', '-');
+        css.append(line("#%s:checked ~ .card .%s { opacity: 1; }", id, id));
+        css.append(line("#%s:checked ~ .picks label[for=%s] { box-shadow: 0 -4px 0 0 var(--accent), 0 4px 0 0 var(--accent), 4px 0 0 0 var(--accent), -4px 0 0 0 var(--accent); background: var(--sky); }", id, id));
+        css.append(line("#%s:focus-visible ~ .picks label[for=%s] { outline: 3px solid var(--dark); outline-offset: 6px; }", id, id));
+      }
+    }
+    return css.toString();
+  }
+
+  private static String line(String text, Object... values) {
+    return String.format(Locale.ROOT, text, values) + "\n";
   }
 }

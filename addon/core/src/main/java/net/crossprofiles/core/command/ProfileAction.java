@@ -3,13 +3,16 @@ package net.crossprofiles.core.command;
 import java.util.List;
 import java.util.Locale;
 
-/** What can follow after /profile. Most actions have an English and a German word. */
+/** What can follow after /profile. The first word is the key of its texts, and all of them can be typed. */
 public enum ProfileAction {
   HELP("help", "hilfe"),
   LANGUAGE("language", "sprache"),
   RANK("rank", "rang"),
   BADGE("badge", "abzeichen"),
   BUG("bug", "bugs"),
+  WEB("web", "website", "webseite"),
+  DISCORD("discord", "dc"),
+  APPLY("apply", "bewerben"),
   COINS("coins");
 
   private final List<String> words;

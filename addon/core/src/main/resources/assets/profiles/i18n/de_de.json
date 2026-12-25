@@ -76,7 +76,10 @@
         "coins": "coins",
         "remove": "weg",
         "name": "Name",
-        "bug": "bug"
+        "bug": "bug",
+        "web": "web",
+        "discord": "discord",
+        "apply": "bewerben"
       },
       "help": {
         "title": "Das kannst du mit /profile machen:",
@@ -88,11 +91,17 @@
         "badge": "gibt einem Spieler ein Abzeichen",
         "coins": "setzt deine Coins",
         "bug": "öffnet die Seite, auf der du einen Fehler melden kannst",
-        "bugCount": "zählt einen gefundenen Fehler und vergibt so das Bug-Hunter-Abzeichen"
+        "bugCount": "zählt einen gefundenen Fehler und vergibt so das Bug-Hunter-Abzeichen",
+        "web": "öffnet unsere Website mit allen Frames, Dekos und Badges",
+        "discord": "lädt dich auf unseren Discord ein",
+        "apply": "zeigt, wie du ins Team kommst"
       },
       "bugUsage": "Nutze /profile bug <Name> [Anzahl]. Ohne Anzahl zählt ein Fehler dazu.",
       "bugsCounted": "%s hat jetzt %s Fehler gefunden.",
-      "bugPage": "Die Seite zum Melden öffnet sich im Browser. Danke fürs Helfen!"
+      "bugPage": "Danke fürs Helfen! Hier meldest du den Fehler:",
+      "webPage": "Unsere Website:",
+      "discordPage": "Komm auf unseren Discord:",
+      "applyPage": "Hier kannst du dich bewerben:"
     },
     "interaction": {
       "viewProfile": "Profil ansehen"

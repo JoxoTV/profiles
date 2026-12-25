@@ -11,7 +11,7 @@
 
 <p align="center">
   <img alt="LabyMod 4" src="https://img.shields.io/badge/LabyMod-4-3DDC97?style=flat-square" />
-  <a href="https://github.com/JoxoTV/profiles/releases/latest"><img alt="Version" src="https://img.shields.io/github/v/release/JoxoTV/profiles?style=flat-square&label=version&color=F0B63C" /></a>
+  <img alt="Version" src="https://img.shields.io/github/v/release/JoxoTV/profiles?style=flat-square&label=version&color=F0B63C" />
   <img alt="Build" src="https://img.shields.io/github/actions/workflow/status/JoxoTV/profiles/build.yml?branch=main&style=flat-square&label=build" />
   <img alt="Made with Java" src="https://img.shields.io/badge/made%20with-Java-D9573F?style=flat-square" />
   <img alt="Languages" src="https://img.shields.io/badge/languages-English%20%7C%20Deutsch-5058A4?style=flat-square" />
@@ -19,6 +19,7 @@
 
 <p align="center">
   <a href="https://joxotv.github.io/profiles"><b>Website</b></a> ·
+  <a href="https://discord.gg/pgUGFPa7KV"><b>Discord</b></a> ·
   <a href="#installation">Installation</a> ·
   <a href="#commands">Commands</a> ·
   <a href="#coins">Coins</a> ·
@@ -56,9 +57,12 @@ Suggestions appear while you type, with all players and options.
 | `/profile <name>` or a middle click | Opens the profile of another player |
 | `/profile language <deutsch\|english\|auto>` | Switches the language |
 | `/profile bug` | Opens the page where you can report a bug |
+| `/profile web` | Opens the website |
+| `/profile discord` | Invites you to our Discord |
+| `/profile apply` | Shows how you can join the team |
 | `/profile help` | Shows every command in the chat |
 
-The German words work, too, for example `/profile sprache` and `/profile hilfe`.
+The German words work, too, for example `/profile sprache`, `/profile bewerben`, and `/profile hilfe`.
 
 ## Coins
 
@@ -236,21 +240,11 @@ Many names from the LabyMod chat work, too, such as `:smile:`, `:joy:`, `:heart_
 
 ## Installation
 
-**With the updater:** open [Profiles-Update.jar](https://github.com/JoxoTV/profiles/releases/latest/download/Profiles-Update.jar) with a double click.
-It finds your LabyMod folders and installs the newest version. On Windows, it can also keep Profiles up to date by itself. It needs Java.
+Profiles is coming to the **LabyMod Store**. As soon as it is there:
 
-<details>
-<summary><b>By hand</b></summary>
-
-1. Download [profiles-release.jar](https://github.com/JoxoTV/profiles/releases/latest/download/profiles-release.jar).
-2. Close Minecraft and put the file into the `addons` folder:
-   - Windows, Laby Launcher: `%appdata%\LabyMod\instances\<instance>\addons`
-   - Windows, older setups: `%appdata%\.minecraft\labymod-neo\addons`
-   - Linux: `~/.minecraft/labymod-neo/addons`
-   - macOS: `~/Library/Application Support/minecraft/labymod-neo/addons`
-3. Start LabyMod and press `P`.
-
-</details>
+1. Open the addons in LabyMod.
+2. Search for **Profiles** and install it.
+3. Press `P`.
 
 > [!NOTE]
 > There is no public Profiles server yet. Until then, your profile, coins, and comments are saved on your own computer.
@@ -261,6 +255,18 @@ It finds your LabyMod folders and installs the newest version. On Windows, it ca
 - The whole project is written in **Java**: the addon, the backend, the updater, and the code that draws every picture.
 - [DEVELOPMENT.md](DEVELOPMENT.md) explains how to build the addon, change the artwork, or run your own backend.
 
+## Join the team
+
+We are looking for people who help with Profiles. Choose a job, and tell us about yourself:
+
+| Job | What you do | |
+| --- | --- | --- |
+| **Team** | You help with everything, from tests to events | [Apply](https://github.com/JoxoTV/profiles/issues/new?template=apply.yml&title=Bewerbung:%20Team) |
+| **Designer** | You come up with frames, decorations, and badges | [Apply](https://github.com/JoxoTV/profiles/issues/new?template=apply.yml&title=Bewerbung:%20Designer) |
+| **Mod** | You look after the players and the chat | [Apply](https://github.com/JoxoTV/profiles/issues/new?template=apply.yml&title=Bewerbung:%20Mod) |
+
+Everybody can read an application, so please leave out private things. The [website](https://joxotv.github.io/profiles/en/#team) shows who is in the team.
+
 ## Help
 
-Something does not work, or you have an idea? [Open an issue](https://github.com/JoxoTV/profiles/issues/new).
+Something does not work? [Report a bug](https://github.com/JoxoTV/profiles/issues/new?template=bug.yml). Questions and ideas are welcome on our [Discord](https://discord.gg/pgUGFPa7KV).

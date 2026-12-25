@@ -1,5 +1,7 @@
 package net.crossprofiles.site;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.text.NumberFormat;
 import java.util.List;
 import java.util.Locale;
@@ -7,20 +9,24 @@ import java.util.Map;
 import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.Catalog;
 import net.crossprofiles.core.shared.EmojiCatalog;
+import net.crossprofiles.core.shared.ProfileLinks;
 import net.crossprofiles.core.shared.RankCatalog;
 import net.crossprofiles.core.shared.ShopItem;
 
 /** One language of the website. */
 final class SitePage {
 
-  private static final String REPOSITORY = "https://github.com/JoxoTV/profiles";
-  private static final String LATEST = REPOSITORY + "/releases/latest/download/";
-  /** Invitation to the Discord server. While it is empty, the page does not mention Discord. */
-  private static final String DISCORD = "";
+  private static final String FIRST_FRAME = "mossy_forest";
+  private static final String FIRST_DECORATION = "kasa";
+  private static final int CLOUDS = 7;
+  /** Leaves, petals, bees, or stars. The chosen frame decides which ones. */
+  private static final int MOTES = 16;
 
   private final SiteTexts site;
   private final Map<String, String> addon;
+  private final List<Team.Member> team;
   private final String root;
+  private final boolean german;
   private final NumberFormat numbers;
   private final StringBuilder html = new StringBuilder();
 
@@ -28,24 +34,27 @@ final class SitePage {
    * @param addon texts of the addon in the same language
    * @param root way from this page to the main folder
    */
-  SitePage(SiteTexts site, Map<String, String> addon, String root) {
+  SitePage(SiteTexts site, Map<String, String> addon, List<Team.Member> team, String root) {
     this.site = site;
     this.addon = addon;
+    this.team = team;
     this.root = root;
-    this.numbers = NumberFormat.getIntegerInstance(site.language().equals("de") ? Locale.GERMANY : Locale.US);
+    this.german = site.language().equals("de");
+    this.numbers = NumberFormat.getIntegerInstance(this.german ? Locale.GERMANY : Locale.US);
   }
 
   String html() {
     this.head();
     this.hero();
-    this.shop(Catalog.FRAMES, "frames", "frame");
-    this.shop(Catalog.DECORATIONS, "decorations", "decoration");
     this.coins();
     this.badges();
     this.ranks();
     this.emojis();
+    this.team();
+    this.apply();
     this.commands();
     this.install();
+    this.contact();
     this.foot();
     return this.html.toString();
   }
@@ -53,7 +62,6 @@ final class SitePage {
   // --- frame of the page ---
 
   private void head() {
-    boolean german = this.site.language().equals("de");
     this.add("""
         <!DOCTYPE html>
         <html lang="%s">
@@ -64,55 +72,36 @@ final class SitePage {
         <meta name="description" content="%s">
         <meta property="og:title" content="%s">
         <meta property="og:description" content="%s">
-        <meta property="og:image" content="https://joxotv.github.io/profiles/img/thumbnail.png">
+        <meta property="og:image" content="%simg/thumbnail.png">
         <link rel="icon" href="%simg/logo.png">
         <link rel="stylesheet" href="%sstyle.css">
         </head>
         <body>
-        <header>
-        <a class="brand" href="#top"><img src="%simg/logo.png" alt="" width="36" height="36">Profiles</a>
-        <nav>
-        """, this.site.language(), this.text("title"), this.text("intro"), this.text("title"), this.text("intro"), this.root, this.root, this.root);
-    for (String section : List.of("frames", "decorations", "badges", "ranks", "emojis", "install")) {
+        """, this.site.language(), this.text("title"), this.text("intro"), this.text("title"), this.text("intro"), ProfileLinks.WEBSITE, this.root, this.root);
+    this.add("<div class=\"sky\" aria-hidden=\"true\">\n<b class=\"sun\"></b><b class=\"land mountains\"></b><b class=\"land hills\"></b><b class=\"land trees\"></b>\n");
+    for (int i = 0; i < CLOUDS; i++) {
+      this.add("<i class=\"cloud\"></i>");
+    }
+    for (int i = 0; i < MOTES; i++) {
+      this.add("<i class=\"mote\"></i>");
+    }
+    this.add("\n</div>\n<header>\n<a class=\"brand\" href=\"#top\"><img src=\"%simg/logo.png\" alt=\"\" width=\"40\" height=\"40\">Profiles</a>\n<nav>\n", this.root);
+    for (String section : List.of("badges", "ranks", "emojis", "team", "apply")) {
       this.add("<a href=\"#%s\">%s</a>\n", section, this.text(section));
     }
-    this.add("<a class=\"language\" href=\"%s\" lang=\"%s\">%s</a>\n</nav>\n</header>\n<main id=\"top\">\n",
-        german ? "en/" : "../", german ? "en" : "de", this.site.other());
-  }
-
-  /** The big card changes its frame when somebody clicks a name below it. It works without any script. */
-  private void hero() {
-    this.add("""
-        <section class="hero">
-        <div class="pitch">
-        <h1>%s</h1>
-        <p>%s</p>
-        <p class="buttons"><a class="button" href="#install">%s</a><a class="button quiet" href="%s">GitHub</a>%s</p>
-        </div>
-        <fieldset class="card">
-        <legend>%s</legend>
-        """, this.text("headline"), this.text("intro"), this.text("download"), REPOSITORY, this.discord(" quiet"), this.text("pickFrame"));
-    String first = "mossy_forest";
-    for (ShopItem frame : Catalog.FRAMES.items()) {
-      this.add("<input type=\"radio\" name=\"frame\" id=\"pick-%s\"%s>\n", file(frame.id()), frame.id().equals(first) ? " checked" : "");
-    }
-    this.add("<div class=\"views\">\n");
-    for (ShopItem frame : Catalog.FRAMES.items()) {
-      this.add("<img class=\"view-%s\" src=\"%simg/frame-%s.png\" alt=\"%s\">\n", file(frame.id()), this.root, file(frame.id()), this.name("frame", frame));
-    }
-    this.add("</div>\n<div class=\"picks\">\n");
-    for (ShopItem frame : Catalog.FRAMES.items()) {
-      this.add("<label for=\"pick-%s\">%s</label>\n", file(frame.id()), this.name("frame", frame));
-    }
-    this.add("</div>\n</fieldset>\n</section>\n");
+    this.add("<a href=\"%s\">Discord</a>\n<a class=\"language\" href=\"%s\" lang=\"%s\">%s</a>\n</nav>\n</header>\n<main id=\"top\">\n",
+        ProfileLinks.DISCORD, this.german ? "en/" : "../", this.german ? "en" : "de", this.site.other());
   }
 
   private void foot() {
     this.add("""
         </main>
         <footer>
+        <div class="ground"></div>
+        <div class="soil">
         <p>%s</p>
-        <p><a href="%s">GitHub</a> <a href="%sfont/LICENSE.txt">Jersey 10 (OFL)</a></p>
+        <p><a href="%s">GitHub</a> <a href="%s">Discord</a> <a href="%sfont/LICENSE.txt">Jersey 10 (OFL)</a></p>
+        </div>
         </footer>
         <script>
         document.querySelectorAll('.emoji').forEach(function (button) {
@@ -128,7 +117,61 @@ final class SitePage {
         </script>
         </body>
         </html>
-        """, this.text("legal"), REPOSITORY, this.root, this.text("copied"));
+        """, this.text("legal"), ProfileLinks.REPOSITORY, ProfileLinks.DISCORD, this.root, this.text("copied"));
+  }
+
+  // --- card to try out ---
+
+  /** The card wears what somebody chooses below it. It works without any script. */
+  private void hero() {
+    this.add("""
+        <section class="hero">
+        <div class="pitch">
+        <p class="soon">%s</p>
+        <h1>%s</h1>
+        <p>%s</p>
+        <p class="buttons"><a class="button" href="%s">%s</a><a class="button quiet" href="%s">GitHub</a></p>
+        </div>
+        <div class="try">
+        """, this.text("soon"), this.text("headline"), this.text("intro"), ProfileLinks.DISCORD, this.text("joinDiscord"), ProfileLinks.REPOSITORY);
+    this.radios("frame", Catalog.FRAMES, FIRST_FRAME);
+    this.radios("deco", Catalog.DECORATIONS, FIRST_DECORATION);
+    this.add("<div class=\"card\">\n");
+    for (ShopItem frame : Catalog.FRAMES.items()) {
+      this.add("<img class=\"view frame-%s\" src=\"%simg/frame-%s.png\" alt=\"%s\">\n", file(frame.id()), this.root, file(frame.id()), this.name("frame", frame));
+    }
+    for (ShopItem decoration : Catalog.DECORATIONS.items()) {
+      if (!isNone(decoration)) {
+        this.add("<i class=\"view moves deco-%s\" style=\"background-image:url(%simg/deco_%s.png)\"></i>\n", file(decoration.id()), this.root, decoration.id());
+      }
+    }
+    this.add("</div>\n<p class=\"tryInfo\"><b>%s</b> %s</p>\n<div class=\"picks frames\">\n", this.text("try"), this.text("tryInfo"));
+    for (ShopItem frame : Catalog.FRAMES.items()) {
+      this.pick("frame", frame, "<img src=\"" + this.root + "img/thumb_" + frame.id() + ".png\" alt=\"\">", this.name("frame", frame));
+    }
+    this.add("</div>\n<div class=\"picks decos\">\n");
+    for (ShopItem decoration : Catalog.DECORATIONS.items()) {
+      // The small heads wear the same moving pictures as the big card.
+      String moving = isNone(decoration) ? "" : "<i class=\"moves\" style=\"background-image:url(" + this.root + "img/deco_" + decoration.id() + ".png)\"></i>";
+      String picture = "<b class=\"mini\"><img src=\"" + this.root + "img/site-head.png\" alt=\"\">" + moving + "</b>";
+      this.pick("deco", decoration, picture, isNone(decoration) ? this.text("none") : this.name("decoration", decoration));
+    }
+    this.add("</div>\n</div>\n</section>\n");
+  }
+
+  private void radios(String kind, Catalog catalog, String first) {
+    for (ShopItem item : catalog.items()) {
+      this.add("<input type=\"radio\" name=\"%s\" id=\"%s-%s\"%s>\n", kind, kind, file(item.id()), item.id().equals(first) ? " checked" : "");
+    }
+  }
+
+  private void pick(String kind, ShopItem item, String picture, String name) {
+    String price = item.price() == 0 ? this.text("free") : this.numbers.format(item.price()) + " Coins";
+    this.add("<label for=\"%s-%s\">%s<span>%s</span><small>%s</small></label>\n", kind, file(item.id()), picture, name, price);
+  }
+
+  private static boolean isNone(ShopItem item) {
+    return item.id().equals(Catalog.DECORATIONS.freeId());
   }
 
   // --- sections ---
@@ -137,23 +180,13 @@ final class SitePage {
     this.add("<section id=\"%s\">\n<h2>%s</h2>\n<p class=\"lead\">%s</p>\n", id, this.text(id), this.text(id + "Info"));
   }
 
-  private void shop(Catalog catalog, String section, String kind) {
-    this.open(section);
-    this.add("<ul class=\"grid %s\">\n", section);
-    for (ShopItem item : catalog.items()) {
-      if (item.id().equals("none")) {
-        continue;
-      }
-      String price = item.price() == 0 ? this.text("free") : this.numbers.format(item.price()) + " Coins";
-      this.add("<li><img loading=\"lazy\" src=\"%simg/%s-%s.png\" alt=\"\"><h3>%s</h3><p class=\"price\">%s</p></li>\n",
-          this.root, kind, file(item.id()), this.name(kind, item), price);
-    }
-    this.add("</ul>\n</section>\n");
+  private void strip(String picture, String title, String info, String buttons) {
+    this.add("<section class=\"strip\"><img src=\"%simg/%s\" alt=\"\" width=\"96\" height=\"96\"><div><h2>%s</h2><p>%s</p>%s</div></section>\n",
+        this.root, picture, this.text(title), this.text(info), buttons);
   }
 
   private void coins() {
-    this.add("<section class=\"strip\"><img src=\"%simg/emoji-coin.gif\" alt=\"\" width=\"72\" height=\"72\"><div><h2>%s</h2><p>%s</p></div></section>\n",
-        this.root, this.text("coinsTitle"), this.text("coinsInfo"));
+    this.strip("emoji-coin.gif", "coinsTitle", "coinsInfo", "");
   }
 
   private void badges() {
@@ -169,12 +202,15 @@ final class SitePage {
 
   private void ranks() {
     this.open("ranks");
-    this.add("<ul class=\"ranks\">\n");
+    this.add("<ul class=\"plate ranks\">\n");
     for (String rank : RankCatalog.ALL) {
-      String picture = RankCatalog.badgeFile(rank).replace('_', '-');
-      this.add("<li><img loading=\"lazy\" src=\"%simg/%s\" alt=\"%s\"><span>%s</span></li>\n", this.root, picture, rank.equals("OWNER") ? "Founder" : rank, this.text("rank." + rank));
+      this.add("<li>%s<span>%s</span></li>\n", this.sign(rank), this.text("rank." + rank));
     }
     this.add("</ul>\n</section>\n");
+  }
+
+  private String sign(String rank) {
+    return "<img loading=\"lazy\" src=\"" + this.root + "img/" + RankCatalog.badgeFile(rank).replace('_', '-') + "\" alt=\"" + (rank.equals(RankCatalog.OWNER) ? "Founder" : rank) + "\">";
   }
 
   private void emojis() {
@@ -188,11 +224,34 @@ final class SitePage {
     this.add("</div>\n</section>\n");
   }
 
+  private void team() {
+    this.open("team");
+    this.add("<ul class=\"grid team\">\n");
+    for (Team.Member member : this.team) {
+      this.add("<li><img class=\"face\" loading=\"lazy\" src=\"%simg/face-%s.png\" alt=\"\"><div><h3>%s</h3>%s</div></li>\n", this.root, member.name(), member.name(), this.sign(member.rank()));
+    }
+    this.add("</ul>\n</section>\n");
+  }
+
+  private void apply() {
+    this.open("apply");
+    this.add("<ul class=\"grid jobs\">\n");
+    for (List<String> job : List.of(List.of("Team", "badge-champion.png"), List.of("Designer", "badge-designer.png"), List.of("Mod", "badge-staff.png"))) {
+      String address = ProfileLinks.APPLY + URLEncoder.encode("Bewerbung: " + job.get(0), StandardCharsets.UTF_8).replace("+", "%20");
+      this.add("<li><img loading=\"lazy\" src=\"%simg/%s\" alt=\"\"><h3>%s</h3><p>%s</p><a class=\"button\" href=\"%s\">%s</a></li>\n",
+          this.root, job.get(1), job.get(0), this.text("job." + job.get(0)), escape(address), this.text("send"));
+    }
+    this.add("</ul>\n<p class=\"note\">%s</p>\n</section>\n", this.text("applyNote"));
+  }
+
   private void commands() {
-    this.add("<section id=\"commands\">\n<h2>%s</h2>\n<dl>\n", this.text("commands"));
+    this.add("<section id=\"commands\">\n<h2>%s</h2>\n<dl class=\"plate\">\n", this.text("commands"));
     this.command("", "own");
     this.command(" <" + this.site.get("word.name") + ">", "other");
     this.command(" " + this.site.get("word.language"), "language");
+    this.command(" web", "web");
+    this.command(" discord", "discord");
+    this.command(" " + this.site.get("word.apply"), "apply");
     this.command(" bug", "bug");
     this.command(" " + this.site.get("word.help"), "help");
     this.add("</dl>\n</section>\n");
@@ -203,28 +262,21 @@ final class SitePage {
   }
 
   private void install() {
-    this.add("""
-        <section id="install">
-        <h2>%s</h2>
-        <ol>
-        <li>%s</li>
-        <li>%s</li>
-        <li>%s</li>
-        </ol>
-        <p class="buttons"><a class="button" href="%sProfiles-Update.jar">%s</a><a class="button quiet" href="%sprofiles-release.jar">%s</a></p>
-        <p class="note">%s</p>
-        </section>
-        <section class="strip"><img src="%simg/badge-bughunter4.png" alt="" width="72" height="72"><div><h2>%s</h2><p>%s</p>
-        <p class="buttons"><a class="button" href="%s/issues/new?template=bug.yml">%s</a>%s</p></div></section>
-        """, this.text("install"), this.text("install1"), this.text("install2"), this.text("install3"), LATEST, this.text("updater"), LATEST, this.text("file"),
-        this.text("note"), this.root, this.text("help"), this.text("helpInfo"), REPOSITORY, this.text("report"), this.discord(" quiet"));
+    this.open("install");
+    this.add("<ol class=\"grid steps\">\n<li>%s</li>\n<li>%s</li>\n<li>%s</li>\n</ol>\n<p class=\"note\">%s</p>\n</section>\n",
+        this.text("install1"), this.text("install2"), this.text("install3"), this.text("note"));
+  }
+
+  private void contact() {
+    this.strip("emoji-wave.gif", "discordTitle", "discordInfo", button(ProfileLinks.DISCORD, this.text("joinDiscord")));
+    this.strip("badge-bughunter4.png", "help", "helpInfo", button(ProfileLinks.REPOSITORY + "/issues/new?template=bug.yml", this.text("report")));
+  }
+
+  private static String button(String address, String label) {
+    return "<p class=\"buttons\"><a class=\"button\" href=\"" + escape(address) + "\">" + label + "</a></p>";
   }
 
   // --- texts ---
-
-  private String discord(String style) {
-    return DISCORD.isEmpty() ? "" : "<a class=\"button" + style + "\" href=\"" + DISCORD + "\">" + this.text("discord") + "</a>";
-  }
 
   private String text(String key) {
     return escape(this.site.get(key));

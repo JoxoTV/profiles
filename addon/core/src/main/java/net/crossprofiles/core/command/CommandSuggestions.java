@@ -50,7 +50,7 @@ public final class CommandSuggestions {
       return List.of();
     }
     return switch (action) {
-      case HELP -> List.of();
+      case HELP, WEB, DISCORD, APPLY -> List.of();
       case LANGUAGE -> typed.length == 2 ? LANGUAGES : List.of();
       case COINS -> typed.length == 2 ? COINS : List.of();
       case RANK -> switch (typed.length) {

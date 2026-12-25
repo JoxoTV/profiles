@@ -74,7 +74,8 @@ final class ReadmePictures {
     return picture;
   }
 
-  private static BufferedImage head() {
+  /** Face without a skin of a real player. */
+  static BufferedImage head() {
     return Canvas.of(FACE, key("hHsSwemc", "4a2c1c 5e3a26 b07850 c68c60 f4f0ec 2c4a7c 8c5038 bc7058")).image();
   }
 
