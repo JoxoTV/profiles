@@ -65,7 +65,7 @@ The pictures end up in `tools/preview/build/images`.
 This writes a German and an English page into `tools/site/build/site`. Frames, badges, prices, and emojis come from the addon, so nobody has to change them twice. All other texts are in `SiteTexts`.
 Every change on `main` is published on <https://joxotv.github.io/profiles>.
 
-`team.json` says who is in the team. Add a line with a name and a rank (`FOUNDER`, `MOD`, or `TEAM`), and the website shows this player with the face of their skin.
+`team.json` says who is in the team. Add a line with a name and a rank (`FOUNDER`, `MOD`, `TEAM`, or `DESIGNER`), and the website shows this player with the face of their skin.
 
 ## Backend
 

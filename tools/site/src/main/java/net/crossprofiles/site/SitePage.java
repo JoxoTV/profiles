@@ -24,7 +24,6 @@ final class SitePage {
   private final SiteTexts site;
   private final Map<String, String> addon;
   private final List<Team.Member> team;
-  private static final List<String> TEAM_RANKS = List.of(RankCatalog.OWNER, "MOD", "TEAM");
   /** Changes with the style, so no browser mixes a new page with an old style. */
   private static final String STYLE_VERSION = Integer.toHexString(SiteStyle.CSS.hashCode());
 
@@ -272,7 +271,8 @@ final class SitePage {
   }
 
   private String sign(String rank) {
-    return "<img loading=\"lazy\" src=\"" + this.root + "img/" + RankCatalog.badgeFile(rank).replace('_', '-') + "\" alt=\"" + (rank.equals(RankCatalog.OWNER) ? "Founder" : rank) + "\">";
+    String picture = rank.equals(Team.DESIGNER) ? "site-designer.png" : RankCatalog.badgeFile(rank).replace('_', '-');
+    return "<img loading=\"lazy\" src=\"" + this.root + "img/" + picture + "\" alt=\"" + (rank.equals(RankCatalog.OWNER) ? "Founder" : rank) + "\">";
   }
 
   private void emojis() {
@@ -299,7 +299,7 @@ final class SitePage {
   private void team() {
     this.add("<section id=\"team\">\n<div class=\"plate crew\">\n<img class=\"logo\" src=\"%simg/badge-staff.png\" alt=\"\">\n<h2>%s</h2>\n<p>%s</p>\n<div class=\"crewRanks\">\n",
         this.root, this.text("team"), this.text("teamInfo"));
-    for (String rank : TEAM_RANKS) {
+    for (String rank : Team.RANKS) {
       this.add("<div>%s\n<ul>\n", this.sign(rank));
       boolean empty = true;
       for (Team.Member member : this.team) {
