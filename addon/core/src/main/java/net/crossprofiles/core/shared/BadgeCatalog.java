@@ -184,6 +184,16 @@ public final class BadgeCatalog {
     return badge != null && !missingText && (!badge.equals(OG) || now.isBefore(OG_ENDS));
   }
 
+  /**
+   * OG comes by itself, but only to somebody who really uses Profiles in time. Looking at the profile of another player
+   * is not enough.
+   *
+   * @param taken badges that JoxoTV took away
+   */
+  public static boolean earnsOg(boolean usesProfiles, List<String> kept, List<String> taken, Instant now) {
+    return usesProfiles && !kept.contains(OG) && !taken.contains(OG) && available(OG, now);
+  }
+
   /** Bugs that count for a player. The founder has at least as many as the highest level needs. */
   public static int countedBugs(int bugs, String username) {
     int highest = BUG_HUNTER_LEVELS[BUG_HUNTER_LEVELS.length - 1];

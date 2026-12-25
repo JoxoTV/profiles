@@ -421,6 +421,7 @@ final class SitePage {
     this.command(" web", "web");
     this.command(" discord", "discord");
     this.command(" " + this.site.get("word.apply"), "apply");
+    this.command(" " + this.site.get("word.report") + " <" + this.site.get("word.name") + ">", "report");
     this.command(" bug", "bug");
     this.command(" github", "github");
     this.command(" version", "version");

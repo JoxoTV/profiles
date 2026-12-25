@@ -122,6 +122,9 @@ class ProfileServiceTest {
     assertEquals("Bob", this.service.updateSelf(ALICE, "Neu", null).favorite.username, "a missing value stays as it is");
     assertEquals("Nobody", this.service.updateSelf(ALICE, null, "Nobody").favorite.username);
     assertEquals("Neu", this.seen(ALICE).bio);
+    this.service.updateSelf(ALICE, "Du Arschloch", null);
+    assertEquals("[locked]", this.seen(ALICE).bio, "an insult never reaches another player");
+    this.service.updateSelf(ALICE, "Neu", null);
     assertEquals("New_Player", this.service.updateSelf(ALICE, null, "New_Player").favorite.username);
     refused("invalid_username", () -> this.service.updateSelf(ALICE, null, "kein name"));
   }

@@ -20,6 +20,7 @@
 - `/profile` öffnet dein Profil
 - `/profile <Name>` öffnet das Profil von jemand anderem
 - `/profile sprache` wechselt zwischen Deutsch und Englisch
+- `/profile melden <Name>` meldet einen Spieler
 - `/profile bug` bringt dich zu unserem Discord, wo du einen Fehler melden kannst
 - `/profile rang`, `/profile abzeichen`, `/profile emojis` und `/profile team` zeigen dir alles auf unserer Website
 - `/profile web`, `/profile discord`, `/profile github` und `/profile bewerben` öffnen unsere Seiten

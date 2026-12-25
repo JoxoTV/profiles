@@ -97,6 +97,8 @@ record SiteTexts(String language, String other, Map<String, String> texts) {
       Map.entry("command.team", "Zeigt, wer zum Team gehört"),
       Map.entry("command.github", "Öffnet die GitHub-Seite"),
       Map.entry("command.version", "Zeigt, welche Version du hast"),
+      Map.entry("word.report", "melden"),
+      Map.entry("command.report", "Meldet einen Spieler mit einem Ticket auf unserem Discord"),
       Map.entry("legal", "Profiles ist ein Projekt von JoxoTV. Es gehört nicht zu Mojang, Microsoft oder LabyMod.")
   ));
 
@@ -192,6 +194,8 @@ record SiteTexts(String language, String other, Map<String, String> texts) {
       Map.entry("command.team", "Shows who is in the team"),
       Map.entry("command.github", "Opens the GitHub page"),
       Map.entry("command.version", "Shows which version you have"),
+      Map.entry("word.report", "report"),
+      Map.entry("command.report", "Reports a player with a ticket on our Discord"),
       Map.entry("legal", "Profiles is a project by JoxoTV. It does not belong to Mojang, Microsoft, or LabyMod.")
   ));
 

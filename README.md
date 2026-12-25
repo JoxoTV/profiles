@@ -55,7 +55,8 @@ Suggestions appear while you type, with all players and options.
 | `P` or `/profile` | Opens your profile |
 | `/profile <name>` or a middle click | Opens the profile of another player |
 | `/profile language <deutsch\|english\|auto>` | Switches the language |
-| `/profile bug` or `/profile report` | Takes you to our Discord, where you can report a bug |
+| `/profile report <name>` | Reports a player with a ticket on our Discord |
+| `/profile bug` | Takes you to our Discord, where you can report a bug |
 | `/profile rank`, `/profile badge`, `/profile emojis` | Shows all ranks, badges, or emojis |
 | `/profile team` | Shows who is in the team |
 | `/profile web`, `/profile github` | Opens the website or this page |

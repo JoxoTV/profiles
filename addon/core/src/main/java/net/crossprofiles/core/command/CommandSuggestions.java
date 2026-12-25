@@ -58,6 +58,7 @@ public final class CommandSuggestions {
     }
     return switch (action) {
       case HELP, EMOJIS, TEAM, WEB, DISCORD, APPLY, GITHUB, VERSION -> List.of();
+      case REPORT -> typed.length == 2 ? this.players : List.of();
       case LANGUAGE -> typed.length == 2 ? LANGUAGES : List.of();
       case COINS -> typed.length == 2 ? COINS : List.of();
       case RANK -> switch (typed.length) {
