@@ -191,11 +191,14 @@ public final class StorePictures {
   /** Every frame on a transparent background. */
   private void readme(Path folder) throws IOException {
     for (ShopItem frame : Catalog.FRAMES.items()) {
-      BufferedImage image = new BufferedImage((CARD_W + 16) * 3, (CARD_H + 12) * 3, BufferedImage.TYPE_INT_ARGB);
-      Graphics2D g = image.createGraphics();
-      this.profile(g, own(frame.id(), "none"), 24, 18, 3);
-      g.dispose();
-      ImageIO.write(image, "png", folder.resolve("frame-" + frame.id().replace('_', '-') + ".png").toFile());
+      // The website shows the size whose pixels fit the screen without any blur.
+      for (int scale = 2; scale <= 4; scale++) {
+        BufferedImage image = new BufferedImage((CARD_W + 16) * scale, (CARD_H + 12) * scale, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = image.createGraphics();
+        this.profile(g, own(frame.id(), "none"), 8 * scale, 6 * scale, scale);
+        g.dispose();
+        ImageIO.write(image, "png", folder.resolve("frame-" + frame.id().replace('_', '-') + (scale == 3 ? "" : "-" + scale) + ".png").toFile());
+      }
     }
   }
 
