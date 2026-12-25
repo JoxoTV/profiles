@@ -98,16 +98,29 @@ final class SiteParts {
       WWW....WWW
       """;
 
-  private static final String SMALL_P = """
-      WWWWWW.
-      WWWWWWW
-      WW...WW
-      WW...WW
-      WWWWWWW
-      WWWWWW.
-      WW.....
-      WW.....
-      WW.....
+  private static final String LETTER_P = """
+      WWWWWWWWWWWWWWW...
+      WWWWWWWWWWWWWWWWW.
+      WWWWWWWWWWWWWWWWW.
+      WWWWWWWWWWWWWWWWWW
+      WWWWWWWWWWWWWWWWWW
+      WWWWWW.....WWWWWWW
+      WWWWWW......WWWWWW
+      WWWWWW......WWWWWW
+      WWWWWW......WWWWWW
+      WWWWWW.....WWWWWWW
+      WWWWWWWWWWWWWWWWWW
+      WWWWWWWWWWWWWWWWWW
+      WWWWWWWWWWWWWWWWW.
+      WWWWWWWWWWWWWWWWW.
+      WWWWWWWWWWWWWWW...
+      WWWWWW............
+      WWWWWW............
+      WWWWWW............
+      WWWWWW............
+      WWWWWW............
+      WWWWWW............
+      WWWWWW............
       """;
 
   private SiteParts() {
@@ -268,7 +281,7 @@ final class SiteParts {
     return c;
   }
 
-  /** Gray key of a keyboard: a hollow top with a bright edge, and slanted sides that get wider on their way down. */
+  /** Gray key of a keyboard: a bright top with a rim, and slanted sides that get wider on their way down. */
   private static Canvas keycap() {
     Canvas c = new Canvas(STEP, STEP);
     int size = 50;
@@ -302,30 +315,38 @@ final class SiteParts {
       c.px(left + x, up + high + y, line);
       c.px(left + size - 1 - x, up + high + y, line);
     }
-    // The top is hollow like a small bowl: its upper left part is in the shadow, and its lower right part is bright.
-    int[] tops = ramp("a3a1a7 b1afb5 bfbdc2 cccacf d9d8dc e8e7ea ffffff");
+    // The top is bright above and gets darker below. A reflection lies across it, and it has a fine grain.
+    int[] tops = ramp("a9a7ad b6b4ba c3c1c6 d0ced3 dddbe0 ebeaee ffffff");
+    ArtRandom random = new ArtRandom(21);
     for (int y = 0; y < high; y++) {
       int inset = y == 0 ? 2 : y < 3 ? 1 : Math.max(0, y - high + 3);
       for (int x = inset; x < face - inset; x++) {
-        double dx = (x - (face - 1) / 2.0) / (face / 2.0 - 3);
-        double dy = (y - (high - 2) / 2.0) / (high / 2.0 - 3);
-        double far = Math.hypot(dx, dy);
-        double light = far < 1 ? 2.3 + (dx + dy * 1.2) * 1.25 : 3.5;
-        light += far > .9 && far < 1.02 ? dx + dy > 0 ? 1.4 : -1 : 0;
-        light += y == 0 || x == inset ? 2 : y == 1 ? .8 : x == face - 1 - inset ? -1.4 : 0;
+        double light = 4.1 - y * .062;
+        int slope = x + y;
+        light += slope > 43 && slope < 50 || slope > 52 && slope < 55 ? .8 : 0;
+        double grain = random.next();
+        light += grain < .035 ? -1 : grain > .975 ? 1 : 0;
+        // A rim of two pixels: bright on the upper left side, dark on the lower right side.
+        light = y == 0 || x == inset ? 5.2 : y == 1 || x == inset + 1 ? 4.6 : x == face - 1 - inset ? .4 : x == face - 2 - inset || y == high - 3 ? 1.3 : light;
         light = y == high - 1 || y > high - 4 && (x == inset || x == face - 1 - inset) ? 6.5 : light;
-        c.px(left + 6 + x, up + y, Scenery.tone(tops, light + (Scenery.threshold(x, y) - .5) * .25));
+        c.px(left + 6 + x, up + y, Scenery.tone(tops, light));
       }
     }
     c.rect(left + 6, up + high - 1, 2, 1, line);
     c.rect(left + 4 + face, up + high - 1, 2, 1, line);
-    // The letter is printed deep into the key, so its lower edges catch some light.
-    String[] rows = SMALL_P.strip().split("\n");
-    for (int layer = 0; layer < 2; layer++) {
-      for (int y = 0; y < rows.length; y++) {
-        for (int x = 0; x < rows[y].length(); x++) {
-          if (rows[y].charAt(x) == 'W') {
-            c.rect(left + 19 + x * 2 - layer, up + 9 + y * 2 - layer, 2, 2, rgb(layer == 0 ? "eceaee" : y == 0 ? "19171a" : "2c2a2e"));
+    // The letter stands exactly in the middle. It lies a little deeper, so light falls on its lower right edge.
+    Canvas letter = Canvas.of(LETTER_P, Map.of('W', 0));
+    int startX = left + 6 + (face - letter.width) / 2;
+    int startY = up + (high - letter.height) / 2;
+    int[] inks = ramp("141216 232126 312f35 45434a");
+    for (int layer = 1; layer >= 0; layer--) {
+      for (int y = 0; y < letter.height; y++) {
+        for (int x = 0; x < letter.width; x++) {
+          if (letter.filled(x, y)) {
+            boolean upper = y == 0 || !letter.filled(x, y - 1) || x == 0 || !letter.filled(x - 1, y);
+            boolean lower = y == letter.height - 1 || !letter.filled(x, y + 1) || x == letter.width - 1 || !letter.filled(x + 1, y);
+            int ink = upper ? inks[0] : lower ? inks[3] : y < letter.height / 2 ? inks[1] : inks[2];
+            c.px(startX + x + layer, startY + y + layer, layer == 1 ? rgb("f6f5f8") : ink);
           }
         }
       }
