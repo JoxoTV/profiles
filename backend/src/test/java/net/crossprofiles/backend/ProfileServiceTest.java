@@ -159,6 +159,13 @@ class ProfileServiceTest {
     refused("invalid_rank", () -> this.service.setRank(FOUNDER, "Bob", "King"));
     refused("forbidden", () -> this.service.setRank(BOB, "Bob", "OWNER"));
     refused("forbidden", () -> this.service.setCoins(BOB, 5));
+    // Even the highest rank does not give the rights of JoxoTV.
+    this.service.setRank(FOUNDER, "Bob", "FOUNDER");
+    refused("forbidden", () -> this.service.setCoins(BOB, 5));
+    refused("forbidden", () -> this.service.setRank(BOB, "Alice", "VIP"));
+    refused("forbidden", () -> this.service.setBadge(BOB, "Alice", "champion", true));
+    refused("forbidden", () -> this.service.addBugs(BOB, "Alice", 1));
+    this.service.setRank(FOUNDER, "Bob", "mod");
     Player similar = new Player("55555555-5555-4555-8555-555555555555", "Joxo_TV");
     refused("not_owned", () -> this.service.equip(similar, Catalog.FRAMES, "stone"));
   }

@@ -58,7 +58,7 @@
       "languageSet": "Profiles is now in English.",
       "coinsUsage": "Use /profile coins <amount>.",
       "coinsSet": "Coins set to %s.",
-      "coinsForbidden": "Only the Founder can set coins.",
+      "coinsForbidden": "Only JoxoTV can set coins.",
       "rankUsage": "Use /profile rank <Name> <FOUNDER|MOD|TEAM|LEGEND|VIP+|VIP|MEMBER>.",
       "rankSet": "%s now has the rank %s.",
       "rankForbidden": "Only JoxoTV can assign ranks.",

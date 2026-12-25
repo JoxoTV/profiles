@@ -86,7 +86,7 @@ public final class ProfilesUnitTests {
     check(RankCatalog.isFounderAccount("JoxoTV") && RankCatalog.isFounderAccount("joxotv"), "JoxoTV can manage ranks");
     check(!RankCatalog.isFounderAccount("Alice") && !RankCatalog.isFounderAccount(null), "nobody else can manage ranks");
     check(!RankCatalog.isFounderAccount("Joxo_TV") && "MEMBER".equals(RankCatalog.defaultRank("Joxo_TV")), "a similar name is a different player");
-    check(RankCatalog.isOwner("ADMIN", "Alice"), "legacy ADMIN counts as owner");
+    check("OWNER".equals(RankCatalog.canonical("ADMIN", "Alice")) && !RankCatalog.isFounderAccount("Alice"), "even the rank FOUNDER does not give the rights of JoxoTV");
     check("rank_founder.png".equals(RankCatalog.badgeFile("OWNER")), "owner shows the founder badge");
     check("rank_vipplus.png".equals(RankCatalog.badgeFile("VIP+")), "vip+ badge file");
     check("rank_member.png".equals(RankCatalog.badgeFile("unknown")), "unknown rank uses member badge");
@@ -482,6 +482,16 @@ public final class ProfilesUnitTests {
     check(joxo.after(new String[] {"badge", "Alex", ""}).containsAll(List.of("OG", "Beta", ":fire:")), "badges and emojis for own badges are shown");
     check(ProfileAction.of("Website") == ProfileAction.WEB && ProfileAction.of("apply") == ProfileAction.APPLY && ProfileAction.of("bewerben") == ProfileAction.APPLY, "pages have an English and a German word");
     check(ProfileAction.of("Ränge") == ProfileAction.RANK && ProfileAction.of("badges") == ProfileAction.BADGE && ProfileAction.of("bewerbung") == ProfileAction.APPLY, "other words for the same page work, too");
+    for (String word : List.of("report", "Report", "melden", "fehler", "bugreport")) {
+      check(ProfileAction.of(word) == ProfileAction.BUG, word + " opens the page for bugs and not a player");
+    }
+    for (String word : List.of("bewerben", "Bewerben", "bewerbung", "bewirb", "apply", "application")) {
+      check(ProfileAction.of(word) == ProfileAction.APPLY, word + " opens the page for applications and not a player");
+    }
+    for (String word : List.of("rang", "abzeichen", "bug", "rank", "badge")) {
+      check(player.after(new String[] {word, ""}).isEmpty() && !joxo.after(new String[] {word, ""}).isEmpty(), "only JoxoTV gets names after " + word);
+    }
+    check(!player.after(new String[] {""}).contains("coins"), "nobody else sees the command for coins");
     check(player.after(new String[] {"discord", ""}).isEmpty(), "nothing follows after a page");
     check(player.after(new String[] {"bug", ""}).isEmpty(), "the word alone opens the page for reports");
     check(joxo.after(new String[] {"bug", ""}).equals(players) && joxo.after(new String[] {"bugs", "Alex", ""}).contains("1"), "bugs are counted for a player");
