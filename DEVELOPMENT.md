@@ -56,6 +56,15 @@ The pictures end up in `tools/preview/build/images`.
 
 `./gradlew -p tools :preview:store -Pclient=<minecraft-client.jar>` draws the pictures for the LabyMod store and the frames in the README. The texts for the store are in [store/README.md](store/README.md).
 
+## Website
+
+```bash
+./gradlew -p tools :site:generate
+```
+
+This writes a German and an English page into `tools/site/build/site`. Frames, badges, prices, and emojis come from the addon, so nobody has to change them twice. All other texts are in `SiteTexts`.
+Every change on `main` is published on <https://joxotv.github.io/profiles> once GitHub Pages is switched on: **Settings → Pages → Source: GitHub Actions**.
+
 ## Backend
 
 Profiles are only shared between players if they use the same backend. Without one, the addon keeps its data on your own computer.

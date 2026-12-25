@@ -6,4 +6,4 @@ dependencyResolutionManagement {
     }
 }
 
-include("art", "preview", "updater")
+include("art", "preview", "site", "updater")
