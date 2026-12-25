@@ -194,10 +194,14 @@ public final class BadgeCatalog {
     return usesProfiles && !kept.contains(OG) && !taken.contains(OG) && available(OG, now);
   }
 
-  /** Bugs that count for a player. The founder has at least as many as the highest level needs. */
-  public static int countedBugs(int bugs, String username) {
-    int highest = BUG_HUNTER_LEVELS[BUG_HUNTER_LEVELS.length - 1];
-    return RankCatalog.isFounderAccount(username) ? Math.max(bugs, highest) : bugs;
+  /** How many bugs a level of the bug hunter badge needs, or 0 for every other badge. */
+  public static int bugGoal(String id) {
+    for (int level = 1; level <= BUG_HUNTER_LEVELS.length; level++) {
+      if (id.equals(BUG_HUNTER + level)) {
+        return BUG_HUNTER_LEVELS[level - 1];
+      }
+    }
+    return 0;
   }
 
   /**

@@ -135,7 +135,7 @@ public final class ProfilePreview {
     profile.comments.add(comment("Luna", "GG", 1));
     profile.commentCount = 4;
     profile.badges = BadgeCatalog.shown(List.of("og"), profile.username, rank, 7);
-    profile.bugs = BadgeCatalog.countedBugs(7, profile.username);
+    profile.bugs = 7;
     for (String badge : profile.badges) {
       profile.badgeDates.put(badge, 1798142870706L);
     }

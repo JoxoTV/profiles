@@ -107,12 +107,13 @@ public final class ProfilesUnitTests {
     check(BioSanitizer.isPlaceholder(""), "blank bio is a placeholder");
     check(!BioSanitizer.isPlaceholder("Hallo"), "real bio is not a placeholder");
     for (String insult : List.of("Du Hurensohn", "du bist ein ARSCHLOCH!", "4rschl0ch", "H u r e", "h.u.r.e", "huuuure", "Hure69", "hure123", "Idiot!", "Fick dich", "f1ck d1ch",
-        "Mi$$geburt", "you are a b!tch", "motherfucker", "niggger", "Hundesöhne und Hundesohn", "NEGGER", "Neger", "n1gga", "N*gger", "h*re", "f*tze", "b*tch", "huso", "HDF du", "stfu", "Hurrensohn", "Hurensonn", "Arschlch", "fck you", "Spacko", "Hur:heart:ensohn", "Vollidiot :happy:")) {
+        "Mi$$geburt", "you are a b!tch", "motherfucker", "niggger", "Hundesöhne und Hundesohn", "NEGGER", "Neger", "n1gga", "N*gger", "h*re", "f*tze", "b*tch", "huso", "HDF du", "stfu", "Hurrensohn", "Hurensonn", "Arschlch", "fck you", "Spacko", "ass hole", "Dumme Sau", "du Opfer", "halt die Fresse", "Halt's Maul", "Verpiss dich!", "amk", "kurwa", "Sohn einer Hure", "Loser", "Schwachkopf", "Hur:heart:ensohn", "Vollidiot :happy:")) {
       check(BioSanitizer.clean(insult).equals(BioSanitizer.LOCKED), insult + " is locked");
     }
     for (String harmless : List.of("Marsch auf den Berg", "Barsch und Lachs", "Schlamperei im Haus", "Ich komme aus Nigeria", "spastische Spinalparalyse", "grass hole in the ground",
         "Klasse Analyse, Assistent!", "Fan von Johnny Depp", "Uhren sind toll", "Hurra, 1000 Level!", "He sniggered", "Scunthorpe United", "Ich baue gern und mag Pixel-Art :heart:", "Massage und Passage", "1337 Punkte", "Montenegro und Niger", "Negativ denken", "5 * 3 = 15", "*** Hallo ***", "* wichtig *", "Regenbogen", "Megger und Bagger", "Headshot HS",
-        "Ich spiele auf Hypixel", "Der Neffe vom Jaeger", "Hundesport", "Hase und Igel", "nice builds", "Big fan of redstone", "Schule nervt", "Nordseekueste", "Fackeln", "Er flickt Netze", "I need a diamond hoe", "FCK Fan", "Ich bin Nigar")) {
+        "Ich spiele auf Hypixel", "Der Neffe vom Jaeger", "Hundesport", "Hase und Igel", "nice builds", "Big fan of redstone", "Schule nervt", "Nordseekueste", "Fackeln", "Er flickt Netze", "I need a diamond hoe", "FCK Fan", "Ich bin Nigar", "fette Sauce", "dumme Frage", "Gruess deine Mutter", "Maine Coon", "Pute mit Reis", "Der Schwanz der Katze", "Ich bin schwul", "Ich bin gay und stolz",
+        "Mein Opa ist Jude", "Bei uns wohnt eine Kuh", "halt dich fest", "Assistent", "Passat", "Klassik", "Ich bin behindert", "Nutella", "Penne mit Pesto", "Spaten", "Dickes Buch", "Hallo ihr Lieben")) {
       check(!BioSanitizer.clean(harmless).equals(BioSanitizer.LOCKED), harmless + " stays");
     }
     check(BioSanitizer.clean(BioSanitizer.LOCKED).equals(BioSanitizer.LOCKED), "a locked bio stays locked");
@@ -330,7 +331,12 @@ public final class ProfilesUnitTests {
       List<String> expected = level[1] == 0 ? List.of() : List.of("bughunter" + level[1]);
       check(BadgeCatalog.shown(null, "Alex", null, level[0]).equals(expected), level[0] + " bugs give exactly one level");
     }
-    check(BadgeCatalog.countedBugs(3, "JoxoTV") == 20 && BadgeCatalog.countedBugs(3, "Alex") == 3, "only the founder starts at the top");
+    for (int[] goal : new int[][] {{1, 1}, {2, 5}, {3, 10}, {4, 20}}) {
+      String badge = "bughunter" + goal[0];
+      check(BadgeCatalog.bugGoal(badge) == goal[1], badge + " needs " + goal[1] + " bugs");
+      check(BadgeCatalog.shown(null, "Alex", null, goal[1]).contains(badge) && !BadgeCatalog.shown(null, "Alex", null, goal[1] - 1).contains(badge), badge + " comes with exactly this bug");
+    }
+    check(BadgeCatalog.bugGoal("og") == 0, "other badges have nothing to do with bugs");
     check(BadgeCatalog.of(null).isEmpty(), "a profile without badges has an empty box");
 
     Instant lastMoment = ZonedDateTime.of(2027, 3, 1, 23, 59, 59, 0, ZoneId.of("Europe/Berlin")).toInstant();

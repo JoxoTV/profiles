@@ -177,7 +177,8 @@
       "frameEquipped": "Rahmen ausgerüstet.",
       "decorationBought": "Deko gekauft.",
       "decorationEquipped": "Deko ausgerüstet.",
-      "badgeSince": "seit"
+      "badgeSince": "seit",
+      "bugsFound": "bisher %s"
     },
     "frame": {
       "default": "Standard Grau",
@@ -227,19 +228,19 @@
       },
       "bughunter1": {
         "name": "Bug Hunter Grau",
-        "info": "Gefundene Fehler: %s"
+        "info": "Finde 1 Fehler"
       },
       "bughunter2": {
         "name": "Bug Hunter Grün",
-        "info": "Gefundene Fehler: %s"
+        "info": "Finde 5 Fehler"
       },
       "bughunter3": {
         "name": "Bug Hunter Gold",
-        "info": "Gefundene Fehler: %s"
+        "info": "Finde 10 Fehler"
       },
       "bughunter4": {
         "name": "Bug Hunter Regenbogen",
-        "info": "Gefundene Fehler: %s"
+        "info": "Finde 20 Fehler"
       },
       "custom": {
         "info": "Von JoxoTV persönlich verliehen"
