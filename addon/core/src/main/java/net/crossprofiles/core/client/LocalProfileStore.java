@@ -386,8 +386,6 @@ public final class LocalProfileStore implements ProfileGateway {
     player.uuid = uuid.toLowerCase(Locale.ROOT);
     player.username = username;
     player.coins = this.economy.startingCoins;
-    player.streak = 1;
-    player.lastActiveDate = LocalDate.now(ZoneOffset.UTC).toString();
     this.normalize(player);
     this.players.put(player.uuid, player);
     this.save();
@@ -402,6 +400,10 @@ public final class LocalProfileStore implements ProfileGateway {
     player.badges = player.badges == null ? new ArrayList<>() : player.badges;
     player.takenBadges = player.takenBadges == null ? new ArrayList<>() : player.takenBadges;
     boolean own = player.uuid.equals(ownId());
+    if (!own && player.playtimeSeconds == 0L) {
+      // Older versions gave a streak to everybody whose profile was opened once.
+      player.streak = 0;
+    }
     if (!player.ogChecked) {
       // Older versions gave OG to everybody whose profile was opened once.
       player.ogChecked = true;

@@ -75,7 +75,7 @@ The German words work, too, for example `/profile sprache`, `/profile bewerben`,
 
 Coins only come from playing. They cannot be bought with real money.
 
-Come back every day, and your streak grows by one. Miss a day, and it starts again.
+Your streak and your reputation start at 0. Come back every day, and your streak grows by one. Miss a day, and it starts again.
 
 ## Frames
 
