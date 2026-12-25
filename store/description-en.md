@@ -21,6 +21,7 @@
 - `/profile <name>` opens the profile of somebody else
 - `/profile language` switches between English and German
 - `/profile bug` opens the page where you can report a bug
+- `/profile web`, `/profile discord`, and `/profile apply` open our pages
 - `/profile help` shows every command
 
 **Good to know**

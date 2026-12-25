@@ -465,7 +465,7 @@ public final class ProfilesUnitTests {
   }
 
   private static void commandSuggestions() {
-    Map<ProfileAction, String> everybody = new EnumMap<>(Map.of(ProfileAction.HELP, "hilfe", ProfileAction.LANGUAGE, "sprache", ProfileAction.BUG, "bug"));
+    Map<ProfileAction, String> everybody = new EnumMap<>(Map.of(ProfileAction.HELP, "hilfe", ProfileAction.LANGUAGE, "sprache", ProfileAction.BUG, "bug", ProfileAction.WEB, "web", ProfileAction.DISCORD, "discord", ProfileAction.APPLY, "bewerben"));
     Map<ProfileAction, String> founder = new EnumMap<>(everybody);
     founder.putAll(Map.of(ProfileAction.RANK, "rang", ProfileAction.BADGE, "abzeichen", ProfileAction.COINS, "coins"));
     List<String> players = List.of("Alex", "JoxoTV");
@@ -473,12 +473,14 @@ public final class ProfilesUnitTests {
     CommandSuggestions player = new CommandSuggestions(everybody, "weg", players, badges);
     CommandSuggestions joxo = new CommandSuggestions(founder, "weg", players, badges);
 
-    check(player.after(new String[] {""}).equals(List.of("hilfe", "sprache", "bug", "Alex", "JoxoTV")), "everybody sees the open commands and the players");
-    check(joxo.after(new String[] {"r"}).equals(List.of("hilfe", "sprache", "rang", "abzeichen", "bug", "coins", "Alex", "JoxoTV")), "the founder sees everything");
+    check(player.after(new String[] {""}).equals(List.of("hilfe", "sprache", "bug", "web", "discord", "bewerben", "Alex", "JoxoTV")), "everybody sees the open commands and the players");
+    check(joxo.after(new String[] {"r"}).equals(List.of("hilfe", "sprache", "rang", "abzeichen", "bug", "web", "discord", "bewerben", "coins", "Alex", "JoxoTV")), "the founder sees everything");
     check(joxo.after(new String[] {"rang", ""}).equals(players), "a rank starts with the player");
     check(joxo.after(new String[] {"RANK", "Alex", ""}).equals(List.of("FOUNDER", "MOD", "TEAM", "LEGEND", "VIP+", "VIP", "MEMBER")), "then all ranks are shown, also after the English word");
     check(joxo.after(new String[] {"rang", "Alex", "VIP", ""}).isEmpty(), "nothing follows after the rank");
     check(joxo.after(new String[] {"badge", "Alex", ""}).containsAll(List.of("OG", "Beta", ":fire:")), "badges and emojis for own badges are shown");
+    check(ProfileAction.of("Website") == ProfileAction.WEB && ProfileAction.of("apply") == ProfileAction.APPLY && ProfileAction.of("bewerben") == ProfileAction.APPLY, "pages have an English and a German word");
+    check(player.after(new String[] {"discord", ""}).isEmpty(), "nothing follows after a page");
     check(player.after(new String[] {"bug", ""}).isEmpty(), "the word alone opens the page for reports");
     check(joxo.after(new String[] {"bug", ""}).equals(players) && joxo.after(new String[] {"bugs", "Alex", ""}).contains("1"), "bugs are counted for a player");
     check(joxo.after(new String[] {"badge", "Alex", "OG", ""}).equals(List.of("weg")), "a badge can be taken away");

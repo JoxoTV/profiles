@@ -13,6 +13,7 @@ tasks.register<JavaExec>("generate") {
     group = "profiles"
     description = "Writes the website into build/site."
     mainClass = "net.crossprofiles.site.SiteGenerator"
+    systemProperty("java.awt.headless", "true")
     classpath = sourceSets.main.get().runtimeClasspath
-    args(file("../../addon/core/src/main/resources/assets/profiles"), file("../../assets"), file("../../store"), layout.buildDirectory.dir("site").get().asFile)
+    args(file("../../addon/core/src/main/resources/assets/profiles"), file("../../assets"), file("../../store"), file("../../team.json"), layout.buildDirectory.dir("site").get().asFile)
 }

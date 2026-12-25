@@ -76,7 +76,10 @@
         "coins": "coins",
         "remove": "remove",
         "name": "Name",
-        "bug": "bug"
+        "bug": "bug",
+        "web": "web",
+        "discord": "discord",
+        "apply": "apply"
       },
       "help": {
         "title": "This is what you can do with /profile:",
@@ -88,11 +91,17 @@
         "badge": "gives a player a badge",
         "coins": "sets your coins",
         "bug": "opens the page where you can report a bug",
-        "bugCount": "counts a found bug, which gives the Bug Hunter badge"
+        "bugCount": "counts a found bug, which gives the Bug Hunter badge",
+        "web": "opens our website with all frames, decorations, and badges",
+        "discord": "invites you to our Discord",
+        "apply": "shows how you can join the team"
       },
       "bugUsage": "Use /profile bug <Name> [amount]. Without an amount, one bug is added.",
       "bugsCounted": "%s has now found %s bugs.",
-      "bugPage": "The page for reports opens in your browser. Thank you for helping!"
+      "bugPage": "Thank you for helping! Report the bug here:",
+      "webPage": "Our website:",
+      "discordPage": "Join our Discord:",
+      "applyPage": "Apply for the team here:"
     },
     "interaction": {
       "viewProfile": "View Profile"

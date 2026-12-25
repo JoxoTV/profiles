@@ -1,0 +1,42 @@
+name: Join the team / Bewerbung
+description: Become a Mod, a Designer, or a Team member. / Werde Mod, Designer oder Teil vom Team.
+title: "Bewerbung: "
+labels: ["application"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Everybody can read this page.** Please do not write your real name, your address, your age, or a phone number.
+        **Diese Seite kann jeder lesen.** Schreib bitte nicht deinen echten Namen, deine Adresse, dein Alter oder eine Telefonnummer.
+  - type: input
+    id: player
+    attributes:
+      label: Your Minecraft name / Dein Minecraft-Name
+    validations:
+      required: true
+  - type: dropdown
+    id: job
+    attributes:
+      label: What do you want to be? / Was möchtest du werden?
+      options:
+        - Team
+        - Designer
+        - Mod
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why you? / Warum du?
+      description: What do you like about Profiles, and what are you good at? / Was gefällt dir an Profiles, und was kannst du gut?
+    validations:
+      required: true
+  - type: textarea
+    id: work
+    attributes:
+      label: Show something / Zeig etwas
+      description: Pictures, ideas, or servers where you already helped. / Bilder, Ideen oder Server, auf denen du schon geholfen hast.
+  - type: input
+    id: time
+    attributes:
+      label: How much time do you have? / Wie viel Zeit hast du?

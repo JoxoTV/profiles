@@ -17,6 +17,7 @@ import net.crossprofiles.core.client.SessionIdentity;
 import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.EmojiCatalog;
 import net.crossprofiles.core.shared.PlayerNames;
+import net.crossprofiles.core.shared.ProfileLinks;
 import net.crossprofiles.core.shared.ProfileModels.ActionResult;
 import net.crossprofiles.core.shared.ProfileModels.Profile;
 import net.crossprofiles.core.shared.RankCatalog;
@@ -36,9 +37,6 @@ import net.labymod.api.client.network.NetworkPlayerInfo;
  * everything else. /profile help explains it in the chat, and suggestions show up while typing.
  */
 public class ProfileCommand extends Command {
-
-  /** The form there asks for everything that helps to find the bug. It gets the version of the addon. */
-  private static final String REPORT_PAGE = "https://github.com/JoxoTV/profiles/issues/new?template=bug.yml&version=";
 
   private final CrossProfilesAddon addon;
 
@@ -72,6 +70,9 @@ public class ProfileCommand extends Command {
       case RANK -> this.setRank(arguments);
       case BADGE -> this.setBadge(arguments);
       case BUG -> this.bug(arguments);
+      case WEB -> this.openPage("webPage", ProfileLinks.website(this.german()));
+      case DISCORD -> this.openPage("discordPage", ProfileLinks.DISCORD);
+      case APPLY -> this.openPage("applyPage", ProfileLinks.website(this.german()) + "#apply");
     }
     return true;
   }
@@ -83,7 +84,7 @@ public class ProfileCommand extends Command {
     if (!this.addon.configuration().enabled().get()) {
       return List.of();
     }
-    return new CommandSuggestions(this.words(), this.text("words.remove"), onlinePlayers(), BadgeCatalog.typedNames(this.text("words.badge").equals("abzeichen"))).after(arguments);
+    return new CommandSuggestions(this.words(), this.text("words.remove"), onlinePlayers(), BadgeCatalog.typedNames(this.german())).after(arguments);
   }
 
   /** The actions that this player may use, with their words in the current language. */
@@ -99,7 +100,7 @@ public class ProfileCommand extends Command {
 
   private boolean allowed(ProfileAction action) {
     return switch (action) {
-      case HELP, LANGUAGE, BUG -> true;
+      case HELP, LANGUAGE, BUG, WEB, DISCORD, APPLY -> true;
       case COINS -> this.isFounder();
       case RANK, BADGE -> RankCatalog.isFounderAccount(SessionIdentity.name());
     };
@@ -222,8 +223,7 @@ public class ProfileCommand extends Command {
   private void bug(String[] arguments) {
     if (arguments.length < 2 || !RankCatalog.isFounderAccount(SessionIdentity.name())) {
       String version = URLEncoder.encode(this.addon.addonInfo().getVersion(), StandardCharsets.UTF_8);
-      Laby.labyAPI().minecraft().chatExecutor().openUrl(REPORT_PAGE + version);
-      this.reply("bugPage", NamedTextColor.GREEN);
+      this.openPage("bugPage", ProfileLinks.REPORT + version);
       return;
     }
     int amount = arguments.length < 3 ? 1 : parseNumber(arguments[2], 0);
@@ -233,6 +233,18 @@ public class ProfileCommand extends Command {
     }
     this.addon.profiles().addBugs(arguments[1], amount,
         result -> this.report(result, "bugsCounted", arguments[1], String.valueOf(result.bugs)));
+  }
+
+  /** Opens a page in the browser. The link also stays in the chat, so it can be clicked again. */
+  private void openPage(String key, String address) {
+    Laby.labyAPI().minecraft().chatExecutor().openUrl(address);
+    this.displayMessage(Component.text(this.text(key) + " ", NamedTextColor.GREEN)
+        .append(Component.text(address.replaceAll("^https://|[?].*$", ""), NamedTextColor.AQUA).clickEvent(ClickEvent.openUrl(address))));
+  }
+
+  /** True if the texts of the addon are German right now. */
+  private boolean german() {
+    return this.text("words.language").equals("sprache");
   }
 
   private void report(ActionResult result, String successKey, String... values) {
