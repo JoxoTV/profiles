@@ -18,35 +18,34 @@ final class SiteStyle {
    * Colors of a frame, and what moves in the sky.
    *
    * @param motion fall, fly, or shine
-   * @param plant what grows on the hills
-   * @param soil color below the ground
+   * @param horizon color of the sky behind the mountains
    */
-  private record Theme(String frame, String sky, String edge, String accent, String dark, String mote, int moteWidth, int moteHeight, String motion, String plant, String soil) {
+  private record Theme(String frame, String sky, String edge, String accent, String dark, String mote, int moteWidth, int moteHeight, String motion, String horizon) {
   }
 
   private static final Theme[] THEMES = {
-      new Theme("default-gray", "#d9deea", "#cdd3e2", "#4f5a78", "#343c54", "dot", 2, 2, "fall", "fir", "#56617a"),
-      new Theme("stone", "#d3dfd6", "#c2d1c6", "#4c6b52", "#304635", "daisy", 6, 6, "fall", "spike", "#4d5157"),
-      new Theme("honey-oak", "#ffe3a3", "#f6d48a", "#9c5a04", "#6a3b02", "bee", 13, 9, "fly", "round", "#7a4a1c"),
-      new Theme("cherry-blossom", "#ffd0de", "#f8bccd", "#b83266", "#7e1d43", "petal", 4, 3, "fall", "blossom", "#8a3f5c"),
-      new Theme("starry-sky", "#cbd6ff", "#b9c7fa", "#4153c4", "#28357f", "star", 7, 7, "shine", "crystal", "#2f3570"),
-      new Theme("mossy-forest", "#cfeab2", "#bfdd9e", "#417a18", "#29510c", "leaf", 6, 6, "fall", "fir", "#4a7f28")
+      new Theme("default-gray", "#dbe6f6", "#b4c6e2", "#3f5f96", "#24395f", "dot", 2, 2, "fall", "#fdeee6"),
+      new Theme("stone", "#dde8dc", "#b0c4b2", "#466a4c", "#2a4030", "daisy", 6, 6, "fall", "#f6f6e6"),
+      new Theme("honey-oak", "#ffe9b8", "#ecc26c", "#9c5a04", "#643602", "bee", 13, 9, "fly", "#fff5dc"),
+      new Theme("cherry-blossom", "#ffdce6", "#f4aec4", "#b83266", "#741a3c", "petal", 4, 3, "fall", "#fff4ea"),
+      new Theme("starry-sky", "#dbe2ff", "#a8b6f4", "#4153c4", "#1f2a70", "star", 7, 7, "shine", "#7068b8"),
+      new Theme("mossy-forest", "#ddf0c4", "#abd084", "#417a18", "#274c0c", "leaf", 6, 6, "fall", "#f4f8d4")
   };
 
   static final String CSS = """
       @font-face { font-family: "Jersey 10"; src: url("font/jersey-10-latin-400-normal.woff2") format("woff2"); font-display: swap; }
       .mini { font-weight: 400; }
       :root {
-        --ink: #2a2119; --quiet: #4d4439; --plate: #ffffff;
+        --ink: #2a2119; --quiet: #4d4439; --plate: #fffefa;
         --common: #666c7c; --uncommon: #2a7f27; --rare: #1a6bb8; --epic: #7f3bcf; --legendary: #966000; --mythic: #b92c8f;
         --pixel: "Jersey 10", ui-monospace, monospace; --text: system-ui, "Segoe UI", Roboto, sans-serif;
       }
       * { box-sizing: border-box; }
-      html { scroll-behavior: smooth; scroll-padding-top: 108px; }
+      html { scroll-behavior: smooth; scroll-padding-top: 132px; }
       body { margin: 0; background: #fff; color: var(--ink); font: 17px/1.6 var(--text); overflow-x: hidden; }
       img { max-width: 100%; }
       h1, h2, h3, .brand, nav, .button, .rarity, .soon { font-family: var(--pixel); font-weight: 400; letter-spacing: .01em; }
-      h1 { font-size: clamp(3.4rem, 6.6vw, 5.4rem); line-height: .88; margin: 0 0 20px; text-wrap: balance; }
+      h1 { font-size: clamp(3.2rem, 5.6vw, 4.6rem); line-height: .9; margin: 0 0 20px; text-wrap: balance; }
       h2 { font-size: clamp(2.6rem, 4.6vw, 3.6rem); line-height: 1; margin: 0 0 8px; }
       h3 { font-size: 1.7rem; line-height: 1.05; margin: 0; }
       p { margin: 0 0 12px; }
@@ -54,45 +53,41 @@ final class SiteStyle {
       ul, ol { list-style: none; margin: 0; padding: 0; }
       :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 
-      /* sky */
-      .sky { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: #fff; }
-      .sky::before { content: ""; position: absolute; inset: 0; background: var(--sky); transition: background .5s steps(6);
-        -webkit-mask: url("img/site-fade.png") repeat-x top / 16px 800px; mask: url("img/site-fade.png") repeat-x top / 16px 800px; image-rendering: pixelated; }
-      .sun { position: absolute; right: 5vw; top: 104px; width: 104px; height: 104px; background: url("img/site-sun.png") 0 0 / 100% 100%; image-rendering: pixelated; animation: glow 4s steps(4) infinite alternate; }
-      /* --down goes from 0 at the top of the page to 1 at its end. The view sinks from the sun to the ground, and near hills move more than far ones. */
-      .land { position: absolute; left: 0; right: 0; bottom: -500px; height: 836px; image-rendering: pixelated; transition: background .5s steps(6);
-        -webkit-mask: var(--shape) repeat-x top center / 1600px 336px, linear-gradient(#000 0 0) 0 334px / 100% 502px no-repeat; mask: var(--shape) repeat-x top center / 1600px 336px, linear-gradient(#000 0 0) 0 334px / 100% 502px no-repeat;
-        translate: 0 calc((1 - var(--down, 1)) * var(--deep) - var(--down, 0) * var(--rise, 0px)); }
-      .mountains { --shape: url("img/site-mountains.png"); --deep: 200px; background: color-mix(in srgb, var(--sky) 45%, #fff); }
-      .hills { --shape: var(--hills); --deep: 290px; background: color-mix(in srgb, var(--sky) 78%, #fff); }
-      .trees { --shape: var(--trees); --deep: 380px; background: var(--edge); }
-      .sun { translate: 0 calc(var(--down, 0) * -70vh); }
+      /* sky: a landscape of its own for every frame */
+      .sky { position: fixed; inset: 0; z-index: -2; overflow: hidden; background: var(--horizon); }
+      .sky::before { content: ""; position: absolute; inset: 0 0 -300px; background: var(--horizon) var(--air) repeat-x top / auto 1200px; image-rendering: pixelated; translate: 0 calc(var(--down, 0) * -300px); }
+      .sun { position: absolute; right: 5vw; top: 110px; width: 160px; height: 160px; background: var(--sun) 0 0 / 100% 100%; image-rendering: pixelated; translate: 0 calc(var(--down, 0) * -70vh); animation: glow 4s steps(4) infinite alternate; }
+      /* --down goes from 0 at the top of the page to 1 at its end. The view sinks from the sun to the ground, and near things move more than far ones. */
+      .land { position: absolute; left: 0; right: 0; bottom: 0; height: 680px; background: var(--picture) repeat-x bottom center / 1920px 680px; image-rendering: pixelated;
+        translate: 0 calc((1 - var(--down, 1)) * var(--deep) - var(--rise, 0px)); }
+      .far { --picture: var(--far); --deep: 330px; }
+      .middle { --picture: var(--middle); --deep: 440px; }
+      .near { --picture: var(--near); --deep: 590px; }
       .cloud { translate: 0 calc(var(--down, 0) * -75vh); }
-      .sky::before { translate: 0 calc(var(--down, 0) * -260px); }
-      .mote { opacity: .85; }
-      /* one visit in ten: a night with a moon and fireworks */
+      .mote { opacity: .9; }
+      /* what hangs from the upper edge of the page */
+      .top { position: absolute; left: 0; right: 0; top: 0; z-index: -1; height: 184px; background: var(--top) repeat-x top center / 1920px 184px; image-rendering: pixelated; }
+      /* one visit in five: it gets dark, and then the fireworks start */
       .fireworks { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
-      .sky { transition: background 1s steps(8); }
-      .night .sky { background: color-mix(in srgb, var(--dark) 62%, #070816); }
-      .night .sky::before { background: color-mix(in srgb, var(--dark) 22%, #070816); }
-      .night .mountains { background: color-mix(in srgb, var(--dark) 86%, #070816); }
-      .night .hills { background: color-mix(in srgb, var(--dark) 92%, #fff); }
-      .night .trees { background: color-mix(in srgb, var(--dark) 78%, #070816); }
-      .night .sun { filter: grayscale(1) brightness(1.08); }
-      .night .cloud { opacity: .22; }
-      .night :is(h1, .pitch > p, section > h2, .lead, .part, .note) { color: #fff; }
+      .dark { position: absolute; inset: 0; background: #2e3a86; mix-blend-mode: multiply; opacity: 0; transition: opacity 2s steps(12); }
+      .night .dark { opacity: .94; }
+      .top, footer, .sun, .cloud { transition: filter 2s steps(12), opacity 2s steps(12); }
+      .night :is(.top, footer) { filter: brightness(.72) saturate(.85); }
+      .night .sun { z-index: 1; filter: grayscale(1) brightness(1.15); }
+      .night .cloud { opacity: .5; }
+      .night .mote { opacity: .5; }
       .sky i { position: absolute; image-rendering: pixelated; background-repeat: no-repeat; background-size: 100% 100%; }
-      .cloud { left: 0; width: 176px; height: 72px; background-image: url("img/site-cloud-wide.png"); aspect-ratio: auto; animation: drift 90s linear infinite; }
+      .cloud { left: 0; width: 208px; height: 88px; background-image: var(--cloud-wide); aspect-ratio: auto; animation: drift 90s linear infinite; }
       """ + clouds() + motes() + themes() + """
       @keyframes glow { to { transform: scale(1.12); } }
-      @keyframes float { to { transform: translateY(-10px); } }
+      @keyframes float { to { transform: translateY(8px); } }
       /* boxes hop in one after the other */
       .lively h2, .lively .lead, .lively .grid > li, .lively .strip, .lively .plate, .lively .emoji, .lively .part { opacity: 0; transform: translateY(28px); }
       .lively .here.here.here { opacity: 1; transform: none; transition: opacity .32s steps(4), transform .32s steps(4); }
       .lively .grid > .here.here.here:nth-child(3n+2), .lively .emoji.here.here.here:nth-child(4n+2) { transition-delay: .08s; }
       .lively .grid > .here.here.here:nth-child(3n), .lively .emoji.here.here.here:nth-child(4n+3) { transition-delay: .16s; }
       .lively .emoji.here.here.here:nth-child(4n) { transition-delay: .24s; }
-      .lively .card { animation: float 2.6s steps(5) infinite alternate; }
+      .lively .card { animation: float 5s steps(8) infinite alternate; }
       .lively h1 { animation: arrive .5s steps(6) both; }
       .lively .pitch > p { animation: arrive .5s .12s steps(6) both; }
       @keyframes arrive { from { opacity: 0; transform: translateX(-36px); } }
@@ -102,36 +97,60 @@ final class SiteStyle {
       @keyframes shine { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
       @keyframes deco { to { background-position: 100% 0; } }
 
-      /* bar */
-      header { position: sticky; top: 0; z-index: 3; padding: 14px 20px 0; }
-      .bar { display: flex; align-items: center; gap: 8px 20px; max-width: 1200px; margin: 0 auto; padding: 8px 16px; background: #fff;
-        box-shadow: 0 -4px 0 0 var(--accent), 0 8px 0 0 var(--accent), 4px 0 0 0 var(--accent), -4px 0 0 0 var(--accent); transition: box-shadow .5s steps(6); }
+      /* wooden or stone frame around the boxes, the same as around the card */
+      .bar, .pitch, section > h2, .about li, .badges li, .jobs li, .steps li, .strip, .plate, .drop summary, .picks {
+        border: 14px solid transparent; border-image: var(--frame) 32 / 32px stretch; background: var(--plate); background-clip: padding-box; }
+
+      /* bar: a sign that hangs on two chains */
+      header { position: sticky; top: 0; z-index: 3; padding: 20px 20px 0; }
+      .bar { position: relative; display: flex; align-items: center; gap: 8px 20px; max-width: 1200px; margin: 0 auto; padding: 8px 18px 10px; }
+      .bar::before, .bar::after { content: ""; position: absolute; top: -40px; width: 20px; height: 36px; background: url("img/site-chain.png") repeat-y bottom / 20px 24px; image-rendering: pixelated; }
+      .bar::before { left: 72px; }
+      .bar::after { right: 72px; }
       .brand { display: flex; align-items: center; gap: 12px; color: var(--ink); font-size: 2.3rem; line-height: 1; text-decoration: none; }
-      nav { display: flex; gap: 2px; margin: 0 auto; }
-      nav a { flex: none; padding: 6px 12px; color: var(--ink); font-size: 1.4rem; line-height: 1; text-decoration: none; white-space: nowrap; }
-      nav a:hover { color: var(--accent); }
-      .bar .button { font-size: 1.35rem; padding: 6px 14px 8px; }
-      .language { font: 400 1.35rem/1 var(--pixel); text-decoration: none; }
+      nav { display: flex; gap: 6px; margin: 0 auto; }
+      nav a { flex: none; margin: 4px; padding: 5px 10px 7px; color: var(--ink); font-size: 1.45rem; line-height: 1; text-decoration: none; white-space: nowrap; }
+      nav a:hover { translate: 0 2px; background: linear-gradient(#fff 45%, var(--sky) 45%); box-shadow: inset 0 2px 0 #fff, inset 0 -2px 0 var(--edge), 0 0 0 2px var(--accent), 0 -4px 0 0 var(--accent), 0 4px 0 0 var(--accent), 4px 0 0 0 var(--accent), -4px 0 0 0 var(--accent), 0 0 12px 4px rgb(255 255 255 / .9); }
+      .bar .button { display: flex; align-items: center; gap: 10px; font-size: 1.4rem; padding: 5px 14px 7px; }
+      .bar .button img { width: 24px; height: 20px; image-rendering: pixelated; }
+      .language { font: 400 1.4rem/1 var(--pixel); text-decoration: none; }
       .language:hover { text-decoration: underline; }
 
       main { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
       section { padding: 52px 0; }
-      .lead { max-width: 60ch; margin-bottom: 26px; }
+      /* the title is a dark sign, and its text hangs right below it */
+      section > h2 { position: relative; z-index: 1; width: fit-content; margin: 0 0 0 -4px; padding: 0 20px 8px; background: var(--dark); background-clip: padding-box; color: #fff; }
+      .lead, .note { width: fit-content; background: var(--plate); box-shadow: 0 -4px 0 0 var(--dark), 0 4px 0 0 var(--dark), 4px 0 0 0 var(--dark), -4px 0 0 0 var(--dark); }
+      .lead { max-width: 66ch; margin: -6px 0 34px 18px; padding: 16px 22px 14px; }
 
-      /* boxes with the notched corners of the plates in the game */
-      .grid li, .emoji, .plate, .strip, .button, .picks label { position: relative; background: var(--plate); margin: 4px;
-        box-shadow: 0 -4px 0 0 var(--edge), 0 4px 0 0 var(--edge), 4px 0 0 0 var(--edge), -4px 0 0 0 var(--edge); }
-      .button { display: inline-block; padding: 9px 20px 11px; background: var(--accent); color: #fff; font-size: 1.55rem; line-height: 1.2; text-decoration: none;
-        box-shadow: 0 -4px 0 0 var(--dark), 0 8px 0 0 var(--dark), 4px 0 0 0 var(--dark), -4px 0 0 0 var(--dark); }
-      .button:hover { background: var(--dark); }
-      .button:active { transform: translateY(4px); box-shadow: 0 -4px 0 0 var(--dark), 0 4px 0 0 var(--dark), 4px 0 0 0 var(--dark), -4px 0 0 0 var(--dark); }
-      .button.quiet { background: #fff; color: var(--dark); }
-      .button.quiet:hover { background: var(--sky); }
+      /* small boxes with the notched corners of the plates in the game, and buttons with a bright and a dark edge */
+      .emoji, .picks label { --low: 8px; position: relative; margin: 4px; background: linear-gradient(#fff 50%, var(--plate) 50%);
+        box-shadow: inset 0 2px 0 #fff, inset 0 -4px 0 var(--edge), inset 2px 0 0 #fff, inset -2px 0 0 var(--sky),
+          0 0 0 2px var(--dark), 0 -4px 0 0 var(--dark), 4px 0 0 0 var(--dark), -4px 0 0 0 var(--dark), 0 calc(var(--low) - 2px) 0 2px var(--dark), 0 var(--low) 0 0 var(--dark), 0 calc(var(--low) + 4px) 0 0 rgb(0 0 0 / .18); }
+      :is(.emoji, .picks label):hover { --low: 4px; translate: 0 4px; filter: drop-shadow(0 0 6px #fff); }
+      .emoji:active { --low: 2px; translate: 0 6px; }
+      .button { --low: 8px; position: relative; display: inline-block; overflow: hidden; margin: 4px; padding: 9px 20px 11px; color: #fff; font-size: 1.55rem; line-height: 1.2; text-decoration: none; text-shadow: 0 2px 0 rgb(0 0 0 / .4);
+        background: linear-gradient(color-mix(in srgb, var(--accent) 82%, #fff) 45%, var(--accent) 45% 80%, color-mix(in srgb, var(--accent) 86%, #000) 80%);
+        box-shadow: inset 0 2px 0 rgb(255 255 255 / .75), inset 0 4px 0 rgb(255 255 255 / .28), inset 2px 0 0 rgb(255 255 255 / .28), inset -2px 0 0 rgb(0 0 0 / .18), inset 0 -4px 0 rgb(0 0 0 / .2),
+          0 0 0 2px var(--dark), 0 -4px 0 0 var(--dark), 4px 0 0 0 var(--dark), -4px 0 0 0 var(--dark), 0 calc(var(--low) - 2px) 0 2px var(--dark), 0 var(--low) 0 0 var(--dark), 0 calc(var(--low) + 4px) 0 0 rgb(0 0 0 / .22); }
+      /* light that runs over the button */
+      .button::after { content: ""; position: absolute; top: 0; bottom: 0; left: -72px; width: 48px; background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / .7) 20% 48%, transparent 48% 60%, rgb(255 255 255 / .5) 60% 74%, transparent 74%); }
+      /* A button goes down and gets a white glow when somebody points at it, and it goes down all the way with a click. */
+      .button:hover { --low: 4px; translate: 0 4px; filter: brightness(1.08) drop-shadow(0 0 0 #fff) drop-shadow(0 0 7px rgb(255 255 255 / .95)); }
+      .button:hover::after { left: calc(100% + 24px); transition: left .55s steps(16); }
+      .button:active { --low: 2px; translate: 0 6px; filter: brightness(.94) drop-shadow(0 0 4px rgb(255 255 255 / .8)); }
+      .button.quiet { color: var(--dark); text-shadow: none; background: linear-gradient(#fff 45%, var(--plate) 45% 80%, var(--sky) 80%); }
+      .button.quiet::after { background: linear-gradient(100deg, transparent 20%, color-mix(in srgb, var(--accent) 34%, transparent) 20% 48%, transparent 48% 60%, color-mix(in srgb, var(--accent) 24%, transparent) 60% 74%, transparent 74%); }
+      .button, .emoji, .picks label, .drop summary, nav a { transition: translate .12s steps(2), filter .2s steps(4); }
       .buttons { display: flex; flex-wrap: wrap; gap: 18px; margin: 26px 0 8px; }
 
       /* card to try out */
-      .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 36px; align-items: start; padding: 44px 0 40px; }
-      .pitch { padding-top: 40px; }
+      .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 32px; align-items: start; padding: 56px 0 40px; }
+      /* On big screens, every pixel of the card is exactly two pixels big. */
+      @media (min-width: 1400px) and (min-height: 820px) {
+        .hero { width: 1348px; margin-left: calc(50% - 674px); grid-template-columns: minmax(0, 1fr) 908px; }
+      }
+      .pitch { margin-top: 20px; padding: 26px 26px 22px; }
       .pitch p { font-size: 1.12rem; max-width: 44ch; }
       .pitch .soon { display: inline-block; margin: 0 0 18px; padding: 2px 12px 4px; background: var(--dark); color: #fff; font-size: 1.4rem; }
       .try { position: relative; min-width: 0; }
@@ -143,22 +162,20 @@ final class SiteStyle {
       .moves { background-size: 1600% 100%; background-position: 0 0; image-rendering: pixelated; animation: deco 2.24s steps(16, jump-none) infinite; }
       """ + places() + """
       .drops { position: relative; margin-top: 34px; display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
-      .drop summary { position: relative; display: flex; align-items: center; gap: 12px; min-height: 84px; margin: 4px; padding: 6px 52px 6px 18px; background: #fff; cursor: pointer; list-style: none; font: 400 1.5rem/1.05 var(--pixel);
-        box-shadow: 0 -4px 0 0 var(--accent), 0 8px 0 0 var(--accent), 4px 0 0 0 var(--accent), -4px 0 0 0 var(--accent); }
+      .drop summary { position: relative; display: flex; align-items: center; gap: 12px; min-height: 126px; padding: 6px 48px 6px 14px; cursor: pointer; list-style: none; font: 400 1.5rem/1.05 var(--pixel); }
       .drop summary::-webkit-details-marker { display: none; }
-      .drop summary:hover, .drop[open] summary { background: var(--sky); }
-      .drop summary small { position: absolute; left: 14px; top: -16px; padding: 0 8px 2px; background: var(--accent); color: #fff; font-size: 1.15rem; }
+      .drop summary:hover { translate: 0 3px; filter: brightness(1.04) drop-shadow(0 0 6px #fff); }
+      .drop[open] summary { background-color: var(--sky); }
+      .drop summary small { position: absolute; left: 24px; top: -22px; padding: 0 10px 3px; background: var(--dark); color: #fff; font-size: 1.15rem; }
       /* arrow of three pixel steps */
       .drop summary::after { content: ""; position: absolute; right: 20px; top: 50%; width: 4px; height: 4px; margin-top: -4px; background: var(--accent);
         box-shadow: -8px 0 var(--accent), -4px 0 var(--accent), 4px 0 var(--accent), 8px 0 var(--accent), -4px 4px var(--accent), 0 4px var(--accent), 4px 4px var(--accent), 0 8px var(--accent); }
       .drop[open] summary::after { transform: rotate(180deg); }
       .now { display: none; align-items: center; gap: 12px; }
       .now > img { height: 44px; width: auto; image-rendering: pixelated; }
-      .picks { position: absolute; z-index: 1; left: 0; right: 0; top: calc(100% + 18px); display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 4px; padding: 18px; background: #fff; font-family: var(--pixel);
-        box-shadow: 0 -4px 0 0 var(--accent), 0 8px 0 0 var(--accent), 4px 0 0 0 var(--accent), -4px 0 0 0 var(--accent), 0 24px 40px rgb(0 0 0 / .22); }
+      .picks { position: absolute; z-index: 1; left: 0; right: 0; top: calc(100% + 18px); display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 18px; font-family: var(--pixel); }
       .picks.decos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .picks label { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 10px 4px 12px; text-align: center; cursor: pointer; font-size: 1.45rem; line-height: 1; }
-      .picks label:hover { background: var(--sky); }
       .picks label > img { height: 60px; width: auto; image-rendering: pixelated; margin-bottom: 4px; }
       .mini { position: relative; display: block; flex: none; width: 76px; height: 76px; margin-bottom: 2px; }
       .mini img { position: absolute; left: 14px; top: 14px; width: 48px; height: 48px; image-rendering: pixelated; }
@@ -166,11 +183,13 @@ final class SiteStyle {
 
       .grid { display: grid; gap: 22px; }
       .about { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .about li { padding: 14px 14px 20px; }
+      .about li { padding: 12px 12px 18px; }
+      .badges li, .about li, .jobs li, .steps li { transition: opacity .32s steps(4), transform .32s steps(4), filter .2s steps(4); }
+      :is(.badges, .about, .jobs, .steps) li:hover { filter: brightness(1.02) drop-shadow(0 0 7px rgb(255 255 255 / .9)); }
       .about img { display: block; width: 100%; height: auto; margin-bottom: 14px; }
       .about h3, .about p { margin: 0 8px 4px; }
       .about h3 { font-size: 2rem; }
-      .part { font-size: 2.2rem; margin: 40px 0 18px; }
+      .part { width: fit-content; margin: 40px 4px 22px; padding: 2px 16px 6px; background: var(--dark); color: #fff; font-size: 2rem; box-shadow: 0 -4px 0 0 var(--dark), 0 4px 0 0 var(--dark), 4px 0 0 0 var(--dark), -4px 0 0 0 var(--dark); }
       .badges { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
       .badges li { display: flex; gap: 18px; align-items: center; padding: 16px 18px; }
       .badges img { flex: none; width: 72px; height: 72px; object-fit: contain; image-rendering: pixelated; }
@@ -179,8 +198,10 @@ final class SiteStyle {
       .common .rarity { color: var(--common); } .uncommon .rarity { color: var(--uncommon); } .rare .rarity { color: var(--rare); }
       .epic .rarity { color: var(--epic); } .legendary .rarity { color: var(--legendary); } .mythic .rarity { color: var(--mythic); }
 
-      .strip { display: flex; gap: 26px; align-items: center; padding: 26px 30px; margin: 28px 4px; }
+      .strip { display: flex; gap: 26px; align-items: center; padding: 22px 28px; margin: 28px 0; }
       .strip img { flex: none; image-rendering: pixelated; }
+      .strip.chat { --accent: #5865f2; --dark: #343d9c; }
+      .strip.chat img { width: 120px; height: 100px; }
       .strip p { margin: 0; max-width: 64ch; }
       .strip .buttons { margin: 18px 0 8px; }
 
@@ -190,7 +211,6 @@ final class SiteStyle {
 
       .emojis { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 18px; }
       .emoji { display: grid; justify-items: center; gap: 8px; padding: 14px 6px 10px; border: 0; color: var(--ink); cursor: pointer; font: inherit; }
-      .emoji:hover { background: var(--sky); }
       .emoji img { image-rendering: pixelated; }
       .emoji code { font-size: .86rem; }
 
@@ -208,24 +228,30 @@ final class SiteStyle {
       .crewRanks .free a:hover { color: var(--accent); }
       .crewRanks .free a:hover i { box-shadow: inset 0 0 0 4px var(--accent); }
       .crewRanks h3 { font-size: 2.1rem; }
-      .jobs li { display: grid; justify-items: center; align-content: start; padding: 26px 26px 30px; text-align: center; }
+      .jobs li { display: grid; justify-items: center; align-content: start; padding: 30px 22px 26px; text-align: center; }
       .tool { position: relative; display: block; width: 96px; height: 96px; }
       .tool img { position: absolute; inset: 0; width: 96px; height: 96px; image-rendering: pixelated; }
       .tool.mod img { top: 8px; }
-      /* the tools strike against each other, and the brush paints in a circle */
-      .jobs li:hover .team img:first-child { animation: strike .5s steps(5) infinite; }
-      .jobs li:hover .team img:last-child { animation: strikeBack .5s steps(5) infinite; }
-      .jobs li:hover .designer img:last-child { transform-origin: 40% 62%; animation: paint 1.2s steps(12) infinite; }
-      @keyframes strike { 50% { transform: rotate(-16deg) translate(-4px, 2px); } }
-      @keyframes strikeBack { 50% { transform: rotate(16deg) translate(4px, 2px); } }
-      @keyframes paint { to { transform: rotate(360deg); } }
+      /* The hammer hits the wrench, and sparks fly. The brush dabs into its colors, and paint splashes around. */
+      .tool i { position: absolute; left: -24px; top: -24px; width: 144px; height: 144px; image-rendering: pixelated; }
+      .tool .sparks { background: url("img/site-sparks.png") 0 0 / 1152px 144px; }
+      .tool .paint { background: url("img/site-paint.png") 0 0 / 2592px 144px; }
+      .lively .jobs .here .hammer { transform-origin: 16% 82%; animation: hammer .96s .6s steps(8) 2; }
+      .lively .jobs .here .sparks { animation: sparks .96s .6s steps(8) 2; }
+      .lively .jobs .here .paint { animation: paint 1.98s .6s steps(18); }
+      .jobs li:hover .hammer.hammer.hammer { transform-origin: 16% 82%; animation: hammer .96s linear infinite; }
+      .jobs li:hover .sparks.sparks.sparks { animation: sparks .96s steps(8) infinite; }
+      .jobs li:hover .paint.paint.paint { animation: paint 1.98s steps(18) infinite; }
+      @keyframes hammer { 0%, 62%, 100% { transform: none; } 24%, 30% { transform: rotate(26deg); } 37% { transform: rotate(-5deg); } 46% { transform: rotate(4deg); } }
+      @keyframes sparks { to { background-position: -1152px 0; } }
+      @keyframes paint { to { background-position: -2592px 0; } }
       .jobs h3 { font-size: 2.3rem; margin: 10px 0 6px; }
       .jobs .buttons { justify-content: center; gap: 14px; margin: 12px 0 0; }
       .jobs .button { font-size: 1.35rem; padding: 7px 14px 9px; }
       .jobs + .note { margin-left: auto; margin-right: auto; text-align: center; }
-      .note { margin-top: 24px; max-width: 72ch; color: var(--quiet); }
+      .note { max-width: 76ch; margin: 28px 4px 0; padding: 10px 18px; color: var(--quiet); }
 
-      dl { margin: 20px 4px 0; }
+      dl { margin: 10px 0 0; }
       dl div { display: grid; grid-template-columns: minmax(200px, 260px) 1fr; gap: 4px 24px; padding: 10px 0; }
       dl div + div { border-top: 4px dotted var(--edge); }
       dt code { color: var(--accent); font-size: 1rem; font-weight: 600; }
@@ -235,26 +261,36 @@ final class SiteStyle {
       .steps li { counter-increment: step; padding: 18px 22px; }
       .steps li::before { content: counter(step); display: block; font: 400 3rem/1 var(--pixel); color: var(--accent); margin-bottom: 4px; }
 
-      footer { margin-top: 60px; }
-      .ground { height: 120px; background: var(--ground) repeat-x bottom center / 960px 120px; image-rendering: pixelated; }
-      .soil { background: var(--soil); color: #fff; padding: 18px max(20px, calc((100vw - 1160px) / 2)) 34px; font-size: .95rem; }
-      .soil a { color: #fff; margin-right: 18px; }
+      /* The end of the page leaves room for the landscape. */
+      footer { margin-top: 460px; }
+      .ground { height: 144px; background: var(--ground) repeat-x bottom center / 960px 144px; image-rendering: pixelated; }
+      .soil { background: var(--soil) top center / 960px 320px; image-rendering: pixelated; color: #fff; padding: 26px max(20px, calc((100vw - 1160px) / 2)) 44px; }
+      .soil p { width: fit-content; max-width: 76ch; padding: 8px 14px; background: rgb(0 0 0 / .45); }
+      .soil p.links { display: flex; flex-wrap: wrap; gap: 12px 18px; margin: 18px 0 0; padding: 0; background: none; }
+      .soil .button { font-size: 1.35rem; padding: 5px 14px 7px; }
 
       @media (max-width: 900px) {
-        header { padding: 8px 10px 0; }
-        .bar { flex-wrap: wrap; padding: 6px 10px; }
-        .brand { font-size: 1.9rem; margin-right: auto; }
+        header { padding: 6px 6px 0; }
+        .bar { flex-wrap: wrap; gap: 2px 14px; padding: 5px 10px 4px; border-width: 8px; border-image-width: 16px; }
+        .bar::before, .bar::after { display: none; }
+        .brand { font-size: 1.8rem; margin-right: auto; }
+        .language { order: -1; }
+        .brand { order: -2; }
+        .bar .button { font-size: 1.25rem; padding: 3px 10px 5px; }
         .brand img { width: 36px; height: 36px; }
         nav { order: 5; width: 100%; margin: 0; overflow-x: auto; }
-        nav a { font-size: 1.25rem; padding: 6px 8px; }
-        html { scroll-padding-top: 138px; }
+        nav a { font-size: 1.2rem; padding: 4px 6px 6px; }
+        html { scroll-padding-top: 126px; }
         .about { grid-template-columns: minmax(0, 1fr); }
         .hero { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 24px; }
-        .pitch { padding-top: 0; }
+        .pitch { margin-top: 0; padding: 18px 16px; }
+        .lead { margin-left: 8px; }
+        footer { margin-top: 380px; }
         section { padding: 36px 0; }
         .drops { gap: 14px; }
-        .drop summary { min-height: 72px; padding: 6px 34px 6px 10px; font-size: 1.25rem; }
-        .drop summary::after { right: 14px; }
+        .drop summary { min-height: 84px; padding: 4px 28px 4px 8px; font-size: 1.2rem; }
+        .drop summary::after { right: 12px; }
+        .drop summary small { left: 14px; }
         .now { gap: 8px; }
         .now > img { height: 30px; }
         .now .mini { display: none; }
@@ -267,11 +303,12 @@ final class SiteStyle {
         .crew { padding: 26px 12px 28px; }
         .badges { grid-template-columns: minmax(0, 1fr); }
         .emojis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-        .ranks li { grid-template-columns: 122px 1fr; gap: 16px; }
-        .ranks img { height: 30px; }
+        .ranks li { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 12px 0; }
+        .ranks img { height: 36px; justify-self: start; }
         dl div { grid-template-columns: minmax(0, 1fr); }
-        .strip { align-items: flex-start; gap: 16px; padding: 20px 18px; }
+        .strip { align-items: flex-start; gap: 16px; padding: 16px 14px; }
         .strip img { width: 64px; height: 64px; }
+        .strip.chat img { width: 72px; height: 60px; }
         .picks .mini { width: 60px; height: 60px; }
         .picks .mini img { left: 11px; top: 11px; width: 38px; height: 38px; }
         .picks label > img { height: 44px; }
@@ -280,7 +317,7 @@ final class SiteStyle {
       }
       @media (prefers-reduced-motion: reduce) {
         html { scroll-behavior: auto; }
-        .cloud, .moves, .sun, .jobs li:hover .tool img { animation: none; }
+        .cloud, .moves, .sun, .jobs li:hover .tool :is(img, i) { animation: none !important; }
         .cloud { transform: translateX(calc(var(--stop) * 1vw)); }
         .mote { display: none; }
       }
@@ -291,12 +328,13 @@ final class SiteStyle {
 
   /** Every cloud has its own height, size, and speed. */
   private static String clouds() {
-    int[][] clouds = {{9, 100, 95}, {22, 64, 140}, {38, 120, 80}, {52, 72, 125}, {66, 96, 105}, {80, 60, 150}, {90, 110, 88}};
+    // Every size is a whole number of pixels per pixel of the picture.
+    int[][] clouds = {{16, 100, 125}, {24, 100, 170}, {38, 150, 105}, {52, 100, 155}, {66, 100, 135}, {80, 100, 180}, {90, 150, 112}};
     StringBuilder css = new StringBuilder();
     for (int i = 0; i < clouds.length; i++) {
-      int width = 176 * clouds[i][1] / 100;
+      int width = (i % 2 == 0 ? 208 : 132) * clouds[i][1] / 100;
       css.append(line(".cloud:nth-of-type(%d) { top: %dvh; width: %dpx; height: %dpx; animation-duration: %ds; animation-delay: -%ds; --stop: %d;%s }",
-          i + 1, clouds[i][0], width, width * 10 / 24, clouds[i][2], clouds[i][2] * (i * 3 % 7) / 7, i * 13 % 90, i % 2 == 0 ? "" : " background-image: url(\"img/site-cloud-small.png\");"));
+          i + 1, clouds[i][0], width, i % 2 == 0 ? width * 44 / 104 : width * 34 / 66, clouds[i][2], clouds[i][2] * (i * 3 % 7) / 7, i * 13 % 90, i % 2 == 0 ? "" : " background-image: var(--cloud-small);"));
     }
     return css.toString();
   }
@@ -315,9 +353,9 @@ final class SiteStyle {
     for (Theme theme : THEMES) {
       boolean first = theme.frame.equals("mossy-forest");
       String body = first ? ":root" : "body:has(#frame-" + theme.frame + ":checked)";
-      css.append(line("%s { --sky: %s; --edge: %s; --accent: %s; --dark: %s; --mote: url(\"img/site-%s.png\"); --mote-width: %dpx; --mote-height: %dpx; --motion: %s; --speed: %s; --hills: url(\"img/site-hills-%s.png\"); --trees: url(\"img/site-trees-%s.png\"); --ground: url(\"img/site-ground-%s.png\"); --soil: %s; }",
-          body, theme.sky, theme.edge, theme.accent, theme.dark, theme.mote, theme.moteWidth * 4, theme.moteHeight * 4, theme.motion, theme.motion.equals("shine") ? ".3" : theme.motion.equals("fly") ? "1.7" : "1",
-          theme.plant, theme.plant, theme.frame, theme.soil));
+      css.append(line("%s { --sky: %s; --edge: %s; --accent: %s; --dark: %s; --mote: url(\"img/site-%s.png\"); --mote-width: %dpx; --mote-height: %dpx; --motion: %s; --speed: %s; --horizon: %s;%s }",
+          body, theme.sky, theme.edge, theme.accent, theme.dark, theme.mote, theme.moteWidth * 3, theme.moteHeight * 3, theme.motion, theme.motion.equals("shine") ? ".3" : theme.motion.equals("fly") ? "1.7" : "1",
+          theme.horizon, pictures(theme.frame)));
       if (!theme.motion.equals("fall")) {
         // A few bees are enough. More of them would hide the texts.
         if (theme.motion.equals("fly")) {
@@ -327,6 +365,16 @@ final class SiteStyle {
       }
     }
     css.append(".mote { left: calc(var(--place) * 1vw); }\n");
+    return css.toString();
+  }
+
+  /** The pictures of a landscape and its frame. */
+  private static String pictures(String frame) {
+    StringBuilder css = new StringBuilder();
+    for (String[] picture : new String[][] {{"air", "sky"}, {"sun", "sun"}, {"cloud-wide", "cloud-wide"}, {"cloud-small", "cloud-small"}, {"far", "far"}, {"middle", "middle"},
+        {"near", "near"}, {"ground", "ground"}, {"soil", "soil"}, {"frame", "frame"}, {"top", "top"}}) {
+      css.append(" --").append(picture[0]).append(": url(\"img/site-").append(picture[1]).append('-').append(frame).append(".png\");");
+    }
     return css.toString();
   }
 
@@ -340,7 +388,7 @@ final class SiteStyle {
         String id = kind + "-" + item.id().replace('_', '-');
         css.append(line("#%s:checked ~ .card .%s { opacity: 1; }", id, id));
         css.append(line("#%s:checked ~ .drops .now-%s { display: flex; }", id, id));
-        css.append(line("#%s:checked ~ .drops label[for=%s] { box-shadow: 0 -4px 0 0 var(--accent), 0 4px 0 0 var(--accent), 4px 0 0 0 var(--accent), -4px 0 0 0 var(--accent); background: var(--sky); }", id, id));
+        css.append(line("#%s:checked ~ .drops label[for=%s] { --low: 4px; translate: 0 4px; background: var(--sky); }", id, id));
         css.append(line("#%s:focus-visible ~ .drops label[for=%s] { outline: 3px solid var(--dark); outline-offset: 6px; }", id, id));
       }
     }

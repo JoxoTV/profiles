@@ -109,11 +109,16 @@ final class PlayerAwards {
   }
 
   static Canvas brush() {
+    return brush("8c1420 e03040 ff8c90");
+  }
+
+  /** Brush with this paint on its tip. */
+  static Canvas brush(String paint) {
     Canvas c = new Canvas(SIZE, SIZE);
     String outline = "160a04";
     part(c, outline, line(21.4, 1.6, 14, 9.6, 2.2), ramp("7a3010 a84c1c d8742c f8a854"), (x, y) -> 2.3);
     part(c, outline, line(13.4, 10.2, 12, 11.8, 2.6), ramp("6c7484 a0a8b8 dce4f0"), (x, y) -> 1.6);
-    part(c, outline, line(11, 12.8, 9.4, 14.6, 2.7), ramp("8c1420 e03040 ff8c90"), (x, y) -> 1.3);
+    part(c, outline, line(11, 12.8, 9.4, 14.6, 2.7), ramp(paint), (x, y) -> 1.3);
     return c;
   }
 

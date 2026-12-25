@@ -98,6 +98,15 @@ final class Canvas {
     }
   }
 
+  /** Draws a smaller canvas at a place. */
+  void over(Canvas part, int x, int y) {
+    for (int i = 0; i < part.colors.length; i++) {
+      if (part.filled[i]) {
+        this.px(x + i % part.width, y + i / part.width, part.colors[i]);
+      }
+    }
+  }
+
   /** One dark pixel around the whole silhouette, so it reads on any background. */
   void outline(int color) {
     boolean[] before = this.filled.clone();
@@ -118,6 +127,25 @@ final class Canvas {
     BufferedImage image = new BufferedImage(this.width, this.height, BufferedImage.TYPE_INT_ARGB);
     for (int i = 0; i < this.colors.length; i++) {
       image.setRGB(i % this.width, i / this.width, this.filled[i] ? 0xFF000000 | this.colors[i] : 0);
+    }
+    return image;
+  }
+
+  /** Picture without its left and right edge. What was drawn there comes back in on the other side, so the picture can repeat. */
+  BufferedImage folded(int edge) {
+    BufferedImage wide = this.image();
+    int inner = this.width - edge * 2;
+    BufferedImage image = new BufferedImage(inner, this.height, BufferedImage.TYPE_INT_ARGB);
+    image.setRGB(0, 0, inner, this.height, wide.getRGB(edge, 0, inner, this.height, null, 0, inner), 0, inner);
+    for (int y = 0; y < this.height; y++) {
+      for (int x = 0; x < edge; x++) {
+        if (this.filled(x, y)) {
+          image.setRGB(inner - edge + x, y, wide.getRGB(x, y));
+        }
+        if (this.filled(edge + inner + x, y)) {
+          image.setRGB(x, y, wide.getRGB(edge + inner + x, y));
+        }
+      }
     }
     return image;
   }

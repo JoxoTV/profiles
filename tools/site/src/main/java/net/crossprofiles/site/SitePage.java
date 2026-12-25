@@ -23,6 +23,8 @@ final class SitePage {
   private final SiteTexts site;
   private final Map<String, String> addon;
   private final List<Team.Member> team;
+  /** Width of the card, so a browser takes the picture whose pixels fit best. */
+  private static final String CARD_SIZES = "(min-width: 1400px) and (min-height: 820px) 908px, (min-width: 901px) 690px, 100vw";
   /** Changes with the style, so no browser mixes a new page with an old style. */
   private static final String STYLE_VERSION = Integer.toHexString(SiteStyle.CSS.hashCode());
 
@@ -78,19 +80,19 @@ final class SitePage {
         </head>
         <body>
         """, this.site.language(), this.text("title"), this.text("intro"), this.text("title"), this.text("intro"), ProfileLinks.WEBSITE, this.root, this.root, STYLE_VERSION);
-    this.add("<div class=\"sky\" aria-hidden=\"true\">\n<b class=\"sun\"></b><b class=\"land mountains\"></b><b class=\"land hills\"></b><b class=\"land trees\"></b>\n");
+    this.add("<div class=\"sky\" aria-hidden=\"true\">\n<b class=\"sun\"></b><b class=\"land far\"></b><b class=\"land middle\"></b><b class=\"land near\"></b>\n");
     for (int i = 0; i < CLOUDS; i++) {
       this.add("<i class=\"cloud\"></i>");
     }
     for (int i = 0; i < MOTES; i++) {
       this.add("<i class=\"mote\"></i>");
     }
-    this.add("\n</div>\n<header>\n<div class=\"bar\">\n<a class=\"brand\" href=\"#top\"><img src=\"%simg/logo.png\" alt=\"\" width=\"48\" height=\"48\">Profiles</a>\n<nav>\n", this.root);
+    this.add("<b class=\"dark\"></b>\n</div>\n<b class=\"top\" aria-hidden=\"true\"></b>\n<header>\n<div class=\"bar\">\n<a class=\"brand\" href=\"#top\"><img src=\"%simg/logo.png\" alt=\"\" width=\"48\" height=\"48\">Profiles</a>\n<nav>\n", this.root);
     for (String section : List.of("about", "badges", "ranks", "emojis", "team", "apply")) {
       this.add("<a href=\"#%s\">%s</a>\n", section, this.text(section));
     }
-    this.add("</nav>\n<a class=\"button\" href=\"%s\">Discord</a>\n<a class=\"language\" href=\"%s\" lang=\"%s\">%s</a>\n</div>\n</header>\n<main id=\"top\">\n",
-        ProfileLinks.DISCORD, this.german ? "en/" : "../", this.german ? "en" : "de", this.site.other());
+    this.add("</nav>\n<a class=\"button\" href=\"%s\"><img src=\"%simg/site-discord.png\" alt=\"\">Discord</a>\n<a class=\"language\" href=\"%s\" lang=\"%s\">%s</a>\n</div>\n</header>\n<main id=\"top\">\n",
+        ProfileLinks.DISCORD, this.root, this.german ? "en/" : "../", this.german ? "en" : "de", this.site.other());
   }
 
   private void foot() {
@@ -100,72 +102,128 @@ final class SitePage {
         <div class="ground"></div>
         <div class="soil">
         <p>%s</p>
-        <p><a href="%s">GitHub</a> <a href="%s">Discord</a> <a href="%sfont/LICENSE.txt">Jersey 10 (OFL)</a></p>
+        <p class="links"><a class="button" href="%s">Discord</a><a class="button" href="%s">GitHub</a><a class="button" href="%sfont/LICENSE.txt">Jersey 10 (OFL)</a></p>
         </div>
         </footer>
         <script>
-        // Pixel rockets fly up from the ground and burst at the top. Every pixel of the canvas is four pixels big.
+        // It gets dark, and then pixel rockets fly up and burst at the top. Every pixel of the canvas is three pixels big.
         function fireworks(sky) {
-          var size = 4;
+          var size = 3;
           var canvas = document.createElement('canvas');
           canvas.className = 'fireworks';
           sky.appendChild(canvas);
           document.body.classList.add('night');
           var pen = canvas.getContext('2d');
-          var colors = [['#fff6c0', '#ffc83c', '#e8791c'], ['#ffe0ec', '#ff6c9c', '#c42c64'], ['#dcfaff', '#4cc8f0', '#2470c8'], ['#e8ffd0', '#7cdc48', '#2c8c34'], ['#f2e0ff', '#b470f4', '#6c34b4']];
+          var gold = ['#fffbe0', '#ffe07a', '#f0a030', '#7c4410'];
+          var colors = [gold, ['#ffeaf2', '#ff7cac', '#d4306c', '#641238'], ['#e4fcff', '#5cd4f8', '#2878d8', '#143468'], ['#f0ffdc', '#8ce858', '#2f9c3c', '#144c20'], ['#f8ecff', '#c484ff', '#7c3cc8', '#361868'], ['#fff0e4', '#ff9058', '#dc3c28', '#641410']];
           var rockets = [];
           var sparks = [];
-          var begin = performance.now();
-          var next = begin + 400;
+          var lights = [];
+          var stars = [];
+          for (var star = 0; star < 90; star++) { stars.push([Math.random(), Math.random() * Math.random() * .5, Math.random() * 6]); }
+          var begin = performance.now() + 1800;
+          var last = begin + 25000;
+          var next = begin;
           var before = begin;
+          var kind = Math.floor(Math.random() * 6);
           var fit = function () { canvas.width = Math.ceil(innerWidth / size); canvas.height = Math.ceil(innerHeight / size); };
           fit();
           addEventListener('resize', fit);
           var dot = function (x, y, wide, color) { pen.fillStyle = color; pen.fillRect(Math.round(x), Math.round(y), wide, wide); };
+          var spark = function (x, y, angle, speed, life, tones, more) {
+            var one = { x: x, y: y, vx: Math.cos(angle) * speed * 1.35, vy: Math.sin(angle) * speed * 1.35, age: 0, life: life * (.8 + Math.random() * .4), colors: tones, way: [], drag: 1.5, fall: 13 };
+            sparks.push(Object.assign(one, more || {}));
+          };
           var burst = function (rocket) {
-            var kind = Math.floor(Math.random() * 3);
-            var count = kind === 1 ? 40 : 90;
-            for (var i = 0; i < count; i++) {
-              var angle = i / count * Math.PI * 2;
-              // A ball, a ring, or a star with five points.
-              var speed = kind === 0 ? 10 + Math.random() * 50 : kind === 1 ? 54 : (24 + 36 * Math.abs(Math.cos(angle * 2.5))) * (i %% 2 ? 1 : .6);
-              sparks.push({ x: rocket.x, y: rocket.y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, age: 0, life: 1.4 + Math.random() * .9, colors: rocket.colors });
+            var i;
+            var angle;
+            var second = colors[Math.floor(Math.random() * colors.length)];
+            lights.push({ x: rocket.x, y: rocket.y, age: 0, color: rocket.colors[1] });
+            // Every shape comes in turn: ball, two rings, star, heart, golden willow, and a ball that crackles.
+            kind = (kind + 1) %% 6;
+            if (kind === 0) {
+              for (i = 0; i < 110; i++) { spark(rocket.x, rocket.y, i / 110 * Math.PI * 2, 40 + Math.random() * 16, 1.7, rocket.colors); }
+              for (i = 0; i < 36; i++) { spark(rocket.x, rocket.y, i / 36 * Math.PI * 2, 14 + Math.random() * 12, 1.5, second); }
+            } else if (kind === 1) {
+              for (i = 0; i < 48; i++) { spark(rocket.x, rocket.y, i / 48 * Math.PI * 2, 58, 1.7, rocket.colors); }
+              for (i = 0; i < 28; i++) { spark(rocket.x, rocket.y, i / 28 * Math.PI * 2, 32, 1.7, second); }
+            } else if (kind === 2) {
+              for (i = 0; i < 100; i++) {
+                angle = i / 100 * Math.PI * 2;
+                var corner = Math.abs(i %% 20 - 10) / 10;
+                spark(rocket.x, rocket.y, angle - Math.PI / 2, 26 + 34 * corner * corner, 1.8, i %% 20 === 0 ? gold : rocket.colors, { fall: 7 });
+              }
+            } else if (kind === 3) {
+              for (i = 0; i < 72; i++) {
+                angle = i / 72 * Math.PI * 2;
+                var right = 16 * Math.pow(Math.sin(angle), 3);
+                var up = 13 * Math.cos(angle) - 5 * Math.cos(2 * angle) - 2 * Math.cos(3 * angle) - Math.cos(4 * angle);
+                spark(rocket.x, rocket.y, Math.atan2(-up, right), Math.hypot(right, up) * 3.3, 2, colors[1], { fall: 6, life: 2.1 });
+              }
+            } else if (kind === 4) {
+              for (i = 0; i < 64; i++) { spark(rocket.x, rocket.y, i / 64 * Math.PI * 2, 22 + Math.random() * 34, 3, gold, { long: true, fall: 20, drag: 1.7 }); }
+            } else {
+              for (i = 0; i < 46; i++) { spark(rocket.x, rocket.y, Math.random() * Math.PI * 2, 16 + Math.random() * 40, 1.2, rocket.colors, { pops: true }); }
             }
           };
           var draw = function (time) {
-            var step = Math.min(.05, (time - before) / 1000);
+            var step = Math.max(0, Math.min(.05, (time - before) / 1000));
             before = time;
-            // Rockets start for 20 seconds, and three of them fly together at the end.
-            if (time > next && time < begin + 20000) {
-              var many = time > begin + 17000 ? 3 : 1;
-              for (var i = 0; i < many; i++) {
-                rockets.push({ x: canvas.width * (.06 + Math.random() * .88), y: canvas.height, goal: canvas.height * (.1 + Math.random() * .4), sway: Math.random() * 6, colors: colors[Math.floor(Math.random() * colors.length)] });
+            // Rockets start for 25 seconds, and at the end many of them fly together.
+            if (time > next && time < last) {
+              var finale = time > last - 5000;
+              for (var i = 0; i < (finale ? 3 : 1); i++) {
+                rockets.push({ x: canvas.width * (.05 + Math.random() * .9), y: canvas.height, goal: canvas.height * (.1 + Math.random() * .38), sway: Math.random() * 6, colors: colors[Math.floor(Math.random() * colors.length)] });
               }
-              next = time + 250 + Math.random() * 450;
+              next = time + (finale ? 420 : 380 + Math.random() * 620);
             }
             pen.clearRect(0, 0, canvas.width, canvas.height);
+            stars.forEach(function (star) {
+              var light = Math.sin(time / 700 + star[2]);
+              if (light > -.6) { dot(star[0] * canvas.width, star[1] * canvas.height, 1, light > .6 ? '#ffffff' : light > 0 ? '#b8c4f8' : '#6c78c0'); }
+            });
+            // Every burst lights up the sky around it for a moment.
+            lights = lights.filter(function (light) {
+              light.age += step;
+              var wide = Math.round(46 * (1 - light.age / .4));
+              for (var y = -wide; y <= wide; y++) {
+                for (var x = -wide; x <= wide; x++) {
+                  var far = Math.hypot(x, y);
+                  if (far < wide && (far < wide * .35 ? (x + y) %% 2 === 0 : x %% 2 === 0 && (y + x / 2) %% 2 === 0)) { dot(light.x + x, light.y + y, 1, light.color); }
+                }
+              }
+              return light.age < .4;
+            });
             rockets = rockets.filter(function (rocket) {
               rocket.y -= step * (30 + (rocket.y - rocket.goal) * 1.3);
               var x = rocket.x + Math.sin(rocket.y / 9 + rocket.sway);
               dot(x, rocket.y, 2, '#ffffff');
               dot(x, rocket.y + 2, 2, rocket.colors[1]);
-              for (var i = 0; i < 7; i++) { if (Math.random() < .7) { dot(x + Math.random() * 2, rocket.y + 4 + i * 1.6, 1, i < 3 ? '#ffd85c' : '#f08a28'); } }
+              for (var i = 0; i < 12; i++) { if (Math.random() < .75 - i * .04) { dot(x + Math.random() * 2, rocket.y + 4 + i * 1.7, 1, i < 3 ? '#fff6c0' : i < 7 ? '#ffc83c' : '#c4601c'); } }
               if (rocket.y > rocket.goal + 1) { return true; }
               burst(rocket);
               return false;
             });
+            var pops = [];
             sparks = sparks.filter(function (spark) {
               spark.age += step;
-              spark.vx *= 1 - step * 1.4;
-              spark.vy = spark.vy * (1 - step * 1.4) + step * 14;
+              spark.way.unshift([spark.x, spark.y]);
+              if (spark.way.length > (spark.long ? 26 : 9)) { spark.way.pop(); }
+              spark.vx *= 1 - step * spark.drag;
+              spark.vy = spark.vy * (1 - step * spark.drag) + step * spark.fall;
               spark.x += spark.vx * step;
               spark.y += spark.vy * step;
               var part = spark.age / spark.life;
-              // Old sparks twinkle before they are gone.
-              if (part < .7 || Math.random() < .5) { dot(spark.x, spark.y, part < .6 ? 2 : 1, spark.colors[Math.min(2, Math.floor(part * 3))]); }
+              // A tail follows every spark, and old sparks twinkle before they are gone.
+              for (var i = spark.way.length - 1; i > 1; i -= 3) { dot(spark.way[i][0], spark.way[i][1], 1, spark.colors[part > .6 || i > 5 ? 3 : 2]); }
+              if (part < .65 || Math.random() < .55) { dot(spark.x, spark.y, part < .5 && !spark.small ? 2 : 1, spark.colors[Math.min(2, Math.floor(part * 3))]); }
+              if (part >= 1 && spark.pops) { pops.push(spark); }
               return part < 1;
             });
-            if (time < begin + 20000 || rockets.length || sparks.length) {
+            pops.forEach(function (old) {
+              for (var i = 0; i < 5; i++) { spark(old.x, old.y, Math.random() * Math.PI * 2, 14 + Math.random() * 10, .4, gold, { small: true }); }
+            });
+            if (time < last || rockets.length || sparks.length) {
               requestAnimationFrame(draw);
             } else {
               canvas.remove();
@@ -185,8 +243,9 @@ final class SitePage {
           }, { rootMargin: '0px 0px -8%% 0px' });
           document.querySelectorAll('h2, .lead, .grid > li, .strip, .plate, .emoji, .part').forEach(function (box) { seen.observe(box); });
           var sky = document.querySelector('.sky');
-          // One visit in ten starts with fireworks.
-          if (Math.random() < .1 || location.hash === '#feuerwerk') { fireworks(sky); }
+          // One visit in five has fireworks.
+          if (Math.random() < .2 || location.hash === '#feuerwerk') { fireworks(sky); }
+          var soil = document.querySelector('.soil');
           var now = null;
           var running = false;
           var sink = function () {
@@ -194,7 +253,8 @@ final class SitePage {
             var goal = way > 0 ? Math.min(1, Math.max(0, scrollY / way)) : 1;
             now = now === null || Math.abs(goal - now) < .0005 ? goal : now + (goal - now) * .07;
             sky.style.setProperty('--down', now.toFixed(4));
-            sky.style.setProperty('--rise', document.querySelector('footer').offsetHeight - 100 + 'px');
+            // At the end of the page, the land goes up together with the soil.
+            sky.style.setProperty('--rise', Math.max(0, innerHeight - soil.getBoundingClientRect().top).toFixed(0) + 'px');
             running = now !== goal;
             if (running) { requestAnimationFrame(sink); }
           };
@@ -221,7 +281,7 @@ final class SitePage {
         </script>
         </body>
         </html>
-        """, this.text("legal"), ProfileLinks.REPOSITORY, ProfileLinks.DISCORD, this.root, this.text("copied"));
+        """, this.text("legal"), ProfileLinks.DISCORD, ProfileLinks.REPOSITORY, this.root, this.text("copied"));
   }
 
   // --- card to try out ---
@@ -256,7 +316,7 @@ final class SitePage {
         """);
     this.add("<div class=\"card\">\n");
     for (ShopItem frame : Catalog.FRAMES.items()) {
-      this.add("<img class=\"view frame-%s\" src=\"%simg/frame-%s.png\" alt=\"%s\">\n", file(frame.id()), this.root, file(frame.id()), this.name("frame", frame));
+      this.add("<img class=\"view frame-%1$s\" src=\"%2$simg/frame-%1$s.png\" srcset=\"%2$simg/frame-%1$s-2.png 908w, %2$simg/frame-%1$s.png 1362w, %2$simg/frame-%1$s-4.png 1816w\" sizes=\"%3$s\" alt=\"%4$s\">\n", file(frame.id()), this.root, CARD_SIZES, this.name("frame", frame));
     }
     for (ShopItem decoration : Catalog.DECORATIONS.items()) {
       if (!isNone(decoration)) {
@@ -311,9 +371,9 @@ final class SitePage {
     this.add("<section id=\"%s\">\n<h2>%s</h2>\n<p class=\"lead\">%s</p>\n", id, this.text(id), this.text(id + "Info"));
   }
 
-  private void strip(String picture, String title, String info, String buttons) {
-    this.add("<section class=\"strip\"><img src=\"%simg/%s\" alt=\"\" width=\"96\" height=\"96\"><div><h2>%s</h2><p>%s</p>%s</div></section>\n",
-        this.root, picture, this.text(title), this.text(info), buttons);
+  private void strip(String kind, String picture, String title, String info, String buttons) {
+    this.add("<section class=\"strip %s\"><img src=\"%simg/%s\" alt=\"\" width=\"96\" height=\"96\"><div><h2>%s</h2><p>%s</p>%s</div></section>\n",
+        kind, this.root, picture, this.text(title), this.text(info), buttons);
   }
 
   /** What Profiles is, with the same pictures as on GitHub. */
@@ -328,7 +388,7 @@ final class SitePage {
   }
 
   private void coins() {
-    this.strip("emoji-coin.gif", "coinsTitle", "coinsInfo", "");
+    this.strip("coins", "emoji-coin.gif", "coinsTitle", "coinsInfo", "");
   }
 
   private void badges() {
@@ -400,13 +460,15 @@ final class SitePage {
   private void apply() {
     this.open("apply");
     this.add("<ul class=\"grid jobs\">\n");
-    for (List<String> job : List.of(List.of("Team", "site-wrench.png", "site-hammer.png"), List.of("Designer", "site-board.png", "site-brush.png"), List.of("Mod", "emoji-swords.gif"))) {
-      // Two pictures on top of each other can move on their own.
-      String second = job.size() > 2 ? "<img src=\"" + this.root + "img/" + job.get(2) + "\" alt=\"\">" : "";
-      this.add("<li><b class=\"tool %s\"><img src=\"%simg/%s\" alt=\"\">%s</b><h3>%s</h3><p>%s</p><p class=\"buttons\"><a class=\"button\" href=\"%s\">%s</a></p></li>\n",
-          job.get(0).toLowerCase(Locale.ROOT), this.root, job.get(1), second, job.get(0), this.text("job." + job.get(0)), ProfileLinks.DISCORD, this.text("applyDiscord"));
+    for (List<String> job : List.of(List.of("Team", image("site-wrench.png") + "<img class=\"hammer\" src=\"" + this.root + "img/site-hammer.png\" alt=\"\"><i class=\"sparks\"></i>"), List.of("Designer", "<i class=\"paint\"></i>"), List.of("Mod", image("emoji-swords.gif")))) {
+      this.add("<li><b class=\"tool %s\">%s</b><h3>%s</h3><p>%s</p><p class=\"buttons\"><a class=\"button\" href=\"%s\">%s</a></p></li>\n",
+          job.get(0).toLowerCase(Locale.ROOT), job.get(1), job.get(0), this.text("job." + job.get(0)), ProfileLinks.DISCORD, this.text("applyDiscord"));
     }
     this.add("</ul>\n<p class=\"note\">%s</p>\n</section>\n", this.text("applyNote"));
+  }
+
+  private String image(String file) {
+    return "<img src=\"" + this.root + "img/" + file + "\" alt=\"\">";
   }
 
   private void commands() {
@@ -440,8 +502,8 @@ final class SitePage {
   }
 
   private void contact() {
-    this.strip("discord.svg", "discordTitle", "discordInfo", button(ProfileLinks.DISCORD, this.text("joinDiscord")));
-    this.strip("badge-bughunter4.png", "help", "helpInfo", button(ProfileLinks.DISCORD, this.text("report")));
+    this.strip("chat", "site-discord.png", "discordTitle", "discordInfo", button(ProfileLinks.DISCORD, this.text("joinDiscord")));
+    this.strip("bugs", "badge-bughunter4.png", "help", "helpInfo", button(ProfileLinks.DISCORD, this.text("report")));
   }
 
   private static String button(String address, String label) {
