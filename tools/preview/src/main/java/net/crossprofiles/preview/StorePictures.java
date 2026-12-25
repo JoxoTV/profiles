@@ -17,6 +17,7 @@ import net.crossprofiles.core.shared.ProfileModels.Comment;
 import net.crossprofiles.core.shared.ProfileModels.Profile;
 import net.crossprofiles.core.shared.RankCatalog;
 import net.crossprofiles.core.shared.ShopItem;
+import net.crossprofiles.core.ui.CommentOrder;
 import net.crossprofiles.core.ui.GuiSlots;
 import net.crossprofiles.core.ui.Painter;
 import net.crossprofiles.core.ui.ProfileEditState;
@@ -384,7 +385,7 @@ public final class StorePictures {
     scene.profile.streak = 27;
     scene.bio = EmojiCatalog.encode("Hey, I am Joxo! :wave: I like building, pixel art :heart: and good company. Say hi! :happy:");
     scene.wardrobe.ownedFrames = Catalog.FRAMES.ids();
-    scene.deletable = comment -> true;
+    scene.manageable = comment -> true;
     return scene;
   }
 
@@ -412,6 +413,7 @@ public final class StorePictures {
     profile.commentCount = profile.comments.size();
     ProfileView.Scene scene = new ProfileView.Scene();
     scene.profile = profile;
+    scene.comments = CommentOrder.NEWEST.apply(profile.comments);
     scene.edit = new ProfileEditState();
     scene.username = username;
     scene.favoriteName = "Ella";

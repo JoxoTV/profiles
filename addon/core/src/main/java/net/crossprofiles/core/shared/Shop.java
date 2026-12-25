@@ -15,7 +15,14 @@ public final class Shop {
     }
   }
 
+  /** From this price on, the addon asks again before it buys something. */
+  private static final int ASK_FROM = 1_000;
+
   private Shop() {
+  }
+
+  public static boolean asksFirst(ShopItem item) {
+    return item.price() >= ASK_FROM;
   }
 
   /** A bought item is put on at once. */

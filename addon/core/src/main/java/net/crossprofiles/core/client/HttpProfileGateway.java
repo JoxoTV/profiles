@@ -114,6 +114,18 @@ public final class HttpProfileGateway implements ProfileGateway {
   }
 
   @Override
+  public void editComment(String commentId, String message, Consumer<ActionResult> callback) {
+    JsonObject body = new JsonObject();
+    body.addProperty("message", message);
+    this.action("PATCH", "/v1/comments/" + encode(commentId), body, callback);
+  }
+
+  @Override
+  public void pinComment(String commentId, boolean pinned, Consumer<ActionResult> callback) {
+    this.action(pinned ? "PUT" : "DELETE", "/v1/comments/" + encode(commentId) + "/pin", null, callback);
+  }
+
+  @Override
   public void updateSelf(String bio, String favoriteName, Consumer<ActionResult> callback) {
     JsonObject body = new JsonObject();
     body.addProperty("bio", bio);

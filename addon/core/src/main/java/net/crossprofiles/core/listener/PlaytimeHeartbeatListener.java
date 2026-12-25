@@ -1,21 +1,25 @@
 package net.crossprofiles.core.listener;
 
 import net.crossprofiles.core.CrossProfilesAddon;
+import net.crossprofiles.core.shared.IdleTimer;
 import net.labymod.api.Laby;
+import net.labymod.api.client.entity.player.ClientPlayer;
 import net.labymod.api.event.Phase;
 import net.labymod.api.event.Subscribe;
 import net.labymod.api.event.client.lifecycle.GameTickEvent;
 import net.labymod.api.event.client.world.WorldEnterEvent;
+import net.labymod.api.util.math.position.Position;
 
 /**
  * Tracks active playtime in the background and awards coins through the backend heartbeat.
- * Playtime itself is never shown in the profile UI.
+ * Playtime itself is never shown in the profile UI. Standing around does not count.
  */
 public class PlaytimeHeartbeatListener {
 
   private static final int HEARTBEAT_SECONDS = 30;
 
   private final CrossProfilesAddon addon;
+  private final IdleTimer idle = new IdleTimer();
   private int tickCounter;
   private int pendingSeconds;
   private volatile boolean sending;
@@ -26,6 +30,7 @@ public class PlaytimeHeartbeatListener {
 
   @Subscribe
   public void onWorldEnter(WorldEnterEvent event) {
+    this.idle.reset(System.currentTimeMillis());
     if (this.addon.configuration().enabled().get()) {
       this.addon.profiles().refreshStatus(online -> {
       });
@@ -43,7 +48,8 @@ public class PlaytimeHeartbeatListener {
     if (!Laby.labyAPI().serverController().isConnected()) {
       return;
     }
-    if (Laby.labyAPI().minecraft().getClientPlayer() == null) {
+    ClientPlayer player = Laby.labyAPI().minecraft().getClientPlayer();
+    if (player == null) {
       return;
     }
 
@@ -52,6 +58,9 @@ public class PlaytimeHeartbeatListener {
       return;
     }
     this.tickCounter = 0;
+    if (this.standsStill(player)) {
+      return;
+    }
     this.pendingSeconds++;
     if (this.pendingSeconds < HEARTBEAT_SECONDS || this.sending) {
       return;
@@ -61,5 +70,12 @@ public class PlaytimeHeartbeatListener {
     this.pendingSeconds = 0;
     this.sending = true;
     this.addon.profiles().heartbeat(seconds, result -> this.sending = false);
+  }
+
+  private boolean standsStill(ClientPlayer player) {
+    long now = System.currentTimeMillis();
+    Position place = player.position();
+    this.idle.update(place.getX(), place.getY(), place.getZ(), player.getRotationYaw(), player.getRotationPitch(), now);
+    return this.idle.away(now);
   }
 }

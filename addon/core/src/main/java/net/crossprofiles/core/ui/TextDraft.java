@@ -3,10 +3,10 @@ package net.crossprofiles.core.ui;
 import net.crossprofiles.core.shared.EmojiCatalog;
 
 /**
- * Bio typing state that stays independent of rendering.
- * The profile screen keeps this draft visible until Speichern or Escape.
+ * Text that somebody is typing, with emojis in it. It stays independent of the screen,
+ * which shows the draft until the player saves it or presses Escape.
  */
-public final class BioEditSession {
+public final class TextDraft {
 
   private boolean editing;
   private boolean selectedAll;

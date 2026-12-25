@@ -94,6 +94,15 @@ public final class ProfileModels {
     public long createdAt;
     public int coinCost = 5;
     public int repGranted = 1;
+    /** When the author changed the text, or 0 if it is still the first one. */
+    public long editedAt;
+    /** The owner of the profile wants this comment at the top. */
+    public boolean pinned;
+
+    /** What the comment did to the reputation. Comments from early versions do not say it. */
+    public int rep() {
+      return this.repGranted == 0 ? Math.max(1, CommentEconomy.repDelta(this.coinCost, false)) : this.repGranted;
+    }
   }
 
   /** Limits and rewards. The backend can change them without a new version of the addon. */

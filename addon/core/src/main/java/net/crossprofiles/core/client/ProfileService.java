@@ -162,6 +162,16 @@ public final class ProfileService implements ProfileGateway {
   }
 
   @Override
+  public void editComment(String commentId, String message, Consumer<ActionResult> callback) {
+    this.perform((gateway, done) -> gateway.editComment(commentId, message, done), callback);
+  }
+
+  @Override
+  public void pinComment(String commentId, boolean pinned, Consumer<ActionResult> callback) {
+    this.perform((gateway, done) -> gateway.pinComment(commentId, pinned, done), callback);
+  }
+
+  @Override
   public void updateSelf(String bio, String favoriteName, Consumer<ActionResult> callback) {
     String cleanBio = bio == null ? null : BioSanitizer.clean(bio);
     String cleanFavorite = favoriteName == null ? null : PlayerNames.lookupName(favoriteName);

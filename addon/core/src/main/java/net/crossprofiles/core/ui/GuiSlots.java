@@ -51,22 +51,32 @@ public final class GuiSlots {
   public static final float[] COMMENTS_TAB = {49, 153, 110, 17};
   public static final float[] FRAMES_TAB = {163, 153, 66, 17};
   public static final float[] DECO_TAB = {233, 153, 66, 17};
+  /** Changes the order of the comments. */
+  public static final float[] ORDER = {309, 155, 15, 13};
   public static final float[] PAGER_PREV = {328, 155, 14, 13};
   public static final float[] PAGER_LABEL = {342, 155, 24, 13};
   public static final float[] PAGER_NEXT = {366, 155, 14, 13};
   public static final float[] LIST = {49, 171, 340, 49};
   public static final float[] OWN_LIST = {49, 171, 340, 79};
   public static final float[] INPUT = {49, 224, 258, 26};
-  public static final float[] COMMENT_FIELD = {49, 224, 236, 26};
+  public static final float[] COMMENT_FIELD = {49, 224, 218, 26};
+  /** Opens the emojis for the comment. */
+  public static final float[] COMMENT_EMOJI = {268, 228, 15, 17};
   public static final float[] SIGN_TOGGLE = {286, 228, 15, 17};
   public static final float[] SEND = {311, 224, 78, 26};
   public static final float[] TIER_POPUP = {271, 154, 118, 70};
+  /** Question before an expensive purchase, in the middle of the card. */
+  public static final float[] QUESTION = {109, 108, 220, 58};
+  public static final float[] QUESTION_YES = {117, 143, 100, 16};
+  public static final float[] QUESTION_NO = {221, 143, 100, 16};
 
   // Calculated once, because the screen asks for them in every frame.
   private static final float[][] OWN_ROWS = rows(true);
   private static final float[][] VISITOR_ROWS = rows(false);
-  private static final float[][] OWN_DELETE = deleteButtons(OWN_ROWS);
-  private static final float[][] VISITOR_DELETE = deleteButtons(VISITOR_ROWS);
+  private static final float[][] OWN_DELETE = rowButtons(OWN_ROWS, 0);
+  private static final float[][] VISITOR_DELETE = rowButtons(VISITOR_ROWS, 0);
+  private static final float[][] OWN_PIN = rowButtons(OWN_ROWS, 1);
+  private static final float[][] VISITOR_CHANGE = rowButtons(VISITOR_ROWS, 1);
   private static final float[][] FRAME_CARDS = cards(3, FRAME_GAP);
   private static final float[][] FRAME_BUTTONS = each(FRAME_CARDS.length, i -> new float[] {
       FRAME_CARDS[i][0] + 4.0F, FRAME_CARDS[i][1] + FRAME_CARDS[i][3] - 17.0F, FRAME_CARDS[i][2] - 8.0F, 14.0F
@@ -83,13 +93,17 @@ public final class GuiSlots {
       TIER_POPUP[0], TIER_POPUP[1] + i * (TIER_POPUP[3] / CommentEconomy.TIERS.length), TIER_POPUP[2], TIER_POPUP[3] / CommentEconomy.TIERS.length
   });
 
-  private static final float[][] EMOJI_CELLS = each(EmojiCatalog.all().size(), i -> new float[] {
-      BIO[0] + 3.0F + i % EMOJIS_PER_ROW * EMOJI_CELL, BIO[1] + BIO[3] + 3.0F + i / EMOJIS_PER_ROW * EMOJI_CELL, EMOJI_CELL, EMOJI_CELL
-  });
+  private static final int EMOJI_ROWS = (EmojiCatalog.all().size() - 1) / EMOJIS_PER_ROW + 1;
   /** Pickers with one row, two rows, and so on. Below the emojis, there is a line for the name. */
-  private static final float[][] EMOJI_PICKERS = each((EMOJI_CELLS.length - 1) / EMOJIS_PER_ROW + 1, i -> new float[] {
+  private static final float[][] BIO_PICKERS = each(EMOJI_ROWS, i -> new float[] {
       BIO[0], BIO[1] + BIO[3] + 1.0F, BIO[2], (i + 1) * EMOJI_CELL + 14.0F
   });
+  /** They end right above the comment bar and leave the place of the prices free. */
+  private static final float[][] COMMENT_PICKERS = each(EMOJI_ROWS, i -> new float[] {
+      TIER_POPUP[0] - BIO[2], INPUT[1] - 1.0F - BIO_PICKERS[i][3], BIO[2], BIO_PICKERS[i][3]
+  });
+  private static final float[][][] BIO_EMOJIS = emojiCells(BIO_PICKERS);
+  private static final float[][][] COMMENT_EMOJIS = emojiCells(COMMENT_PICKERS);
 
   private GuiSlots() {
   }
@@ -111,13 +125,19 @@ public final class GuiSlots {
     return (ownProfile ? OWN_DELETE : VISITOR_DELETE)[row];
   }
 
-  /** The picker opens below the bio. It is as high as the number of emojis needs. */
-  public static float[] emojiPicker(int emojis) {
-    return EMOJI_PICKERS[(emojis - 1) / EMOJIS_PER_ROW];
+  /** Left of the delete button: pins a comment on your own profile, and changes your comment on others. */
+  public static float[] secondButton(boolean ownProfile, int row) {
+    return (ownProfile ? OWN_PIN : VISITOR_CHANGE)[row];
   }
 
-  public static float[] emojiCell(int index) {
-    return EMOJI_CELLS[index];
+  /** The picker opens below the bio, or above the comment bar. It is as high as the number of emojis needs. */
+  public static float[] emojiPicker(boolean comment, int emojis) {
+    return (comment ? COMMENT_PICKERS : BIO_PICKERS)[(emojis - 1) / EMOJIS_PER_ROW];
+  }
+
+  /** Place of one emoji in a picker with this many emojis. */
+  public static float[] emojiCell(boolean comment, int emojis, int index) {
+    return (comment ? COMMENT_EMOJIS : BIO_EMOJIS)[(emojis - 1) / EMOJIS_PER_ROW][index];
   }
 
   public static int itemsPerPage(Catalog shop) {
@@ -156,10 +176,22 @@ public final class GuiSlots {
     return each(count, row -> new float[] {list[0] + 6.0F, list[1] + 4.0F + row * height, list[2] - 12.0F, height});
   }
 
-  private static float[][] deleteButtons(float[][] rows) {
+  /** Small buttons at the right end of the rows. {@code place} counts from the right. */
+  private static float[][] rowButtons(float[][] rows, int place) {
     return each(rows.length, i -> new float[] {
-        rows[i][0] + rows[i][2] - 13.0F, rows[i][1] + (rows[i][3] - 13.0F) / 2.0F, 13.0F, 13.0F
+        rows[i][0] + rows[i][2] - 13.0F - place * 15.0F, rows[i][1] + (rows[i][3] - 13.0F) / 2.0F, 13.0F, 13.0F
     });
+  }
+
+  private static float[][][] emojiCells(float[][] pickers) {
+    float[][][] cells = new float[pickers.length][][];
+    for (int rows = 0; rows < pickers.length; rows++) {
+      float[] picker = pickers[rows];
+      cells[rows] = each((rows + 1) * EMOJIS_PER_ROW, i -> new float[] {
+          picker[0] + 3.0F + i % EMOJIS_PER_ROW * EMOJI_CELL, picker[1] + 2.0F + i / EMOJIS_PER_ROW * EMOJI_CELL, EMOJI_CELL, EMOJI_CELL
+      });
+    }
+    return cells;
   }
 
   /** Cards side by side. {@code edge} is the distance to the upper and lower edge of the list. */

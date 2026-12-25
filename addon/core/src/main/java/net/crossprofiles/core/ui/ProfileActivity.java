@@ -9,12 +9,14 @@ import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.BioSanitizer;
 import net.crossprofiles.core.shared.Catalog;
 import net.crossprofiles.core.shared.CommentEconomy;
+import net.crossprofiles.core.shared.CommentText;
 import net.crossprofiles.core.shared.PlayerNames;
 import net.crossprofiles.core.shared.ProfileModels;
 import net.crossprofiles.core.shared.ProfileModels.ActionResult;
 import net.crossprofiles.core.shared.ProfileModels.Comment;
 import net.crossprofiles.core.shared.ProfileModels.Profile;
 import net.crossprofiles.core.shared.ProfileModels.Wardrobe;
+import net.crossprofiles.core.shared.Shop;
 import net.crossprofiles.core.shared.ShopItem;
 import net.labymod.api.Laby;
 import net.labymod.api.client.gui.mouse.MutableMouse;
@@ -50,7 +52,10 @@ public class ProfileActivity extends SimpleActivity {
   private final ProfileView.Scene scene = new ProfileView.Scene();
 
   private Profile profile;
+  /** The comments of the profile in the chosen order. */
+  private List<Comment> comments = List.of();
   private String status = "";
+  private boolean statusBad;
   private long statusUntil;
   private float mouseX;
   private float mouseY;
@@ -72,7 +77,7 @@ public class ProfileActivity extends SimpleActivity {
     this.targetId = PlayerNames.lookupName(targetId);
     String cleanedDisplay = PlayerNames.lookupName(displayName);
     this.displayName = cleanedDisplay.isEmpty() ? PlayerNames.PLACEHOLDER : cleanedDisplay;
-    this.scene.deletable = this::canDelete;
+    this.scene.manageable = this::canManage;
     this.showLocalProfile();
   }
 
@@ -138,10 +143,12 @@ public class ProfileActivity extends SimpleActivity {
     scene.favoriteLabel = this.favoriteLabel();
     scene.bio = this.shownBio();
     scene.bioLimit = this.bioLimit();
+    scene.comments = this.comments;
     scene.coins = this.viewerCoins();
     scene.wardrobe = this.ownWardrobe();
     scene.time = System.currentTimeMillis();
     scene.status = System.currentTimeMillis() < this.statusUntil ? this.status : "";
+    scene.statusBad = this.statusBad;
     scene.caretVisible = System.currentTimeMillis() / 500L % 2L == 0L;
     scene.mouseX = this.mouseX;
     scene.mouseY = this.mouseY;
@@ -165,6 +172,10 @@ public class ProfileActivity extends SimpleActivity {
     if (isControl(key)) {
       this.edit.controlHeld = true;
     }
+    if (key == Key.ESCAPE && this.edit.asking != null) {
+      this.edit.asking = null;
+      return true;
+    }
     if (this.edit.focused == ProfileEditState.Focus.NONE || key == null) {
       boolean handled = super.keyPressed(key, type);
       if (key == Key.ESCAPE) {
@@ -174,7 +185,11 @@ public class ProfileActivity extends SimpleActivity {
       return handled;
     }
     if (key == Key.ESCAPE) {
-      this.edit.stopEditing();
+      if (this.edit.changedComment() == null) {
+        this.edit.stopEditing();
+      } else {
+        this.edit.clearComment();
+      }
       this.refreshDrafts();
     } else if (key == Key.ENTER || key == Key.NUMPAD_ENTER) {
       this.submit();
@@ -241,8 +256,8 @@ public class ProfileActivity extends SimpleActivity {
     this.updateLayout();
     this.moveMouse(mouse.getX(), mouse.getY());
     this.updatePickerHover();
-    if (!this.handleClick() && !this.edit.editingBio && !this.edit.editingFavorite) {
-      this.edit.focused = ProfileEditState.Focus.NONE;
+    if (!this.handleClick() && this.edit.focused == ProfileEditState.Focus.COMMENT) {
+      this.edit.stopEditing();
     }
     this.edit.syncEditFocus();
     return true;
@@ -251,6 +266,9 @@ public class ProfileActivity extends SimpleActivity {
   /** The mouse wheel scrolls a long bio and the badges, and turns the pages of the comments and of the frame shop. */
   @Override
   public boolean mouseScrolled(MutableMouse mouse, double delta) {
+    if (this.edit.asking != null) {
+      return true;
+    }
     if (delta != 0.0D && this.hovering(GuiSlots.BADGES)) {
       this.scrollBadges(delta > 0.0D ? -1 : 1);
       return true;
@@ -269,6 +287,10 @@ public class ProfileActivity extends SimpleActivity {
   }
 
   private boolean handleClick() {
+    if (this.edit.asking != null) {
+      this.answerQuestion();
+      return true;
+    }
     if (this.clicked(GuiSlots.CLOSE)) {
       ProfileOpener.close();
       return true;
@@ -282,7 +304,11 @@ public class ProfileActivity extends SimpleActivity {
       return true;
     }
     if (this.clicked(GuiSlots.COMMENTS_TAB)) {
-      this.edit.tab = ProfileEditState.Tab.COMMENTS;
+      this.edit.openTab(ProfileEditState.Tab.COMMENTS);
+      return true;
+    }
+    if (this.openShop() == null && this.profile.commentCount > 1 && this.clicked(GuiSlots.ORDER)) {
+      this.sortComments(this.edit.order.next());
       return true;
     }
     if (this.edit.page() > 0 && this.clicked(GuiSlots.PAGER_PREV)) {
@@ -298,16 +324,18 @@ public class ProfileActivity extends SimpleActivity {
     return listHandled || this.hovering(CANVAS);
   }
 
-  private boolean handleEmojiClick() {
-    if (this.clicked(GuiSlots.EMOJI_BUTTON)) {
+  /** The button that opens the emojis, and the emojis themselves. There is one for the bio and one for the comment. */
+  private boolean handleEmojiClick(boolean comment) {
+    if (this.clicked(comment ? GuiSlots.COMMENT_EMOJI : GuiSlots.EMOJI_BUTTON)) {
       this.edit.toggleEmojis();
       return true;
     }
-    if (this.edit.emojis.isEmpty() || !this.hovering(GuiSlots.emojiPicker(this.edit.emojis.size()))) {
+    int count = this.edit.emojis.size();
+    if (count == 0 || !this.hovering(GuiSlots.emojiPicker(comment, count))) {
       return false;
     }
-    for (int i = 0; i < this.edit.emojis.size(); i++) {
-      if (this.clicked(GuiSlots.emojiCell(i))) {
+    for (int i = 0; i < count; i++) {
+      if (this.clicked(GuiSlots.emojiCell(comment, count, i))) {
         this.edit.pickEmoji(i, this.limits());
         break;
       }
@@ -320,7 +348,7 @@ public class ProfileActivity extends SimpleActivity {
   }
 
   private boolean handleOwnClick() {
-    if (this.edit.editingBio && this.handleEmojiClick()) {
+    if (this.edit.editingBio && this.handleEmojiClick(false)) {
       return true;
     }
     if (this.clicked(GuiSlots.BIO_EDIT)) {
@@ -341,22 +369,20 @@ public class ProfileActivity extends SimpleActivity {
       return true;
     }
     if (this.clicked(GuiSlots.FRAMES_TAB)) {
-      this.openShop(ProfileEditState.Tab.FRAMES);
+      this.edit.openTab(ProfileEditState.Tab.FRAMES);
       return true;
     }
     if (this.clicked(GuiSlots.DECO_TAB)) {
-      this.openShop(ProfileEditState.Tab.DECORATIONS);
+      this.edit.openTab(ProfileEditState.Tab.DECORATIONS);
       return true;
     }
     return false;
   }
 
-  private void openShop(ProfileEditState.Tab tab) {
-    this.edit.stopEditing();
-    this.edit.tab = tab;
-  }
-
   private boolean handleVisitorClick() {
+    if (this.handleEmojiClick(true)) {
+      return true;
+    }
     if (this.edit.pickerOpen && this.edit.hoveredTier >= 0) {
       this.clickSound();
       this.sendComment(this.edit.activeTierCoins());
@@ -367,7 +393,11 @@ public class ProfileActivity extends SimpleActivity {
       return true;
     }
     if (this.clicked(GuiSlots.SIGN_TOGGLE)) {
-      this.edit.negativeRep = !this.edit.negativeRep;
+      if (this.edit.changedComment() == null) {
+        this.edit.negativeRep = !this.edit.negativeRep;
+      } else {
+        this.edit.clearComment();
+      }
       return true;
     }
     if (this.hovering(GuiSlots.COMMENT_FIELD)) {
@@ -381,28 +411,60 @@ public class ProfileActivity extends SimpleActivity {
     List<ShopItem> items = shop.items();
     int perPage = GuiSlots.itemsPerPage(shop);
     int start = this.edit.page() * perPage;
+    String worn = this.profile.equipped(shop);
     for (int i = 0; i < perPage && start + i < items.size(); i++) {
+      if (!this.hovering(GuiSlots.shopCard(shop, i))) {
+        continue;
+      }
+      ShopItem item = items.get(start + i);
+      boolean wears = item.id().equals(worn);
       if (this.hovering(GuiSlots.shopButton(shop, i))) {
-        ShopItem item = items.get(start + i);
-        if (!item.id().equals(this.profile.equipped(shop))) {
+        if (!wears) {
           this.clickSound();
           this.choose(shop, item);
         }
-        return true;
+      } else if (!wears || this.edit.tried(shop) != null) {
+        this.clickSound();
+        this.edit.tryOn(shop, item.id(), worn);
       }
+      return true;
     }
     return false;
+  }
+
+  /** The question before an expensive purchase keeps everything else closed until somebody answers it. */
+  private void answerQuestion() {
+    ShopItem item = this.edit.asking;
+    Catalog shop = this.openShop();
+    if (this.clicked(GuiSlots.QUESTION_YES)) {
+      this.edit.asking = null;
+      if (shop != null) {
+        this.buy(shop, item);
+      }
+    } else if (this.clicked(GuiSlots.QUESTION_NO)) {
+      this.edit.asking = null;
+    }
   }
 
   private boolean handleCommentClick() {
     boolean own = this.isOwnProfile();
     int perPage = GuiSlots.commentsPerPage(own);
     int start = this.edit.page() * perPage;
-    List<Comment> comments = this.comments();
-    for (int row = 0; row < perPage && start + row < comments.size(); row++) {
-      Comment comment = comments.get(start + row);
-      if (this.canDelete(comment) && this.clicked(GuiSlots.deleteButton(own, row))) {
+    for (int row = 0; row < perPage && start + row < this.comments.size(); row++) {
+      Comment comment = this.comments.get(start + row);
+      if (!this.canManage(comment)) {
+        continue;
+      }
+      if (this.clicked(GuiSlots.deleteButton(own, row))) {
         this.deleteComment(comment);
+        return true;
+      }
+      if (this.clicked(GuiSlots.secondButton(own, row))) {
+        if (own) {
+          this.pinComment(comment);
+        } else {
+          this.edit.startComment(comment.id, comment.message);
+        }
         return true;
       }
     }
@@ -411,7 +473,7 @@ public class ProfileActivity extends SimpleActivity {
 
   private void updatePickerHover() {
     this.edit.hoveredTier = -1;
-    this.edit.pickerOpen = !this.isOwnProfile()
+    this.edit.pickerOpen = !this.isOwnProfile() && this.edit.changedComment() == null
         && (this.hovering(GuiSlots.SEND) || this.edit.pickerOpen && this.hovering(GuiSlots.TIER_POPUP));
     for (int i = 0; this.edit.pickerOpen && i < CommentEconomy.TIERS.length; i++) {
       if (this.hovering(GuiSlots.tierRow(i))) {
@@ -440,29 +502,42 @@ public class ProfileActivity extends SimpleActivity {
 
   // --- actions ---
 
+  /** Sends a new comment, or the new text of the one that you are changing. */
   private void sendComment(int coinCost) {
     this.edit.pickerOpen = false;
+    String text = CommentText.clean(this.edit.commentDraft, this.limits().comment());
+    String problem = CommentText.problem(text);
+    String changed = this.edit.changedComment();
     if (this.isOwnProfile()) {
-      this.showStatus("profiles.ui.selfComment");
-    } else if (this.edit.commentDraft.isBlank()) {
-      this.showStatus("profiles.error.empty_comment");
+      this.showError("profiles.ui.selfComment");
+    } else if (problem != null) {
+      this.showError("profiles.error." + problem);
+    } else if (changed != null) {
+      this.addon.profiles().editComment(changed, text, this.sent("profiles.ui.commentChanged"));
     } else if (this.hasOwnComment()) {
-      this.showStatus("profiles.error.already_commented");
+      this.showError("profiles.error.already_commented");
     } else {
       String target = this.profile.uuid == null ? this.targetId : this.profile.uuid;
-      this.addon.profiles().postComment(target, this.edit.commentDraft, coinCost, this.edit.negativeRep, this.whileOpen(result -> {
-        if (result.ok) {
-          this.edit.commentDraft = "";
-          this.edit.focused = ProfileEditState.Focus.NONE;
-          this.showPage(0);
-        }
-        this.finish(result, "profiles.ui.commentSent");
-      }));
+      this.addon.profiles().postComment(target, text, coinCost, this.edit.negativeRep, this.sent("profiles.ui.commentSent"));
     }
   }
 
+  /** Empties the field if it worked, and shows the newest comments first, so you can see yours. */
+  private Consumer<ActionResult> sent(String successKey) {
+    return this.whileOpen(result -> {
+      if (result.ok) {
+        this.edit.clearComment();
+        this.sortComments(CommentOrder.NEWEST);
+      }
+      this.finish(result, successKey);
+    });
+  }
+
   private boolean hasOwnComment() {
-    for (Comment comment : this.comments()) {
+    if (this.profile.comments == null) {
+      return false;
+    }
+    for (Comment comment : this.profile.comments) {
       if (this.isMine(comment)) {
         return true;
       }
@@ -470,7 +545,22 @@ public class ProfileActivity extends SimpleActivity {
     return false;
   }
 
+  private void sortComments(CommentOrder order) {
+    this.edit.order = order;
+    this.comments = this.profile.comments == null ? List.of() : order.apply(this.profile.comments);
+    this.edit.tab = ProfileEditState.Tab.COMMENTS;
+    this.showPage(0);
+  }
+
+  private void pinComment(Comment comment) {
+    String done = comment.pinned ? "profiles.ui.commentUnpinned" : "profiles.ui.commentPinned";
+    this.addon.profiles().pinComment(comment.id, !comment.pinned, this.whileOpen(result -> this.finish(result, done)));
+  }
+
   private void deleteComment(Comment comment) {
+    if (comment.id != null && comment.id.equals(this.edit.changedComment())) {
+      this.edit.clearComment();
+    }
     this.addon.profiles().deleteComment(comment.id, this.whileOpen(result -> this.finish(result, "profiles.ui.commentDeleted")));
   }
 
@@ -479,8 +569,11 @@ public class ProfileActivity extends SimpleActivity {
     String bio = BioLayout.clamp(cleaned, this.bioLimit());
     this.edit.stopEditing();
     this.profile.bio = bio;
-    String message = bio.equals(BioSanitizer.LOCKED) ? "profiles.ui.bioRefused" : "profiles.ui.bioSaved";
-    this.addon.profiles().updateSelf(bio, null, this.whileOpen(result -> this.finish(result, message)));
+    boolean refused = bio.equals(BioSanitizer.LOCKED);
+    this.addon.profiles().updateSelf(bio, null, this.whileOpen(result -> {
+      this.finish(result, refused ? "profiles.ui.bioRefused" : "profiles.ui.bioSaved");
+      this.statusBad |= refused;
+    }));
   }
 
   private void saveFavorite() {
@@ -496,24 +589,32 @@ public class ProfileActivity extends SimpleActivity {
 
   /** Puts on something you own, or buys it. Tells how many coins are missing if the price is too high. */
   private void choose(Catalog shop, ShopItem item) {
-    boolean owned = shop.owns(this.ownWardrobe().owned(shop), item.id());
     int missing = item.price() - this.viewerCoins();
-    if (!owned && missing > 0) {
-      this.showStatus("profiles.error.missing_coins", missing);
-      return;
+    if (shop.owns(this.ownWardrobe().owned(shop), item.id())) {
+      this.addon.profiles().equip(shop, item.id(), this.dressed(shop, item, "Equipped"));
+    } else if (missing > 0) {
+      this.showError("profiles.error.missing_coins", missing);
+    } else if (Shop.asksFirst(item)) {
+      this.edit.asking = item;
+    } else {
+      this.buy(shop, item);
     }
+  }
+
+  private void buy(Catalog shop, ShopItem item) {
+    this.addon.profiles().buy(shop, item.id(), this.dressed(shop, item, "Bought"));
+  }
+
+  /** Shows the new thing on the card as soon as the player wears it. */
+  private Consumer<ActionResult> dressed(Catalog shop, ShopItem item, String outcome) {
     String kind = shop == Catalog.FRAMES ? "frame" : "decoration";
-    Consumer<ActionResult> done = this.whileOpen(result -> {
+    return this.whileOpen(result -> {
       if (result.ok) {
+        this.edit.takeOff(shop);
         this.profile.equip(shop, item.id());
       }
-      this.finish(result, "profiles.ui." + kind + (owned ? "Equipped" : "Bought"));
+      this.finish(result, "profiles.ui." + kind + outcome);
     });
-    if (owned) {
-      this.addon.profiles().equip(shop, item.id(), done);
-    } else {
-      this.addon.profiles().buy(shop, item.id(), done);
-    }
   }
 
   /** Shows the outcome and loads the changed profile. */
@@ -521,8 +622,7 @@ public class ProfileActivity extends SimpleActivity {
     if (result.ok) {
       this.showStatus(successKey);
     } else {
-      this.status = this.errorText(result);
-      this.statusUntil = System.currentTimeMillis() + STATUS_VISIBLE_MS;
+      this.show(this.errorText(result), true);
     }
     this.localRevision++;
     if (this.addon.profiles().online()) {
@@ -533,7 +633,17 @@ public class ProfileActivity extends SimpleActivity {
   }
 
   private void showStatus(String key, Object... arguments) {
-    this.status = this.addon.texts().get(key, arguments);
+    this.show(this.addon.texts().get(key, arguments), false);
+  }
+
+  /** Tells in red what did not work. */
+  private void showError(String key, Object... arguments) {
+    this.show(this.addon.texts().get(key, arguments), true);
+  }
+
+  private void show(String message, boolean bad) {
+    this.status = message;
+    this.statusBad = bad;
     this.statusUntil = System.currentTimeMillis() + STATUS_VISIBLE_MS;
   }
 
@@ -569,7 +679,7 @@ public class ProfileActivity extends SimpleActivity {
       if (revision == this.localRevision) {
         this.adopt(loaded);
       }
-    }), this.whileOpen(error -> this.showStatus("profiles.ui.loadError")));
+    }), this.whileOpen(error -> this.showError("profiles.ui.loadError")));
   }
 
   private void adopt(Profile loaded) {
@@ -577,6 +687,7 @@ public class ProfileActivity extends SimpleActivity {
       return;
     }
     this.profile = loaded;
+    this.comments = loaded.comments == null ? List.of() : this.edit.order.apply(loaded.comments);
     this.refreshDrafts();
     this.showPage(this.edit.page());
   }
@@ -608,10 +719,6 @@ public class ProfileActivity extends SimpleActivity {
       return 1;
     }
     return this.view.bioLines(this.painter, this.edit.editingBio ? this.edit.bioDraft : this.shownBio()).size();
-  }
-
-  private List<Comment> comments() {
-    return this.profile.comments == null ? List.of() : this.profile.comments;
   }
 
   private int viewerCoins() {
@@ -686,7 +793,8 @@ public class ProfileActivity extends SimpleActivity {
     return isSelf(comment.authorUuid, noUuid ? comment.authorName : null);
   }
 
-  private boolean canDelete(Comment comment) {
+  /** You can delete and pin every comment on your own profile, and delete and change your own one on others. */
+  private boolean canManage(Comment comment) {
     return this.isOwnProfile() || isSelf(comment.authorUuid, null);
   }
 
@@ -706,7 +814,7 @@ public class ProfileActivity extends SimpleActivity {
   private int pages() {
     Catalog shop = this.openShop();
     if (shop == null) {
-      return GuiSlots.pages(this.comments().size(), GuiSlots.commentsPerPage(this.isOwnProfile()));
+      return GuiSlots.pages(this.comments.size(), GuiSlots.commentsPerPage(this.isOwnProfile()));
     }
     return GuiSlots.pages(shop.items().size(), GuiSlots.itemsPerPage(shop));
   }

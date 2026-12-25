@@ -25,22 +25,25 @@ import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.BioSanitizer;
 import net.crossprofiles.core.shared.Catalog;
 import net.crossprofiles.core.shared.CommentEconomy;
+import net.crossprofiles.core.shared.CommentText;
 import net.crossprofiles.core.shared.DailyStreak;
 import net.crossprofiles.core.shared.EmojiCatalog;
+import net.crossprofiles.core.shared.IdleTimer;
 import net.crossprofiles.core.shared.PlayerNames;
 import net.crossprofiles.core.shared.ProfileModels;
 import net.crossprofiles.core.shared.ProfileModels.Profile;
 import net.crossprofiles.core.shared.RankCatalog;
 import net.crossprofiles.core.shared.Shop;
 import net.crossprofiles.core.shared.ShopItem;
-import net.crossprofiles.core.ui.BioEditSession;
 import net.crossprofiles.core.ui.BioLayout;
+import net.crossprofiles.core.ui.CommentOrder;
 import net.crossprofiles.core.ui.GuiSlots;
 import net.crossprofiles.core.ui.Painter;
 import net.crossprofiles.core.ui.PlayerLookup;
 import net.crossprofiles.core.ui.ProfileEditState;
 import net.crossprofiles.core.ui.ProfilePalette;
 import net.crossprofiles.core.ui.ShopArt;
+import net.crossprofiles.core.ui.TextDraft;
 import net.crossprofiles.core.ui.TextWrap;
 
 /**
@@ -57,6 +60,8 @@ public final class ProfilesUnitTests {
     bioWrapping();
     emojis();
     commentsAndEconomy();
+    commentOrder();
+    idleTimer();
     streaks();
     guiSlotsAndPalette();
     badges();
@@ -164,16 +169,16 @@ public final class ProfilesUnitTests {
     edit.stopEditing();
     check(edit.emojis.isEmpty(), "the picker closes with the editor");
 
-    float[] last = GuiSlots.emojiCell(EmojiCatalog.all().size() - 1);
-    float[] picker = GuiSlots.emojiPicker(EmojiCatalog.all().size());
+    float[] last = GuiSlots.emojiCell(false, EmojiCatalog.all().size(), EmojiCatalog.all().size() - 1);
+    float[] picker = GuiSlots.emojiPicker(false, EmojiCatalog.all().size());
     check(inside(last, picker) && last[1] + last[3] + 11 <= picker[1] + picker[3], "all emojis and the name fit into the picker");
     check(picker[1] + picker[3] <= GuiSlots.list(true)[1] + GuiSlots.list(true)[3], "the picker ends inside of the profile");
-    check(GuiSlots.emojiPicker(1)[3] < GuiSlots.emojiPicker(11)[3] && GuiSlots.emojiPicker(1) == GuiSlots.emojiPicker(10), "few emojis need a small picker");
+    check(GuiSlots.emojiPicker(false, 1)[3] < GuiSlots.emojiPicker(false, 11)[3] && GuiSlots.emojiPicker(false, 1) == GuiSlots.emojiPicker(false, 10), "few emojis need a small picker");
     check(inside(GuiSlots.EMOJI_BUTTON, GuiSlots.BIO) && GuiSlots.EMOJI_BUTTON[0] + GuiSlots.EMOJI_BUTTON[2] <= GuiSlots.BIO_EDIT[0], "the button stands next to the save button");
   }
 
   private static void bioWrapping() {
-    BioEditSession session = new BioEditSession();
+    TextDraft session = new TextDraft();
     session.begin("");
     for (int i = 0; i < 100; i++) {
       session.type('a', BioLayout.MAX_LENGTH);
@@ -227,6 +232,51 @@ public final class ProfilesUnitTests {
     check(CommentEconomy.repDelta(500, false) == 100, "500 coins grant 100 rep");
     check(CommentEconomy.TIERS.length == 5, "UI still offers five comment tiers");
     check(CommentEconomy.TIERS[0] == 5 && CommentEconomy.TIERS[4] == 500, "UI tiers match the economy");
+
+    check(CommentText.clean("  Hallo :fire:  ", 180).equals("Hallo " + EmojiCatalog.typed("fire").sign()), "names in a comment turn into emojis");
+    check(CommentText.clean("a".repeat(200), 180).length() == 180 && CommentText.clean(null, 180).isEmpty(), "comments are cut to the limit");
+    check(CommentText.problem(CommentText.clean("Cooles Profil!", 180)) == null, "a friendly comment is fine");
+    check("empty_comment".equals(CommentText.problem(CommentText.clean("   ", 180))), "an empty comment is refused");
+    for (String insult : List.of("Du Hurensohn", "4rschl0ch", "h.u.r.e", "Hur:heart:ensohn")) {
+      check("insult".equals(CommentText.problem(CommentText.clean(insult, 180))), "the insult " + insult + " is refused in comments, too");
+    }
+  }
+
+  private static void commentOrder() {
+    ProfileModels.Comment old = comment(1L, 100, false);
+    ProfileModels.Comment bad = comment(2L, -4, false);
+    ProfileModels.Comment fresh = comment(3L, 1, false);
+    List<ProfileModels.Comment> stored = List.of(old, bad, fresh);
+    check(CommentOrder.NEWEST.apply(stored).equals(List.of(fresh, bad, old)), "the newest comment comes first");
+    check(CommentOrder.BEST.apply(stored).equals(List.of(old, fresh, bad)), "the comment with the most reputation comes first");
+    check(CommentOrder.POSITIVE.apply(stored).equals(List.of(fresh, old)), "bad comments can be left out");
+    ProfileModels.Comment pinned = comment(0L, 4, true);
+    for (CommentOrder order : CommentOrder.values()) {
+      check(order.apply(List.of(old, bad, pinned, fresh)).get(0) == pinned, "the pinned comment is always the first one");
+    }
+    check(CommentOrder.NEWEST.next().next().next() == CommentOrder.NEWEST, "after the last order, the first one comes again");
+  }
+
+  private static ProfileModels.Comment comment(long createdAt, int rep, boolean pinned) {
+    ProfileModels.Comment comment = new ProfileModels.Comment();
+    comment.createdAt = createdAt;
+    comment.repGranted = rep;
+    comment.pinned = pinned;
+    return comment;
+  }
+
+  private static void idleTimer() {
+    IdleTimer idle = new IdleTimer();
+    long minute = 60_000L;
+    idle.reset(1_000L);
+    idle.update(1, 64, 1, 90, 0, 1_000L);
+    idle.update(1, 64, 1, 90, 0, 4 * minute);
+    check(!idle.away(4 * minute), "somebody who rests for four minutes is still there");
+    check(idle.away(1_000L + 5 * minute), "after five minutes without moving, somebody is away");
+    idle.update(1, 64, 1, 91, 0, 6 * minute);
+    check(!idle.away(6 * minute), "looking around counts as moving");
+    idle.update(2, 64, 1, 91, 0, 8 * minute);
+    check(!idle.away(12 * minute) && idle.away(13 * minute), "the time starts again with every step");
   }
 
   private static void streaks() {
@@ -243,7 +293,7 @@ public final class ProfilesUnitTests {
     float[][] shared = {
         GuiSlots.CLOSE, GuiSlots.PORTRAIT, GuiSlots.FLAME, GuiSlots.REP,
         GuiSlots.RANK, GuiSlots.BIO, GuiSlots.FAVORITE, GuiSlots.COMMENTS_TAB, GuiSlots.PAGER_PREV,
-        GuiSlots.PAGER_LABEL, GuiSlots.PAGER_NEXT
+        GuiSlots.PAGER_LABEL, GuiSlots.PAGER_NEXT, GuiSlots.ORDER
     };
     noOverlap("own profile", shared, GuiSlots.HEADER, GuiSlots.COIN, GuiSlots.FRAMES_TAB, GuiSlots.DECO_TAB, GuiSlots.OWN_LIST);
     noOverlap("visited profile", shared, GuiSlots.VISITOR_HEADER, GuiSlots.LIST, GuiSlots.INPUT, GuiSlots.SEND);
@@ -252,6 +302,18 @@ public final class ProfilesUnitTests {
     check(inside(GuiSlots.FAVORITE_FIELD, GuiSlots.FAVORITE), "favorite input sits in the favorite box");
     check(inside(GuiSlots.COMMENT_FIELD, GuiSlots.INPUT) && inside(GuiSlots.SIGN_TOGGLE, GuiSlots.INPUT), "comment input and sign toggle sit in the comment bar");
     check(GuiSlots.SIGN_TOGGLE[0] >= GuiSlots.COMMENT_FIELD[0] + GuiSlots.COMMENT_FIELD[2], "sign toggle does not cover the input");
+    noOverlap("comment bar", new float[][] {GuiSlots.COMMENT_FIELD, GuiSlots.COMMENT_EMOJI}, GuiSlots.SIGN_TOGGLE);
+    check(inside(GuiSlots.COMMENT_EMOJI, GuiSlots.INPUT), "the emoji button sits in the comment bar");
+    for (int count : new int[] {1, 11, EmojiCatalog.all().size()}) {
+      float[] picker = GuiSlots.emojiPicker(true, count);
+      noOverlap("comment emojis", new float[][] {picker, GuiSlots.INPUT}, GuiSlots.TIER_POPUP);
+      check(inside(picker, new float[] {49, 30, 340, 220}), "the emojis for a comment stay in the card");
+      for (int i = 0; i < count; i++) {
+        check(inside(GuiSlots.emojiCell(true, count, i), picker), "every emoji stays in the picker");
+      }
+    }
+    check(inside(GuiSlots.QUESTION_YES, GuiSlots.QUESTION) && inside(GuiSlots.QUESTION_NO, GuiSlots.QUESTION), "both answers sit in the question");
+    noOverlap("question", new float[][] {GuiSlots.QUESTION_YES}, GuiSlots.QUESTION_NO);
     check(BioLayout.TEXT_Y + BioLayout.VISIBLE_LINES * BioLayout.LINE_HEIGHT <= GuiSlots.BIO_EDIT[1], "bio text ends above the edit button");
     check(inside(BioLayout.SCROLLBAR, GuiSlots.BIO) && BioLayout.SCROLLBAR[0] >= BioLayout.TEXT_X + BioLayout.TEXT_W, "bio scrollbar sits in the box next to the text");
     check(GuiSlots.RANK[2] >= GuiSlots.BADGE_W && GuiSlots.RANK[3] >= GuiSlots.BADGE_H, "rank badge fits its slot");
@@ -260,7 +322,8 @@ public final class ProfilesUnitTests {
       for (int row = 0; row < GuiSlots.commentsPerPage(own); row++) {
         float[] slot = GuiSlots.commentRow(own, row);
         check(inside(slot, GuiSlots.list(own)), "comment rows stay in the list");
-        check(inside(GuiSlots.deleteButton(own, row), slot), "delete buttons stay in their row");
+        check(inside(GuiSlots.deleteButton(own, row), slot) && inside(GuiSlots.secondButton(own, row), slot), "both buttons stay in their row");
+        noOverlap("comment buttons", new float[][] {GuiSlots.deleteButton(own, row)}, GuiSlots.secondButton(own, row));
       }
     }
     for (Catalog shop : Catalog.values()) {
@@ -401,6 +464,10 @@ public final class ProfilesUnitTests {
       texture(folder, emoji.file(), EmojiCatalog.Emoji.SIZE * emoji.pictures(), EmojiCatalog.Emoji.SIZE);
       check(emoji.picture(Long.MAX_VALUE) < emoji.pictures() && emoji.picture(0L) == 0, "the movement of " + emoji.name() + " repeats");
     }
+    for (CommentOrder order : CommentOrder.values()) {
+      texture(folder, order.icon(), 8, 8);
+    }
+    texture(folder, "icon_pin.png", 8, 8);
     for (String rank : RankCatalog.ALL) {
       texture(folder, RankCatalog.badgeFile(rank), GuiSlots.BADGE_W, GuiSlots.BADGE_H);
     }
@@ -463,6 +530,7 @@ public final class ProfilesUnitTests {
   }
 
   private static void shop() {
+    check(!Shop.asksFirst(Catalog.DECORATIONS.find("leaves")) && Shop.asksFirst(Catalog.FRAMES.find("mossy_forest")), "only expensive things need a second yes");
     List<String> gray = List.of("default_gray");
     check("unknown_frame".equals(Shop.buy(Catalog.FRAMES, gray, 5000, "nether").error()), "buying something unknown is rejected");
     check("insufficient_coins".equals(Shop.buy(Catalog.FRAMES, gray, 9999, "mossy_forest").error()), "buying without enough coins is rejected");
@@ -563,6 +631,39 @@ public final class ProfilesUnitTests {
     edit.type('x', 900L, limits);
     check("12345".equals(edit.commentDraft), "typing without a focused field does nothing");
 
+    ProfileEditState comment = new ProfileEditState();
+    ProfileEditState.Limits longer = new ProfileEditState.Limits(100, 20);
+    comment.focused = ProfileEditState.Focus.COMMENT;
+    comment.paste("GG :fi", longer);
+    check(comment.emojis.size() == EmojiCatalog.search("fi").size() && !comment.emojis.isEmpty(), "the emojis show up while somebody types a name in a comment");
+    comment.pickEmoji(0, longer);
+    check(comment.commentDraft.equals("GG " + EmojiCatalog.search("fi").get(0).sign()) && comment.emojis.isEmpty(), "a chosen emoji replaces the name");
+    comment.clearComment();
+    check(comment.commentDraft.isEmpty() && !comment.isTyping(), "the field is empty after sending");
+    comment.toggleEmojis();
+    check(comment.focused == ProfileEditState.Focus.COMMENT && comment.emojis.size() == EmojiCatalog.all().size(), "the button opens all emojis and the field");
+    comment.stopEditing();
+    check(comment.emojis.isEmpty(), "leaving the field closes the emojis");
+    comment.startComment("7", "Alt");
+    comment.paste("er Text", longer);
+    check("7".equals(comment.changedComment()) && "Alter Text".equals(comment.commentDraft), "an old comment can be changed");
+    comment.clearComment();
+    check(comment.changedComment() == null && comment.commentDraft.isEmpty(), "somebody can stop changing a comment");
+
+    ProfileEditState trying = new ProfileEditState();
+    trying.openTab(ProfileEditState.Tab.FRAMES);
+    trying.tryOn(Catalog.FRAMES, "stone", "default_gray");
+    trying.openTab(ProfileEditState.Tab.DECORATIONS);
+    trying.tryOn(Catalog.DECORATIONS, "suit", "none");
+    check("stone".equals(trying.tried(Catalog.FRAMES)) && "suit".equals(trying.tried(Catalog.DECORATIONS)), "a frame and a decoration can be tried on together");
+    trying.tryOn(Catalog.DECORATIONS, "suit", "none");
+    check(trying.tried(Catalog.DECORATIONS) == null && trying.isTrying(), "a second click takes it off again");
+    trying.tryOn(Catalog.FRAMES, "default_gray", "default_gray");
+    check(!trying.isTrying(), "a click on the own frame shows it again");
+    trying.tryOn(Catalog.FRAMES, "stone", "default_gray");
+    trying.openTab(ProfileEditState.Tab.COMMENTS);
+    check(!trying.isTrying(), "the comments show the profile as it really is");
+
     ProfileEditState bio = new ProfileEditState();
     ProfileEditState.Limits hundred = new ProfileEditState.Limits(100, 5);
     bio.startBio("", 0L);
@@ -598,7 +699,7 @@ public final class ProfilesUnitTests {
     edit.hoveredTier = -1;
     check(edit.activeTierCoins() == 5, "the cheapest tier is the default");
 
-    BioEditSession session = new BioEditSession();
+    TextDraft session = new TextDraft();
     session.begin("Alt");
     session.selectAll();
     session.type('N', 280);

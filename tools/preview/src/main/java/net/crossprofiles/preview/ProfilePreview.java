@@ -17,6 +17,7 @@ import net.crossprofiles.core.shared.ProfileModels.Comment;
 import net.crossprofiles.core.shared.ProfileModels.Profile;
 import net.crossprofiles.core.shared.RankCatalog;
 import net.crossprofiles.core.shared.ShopItem;
+import net.crossprofiles.core.ui.CommentOrder;
 import net.crossprofiles.core.ui.GuiSlots;
 import net.crossprofiles.core.ui.Painter;
 import net.crossprofiles.core.ui.ProfileEditState;
@@ -114,10 +115,65 @@ public final class ProfilePreview {
     ProfileView.Scene empty = scene("honey_oak", false, "MEMBER");
     empty.profile.comments.clear();
     empty.profile.commentCount = 0;
+    empty.comments = List.of();
     empty.favoriteName = "";
     empty.favoriteLabel = "Niemand";
     empty.bio = "";
     preview.save(empty, new File(out, "state_empty.png"));
+    preview.comments(out);
+    preview.shopping(out);
+  }
+
+  /** Emojis, long texts, the pinned comment, and the change of your own comment. */
+  private void comments(File out) throws IOException {
+    ProfileView.Scene own = scene("honey_oak", true, "OWNER");
+    own.profile.comments.get(1).message = EmojiCatalog.encode(":fire: " + own.profile.comments.get(1).message + " :swords:");
+    own.profile.comments.get(0).message = EmojiCatalog.encode("Mega :heart: cooles Profil! :crown:");
+    own.profile.comments.get(1).pinned = true;
+    own.edit.order = CommentOrder.BEST;
+    own.comments = CommentOrder.BEST.apply(own.profile.comments);
+    own.time = 500L;
+    own.mouseX = 150;
+    own.mouseY = 190;
+    this.save(own, new File(out, "state_comment_long.png"));
+    own.mouseX = 316;
+    own.mouseY = 160;
+    this.save(own, new File(out, "state_comment_order.png"));
+    own.mouseX = 361;
+    own.mouseY = 210;
+    this.save(own, new File(out, "state_comment_pin.png"));
+    ProfileView.Scene change = scene("starry_sky", false, "MEMBER");
+    change.manageable = comment -> comment.authorName.equals("Luna");
+    change.profile.comments.get(3).editedAt = 1L;
+    change.edit.startComment("1", EmojiCatalog.encode("GG :trophy: gut gespielt"));
+    this.save(change, new File(out, "state_comment_change.png"));
+    ProfileView.Scene emojis = scene("cherry_blossom", false, "VIP");
+    emojis.edit.paste("Hey :wave: ", new ProfileEditState.Limits(100, 180));
+    emojis.edit.toggleEmojis();
+    emojis.edit.paste("Hey :wave: ", new ProfileEditState.Limits(100, 180));
+    emojis.edit.toggleEmojis();
+    emojis.edit.toggleEmojis();
+    emojis.status = "Beleidigungen sind verboten.";
+    emojis.statusBad = true;
+    this.save(emojis, new File(out, "state_comment_emojis.png"));
+  }
+
+  /** Something that is only tried on, and the question before an expensive purchase. */
+  private void shopping(File out) throws IOException {
+    ProfileView.Scene shop = scene("default_gray", true, "OWNER");
+    shop.edit.openTab(ProfileEditState.Tab.DECORATIONS);
+    shop.edit.tryOn(Catalog.DECORATIONS, "autumn", "none");
+    shop.edit.openTab(ProfileEditState.Tab.FRAMES);
+    shop.edit.tryOn(Catalog.FRAMES, "honey_oak", "default_gray");
+    shop.time = 330L;
+    shop.coins = 12_000;
+    shop.mouseX = 220;
+    shop.mouseY = 190;
+    this.save(shop, new File(out, "state_try_on.png"));
+    shop.edit.asking = Catalog.FRAMES.find("mossy_forest");
+    shop.mouseX = 160;
+    shop.mouseY = 150;
+    this.save(shop, new File(out, "state_question.png"));
   }
 
   private static ProfileView.Scene scene(String frame, boolean own, String rank) {
@@ -134,6 +190,7 @@ public final class ProfilePreview {
     profile.comments.add(comment("Notch_Fan99", "Nicht so nett gewesen :(", -4));
     profile.comments.add(comment("Luna", "GG", 1));
     profile.commentCount = 4;
+    scene.comments = CommentOrder.NEWEST.apply(profile.comments);
     profile.badges = BadgeCatalog.shown(List.of("og"), profile.username, rank, 7);
     profile.bugs = 7;
     for (String badge : profile.badges) {
@@ -148,7 +205,7 @@ public final class ProfilePreview {
     scene.bio = "Hey, ich bin Joxo! Ich baue gern und mag Pixel-Art. Schreib mir einfach auf dem Server.";
     scene.coins = 450;
     scene.wardrobe.ownedFrames = List.of("default_gray", "mossy_forest", frame);
-    scene.deletable = comment -> own;
+    scene.manageable = comment -> own;
     scene.caretVisible = true;
     return scene;
   }

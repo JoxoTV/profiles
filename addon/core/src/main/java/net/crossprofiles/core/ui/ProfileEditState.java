@@ -1,14 +1,17 @@
 package net.crossprofiles.core.ui;
 
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.Catalog;
 import net.crossprofiles.core.shared.CommentEconomy;
 import net.crossprofiles.core.shared.EmojiCatalog;
+import net.crossprofiles.core.shared.ShopItem;
 
 /**
- * Tabs, pages, and text drafts of one open profile. It has no LabyMod types, so every typing rule
- * is covered by the unit tests.
+ * Tabs, pages, text drafts, and the things that somebody tries on in one open profile. It has no LabyMod types,
+ * so every rule is covered by the unit tests.
  */
 public final class ProfileEditState {
 
@@ -52,10 +55,17 @@ public final class ProfileEditState {
   public String bioDraft = "";
   public String favoriteDraft = "";
   public String commentDraft = "";
+  /** Your own comment while you change it, or null while you write a new one. */
+  private String changedComment;
+  public CommentOrder order = CommentOrder.NEWEST;
   public boolean negativeRep;
   public boolean pickerOpen;
   public int hoveredTier = -1;
   public int selectedTier;
+  /** What the player only tries on, by shop. */
+  private final Map<Catalog, String> tried = new EnumMap<>(Catalog.class);
+  /** Expensive item that waits for a yes or a no, or null. */
+  public ShopItem asking;
   /** Open page of every tab. */
   private final int[] pages = new int[Tab.values().length];
   /** First visible badge. */
@@ -70,9 +80,25 @@ public final class ProfileEditState {
   private boolean emojisPinned;
   public boolean controlHeld;
   public long bioEditStartedAt;
-  public final BioEditSession bioEdit = new BioEditSession();
+  public final TextDraft bioEdit = new TextDraft();
+  private final TextDraft commentEdit = new TextDraft();
   private char lastTyped;
   private long lastTypedAt;
+
+  public ProfileEditState() {
+    this.commentEdit.begin("");
+  }
+
+  // --- tabs ---
+
+  /** Opens another tab. The comments show the profile as it is, without the things that somebody tries on. */
+  public void openTab(Tab next) {
+    this.stopEditing();
+    this.tab = next;
+    if (next.shop() == null) {
+      this.tried.clear();
+    }
+  }
 
   // --- focus ---
 
@@ -116,6 +142,28 @@ public final class ProfileEditState {
     this.bioScroll = 0;
     this.emojisPinned = false;
     this.updateEmojis();
+  }
+
+  /** Puts the text of your own comment into the field, so you can change it. */
+  public void startComment(String id, String text) {
+    this.stopEditing();
+    this.changedComment = id;
+    this.focused = Focus.COMMENT;
+    this.commentEdit.begin(text);
+    this.commentChanged();
+  }
+
+  /** The comment that the text in the field belongs to, or null for a new one. */
+  public String changedComment() {
+    return this.changedComment;
+  }
+
+  /** Empties the field after sending, or when somebody does not want to change their comment anymore. */
+  public void clearComment() {
+    this.changedComment = null;
+    this.commentEdit.begin("");
+    this.stopEditing();
+    this.commentChanged();
   }
 
   /** Takes over loaded values, except for a field that is being edited. */
@@ -165,9 +213,8 @@ public final class ProfileEditState {
         }
       }
       case COMMENT -> {
-        if (this.commentDraft.length() < limits.comment()) {
-          this.commentDraft += character;
-        }
+        this.commentEdit.type(character, limits.comment());
+        this.commentChanged();
       }
       default -> {
       }
@@ -181,7 +228,10 @@ public final class ProfileEditState {
         this.bioChanged();
       }
       case FAVORITE -> this.favoriteDraft = withoutLast(this.favoriteDraft);
-      case COMMENT -> this.commentDraft = withoutLast(this.commentDraft);
+      case COMMENT -> {
+        this.commentEdit.backspace();
+        this.commentChanged();
+      }
       default -> {
       }
     }
@@ -190,6 +240,8 @@ public final class ProfileEditState {
   public void selectAll() {
     if (this.focused == Focus.BIO) {
       this.bioEdit.selectAll();
+    } else if (this.focused == Focus.COMMENT) {
+      this.commentEdit.selectAll();
     }
   }
 
@@ -203,25 +255,40 @@ public final class ProfileEditState {
     this.updateEmojis();
   }
 
+  private void commentChanged() {
+    this.commentDraft = this.commentEdit.draft();
+    this.updateEmojis();
+  }
+
   // --- emojis ---
 
-  /** Opens or closes the picker with all emojis. */
+  /** Opens or closes the picker with all emojis. They go into the bio while somebody edits it, otherwise into the comment. */
   public void toggleEmojis() {
+    if (!this.editingBio) {
+      this.focused = Focus.COMMENT;
+    }
     this.emojisPinned = !this.emojisPinned && this.emojis.isEmpty();
     this.emojis = this.emojisPinned ? EmojiCatalog.all() : List.of();
   }
 
-  /** Adds an emoji of the open picker to the bio. */
+  /** Adds an emoji of the open picker to the text. */
   public void pickEmoji(int index, Limits limits) {
-    if (index >= 0 && index < this.emojis.size()) {
+    if (index < 0 || index >= this.emojis.size()) {
+      return;
+    }
+    if (this.editingBio) {
       this.bioEdit.pick(this.emojis.get(index), limits.bio());
       this.bioChanged();
+    } else {
+      this.commentEdit.pick(this.emojis.get(index), limits.comment());
+      this.commentChanged();
     }
   }
 
   /** While somebody types a name after a colon, the picker shows the emojis that fit. */
   private void updateEmojis() {
-    String name = this.editingBio ? EmojiCatalog.openName(this.bioDraft) : null;
+    String text = this.editingBio ? this.bioDraft : this.focused == Focus.COMMENT ? this.commentDraft : null;
+    String name = text == null ? null : EmojiCatalog.openName(text);
     this.emojis = name != null ? EmojiCatalog.search(name) : this.emojisPinned ? EmojiCatalog.all() : List.of();
   }
 
@@ -244,6 +311,33 @@ public final class ProfileEditState {
   /** Moves the badges to the side. It stops at the first and at the last one. */
   public void scrollBadges(int step, int count) {
     this.badgeScroll = Math.max(0, Math.min(this.badgeScroll + step, BadgeCatalog.maxScroll(count)));
+  }
+
+  // --- trying things on ---
+
+  /**
+   * Shows something on the card without buying it. A second click takes it off again,
+   * and so does a click on the thing that the player really wears.
+   */
+  public void tryOn(Catalog shop, String id, String worn) {
+    if (id.equals(worn) || id.equals(this.tried.get(shop))) {
+      this.tried.remove(shop);
+    } else {
+      this.tried.put(shop, id);
+    }
+  }
+
+  public void takeOff(Catalog shop) {
+    this.tried.remove(shop);
+  }
+
+  /** What the player tries on from this shop, or null. */
+  public String tried(Catalog shop) {
+    return this.tried.get(shop);
+  }
+
+  public boolean isTrying() {
+    return !this.tried.isEmpty();
   }
 
   // --- pages and comment price ---

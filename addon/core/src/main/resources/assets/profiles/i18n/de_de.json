@@ -178,7 +178,21 @@
       "decorationBought": "Deko gekauft.",
       "decorationEquipped": "Deko ausgerüstet.",
       "badgeSince": "seit",
-      "bugsFound": "bisher %s"
+      "bugsFound": "bisher %s",
+      "edited": "bearbeitet",
+      "commentChanged": "Kommentar geändert.",
+      "commentPinned": "Kommentar angepinnt.",
+      "commentUnpinned": "Kommentar nicht mehr angepinnt.",
+      "noPositive": "Keine positiven Kommentare.",
+      "deleteComment": "Löschen",
+      "changeComment": "Bearbeiten",
+      "pin": "Anpinnen",
+      "unpin": "Nicht mehr anpinnen",
+      "cancel": "Abbrechen",
+      "tryOn": "Anprobieren",
+      "takeOff": "Ausziehen",
+      "trying": "Nur anprobiert. Klick nochmal aufs Bild zum Ausziehen.",
+      "askBuy": "Wirklich für %s Coins kaufen?"
     },
     "frame": {
       "default": "Standard Grau",
@@ -275,13 +289,19 @@
       "not_owned": "Das besitzt du noch nicht.",
       "not_found": "Profil nicht gefunden.",
       "empty_comment": "Der Kommentar darf nicht leer sein.",
-      "forbidden": "Diesen Kommentar kannst du nicht löschen.",
+      "forbidden": "Das darfst du bei diesem Kommentar nicht.",
       "rate_limited": "Bitte warte einen Moment.",
       "offline": "Backend ist nicht erreichbar.",
       "invalid_coin_cost": "Ungültige Coin-Stufe.",
       "invalid_rank": "Unbekannter Rang.",
       "invalid_coins": "Ungültige Coin-Anzahl.",
-      "unknown_frame": "Das gibt es nicht im Shop."
+      "unknown_frame": "Das gibt es nicht im Shop.",
+      "insult": "Beleidigungen sind verboten."
+    },
+    "order": {
+      "newest": "Neueste zuerst",
+      "best": "Meiste Rep zuerst",
+      "positive": "Nur positive"
     }
   }
 }

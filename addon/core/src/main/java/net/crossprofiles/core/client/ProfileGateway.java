@@ -17,6 +17,12 @@ public interface ProfileGateway {
 
   void deleteComment(String commentId, Consumer<ActionResult> callback);
 
+  /** Changes the text of your own comment. Its price and its reputation stay as they are. */
+  void editComment(String commentId, String message, Consumer<ActionResult> callback);
+
+  /** Moves a comment on your own profile to the top, or back to its place. Only one can be at the top. */
+  void pinComment(String commentId, boolean pinned, Consumer<ActionResult> callback);
+
   /** Changes your own profile. A value that is null stays as it is. */
   void updateSelf(String bio, String favoriteName, Consumer<ActionResult> callback);
 

@@ -178,7 +178,21 @@
       "decorationBought": "Decoration bought.",
       "decorationEquipped": "Decoration equipped.",
       "badgeSince": "since",
-      "bugsFound": "%s so far"
+      "bugsFound": "%s so far",
+      "edited": "edited",
+      "commentChanged": "Comment changed.",
+      "commentPinned": "Comment pinned.",
+      "commentUnpinned": "Comment unpinned.",
+      "noPositive": "No positive comments.",
+      "deleteComment": "Delete",
+      "changeComment": "Edit",
+      "pin": "Pin",
+      "unpin": "Unpin",
+      "cancel": "Cancel",
+      "tryOn": "Try on",
+      "takeOff": "Take off",
+      "trying": "Just trying it on. Click the picture again to take it off.",
+      "askBuy": "Really buy this for %s coins?"
     },
     "frame": {
       "default": "Standard Gray",
@@ -275,13 +289,19 @@
       "not_owned": "You do not own this yet.",
       "not_found": "Profile not found.",
       "empty_comment": "Comment cannot be empty.",
-      "forbidden": "You cannot delete this comment.",
+      "forbidden": "You cannot do that with this comment.",
       "rate_limited": "Please wait a moment.",
       "offline": "Backend is unreachable.",
       "invalid_coin_cost": "Invalid coin tier.",
       "invalid_coins": "Invalid coin amount.",
       "invalid_rank": "Unknown rank.",
-      "unknown_frame": "The shop does not have this."
+      "unknown_frame": "The shop does not have this.",
+      "insult": "Insults are not allowed."
+    },
+    "order": {
+      "newest": "Newest first",
+      "best": "Most rep first",
+      "positive": "Only positive"
     }
   }
 }

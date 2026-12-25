@@ -2,6 +2,7 @@ package net.crossprofiles.art;
 
 import static net.crossprofiles.art.Palette.key;
 
+import java.util.HashMap;
 import java.util.Map;
 
 /** Small icons on the stat plates and the buttons. */
@@ -96,11 +97,62 @@ final class Icons {
       kkk.....
       """;
 
+  /** Keeps a comment at the top. */
+  private static final String PIN = """
+      ..kkkk..
+      .kWrrdk.
+      ..kWdk..
+      ..krdk..
+      .kWrrdk.
+      kWrrrrdk
+      kkksskkk
+      ...kk...
+      """;
+
+  private static final String CLOCK = """
+      ..kkkk..
+      .kwwwwk.
+      kwwkwwsk
+      kwwkwwsk
+      kwwkkksk
+      kwwwwwsk
+      .kssssk.
+      ..kkkk..
+      """;
+
+  private static final String SMALL_STAR = """
+      ...kk...
+      ..kwlk..
+      kkkwlkkk
+      kwwllbbk
+      .kllbbk.
+      .klbbdk.
+      klbkkbdk
+      kkk..kkk
+      """;
+
+  private static final String PLUS = """
+      ..kkkk..
+      ..kGgk..
+      kkkGgkkk
+      kGGGgggk
+      kggggddk
+      kkkgdkkk
+      ..kgdk..
+      ..kkkk..
+      """;
+
   private Icons() {
   }
 
   static Map<String, Canvas> all() {
-    return Map.of(
+    Map<String, Canvas> icons = new HashMap<>(Map.of(
+        "icon_pin", Canvas.of(PIN, key("kWrds", "3a0c10 ff9c94 e0483c a42a2c b8bcc8")),
+        "icon_sort_newest", Canvas.of(CLOCK, key("kws", "2a1c30 f4f6fc b4bace")),
+        "icon_sort_best", Canvas.of(SMALL_STAR, key("kwlbd", "5a2e0a fffbd8 ffe678 ffc632 e2901c")),
+        "icon_sort_positive", Canvas.of(PLUS, key("kGgd", "0c2a10 b8f49c 62c850 2e8a34"))
+    ));
+    icons.putAll(Map.of(
         "icon_streak", Canvas.of(FLAME, key("krRoyYW", "3c0c08 d03c18 a82810 f47820 ffa830 ffdc60 fffce0")),
         "icon_lock", Canvas.of(LOCK, key("ksSyYod", "2a1408 9aa0ac dce0e8 d88820 ffc848 a85c10 a86014")),
         "icon_coins", coinStack(),
@@ -109,7 +161,8 @@ final class Icons {
         "icon_more_right", arrow(true),
         "icon_rep", Canvas.of(STAR, key("kwlbd", "5a2e0a fffbd8 ffe678 ffc632 e2901c")),
         "icon_edit", Canvas.of(PENCIL, key("kPpMmYyoWl", "2a1408 ffb8c2 e0647e f2f5fa a4adbc ffe58a ffbe34 d67f1a f6d7a4 3a3040"))
-    );
+    ));
+    return icons;
   }
 
   private static Canvas arrow(boolean right) {

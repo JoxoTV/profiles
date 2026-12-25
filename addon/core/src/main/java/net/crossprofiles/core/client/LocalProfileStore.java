@@ -23,6 +23,7 @@ import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.BioSanitizer;
 import net.crossprofiles.core.shared.Catalog;
 import net.crossprofiles.core.shared.CommentEconomy;
+import net.crossprofiles.core.shared.CommentText;
 import net.crossprofiles.core.shared.DailyStreak;
 import net.crossprofiles.core.shared.PlayerNames;
 import net.crossprofiles.core.shared.ProfileModels;
@@ -127,28 +128,34 @@ public final class LocalProfileStore implements ProfileGateway {
     this.answer(callback, () -> {
       StoredPlayer self = this.self();
       StoredPlayer target = this.findOrCreate(targetId);
-      String text = message == null ? "" : message.trim();
+      String text = CommentText.clean(message, this.economy.commentMaxLength);
+      String problem = CommentText.problem(text);
       if (self == target) {
         return ActionResult.failed("self_comment");
       }
-      if (text.isEmpty()) {
-        return ActionResult.failed("empty_comment");
+      if (problem != null) {
+        return ActionResult.failed(problem);
       }
       if (!CommentEconomy.validTier(coinCost)) {
         return ActionResult.failed("invalid_coin_cost");
       }
-      if (this.hasComment(self, target)) {
+      StoredComment earlier = this.commentFrom(self, target);
+      if (earlier != null && !earlier.hidden) {
         return ActionResult.failed("already_commented");
       }
       if (self.coins < coinCost) {
         return ActionResult.failed("insufficient_coins");
+      }
+      if (earlier != null) {
+        // Only the newest opinion of a player counts.
+        this.removeComment(earlier);
       }
       StoredComment comment = new StoredComment();
       comment.id = UUID.randomUUID().toString();
       comment.profileUuid = target.uuid;
       comment.authorUuid = self.uuid;
       comment.authorName = self.username;
-      comment.message = text.substring(0, Math.min(text.length(), this.economy.commentMaxLength));
+      comment.message = text;
       comment.createdAt = System.currentTimeMillis();
       comment.coinCost = coinCost;
       comment.repGranted = CommentEconomy.repDelta(coinCost, negative);
@@ -161,16 +168,16 @@ public final class LocalProfileStore implements ProfileGateway {
     });
   }
 
-  private boolean hasComment(StoredPlayer author, StoredPlayer target) {
+  /** Everybody can only write one comment on each profile. */
+  private StoredComment commentFrom(StoredPlayer author, StoredPlayer target) {
     for (StoredComment comment : this.comments) {
       if (comment.isFrom(author) && comment.isOn(target)) {
-        return true;
+        return comment;
       }
     }
-    return false;
+    return null;
   }
 
-  /** Everybody can only write one comment on each profile. */
   private int commentedProfiles(StoredPlayer author) {
     int count = 0;
     for (StoredComment comment : this.comments) {
@@ -181,11 +188,20 @@ public final class LocalProfileStore implements ProfileGateway {
 
   private StoredComment findComment(String id) {
     for (StoredComment comment : this.comments) {
-      if (comment.id.equals(id)) {
+      if (!comment.hidden && comment.id.equals(id)) {
         return comment;
       }
     }
     return null;
+  }
+
+  /** Takes a comment and its reputation away. */
+  private void removeComment(StoredComment comment) {
+    this.comments.remove(comment);
+    StoredPlayer target = this.players.get(comment.profileUuid);
+    if (target != null) {
+      target.rep -= comment.repGranted;
+    }
   }
 
   @Override
@@ -199,10 +215,53 @@ public final class LocalProfileStore implements ProfileGateway {
       if (!comment.isFrom(self) && !comment.isOn(self)) {
         return ActionResult.failed("forbidden");
       }
-      this.comments.remove(comment);
-      StoredPlayer target = this.players.get(comment.profileUuid);
-      if (target != null) {
-        target.rep -= comment.repGranted;
+      if (comment.isOn(self) && comment.repGranted < 0) {
+        comment.hide();
+      } else {
+        this.removeComment(comment);
+      }
+      return ActionResult.done();
+    });
+  }
+
+  @Override
+  public void editComment(String commentId, String message, Consumer<ActionResult> callback) {
+    this.answer(callback, () -> {
+      StoredComment comment = this.findComment(commentId);
+      String text = CommentText.clean(message, this.economy.commentMaxLength);
+      String problem = CommentText.problem(text);
+      if (comment == null) {
+        return ActionResult.failed("not_found");
+      }
+      if (!comment.isFrom(this.self())) {
+        return ActionResult.failed("forbidden");
+      }
+      if (problem != null) {
+        return ActionResult.failed(problem);
+      }
+      if (!text.equals(comment.message)) {
+        comment.message = text;
+        comment.editedAt = System.currentTimeMillis();
+      }
+      return ActionResult.done();
+    });
+  }
+
+  @Override
+  public void pinComment(String commentId, boolean pinned, Consumer<ActionResult> callback) {
+    this.answer(callback, () -> {
+      StoredPlayer self = this.self();
+      StoredComment chosen = this.findComment(commentId);
+      if (chosen == null) {
+        return ActionResult.failed("not_found");
+      }
+      if (!chosen.isOn(self)) {
+        return ActionResult.failed("forbidden");
+      }
+      for (StoredComment comment : this.comments) {
+        if (comment.isOn(self)) {
+          comment.pinned = pinned && comment == chosen;
+        }
       }
       return ActionResult.done();
     });
@@ -462,7 +521,7 @@ public final class LocalProfileStore implements ProfileGateway {
     profile.bugs = player.bugs;
     profile.playtimeSeconds = player.playtimeSeconds;
     for (StoredComment comment : this.comments) {
-      if (comment.isOn(player)) {
+      if (comment.isOn(player) && !comment.hidden) {
         profile.comments.add(comment.toComment());
       }
     }
@@ -494,6 +553,13 @@ public final class LocalProfileStore implements ProfileGateway {
           player.copyFrom(new Wardrobe(), player.username);
         }
         this.players.put(player.uuid, player);
+      }
+      for (StoredComment comment : stored.comments) {
+        comment.message = CommentText.clean(comment.message, this.economy.commentMaxLength);
+        // Insults from before the filter disappear.
+        if (!comment.hidden && CommentText.problem(comment.message) != null) {
+          this.removeComment(comment);
+        }
       }
     } catch (IOException | RuntimeException exception) {
       // A broken file must not keep the game from starting.
@@ -560,6 +626,16 @@ public final class LocalProfileStore implements ProfileGateway {
     private long createdAt;
     private int coinCost;
     private int repGranted;
+    private long editedAt;
+    private boolean pinned;
+    /** The owner of the profile has deleted this bad comment. Nobody sees it, but its reputation stays. */
+    private boolean hidden;
+
+    private void hide() {
+      this.hidden = true;
+      this.pinned = false;
+      this.message = "";
+    }
 
     private boolean isFrom(StoredPlayer player) {
       return player.uuid.equalsIgnoreCase(this.authorUuid);
@@ -579,6 +655,8 @@ public final class LocalProfileStore implements ProfileGateway {
       // Comments from early versions have no price.
       comment.coinCost = this.coinCost <= 0 ? 5 : this.coinCost;
       comment.repGranted = this.repGranted == 0 ? 1 : this.repGranted;
+      comment.editedAt = this.editedAt;
+      comment.pinned = this.pinned;
       return comment;
     }
   }
