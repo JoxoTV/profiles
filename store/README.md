@@ -15,18 +15,18 @@ Upload it on [laby.net/organizations](https://laby.net/organizations).
 | Source code | https://github.com/JoxoTV/profiles |
 | Icon | `addon/core/src/main/resources/assets/profiles/textures/icon.png` (512 x 512) |
 | Thumbnail | `store/thumbnail.png` |
-| Pictures | `store/1-profile.png` to `store/8-emojis.png` (1920 x 1080) |
+| Pictures | `store/1-profile.png` to `store/12-stone.png` (1920 x 1080) |
 | File | `profiles-release.jar` from the [latest release](https://github.com/JoxoTV/profiles/releases/latest) |
 
 ## Short description
 
 **English**
 
-> Your own pixel-art profile with frames, animated decorations, badges, ranks, and emojis.
+> Your own profile in Minecraft: pixel-art frames, animated decorations, badges, ranks, and emojis. Press P!
 
 **Deutsch**
 
-> Dein eigenes Profil in Pixel-Art mit Frames, animierten Dekos, Badges, Rängen und Emojis.
+> Dein eigenes Profil in Minecraft: Pixel-Art-Frames, animierte Dekos, Badges, Ränge und Emojis. Drück P!
 
 ## Description
 

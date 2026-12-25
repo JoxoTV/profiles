@@ -74,6 +74,17 @@ public final class StorePictures {
     writing.bio = writing.edit.bioDraft;
     pictures.card("7-description", "Write something about yourself", "mossy_forest", writing);
     pictures.emojis();
+    ProfileView.Scene badge = visit("honey_oak", "autumn");
+    badge.profile.badges = List.of("og", "champion", "bughunter3", "creator", "flame");
+    badge.profile.bugs = 12;
+    badge.mouseX = 57;
+    badge.mouseY = 131;
+    pictures.card("9-badges", "Every badge tells a story", "honey_oak", badge);
+    ProfileView.Scene frames = own("starry_sky", "clouds");
+    frames.edit.tab = ProfileEditState.Tab.FRAMES;
+    pictures.card("10-starry-sky", "Under the stars", "starry_sky", frames);
+    pictures.card("11-cherry-blossom", "Spring all year long", "cherry_blossom", own("cherry_blossom", "terrarium"));
+    pictures.card("12-stone", "As strong as stone", "stone", own("stone", "autumn"));
     pictures.readme(Path.of(args[3]));
     pictures.chat(Path.of(args[3]));
   }
