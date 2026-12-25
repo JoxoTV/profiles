@@ -1,7 +1,5 @@
 package net.crossprofiles.core.command;
 
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -229,13 +227,12 @@ public class ProfileCommand extends Command {
   }
 
   /**
-   * Opens the page for bug reports. With a name, JoxoTV counts a found bug for this player instead, and the bug hunter
+   * Bugs are reported with a ticket on Discord. With a name, JoxoTV counts a found bug for this player instead, and the bug hunter
    * badge rises by itself. Without a number, one more bug counts.
    */
   private void bug(String[] arguments) {
     if (arguments.length < 2 || !RankCatalog.isFounderAccount(SessionIdentity.name())) {
-      String version = URLEncoder.encode(this.addon.addonInfo().getVersion(), StandardCharsets.UTF_8);
-      this.openPage("bugPage", ProfileLinks.REPORT + version);
+      this.openPage("bugPage", ProfileLinks.DISCORD);
       return;
     }
     int amount = arguments.length < 3 ? 1 : parseNumber(arguments[2], 0);

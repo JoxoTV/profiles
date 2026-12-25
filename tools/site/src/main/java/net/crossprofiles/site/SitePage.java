@@ -1,7 +1,5 @@
 package net.crossprofiles.site;
 
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -403,11 +401,10 @@ final class SitePage {
     this.open("apply");
     this.add("<ul class=\"grid jobs\">\n");
     for (List<String> job : List.of(List.of("Team", "site-wrench.png", "site-hammer.png"), List.of("Designer", "site-board.png", "site-brush.png"), List.of("Mod", "emoji-swords.gif"))) {
-      String address = ProfileLinks.APPLY + URLEncoder.encode("Bewerbung: " + job.get(0), StandardCharsets.UTF_8).replace("+", "%20");
       // Two pictures on top of each other can move on their own.
       String second = job.size() > 2 ? "<img src=\"" + this.root + "img/" + job.get(2) + "\" alt=\"\">" : "";
-      this.add("<li><b class=\"tool %s\"><img src=\"%simg/%s\" alt=\"\">%s</b><h3>%s</h3><p>%s</p><p class=\"buttons\"><a class=\"button\" href=\"%s\">%s</a><a class=\"button quiet\" href=\"%s\">%s</a></p></li>\n",
-          job.get(0).toLowerCase(Locale.ROOT), this.root, job.get(1), second, job.get(0), this.text("job." + job.get(0)), ProfileLinks.DISCORD, this.text("applyDiscord"), escape(address), this.text("applyGithub"));
+      this.add("<li><b class=\"tool %s\"><img src=\"%simg/%s\" alt=\"\">%s</b><h3>%s</h3><p>%s</p><p class=\"buttons\"><a class=\"button\" href=\"%s\">%s</a></p></li>\n",
+          job.get(0).toLowerCase(Locale.ROOT), this.root, job.get(1), second, job.get(0), this.text("job." + job.get(0)), ProfileLinks.DISCORD, this.text("applyDiscord"));
     }
     this.add("</ul>\n<p class=\"note\">%s</p>\n</section>\n", this.text("applyNote"));
   }
@@ -443,7 +440,7 @@ final class SitePage {
 
   private void contact() {
     this.strip("discord.svg", "discordTitle", "discordInfo", button(ProfileLinks.DISCORD, this.text("joinDiscord")));
-    this.strip("badge-bughunter4.png", "help", "helpInfo", button(ProfileLinks.REPOSITORY + "/issues/new?template=bug.yml", this.text("report")));
+    this.strip("badge-bughunter4.png", "help", "helpInfo", button(ProfileLinks.DISCORD, this.text("report")));
   }
 
   private static String button(String address, String label) {

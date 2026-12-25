@@ -55,7 +55,7 @@ Suggestions appear while you type, with all players and options.
 | `P` or `/profile` | Opens your profile |
 | `/profile <name>` or a middle click | Opens the profile of another player |
 | `/profile language <deutsch\|english\|auto>` | Switches the language |
-| `/profile bug` | Opens the page where you can report a bug |
+| `/profile bug` | Takes you to our Discord, where you can report a bug |
 | `/profile rank`, `/profile badge`, `/profile emojis` | Shows all ranks, badges, or emojis |
 | `/profile team` | Shows who is in the team |
 | `/profile web`, `/profile github` | Opens the website or this page |
@@ -152,7 +152,7 @@ Badges are small awards in the box below your head. Point at one to see its name
 **How to become a Bug Hunter**
 
 1. Find something that does not work.
-2. Type `/profile bug` in the game, or [report it here](https://github.com/JoxoTV/profiles/issues/new?template=bug.yml). Add your Minecraft name.
+2. Open a ticket on our [Discord](https://discord.gg/pgUGFPa7KV). `/profile bug` takes you there from the game. Add your Minecraft name.
 3. If the bug is new and can be confirmed, it counts. Your badge rises by itself.
 
 ## Emojis
@@ -262,17 +262,17 @@ Profiles is coming to the **LabyMod Addon Store**. As soon as it is there:
 
 We are looking for people who help with Profiles. Choose a job, and tell us about yourself:
 
-| Job | What you do | |
-| --- | --- | --- |
-| **Team** | You help with everything, from tests to events | [Apply](https://github.com/JoxoTV/profiles/issues/new?template=apply.yml&title=Bewerbung:%20Team) |
-| **Designer** | You come up with frames, decorations, and badges | [Apply](https://github.com/JoxoTV/profiles/issues/new?template=apply.yml&title=Bewerbung:%20Designer) |
-| **Mod** | You look after the players and the chat | [Apply](https://github.com/JoxoTV/profiles/issues/new?template=apply.yml&title=Bewerbung:%20Mod) |
+| Job | What you do |
+| --- | --- |
+| **Team** | You help with everything, from tests to events |
+| **Designer** | You come up with frames, decorations, and badges |
+| **Mod** | You look after the players and the chat |
 
-You can also open a ticket on our [Discord](https://discord.gg/pgUGFPa7KV), which only the team can read. Everybody can read an application on GitHub, so please leave out private things there. The [website](https://joxotv.github.io/profiles/en/#team) shows who is in the team.
+To apply, open a ticket on our [Discord](https://discord.gg/pgUGFPa7KV). Only you and the team can read it. The [website](https://joxotv.github.io/profiles/en/#team) shows who is in the team.
 
 ## Help
 
-Something does not work? [Report a bug](https://github.com/JoxoTV/profiles/issues/new?template=bug.yml). Questions and ideas are welcome on our [Discord](https://discord.gg/pgUGFPa7KV).
+Something does not work, or you have a question? Open a ticket on our [Discord](https://discord.gg/pgUGFPa7KV). We do not use GitHub issues.
 
 ## Website and Discord
 
