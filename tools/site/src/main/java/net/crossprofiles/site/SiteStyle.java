@@ -70,6 +70,17 @@ final class SiteStyle {
       .cloud { translate: 0 calc(var(--down, 0) * -75vh); }
       .sky::before { translate: 0 calc(var(--down, 0) * -260px); }
       .mote { opacity: .85; }
+      /* one visit in ten: a night with a moon and fireworks */
+      .fireworks { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+      .sky { transition: background 1s steps(8); }
+      .night .sky { background: color-mix(in srgb, var(--dark) 62%, #070816); }
+      .night .sky::before { background: color-mix(in srgb, var(--dark) 22%, #070816); }
+      .night .mountains { background: color-mix(in srgb, var(--dark) 86%, #070816); }
+      .night .hills { background: color-mix(in srgb, var(--dark) 92%, #fff); }
+      .night .trees { background: color-mix(in srgb, var(--dark) 78%, #070816); }
+      .night .sun { filter: grayscale(1) brightness(1.08); }
+      .night .cloud { opacity: .22; }
+      .night :is(h1, .pitch > p, section > h2, .lead, .part, .note) { color: #fff; }
       .sky i { position: absolute; image-rendering: pixelated; background-repeat: no-repeat; background-size: 100% 100%; }
       .cloud { left: 0; width: 176px; height: 72px; background-image: url("img/site-cloud-wide.png"); aspect-ratio: auto; animation: drift 90s linear infinite; }
       """ + clouds() + motes() + themes() + """

@@ -106,6 +106,76 @@ final class SitePage {
         </div>
         </footer>
         <script>
+        // Pixel rockets fly up from the ground and burst at the top. Every pixel of the canvas is four pixels big.
+        function fireworks(sky) {
+          var size = 4;
+          var canvas = document.createElement('canvas');
+          canvas.className = 'fireworks';
+          sky.appendChild(canvas);
+          document.body.classList.add('night');
+          var pen = canvas.getContext('2d');
+          var colors = [['#fff6c0', '#ffc83c', '#e8791c'], ['#ffe0ec', '#ff6c9c', '#c42c64'], ['#dcfaff', '#4cc8f0', '#2470c8'], ['#e8ffd0', '#7cdc48', '#2c8c34'], ['#f2e0ff', '#b470f4', '#6c34b4']];
+          var rockets = [];
+          var sparks = [];
+          var begin = performance.now();
+          var next = begin + 400;
+          var before = begin;
+          var fit = function () { canvas.width = Math.ceil(innerWidth / size); canvas.height = Math.ceil(innerHeight / size); };
+          fit();
+          addEventListener('resize', fit);
+          var dot = function (x, y, wide, color) { pen.fillStyle = color; pen.fillRect(Math.round(x), Math.round(y), wide, wide); };
+          var burst = function (rocket) {
+            var kind = Math.floor(Math.random() * 3);
+            var count = kind === 1 ? 40 : 90;
+            for (var i = 0; i < count; i++) {
+              var angle = i / count * Math.PI * 2;
+              // A ball, a ring, or a star with five points.
+              var speed = kind === 0 ? 10 + Math.random() * 50 : kind === 1 ? 54 : (24 + 36 * Math.abs(Math.cos(angle * 2.5))) * (i %% 2 ? 1 : .6);
+              sparks.push({ x: rocket.x, y: rocket.y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, age: 0, life: 1.4 + Math.random() * .9, colors: rocket.colors });
+            }
+          };
+          var draw = function (time) {
+            var step = Math.min(.05, (time - before) / 1000);
+            before = time;
+            // Rockets start for 20 seconds, and three of them fly together at the end.
+            if (time > next && time < begin + 20000) {
+              var many = time > begin + 17000 ? 3 : 1;
+              for (var i = 0; i < many; i++) {
+                rockets.push({ x: canvas.width * (.06 + Math.random() * .88), y: canvas.height, goal: canvas.height * (.1 + Math.random() * .4), sway: Math.random() * 6, colors: colors[Math.floor(Math.random() * colors.length)] });
+              }
+              next = time + 250 + Math.random() * 450;
+            }
+            pen.clearRect(0, 0, canvas.width, canvas.height);
+            rockets = rockets.filter(function (rocket) {
+              rocket.y -= step * (30 + (rocket.y - rocket.goal) * 1.3);
+              var x = rocket.x + Math.sin(rocket.y / 9 + rocket.sway);
+              dot(x, rocket.y, 2, '#ffffff');
+              dot(x, rocket.y + 2, 2, rocket.colors[1]);
+              for (var i = 0; i < 7; i++) { if (Math.random() < .7) { dot(x + Math.random() * 2, rocket.y + 4 + i * 1.6, 1, i < 3 ? '#ffd85c' : '#f08a28'); } }
+              if (rocket.y > rocket.goal + 1) { return true; }
+              burst(rocket);
+              return false;
+            });
+            sparks = sparks.filter(function (spark) {
+              spark.age += step;
+              spark.vx *= 1 - step * 1.4;
+              spark.vy = spark.vy * (1 - step * 1.4) + step * 14;
+              spark.x += spark.vx * step;
+              spark.y += spark.vy * step;
+              var part = spark.age / spark.life;
+              // Old sparks twinkle before they are gone.
+              if (part < .7 || Math.random() < .5) { dot(spark.x, spark.y, part < .6 ? 2 : 1, spark.colors[Math.min(2, Math.floor(part * 3))]); }
+              return part < 1;
+            });
+            if (time < begin + 20000 || rockets.length || sparks.length) {
+              requestAnimationFrame(draw);
+            } else {
+              canvas.remove();
+              document.body.classList.remove('night');
+            }
+          };
+          requestAnimationFrame(draw);
+        }
         // Boxes hop in when they come into view, and the view sinks slowly from the sun to the ground.
         var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (!calm && 'IntersectionObserver' in window) {
@@ -117,6 +187,8 @@ final class SitePage {
           }, { rootMargin: '0px 0px -8%% 0px' });
           document.querySelectorAll('h2, .lead, .grid > li, .strip, .plate, .emoji, .part').forEach(function (box) { seen.observe(box); });
           var sky = document.querySelector('.sky');
+          // One visit in ten starts with fireworks.
+          if (Math.random() < .1 || location.hash === '#feuerwerk') { fireworks(sky); }
           var now = null;
           var running = false;
           var sink = function () {
