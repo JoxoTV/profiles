@@ -56,9 +56,12 @@ Suggestions appear while you type, with all players and options.
 | `/profile <name>` or a middle click | Opens the profile of another player |
 | `/profile language <deutsch\|english\|auto>` | Switches the language |
 | `/profile bug` | Opens the page where you can report a bug |
-| `/profile web` | Opens the website |
+| `/profile rank`, `/profile badge`, `/profile emojis` | Shows all ranks, badges, or emojis |
+| `/profile team` | Shows who is in the team |
+| `/profile web`, `/profile github` | Opens the website or this page |
 | `/profile discord` | Invites you to our Discord |
 | `/profile apply` | Shows how you can join the team |
+| `/profile version` | Shows which version you have |
 | `/profile help` | Shows every command in the chat |
 
 The German words work, too, for example `/profile sprache`, `/profile bewerben`, and `/profile hilfe`.

@@ -17,18 +17,21 @@ public final class CommandSuggestions {
   private static final List<String> COINS = List.of("1000", "10000", "100000");
 
   private final Map<ProfileAction, String> words;
+  private final boolean founder;
   private final String removeWord;
   private final List<String> players;
   private final List<String> badges;
 
   /**
    * @param words the actions that this player may use, with their words in the current language
+   * @param founder true for JoxoTV, who gives out ranks and badges and counts bugs
    * @param removeWord word that takes a badge away
    * @param players names of the players on this server
    * @param badges names of the badges that can be given away
    */
-  public CommandSuggestions(Map<ProfileAction, String> words, String removeWord, List<String> players, List<String> badges) {
+  public CommandSuggestions(Map<ProfileAction, String> words, boolean founder, String removeWord, List<String> players, List<String> badges) {
     this.words = words;
+    this.founder = founder;
     this.removeWord = removeWord;
     this.players = players;
     this.badges = new ArrayList<>(badges);
@@ -49,8 +52,12 @@ public final class CommandSuggestions {
     if (action == null || !this.words.containsKey(action)) {
       return List.of();
     }
+    // For everybody else, these words alone open a page.
+    if (!this.founder && (action == ProfileAction.RANK || action == ProfileAction.BADGE || action == ProfileAction.BUG)) {
+      return List.of();
+    }
     return switch (action) {
-      case HELP, WEB, DISCORD, APPLY -> List.of();
+      case HELP, EMOJIS, TEAM, WEB, DISCORD, APPLY, GITHUB, VERSION -> List.of();
       case LANGUAGE -> typed.length == 2 ? LANGUAGES : List.of();
       case COINS -> typed.length == 2 ? COINS : List.of();
       case RANK -> switch (typed.length) {
@@ -58,8 +65,7 @@ public final class CommandSuggestions {
         case 3 -> RankCatalog.typedNames();
         default -> List.of();
       };
-      // Only JoxoTV counts bugs. For everybody else, the word alone opens the page for reports.
-      case BUG -> !this.words.containsKey(ProfileAction.BADGE) ? List.of() : switch (typed.length) {
+      case BUG -> switch (typed.length) {
         case 2 -> this.players;
         case 3 -> BUGS;
         default -> List.of();

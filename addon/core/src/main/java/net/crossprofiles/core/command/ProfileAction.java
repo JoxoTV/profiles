@@ -7,12 +7,16 @@ import java.util.Locale;
 public enum ProfileAction {
   HELP("help", "hilfe"),
   LANGUAGE("language", "sprache"),
-  RANK("rank", "rang"),
-  BADGE("badge", "abzeichen"),
+  RANK("rank", "rang", "ranks", "ränge", "raenge"),
+  BADGE("badge", "abzeichen", "badges"),
+  EMOJIS("emojis", "emoji"),
+  TEAM("team", "staff"),
   BUG("bug", "bugs"),
   WEB("web", "website", "webseite"),
-  DISCORD("discord", "dc"),
+  DISCORD("discord", "dc", "support", "ticket"),
   APPLY("apply", "bewerben", "bewerbung", "application"),
+  GITHUB("github"),
+  VERSION("version"),
   COINS("coins");
 
   private final List<String> words;

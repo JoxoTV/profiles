@@ -345,10 +345,16 @@ final class SitePage {
     this.command("", "own");
     this.command(" <" + this.site.get("word.name") + ">", "other");
     this.command(" " + this.site.get("word.language"), "language");
+    this.command(" " + this.site.get("word.rank"), "ranks");
+    this.command(" " + this.site.get("word.badge"), "badges");
+    this.command(" emojis", "emojis");
+    this.command(" team", "team");
     this.command(" web", "web");
     this.command(" discord", "discord");
     this.command(" " + this.site.get("word.apply"), "apply");
     this.command(" bug", "bug");
+    this.command(" github", "github");
+    this.command(" version", "version");
     this.command(" " + this.site.get("word.help"), "help");
     this.add("</dl>\n</section>\n");
   }

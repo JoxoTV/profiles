@@ -70,9 +70,13 @@ public class ProfileCommand extends Command {
       case RANK -> this.setRank(arguments);
       case BADGE -> this.setBadge(arguments);
       case BUG -> this.bug(arguments);
+      case EMOJIS -> this.openPage("emojisPage", this.website("emojis"));
+      case TEAM -> this.openPage("teamPage", this.website("team"));
       case WEB -> this.openPage("webPage", ProfileLinks.website(this.german()));
       case DISCORD -> this.openPage("discordPage", ProfileLinks.DISCORD);
-      case APPLY -> this.openPage("applyPage", ProfileLinks.website(this.german()) + "#apply");
+      case APPLY -> this.openPage("applyPage", this.website("apply"));
+      case GITHUB -> this.openPage("githubPage", ProfileLinks.REPOSITORY);
+      case VERSION -> this.reply("version", NamedTextColor.GREEN, this.addon.addonInfo().getVersion());
     }
     return true;
   }
@@ -84,7 +88,7 @@ public class ProfileCommand extends Command {
     if (!this.addon.configuration().enabled().get()) {
       return List.of();
     }
-    return new CommandSuggestions(this.words(), this.text("words.remove"), onlinePlayers(), BadgeCatalog.typedNames(this.german())).after(arguments);
+    return new CommandSuggestions(this.words(), RankCatalog.isFounderAccount(SessionIdentity.name()), this.text("words.remove"), onlinePlayers(), BadgeCatalog.typedNames(this.german())).after(arguments);
   }
 
   /** The actions that this player may use, with their words in the current language. */
@@ -99,11 +103,7 @@ public class ProfileCommand extends Command {
   }
 
   private boolean allowed(ProfileAction action) {
-    return switch (action) {
-      case HELP, LANGUAGE, BUG, WEB, DISCORD, APPLY -> true;
-      case COINS -> this.isFounder();
-      case RANK, BADGE -> RankCatalog.isFounderAccount(SessionIdentity.name());
-    };
+    return action != ProfileAction.COINS || this.isFounder();
   }
 
   private static List<String> onlinePlayers() {
@@ -131,8 +131,10 @@ public class ProfileCommand extends Command {
         this.helpLine(" " + entry.getValue(), entry.getKey().key());
       }
     }
-    if (this.allowed(ProfileAction.BADGE)) {
-      this.helpLine(" " + this.text("words.bug") + " <" + this.text("words.name") + ">", "bugCount");
+    if (RankCatalog.isFounderAccount(SessionIdentity.name())) {
+      for (String word : List.of("rank", "badge", "bug")) {
+        this.helpLine(" " + this.text("words." + word) + " <" + this.text("words.name") + ">", word + "Give");
+      }
     }
   }
 
@@ -171,7 +173,12 @@ public class ProfileCommand extends Command {
     this.addon.profiles().setCoins(amount, result -> this.report(result, "coinsSet", String.valueOf(amount)));
   }
 
+  /** The word alone shows all ranks. With a name and a rank, JoxoTV gives it to this player. */
   private void setRank(String[] arguments) {
+    if (arguments.length < 2) {
+      this.openPage("ranksPage", this.website("ranks"));
+      return;
+    }
     if (!RankCatalog.isFounderAccount(SessionIdentity.name())) {
       this.reply("rankForbidden", NamedTextColor.RED);
       return;
@@ -187,7 +194,12 @@ public class ProfileCommand extends Command {
     this.addon.profiles().setRank(player, rank, result -> this.report(result, "rankSet", player, rank));
   }
 
+  /** The word alone shows all badges. With a name and a badge, JoxoTV gives it to this player. */
   private void setBadge(String[] arguments) {
+    if (arguments.length < 2) {
+      this.openPage("badgesPage", this.website("badges"));
+      return;
+    }
     if (!RankCatalog.isFounderAccount(SessionIdentity.name())) {
       this.reply("badgeForbidden", NamedTextColor.RED);
       return;
@@ -240,6 +252,11 @@ public class ProfileCommand extends Command {
     Laby.labyAPI().minecraft().chatExecutor().openUrl(address);
     this.displayMessage(Component.text(this.text(key) + " ", NamedTextColor.GREEN)
         .append(Component.text(address.replaceAll("^https://|[?].*$", ""), NamedTextColor.AQUA).clickEvent(ClickEvent.openUrl(address))));
+  }
+
+  /** A section of the website in the language of the player. */
+  private String website(String section) {
+    return ProfileLinks.website(this.german()) + "#" + section;
   }
 
   /** True if the texts of the addon are German right now. */

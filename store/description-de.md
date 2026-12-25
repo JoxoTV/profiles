@@ -21,7 +21,8 @@
 - `/profile <Name>` öffnet das Profil von jemand anderem
 - `/profile sprache` wechselt zwischen Deutsch und Englisch
 - `/profile bug` öffnet die Seite, auf der du einen Fehler melden kannst
-- `/profile web`, `/profile discord` und `/profile bewerben` öffnen unsere Seiten
+- `/profile rang`, `/profile abzeichen`, `/profile emojis` und `/profile team` zeigen dir alles auf unserer Website
+- `/profile web`, `/profile discord`, `/profile github` und `/profile bewerben` öffnen unsere Seiten
 - `/profile hilfe` zeigt alle Befehle
 
 **Gut zu wissen**
