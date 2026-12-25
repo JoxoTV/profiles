@@ -51,7 +51,7 @@ final class EmojiThings {
   }
 
   static void brokenHeart(EmojiCanvas c, double time) {
-    Shape heart = heart(MID, 24, 16.6);
+    Shape heart = heart(MID, 24, 15.4);
     Shape left = (x, y) -> {
       int row = (int) Math.floor(y / 7);
       double zigzag = MID + (row % 2 == 0 ? -3 + y % 7 : 3 - y % 7 + 1);
@@ -60,7 +60,7 @@ final class EmojiThings {
     int[] tones = ramp("380414 5c0820 840c30 ac1c40 d03858 e85c78 f88ca0 ffb8c4");
     moved(c, -3, 0, layer -> part(layer, "780c28", turned(within(heart, left), MID, 44, -5), tones, (x, y) -> 5 - (x - 8) * .06 - (y - 6) * .07));
     moved(c, 3, 1, layer -> part(layer, "780c28", turned(heart.without(left), MID, 44, 5), tones, (x, y) -> 4.6 - (x - 8) * .05 - (y - 6) * .07));
-    fill(c, line(7, 19, 8, 14, 3).and(line(8, 14, 11.6, 11, 3)), ramp("ffb8c4 ffe4e8"), (x, y) -> 1.4);
+    fill(c, line(8, 20, 9, 15, 3).and(line(9, 15, 12.4, 12.4, 3)), ramp("ffb8c4 ffe4e8"), (x, y) -> 1.4);
   }
 
   // --- light ---
@@ -387,19 +387,19 @@ final class EmojiThings {
 
   static void bell(EmojiCanvas c, double time) {
     // It swings only as far as its picture is wide.
-    double angle = swing(time, 0) * 9;
-    double size = .84;
+    double angle = swing(time, 0) * 8;
+    double size = .76;
     String outline = "b8700c";
-    part(c, outline, turned(scaled(ellipse(MID - swing(time, .1) * 3, 41, 4.4, 4), MID, 4, size), MID, 5, angle), GOLD, (x, y) -> 4);
-    part(c, outline, turned(scaled(ellipse(MID, 6, 3.6, 3.6), MID, 4, size), MID, 5, angle), GOLD, (x, y) -> 6);
+    part(c, outline, turned(scaled(ellipse(MID - swing(time, .1) * 3, 41, 4.4, 4), MID, 6, size), MID, 5, angle), GOLD, (x, y) -> 4);
+    part(c, outline, turned(scaled(ellipse(MID, 6, 3.6, 3.6), MID, 6, size), MID, 5, angle), GOLD, (x, y) -> 6);
     Shape bell = (x, y) -> y >= 7 && y <= 37 && Math.abs(x - MID) <= (y < 18 ? 11 * Math.sqrt(1 - Math.pow((18 - y) / 11.4, 2)) : 11 + Math.pow((y - 18) / 19, 2) * 6.4);
-    part(c, outline, turned(scaled(bell, MID, 4, size), MID, 5, angle), GOLD, (x, y) -> 6.6 - (x - 14) * .14);
-    outlined(c, outline, layer -> fill(layer, turned(scaled(roundBox(4.6, 33.6, 42.4, 38, 2), MID, 4, size), MID, 5, angle), GOLD, (x, y) -> 6 - (x - 10) * .07));
-    fill(c, turned(scaled(line(16, 16, 14.6, 28, 2.4), MID, 4, size), MID, 5, angle), ramp("fff2a8 fffde4"), (x, y) -> 1);
-    if (Math.abs(angle) > 5) {
+    part(c, outline, turned(scaled(bell, MID, 6, size), MID, 5, angle), GOLD, (x, y) -> 6.6 - (x - 14) * .14);
+    outlined(c, outline, layer -> fill(layer, turned(scaled(roundBox(4.6, 33.6, 42.4, 38, 2), MID, 6, size), MID, 5, angle), GOLD, (x, y) -> 6 - (x - 10) * .07));
+    fill(c, turned(scaled(line(16, 16, 14.6, 28, 2.4), MID, 6, size), MID, 5, angle), ramp("fff2a8 fffde4"), (x, y) -> 1);
+    if (Math.abs(angle) > 4.5) {
       boolean right = angle < 0;
       Shape ring = within(arc(0, 0, 6, 8, 2, true).and(arc(0, 0, 6, 8, 2, false)), (x, y) -> x > 2);
-      flat(c, right ? (x, y) -> ring.contains(x - 36, y - 13) : (x, y) -> ring.contains(11 - x, y - 13), rgb("ffe470"));
+      flat(c, right ? (x, y) -> ring.contains(x - 34, y - 15) : (x, y) -> ring.contains(13 - x, y - 15), rgb("ffe470"));
     }
   }
 

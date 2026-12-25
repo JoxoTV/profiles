@@ -64,6 +64,44 @@ final class SiteParts {
       .............##.............
       """;
 
+  private static final String GITHUB = """
+      ......WWWWWW......
+      ....WWWWWWWWWW....
+      ...WWWWWWWWWWWW...
+      ..WW.WWWWWWWW.WW..
+      .WWW..W....W..WWW.
+      .WWW..........WWW.
+      WWW............WWW
+      WWW............WWW
+      WWW............WWW
+      WWW............WWW
+      WWWW..........WWWW
+      .WWWW........WWWW.
+      .W.WWWW....WWWWWW.
+      .WW..WW....WWWWWW.
+      ..WWW......WWWWW..
+      ...WWWW....WWWW...
+      ....WWW....WWW....
+      ......W....W......
+      """;
+
+  /** The letter A as it looks in the font of the website. */
+  private static final String LETTER = """
+      ....WWWWWW....
+      ....WWWWWW....
+      ..WWWWWWWWWW..
+      ..WWWWWWWWWW..
+      ..WWWW..WWWW..
+      ..WWWW..WWWW..
+      ..WWWW..WWWW..
+      ..WWWWWWWWWW..
+      ..WWWWWWWWWW..
+      ..WWWW..WWWW..
+      ..WWWW..WWWW..
+      ..WWWW..WWWW..
+      ..WWWW..WWWW..
+      """;
+
   private SiteParts() {
   }
 
@@ -72,6 +110,11 @@ final class SiteParts {
     all.put("paint", paint());
     all.put("sparks", sparks());
     all.put("discord", discord().image());
+    all.put("icon-github", icon(GITHUB, "b8bcc8 e8eaf0 ffffff").image());
+    all.put("icon-font", icon(LETTER, "d8901c ffc83c ffe88c").image());
+    all.put("step-1", puzzle().image());
+    all.put("step-2", search().image());
+    all.put("step-3", keycap().image());
     all.put("flag-de", flag("202020 dc2c2c ffcc28", "de").image());
     all.put("flag-en", flag("24408c d42c3c ffffff", "en").image());
     return all;
@@ -117,6 +160,61 @@ final class SiteParts {
         dot(sheet, frame, dx, dy, 1, tones[2]);
       }
     }
+  }
+
+  /** Sign in one color with a bright upper edge, a dark lower edge, and an outline. */
+  private static Canvas icon(String art, String colors) {
+    int[] tones = ramp(colors);
+    Canvas shape = Canvas.of(art, Map.of('W', 0));
+    Canvas c = new Canvas(shape.width + 2, shape.height + 2);
+    for (int y = 0; y < shape.height; y++) {
+      for (int x = 0; x < shape.width; x++) {
+        if (shape.filled(x, y)) {
+          boolean above = y > 0 && shape.filled(x, y - 1);
+          boolean below = y < shape.height - 1 && shape.filled(x, y + 1);
+          c.px(x + 1, y + 1, tones[!above ? 2 : !below ? 0 : 1]);
+        }
+      }
+    }
+    c.outline(rgb("16181f"));
+    return c;
+  }
+
+  /** Part of a puzzle, as a picture for addons. */
+  private static Canvas puzzle() {
+    Canvas c = new Canvas(48, 48);
+    Shape part = Shape.roundBox(6, 14, 34, 42, 2).and(Shape.ellipse(20, 11, 6, 6)).and(Shape.ellipse(37, 28, 6, 6)).without(Shape.ellipse(6, 28, 5, 5)).without(Shape.ellipse(20, 42, 5, 5));
+    Decoration.outlined(c, rgb("0e2c14"), layer -> Shape.fill(layer, part, ramp("1f6c30 2f9444 46b85c 74dc80 b4f8b0"), (x, y) -> 3.4 - (x + y - 24) * .055));
+    Decoration.sparkle(c, 12, 19, 2, rgb("ffffff"), rgb("dcffd8"));
+    return c;
+  }
+
+  /** Magnifying glass that has found a P. */
+  private static Canvas search() {
+    Canvas c = new Canvas(48, 48);
+    Decoration.outlined(c, rgb("2c1608"), layer -> Shape.fill(layer, Shape.line(29, 29, 42, 42, 7), ramp("6a3a14 94581f c48434 ecb860"), (x, y) -> 1.7 + (x - y) * .3));
+    Shape glass = Shape.ellipse(19, 19, 15, 15);
+    Decoration.outlined(c, rgb("20283c"), layer -> Shape.fill(layer, glass, ramp("5c6c94 8c9cc0 bccae0 eef4ff"), (x, y) -> 2.4 - (x + y - 38) * .06));
+    Shape.fill(c, Shape.ellipse(19, 19, 11, 11), ramp("3c78c0 5c9ce0 8cc4f8 c8e8ff"), (x, y) -> 1.9 - (x + y - 38) * .06);
+    c.rect(15, 12, 3, 14, rgb("ffffff"));
+    c.rect(18, 12, 5, 3, rgb("ffffff"));
+    c.rect(18, 18, 5, 3, rgb("ffffff"));
+    c.rect(22, 14, 3, 5, rgb("ffffff"));
+    c.rect(11, 14, 2, 5, rgb("ffffff"));
+    return c;
+  }
+
+  /** The key that opens the profile. */
+  private static Canvas keycap() {
+    Canvas c = new Canvas(48, 48);
+    Decoration.outlined(c, rgb("16181f"), layer -> Shape.fill(layer, Shape.roundBox(4, 6, 43, 44, 5), ramp("4a4e5c 6a6f80 8a90a4"), (x, y) -> y > 38 ? .4 : 1.4 - (x - 24) * .03));
+    Shape.fill(c, Shape.roundBox(8, 7, 39, 36, 4), ramp("b4bac8 d4d8e4 f0f2f8 ffffff"), (x, y) -> 2.8 - (y - 7) * .06 - (x - 24) * .02);
+    int ink = rgb("2a2e3c");
+    c.rect(18, 13, 4, 18, ink);
+    c.rect(22, 13, 7, 4, ink);
+    c.rect(22, 21, 7, 4, ink);
+    c.rect(28, 15, 4, 8, ink);
+    return c;
   }
 
   /** Small flag that waves a little. */

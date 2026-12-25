@@ -183,7 +183,8 @@ final class Scenery {
         int y = ground - size + row + (int) Math.round(side * side * 3 * part);
         boolean below = row > high - 1;
         double light = below ? .4 + (Math.floorMod(dx, 3) == 0 ? .9 : 0) : cap.length - 1.6 - part * 2.4 + side * 1.2 + Shape.grain(random) * .45;
-        c.px(x + dx, y, below ? tone(stem, light) : tone(cap, light));
+        // Two pixels high, so no hole stays where the edge bends down.
+        c.rect(x + dx, y, 1, 2, below ? tone(stem, light) : tone(cap, light));
       }
     }
     for (int[] dot : new int[][] {{-52, 62, 9}, {-18, 30, 11}, {26, 48, 12}, {62, 70, 8}, {-28, 76, 7}, {8, 12, 7}}) {
@@ -242,7 +243,9 @@ final class Scenery {
       double up = height * Math.pow(1 - Math.pow(Math.abs(side), 2.4), .55) * (.86 + .24 * Noise.line(wild + dx / 7.0));
       int top = ground - (int) Math.round(up);
       int thick = cover == null ? 0 : (int) (2 + Noise.line(wild + 40 + dx / 3.0) * 4 * (1 - Math.abs(side) * .5));
-      for (int y = top; y < ground + 3; y++) {
+      // The lower edge is round, too, so the rock lies in the ground and not on it.
+      int end = ground + 3 - (int) Math.round(Math.pow(side, 4) * Math.min(7, height * .3) + Noise.line(wild + 33 + dx / 4.0) * 2);
+      for (int y = top; y < end; y++) {
         int depth = y - top;
         double crack = Noise.line(wild + 9 + (dx + depth * .6) / 5.0) + Noise.line(wild + 70 + (depth - dx * .3) / 6.0);
         double light = tones.length * .5 + side * 1.6 - depth * 1.5 / height + (crack - 1) * 1.6 + (depth < 2 ? .8 : 0);
