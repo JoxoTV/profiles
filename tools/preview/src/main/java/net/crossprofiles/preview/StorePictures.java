@@ -75,6 +75,7 @@ public final class StorePictures {
     pictures.card("7-description", "Write something about yourself", "mossy_forest", writing);
     pictures.emojis();
     pictures.readme(Path.of(args[3]));
+    pictures.chat(Path.of(args[3]));
   }
 
   // --- pictures ---
@@ -185,6 +186,33 @@ public final class StorePictures {
       g.dispose();
       ImageIO.write(image, "png", folder.resolve("frame-" + frame.id().replace('_', '-') + ".png").toFile());
     }
+  }
+
+  /** Friendly chat for the link to the Discord server. */
+  private void chat(Path folder) throws IOException {
+    BufferedImage image = background(0x2A2F78, 0x7C86F0);
+    Graphics2D g = image.createGraphics();
+    this.title(g, "Come to our Discord");
+    ImageSurface surface = new ImageSurface(g, this.assets, 1);
+    Painter painter = new Painter(surface, 0, 0, 1.0F, 1.0F);
+    painter.card(new float[] {170, 190, 1580, 800}, 0xFF5A63C8, 0xFF1D2048);
+    int[] rank = {0xFFFF8080, 0xFF86B8FF, 0xFFFFC860, 0xFF9BE07A};
+    String[][] lines = {
+        {"Ella", "Hello! I am new here", "wave"},
+        {"Max", "Welcome! Show us your profile", "happy"},
+        {"Mia", "The new suit looks amazing", "love"},
+        {"Noah", "I found a bug and got a badge", "party"}
+    };
+    for (int i = 0; i < lines.length; i++) {
+      int y = 238 + i * 186;
+      surface.head(null, lines[i][0], false, 230, y, 128, 128);
+      surface.text(lines[i][0], 400, y + 8, rank[i], 6);
+      surface.text(lines[i][1], 400, y + 72, WHITE, 6);
+      EmojiCatalog.Emoji emoji = EmojiCatalog.typed(lines[i][2]);
+      surface.sprite(emoji.file(), emoji.picture(TIME), emoji.pictures(), EmojiCatalog.Emoji.SIZE, 420 + surface.textWidth(lines[i][1]) * 6, y + 58, 72, 72);
+    }
+    g.dispose();
+    ImageIO.write(image, "png", folder.resolve("page-discord.png").toFile());
   }
 
   // --- parts ---

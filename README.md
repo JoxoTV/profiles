@@ -18,8 +18,6 @@
 </p>
 
 <p align="center">
-  <a href="https://joxotv.github.io/profiles"><b>Website</b></a> ·
-  <a href="https://discord.gg/pgUGFPa7KV"><b>Discord</b></a> ·
   <a href="#installation">Installation</a> ·
   <a href="#commands">Commands</a> ·
   <a href="#coins">Coins</a> ·
@@ -27,7 +25,8 @@
   <a href="#decorations">Decorations</a> ·
   <a href="#ranks">Ranks</a> ·
   <a href="#badges">Badges</a> ·
-  <a href="#emojis">Emojis</a>
+  <a href="#emojis">Emojis</a> ·
+  <a href="#website-and-discord">Website and Discord</a>
 </p>
 
 Press `P` and your profile card opens. Write something about yourself, choose your favorite person, and make the card your own. While you play, you earn coins for new frames and animated decorations. Visit other players, leave a comment, and collect ranks and badges.
@@ -270,3 +269,14 @@ Everybody can read an application, so please leave out private things. The [webs
 ## Help
 
 Something does not work? [Report a bug](https://github.com/JoxoTV/profiles/issues/new?template=bug.yml). Questions and ideas are welcome on our [Discord](https://discord.gg/pgUGFPa7KV).
+
+## Website and Discord
+
+Try on every frame and decoration on our website, and meet us on Discord. You hear about new versions there first.
+
+<table>
+  <tr>
+    <td align="center" width="50%"><a href="https://joxotv.github.io/profiles/en/"><img src="assets/page-website.png" alt="The website of Profiles" /></a><br /><a href="https://joxotv.github.io/profiles/en/"><b>Website</b></a><br />Also in <a href="https://joxotv.github.io/profiles/">German</a></td>
+    <td align="center" width="50%"><a href="https://discord.gg/pgUGFPa7KV"><img src="assets/page-discord.png" alt="A chat with players" /></a><br /><a href="https://discord.gg/pgUGFPa7KV"><b>Discord</b></a><br />News, help, and events</td>
+  </tr>
+</table>
