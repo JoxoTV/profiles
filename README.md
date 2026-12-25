@@ -18,6 +18,7 @@
 </p>
 
 <p align="center">
+  <a href="https://joxotv.github.io/profiles"><b>Website</b></a> ·
   <a href="#installation">Installation</a> ·
   <a href="#commands">Commands</a> ·
   <a href="#coins">Coins</a> ·
