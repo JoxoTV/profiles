@@ -41,8 +41,6 @@ final class SiteStyle {
         --common: #666c7c; --uncommon: #2a7f27; --rare: #1a6bb8; --epic: #7f3bcf; --legendary: #966000; --mythic: #b92c8f;
         --pixel: "Jersey 10", ui-monospace, monospace; --text: system-ui, "Segoe UI", Roboto, sans-serif;
       }
-      /* The browser has to know that this is a length, or it cannot move it softly. */
-      @property --low { syntax: "<length>"; inherits: true; initial-value: 0px; }
       * { box-sizing: border-box; }
       html { scroll-behavior: smooth; scroll-padding-top: 132px; }
       body { margin: 0; background: #fff; color: var(--ink); font: 17px/1.6 var(--text); overflow-x: hidden; }
@@ -127,12 +125,14 @@ final class SiteStyle {
       nav { display: flex; gap: 6px; margin: 0 auto; }
       nav a { flex: none; margin: 4px; padding: 5px 10px 7px; color: var(--ink); font-size: 1.45rem; line-height: 1; text-decoration: none; white-space: nowrap; }
       nav a:hover { color: var(--accent); box-shadow: 0 4px 0 0 var(--accent); }
-      /* The button in the bar goes down with a click like the key P: its lower edge stays where it is, and its top sinks. Nothing shines around it. */
-      .bar .button { --low: 8px; display: flex; align-items: center; gap: 10px; margin: 0 4px 6px; padding: 4px 14px 6px; font-size: 1.4rem; translate: 0 calc(8px - var(--low)); transition: --low .3s ease-out, filter .2s;
+      /* The button in the bar is like the key P: it sinks a little when somebody points at it, and all the way with a click. Its lower
+         edge stays where it is. The box around it does not move, so the button cannot slip away from the mouse. */
+      .press { display: block; padding: 0 4px 6px; }
+      .bar .button { --low: 9px; display: flex; align-items: center; gap: 10px; margin: 0; padding: 4px 14px 6px; font-size: 1.4rem; translate: 0 calc(9px - var(--low)); transition: translate .22s ease-out, box-shadow .22s ease-out, filter .22s;
         box-shadow: inset 0 2px 0 rgb(255 255 255 / .75), inset 0 4px 0 rgb(255 255 255 / .28), inset 2px 0 0 rgb(255 255 255 / .28), inset -2px 0 0 rgb(0 0 0 / .18), inset 0 -4px 0 rgb(0 0 0 / .2),
           0 0 0 2px var(--dark), 0 -4px 0 0 var(--dark), 4px 0 0 0 var(--dark), -4px 0 0 0 var(--dark), 0 calc(var(--low) - 2px) 0 2px var(--dark), 0 var(--low) 0 0 var(--dark); }
-      .bar .button:hover { --low: 8px; translate: 0 calc(8px - var(--low)); filter: brightness(1.1); }
-      .bar .button:is(:active, .down) { --low: 2px; filter: brightness(.92); transition: --low .12s ease-in, filter .12s; }
+      .bar .press:hover .button { --low: 5px; translate: 0 calc(9px - var(--low)); filter: brightness(1.08); }
+      .bar .press .button:is(:active, .down) { --low: 1px; translate: 0 calc(9px - var(--low)); filter: brightness(.9); transition-duration: .08s; }
       .bar .button img { width: 30px; height: auto; }
 
       /* language: a small menu with flags */
@@ -353,7 +353,7 @@ final class SiteStyle {
         .brand { gap: 8px; font-size: 1.7rem; margin-right: auto; }
         .language { order: -1; }
         .brand { order: -2; }
-        .bar .button { gap: 7px; margin: 0 4px 4px; padding: 3px 8px 5px; font-size: 1.2rem; }
+        .bar .button { gap: 7px; padding: 3px 8px 5px; font-size: 1.2rem; }
         .brand img { width: 36px; height: 36px; }
         .language summary span { display: none; }
         .language { font-size: 1.25rem; }

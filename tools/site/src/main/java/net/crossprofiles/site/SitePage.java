@@ -90,7 +90,7 @@ final class SitePage {
     for (String section : List.of("about", "badges", "ranks", "emojis", "team", "apply")) {
       this.add("<a href=\"#%s\">%s</a>\n", section, this.text(section));
     }
-    this.add("</nav>\n<a class=\"button\" href=\"%s\"><img src=\"%simg/site-discord.png\" alt=\"\">Discord</a>\n", ProfileLinks.DISCORD, this.root);
+    this.add("</nav>\n<span class=\"press\"><a class=\"button\" href=\"%s\"><img src=\"%simg/site-discord.png\" alt=\"\">Discord</a></span>\n", ProfileLinks.DISCORD, this.root);
     this.languages();
     this.add("</div>\n</header>\n<main id=\"top\">\n");
   }
