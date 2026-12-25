@@ -20,7 +20,7 @@
 - `/profile` opens your profile
 - `/profile <name>` opens the profile of somebody else
 - `/profile language` switches between English and German
-- `/profile bug` opens the page where you can report a bug
+- `/profile bug` takes you to our Discord, where you can report a bug
 - `/profile rank`, `/profile badge`, `/profile emojis`, and `/profile team` show you everything on our website
 - `/profile web`, `/profile discord`, `/profile github`, and `/profile apply` open our pages
 - `/profile help` shows every command
