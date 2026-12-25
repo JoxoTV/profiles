@@ -85,21 +85,33 @@ final class SiteParts {
       ......W....W......
       """;
 
-  /** The letter A as it looks in the font of the website. */
   private static final String LETTER = """
-      ....WWWWWW....
-      ....WWWWWW....
-      ..WWWWWWWWWW..
-      ..WWWWWWWWWW..
-      ..WWWW..WWWW..
-      ..WWWW..WWWW..
-      ..WWWW..WWWW..
-      ..WWWWWWWWWW..
-      ..WWWWWWWWWW..
-      ..WWWW..WWWW..
-      ..WWWW..WWWW..
-      ..WWWW..WWWW..
-      ..WWWW..WWWW..
+      ...WWWW...
+      ...WWWW...
+      ..WWWWWW..
+      ..WW..WW..
+      ..WW..WW..
+      .WWW..WWW.
+      .WWWWWWWW.
+      .WWWWWWWW.
+      WWW....WWW
+      WWW....WWW
+      WWW....WWW
+      """;
+
+  private static final String LETTER_P = """
+      WWWWWWW..
+      WWWWWWWW.
+      WWW..WWWW
+      WWW...WWW
+      WWW...WWW
+      WWW..WWWW
+      WWWWWWWW.
+      WWWWWWW..
+      WWW......
+      WWW......
+      WWW......
+      WWW......
       """;
 
   private SiteParts() {
@@ -111,7 +123,7 @@ final class SiteParts {
     all.put("sparks", sparks());
     all.put("discord", discord().image());
     all.put("icon-github", icon(GITHUB, "b8bcc8 e8eaf0 ffffff").image());
-    all.put("icon-font", icon(LETTER, "d8901c ffc83c ffe88c").image());
+    all.put("icon-font", letter().image());
     all.put("step-1", puzzle().image());
     all.put("step-2", search().image());
     all.put("step-3", keycap().image());
@@ -180,40 +192,51 @@ final class SiteParts {
     return c;
   }
 
+  /** Golden letter on a small blue tile, for the font of the website. */
+  private static Canvas letter() {
+    Canvas c = new Canvas(22, 22);
+    Decoration.outlined(c, rgb("10142c"), layer -> Shape.smooth(layer, Shape.roundBox(1, 1, 20, 20, 3), ramp("7c4c0c c88420 f4b838 ffe48c"), (x, y) -> 2.4 - (x + y - 20) * .05));
+    Shape.smooth(c, Shape.roundBox(3, 3, 18, 18, 1.4), ramp("1c2658 283878 344a98 4460b8"), (x, y) -> 2.3 - (y - 3) * .1);
+    c.stamp(LETTER, Map.of('W', rgb("10142c")), 6, 6);
+    c.stamp(LETTER, Map.of('W', rgb("ffd45c")), 6, 5);
+    c.rect(9, 5, 4, 1, rgb("fff6c8"));
+    c.rect(8, 7, 2, 1, rgb("fff6c8"));
+    return c;
+  }
+
   /** Part of a puzzle, as a picture for addons. */
   private static Canvas puzzle() {
     Canvas c = new Canvas(48, 48);
     Shape part = Shape.roundBox(6, 14, 34, 42, 2).and(Shape.ellipse(20, 11, 6, 6)).and(Shape.ellipse(37, 28, 6, 6)).without(Shape.ellipse(6, 28, 5, 5)).without(Shape.ellipse(20, 42, 5, 5));
-    Decoration.outlined(c, rgb("0e2c14"), layer -> Shape.fill(layer, part, ramp("1f6c30 2f9444 46b85c 74dc80 b4f8b0"), (x, y) -> 3.4 - (x + y - 24) * .055));
-    Decoration.sparkle(c, 12, 19, 2, rgb("ffffff"), rgb("dcffd8"));
+    Decoration.outlined(c, rgb("0e2c14"), layer -> Shape.smooth(layer, part, ramp("1f6c30 2f9444 46b85c 74dc80 b4f8b0"), (x, y) -> 2.7 - (y > 34 ? 1 : 0)));
+    c.rect(9, 17, 8, 2, rgb("d4ffd0"));
+    c.rect(9, 19, 2, 4, rgb("d4ffd0"));
     return c;
   }
 
-  /** Magnifying glass that has found a P. */
+  /** Golden magnifying glass that has found the P of Profiles. */
   private static Canvas search() {
     Canvas c = new Canvas(48, 48);
-    Decoration.outlined(c, rgb("2c1608"), layer -> Shape.fill(layer, Shape.line(29, 29, 42, 42, 7), ramp("6a3a14 94581f c48434 ecb860"), (x, y) -> 1.7 + (x - y) * .3));
-    Shape glass = Shape.ellipse(19, 19, 15, 15);
-    Decoration.outlined(c, rgb("20283c"), layer -> Shape.fill(layer, glass, ramp("5c6c94 8c9cc0 bccae0 eef4ff"), (x, y) -> 2.4 - (x + y - 38) * .06));
-    Shape.fill(c, Shape.ellipse(19, 19, 11, 11), ramp("3c78c0 5c9ce0 8cc4f8 c8e8ff"), (x, y) -> 1.9 - (x + y - 38) * .06);
-    c.rect(15, 12, 3, 14, rgb("ffffff"));
-    c.rect(18, 12, 5, 3, rgb("ffffff"));
-    c.rect(18, 18, 5, 3, rgb("ffffff"));
-    c.rect(22, 14, 3, 5, rgb("ffffff"));
-    c.rect(11, 14, 2, 5, rgb("ffffff"));
+    Decoration.outlined(c, rgb("2c1608"), layer -> Shape.smooth(layer, Shape.line(31, 31, 42, 42, 7), ramp("6a3a14 94581f c48434 ecb860"), (x, y) -> 1.6 + (x - y) * .24));
+    Shape.smooth(c, Shape.line(29, 29, 32, 32, 6), ramp("8c5008 d08c18 ffd45c"), (x, y) -> 1.5);
+    Decoration.outlined(c, rgb("3c2004"), layer -> Shape.smooth(layer, Shape.ellipse(19, 19, 16, 16), ramp("b06c0c e09c1c ffc83c ffe88c"), (x, y) -> 2.3 - (x + y - 38) * .05));
+    Shape glass = Shape.ellipse(19, 19, 12, 12);
+    Decoration.outlined(c, rgb("8c5008"), layer -> Shape.smooth(layer, glass, ramp("fff0b0 fff6d0 fffbe8"), (x, y) -> x + y > 44 ? .5 : 1.4));
+    c.stamp(LETTER_P, Map.of('W', rgb("e8b848")), 16, 14);
+    c.stamp(LETTER_P, Map.of('W', rgb("4a2808")), 15, 13);
+    for (int i = 0; i < 6; i++) {
+      c.rect(9 + i / 2, 17 - i, 2, 1, rgb("ffffff"));
+    }
     return c;
   }
 
   /** The key that opens the profile. */
   private static Canvas keycap() {
     Canvas c = new Canvas(48, 48);
-    Decoration.outlined(c, rgb("16181f"), layer -> Shape.fill(layer, Shape.roundBox(4, 6, 43, 44, 5), ramp("4a4e5c 6a6f80 8a90a4"), (x, y) -> y > 38 ? .4 : 1.4 - (x - 24) * .03));
-    Shape.fill(c, Shape.roundBox(8, 7, 39, 36, 4), ramp("b4bac8 d4d8e4 f0f2f8 ffffff"), (x, y) -> 2.8 - (y - 7) * .06 - (x - 24) * .02);
-    int ink = rgb("2a2e3c");
-    c.rect(18, 13, 4, 18, ink);
-    c.rect(22, 13, 7, 4, ink);
-    c.rect(22, 21, 7, 4, ink);
-    c.rect(28, 15, 4, 8, ink);
+    Decoration.outlined(c, rgb("16181f"), layer -> Shape.smooth(layer, Shape.roundBox(4, 6, 43, 44, 5), ramp("4a4e5c 6a6f80 8a90a4"), (x, y) -> y > 38 ? .6 : 1.4));
+    Shape.smooth(c, Shape.roundBox(8, 7, 39, 36, 4), ramp("b4bac8 d8dce8 f0f2f8 ffffff"), (x, y) -> y > 30 ? 1.5 : 2.3);
+    c.stamp(LETTER_P, Map.of('W', rgb("b4bac8")), 20, 16);
+    c.stamp(LETTER_P, Map.of('W', rgb("2a2e3c")), 19, 15);
     return c;
   }
 

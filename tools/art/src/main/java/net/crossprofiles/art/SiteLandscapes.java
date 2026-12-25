@@ -9,7 +9,6 @@ import static net.crossprofiles.art.Scenery.tone;
 
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -398,16 +397,17 @@ final class SiteLandscapes {
     this.all.put("sky-" + this.frame, c.image());
   }
 
-  /** Clouds that are round on all sides. The lower balls are small and lie in the shadow. */
+  /** Flat clouds with big curves at the top and small ones at the bottom. */
   private void clouds(String text) {
-    int[] tones = ramp(text);
-    Canvas wide = new Canvas(124, 62);
-    Scenery.puffs(wide, List.of(new double[] {20, 36, 13}, new double[] {36, 26, 17}, new double[] {58, 21, 20}, new double[] {80, 27, 17}, new double[] {100, 35, 14}, new double[] {112, 41, 8},
-        new double[] {10, 42, 7}, new double[] {30, 44, 11}, new double[] {48, 47, 12}, new double[] {68, 45, 13}, new double[] {88, 46, 10}), wide.height, tones);
+    int[] all = ramp(text);
+    int[] tones = {all[1], all[2], all[3], all[4]};
+    Canvas wide = new Canvas(124, 52);
+    Scenery.cloud(wide, List.of(new double[] {15, 34, 12}, new double[] {33, 24, 17}, new double[] {59, 21, 20}, new double[] {84, 27, 16}, new double[] {104, 34, 12}, new double[] {114, 38, 8},
+        new double[] {24, 38, 10}, new double[] {37, 38, 10}, new double[] {49, 40, 10}, new double[] {64, 40, 10}, new double[] {78, 38, 11}, new double[] {92, 39, 9}), tones);
     this.all.put("cloud-wide-" + this.frame, wide.image());
-    Canvas small = new Canvas(78, 46);
-    Scenery.puffs(small, List.of(new double[] {15, 27, 10}, new double[] {30, 18, 14}, new double[] {48, 21, 13}, new double[] {63, 29, 9}, new double[] {8, 32, 6},
-        new double[] {24, 33, 9}, new double[] {41, 35, 9}, new double[] {56, 34, 7}), small.height, tones);
+    Canvas small = new Canvas(78, 38);
+    Scenery.cloud(small, List.of(new double[] {12, 26, 9}, new double[] {28, 18, 14}, new double[] {48, 20, 12}, new double[] {63, 27, 9}, new double[] {21, 28, 7}, new double[] {31, 28, 7}, new double[] {42, 29, 7},
+        new double[] {54, 28, 7}), tones);
     this.all.put("cloud-small-" + this.frame, small.image());
   }
 
@@ -688,7 +688,7 @@ final class SiteLandscapes {
       int count = WIDTH / size * 2;
       for (int i = 0; i < count; i++) {
         double x = EDGE + (double) i * WIDTH / count + this.random.below(size / 2);
-        double y = top + row * size * .62 + Math.sin(i * Math.TAU * 3 / count + row * 2) * size * .28 + this.random.below(size / 3);
+        double y = top + row * size * .8 + Math.sin(i * Math.TAU * 3 / count + row * 2) * size * .28 + this.random.below(size / 3);
         double r = size * (.42 + this.random.next() * .5);
         balls.add(new double[] {x, y, r});
         // The same ball on the other side, so the clouds go on without a break.
@@ -699,15 +699,7 @@ final class SiteLandscapes {
         shaded[i] = mix(tones[i], tones[0], row * .22);
       }
       Canvas layer = new Canvas(c.width, c.height);
-      balls.sort(Comparator.comparingDouble(ball -> ball[1]));
-      Scenery.billows(layer, balls, shaded);
-      for (int y = top + (int) (row * size * .62) + size / 4; y < HEIGHT; y++) {
-        for (int x = 0; x < layer.width; x++) {
-          if (!layer.filled(x, y)) {
-            layer.px(x, y, shaded[0]);
-          }
-        }
-      }
+      Scenery.bank(layer, balls, shaded, size * .13);
       // What lies over the edge would come back on the other side.
       for (int y = 0; y < HEIGHT; y++) {
         for (int x = 0; x < EDGE; x++) {

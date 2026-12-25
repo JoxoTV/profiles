@@ -300,7 +300,19 @@ final class SiteTops {
       balls.add(new double[] {x < EDGE + WIDTH / 2.0 ? x + WIDTH : x - WIDTH, y, r});
     }
     Canvas sky = new Canvas(c.width, c.height);
-    Scenery.puffs(sky, balls, HEIGHT, cloud);
+    // These clouds hang from above, so the bank is drawn upside down.
+    List<double[]> turned = new ArrayList<>();
+    balls.forEach(ball -> turned.add(new double[] {ball[0], HEIGHT - 1 - ball[1], ball[2]}));
+    Canvas bank = new Canvas(c.width, c.height);
+    Scenery.bank(bank, turned, new int[] {cloud[0], cloud[1], cloud[2], cloud[4]}, 3.4);
+    BufferedImage picture = bank.image();
+    for (int y = 0; y < HEIGHT; y++) {
+      for (int x = 0; x < c.width; x++) {
+        if (bank.filled(x, HEIGHT - 1 - y)) {
+          sky.px(x, y, picture.getRGB(x, HEIGHT - 1 - y) & 0xFFFFFF);
+        }
+      }
+    }
     for (int y = 0; y < HEIGHT; y++) {
       for (int x = 0; x < EDGE; x++) {
         sky.clear(x, y);

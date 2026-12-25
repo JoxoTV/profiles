@@ -67,6 +67,18 @@ interface Shape {
     }
   }
 
+  /** Fills a shape with clean tones and without any grain, for small signs. */
+  static void smooth(Canvas c, Shape shape, int[] tones, Tone tone) {
+    for (int y = 0; y < c.height; y++) {
+      for (int x = 0; x < c.width; x++) {
+        if (shape.contains(x, y)) {
+          double light = tone.at(x, y) + (!shape.contains(x - 1, y - 1) ? 1 : 0) - (!shape.contains(x + 1, y + 1) ? 1 : 0);
+          c.px(x, y, tones[Math.max(0, Math.min(tones.length - 1, (int) Math.floor(light)))]);
+        }
+      }
+    }
+  }
+
   /** Small change of the light that is different for every pixel. */
   static double grain(ArtRandom random) {
     double value = random.next();
