@@ -30,8 +30,8 @@ final class RankSigns {
 
   static {
     sign("founder", "FOUNDER", "b4741c f0b63c ffe590", "5c1220 8e1f2c b8303a d4504c", "fff2cc", Texture.SPARKLE);
-    sign("mod", "MOD", "7f9cc4 bcd2ee f0f7ff", "152a5e 214488 2f62b8 4c86da", "f4faff", Texture.PLATE);
     sign("team", "TEAM", "d07c74 ffb4a6 ffe6dc", "7c1e28 d24850 f66c6a ff9c92", "fffaf2", Texture.PLATE);
+    sign("mod", "MOD", "7f9cc4 bcd2ee f0f7ff", "152a5e 214488 2f62b8 4c86da", "f4faff", Texture.PLATE);
     sign("designer", "DESIGNER", "3f8f8c 8ce0d4 dcfff6", "0c3a40 14585c 1f7f80 38a8a4", "f0fffb", Texture.SPARKLE);
     sign("legend", "LEGEND", "9a5cc8 d8a0f0 fae0ff", "2c1250 481f7c 6a30a8 8c4ccc", "fdeeff", Texture.STARS);
     sign("vipplus", "VIP+", "c06a1c f6ae4a ffe6a0", "7c2c0c b04c14 d8701e f0943a", "fff6dc", Texture.SPARKLE);
