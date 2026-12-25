@@ -17,6 +17,7 @@ Upload it on [laby.net/organizations](https://laby.net/organizations).
 | Thumbnail | `store/thumbnail.png` |
 | Pictures | `store/1-profile.png` to `store/12-stone.png` (1920 x 1080) |
 | File | `profiles-release.jar` from the [latest release](https://github.com/JoxoTV/profiles/releases/latest) |
+| News | `store/news/<version>.md`: what is new for the players, in German and in English |
 
 ## Short description
 
