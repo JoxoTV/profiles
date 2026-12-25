@@ -65,16 +65,6 @@ The pictures end up in `tools/preview/build/images`.
 This writes a German and an English page into `tools/site/build/site`. Frames, badges, prices, and emojis come from the addon, so nobody has to change them twice. All other texts are in `SiteTexts`.
 Every change on `main` is published on <https://joxotv.github.io/profiles> once GitHub Pages is switched on: **Settings → Pages → Source: GitHub Actions**.
 
-## Discord
-
-`ServerPlan` describes the Discord server: roles, channels, and texts. This builds it, or updates it after a change. It never deletes anything.
-
-```bash
-DISCORD_TOKEN=<token of the bot> ./gradlew -p tools :discord:setup
-```
-
-The bot needs administrator rights and has to be on exactly one server. Never save its token in this repository.
-
 ## Backend
 
 Profiles are only shared between players if they use the same backend. Without one, the addon keeps its data on your own computer.
