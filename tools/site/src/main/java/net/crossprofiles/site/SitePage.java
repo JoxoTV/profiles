@@ -50,6 +50,7 @@ final class SitePage {
   String html() {
     this.head();
     this.hero();
+    this.about();
     this.coins();
     this.badges();
     this.ranks();
@@ -89,11 +90,12 @@ final class SitePage {
     for (int i = 0; i < MOTES; i++) {
       this.add("<i class=\"mote\"></i>");
     }
-    this.add("\n</div>\n<header>\n<a class=\"brand\" href=\"#top\"><img src=\"%simg/logo.png\" alt=\"\" width=\"40\" height=\"40\">Profiles</a>\n<nav>\n", this.root);
-    for (String section : List.of("badges", "ranks", "emojis", "team", "apply")) {
-      this.add("<a href=\"#%s\">%s</a>\n", section, this.text(section));
+    this.add("\n</div>\n<header>\n<div class=\"bar\">\n<a class=\"brand\" href=\"#top\"><img src=\"%simg/logo.png\" alt=\"\" width=\"48\" height=\"48\">Profiles</a>\n<nav>\n", this.root);
+    String[][] sections = {{"about", "emoji-star.gif"}, {"badges", "badge-og.png"}, {"ranks", "emoji-crown.gif"}, {"emojis", "emoji-happy.gif"}, {"team", "badge-staff.png"}, {"apply", "badge-designer.png"}};
+    for (String[] section : sections) {
+      this.add("<a href=\"#%s\"><img src=\"%simg/%s\" alt=\"\">%s</a>\n", section[0], this.root, section[1], this.text(section[0]));
     }
-    this.add("<a href=\"%s\">Discord</a>\n<a class=\"language\" href=\"%s\" lang=\"%s\">%s</a>\n</nav>\n</header>\n<main id=\"top\">\n",
+    this.add("</nav>\n<a class=\"button\" href=\"%s\">Discord</a>\n<a class=\"language\" href=\"%s\" lang=\"%s\">%s</a>\n</div>\n</header>\n<main id=\"top\">\n",
         ProfileLinks.DISCORD, this.german ? "en/" : "../", this.german ? "en" : "de", this.site.other());
   }
 
@@ -108,6 +110,23 @@ final class SitePage {
         </div>
         </footer>
         <script>
+        // Boxes hop in when they come into view, and the landscape moves slower than the page.
+        var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!calm && 'IntersectionObserver' in window) {
+          document.documentElement.classList.add('lively');
+          var seen = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) { entry.target.classList.add('here'); seen.unobserve(entry.target); }
+            });
+          }, { rootMargin: '0px 0px -8%% 0px' });
+          document.querySelectorAll('h2, .lead, .grid > li, .strip, .plate, .emoji, .part').forEach(function (box) { seen.observe(box); });
+          var land = document.querySelectorAll('.land');
+          addEventListener('scroll', function () {
+            requestAnimationFrame(function () {
+              land.forEach(function (layer, i) { layer.style.setProperty('--walk', Math.round(scrollY * (i + 1) * -.035 / 4) * 4 + 'px'); });
+            });
+          }, { passive: true });
+        }
         document.addEventListener('click', function (event) {
           document.querySelectorAll('.drop[open]').forEach(function (menu) {
             if (!menu.contains(event.target)) { menu.open = false; }
@@ -154,7 +173,7 @@ final class SitePage {
         this.add("<i class=\"view moves deco-%s\" style=\"background-image:url(%simg/deco_%s.png)\"></i>\n", file(decoration.id()), this.root, decoration.id());
       }
     }
-    this.add("</div>\n<p class=\"tryInfo\"><b>%s</b> %s</p>\n<div class=\"drops\">\n", this.text("try"), this.text("tryInfo"));
+    this.add("</div>\n<div class=\"drops\">\n");
     this.menu("frame", Catalog.FRAMES);
     this.menu("deco", Catalog.DECORATIONS);
     this.add("</div>\n</div>\n</section>\n");
@@ -208,6 +227,17 @@ final class SitePage {
         this.root, picture, this.text(title), this.text(info), buttons);
   }
 
+  /** What Profiles is, with the same pictures as on GitHub. */
+  private void about() {
+    this.open("about");
+    this.add("<ul class=\"grid about\">\n");
+    for (List<String> part : List.of(List.of("card", "1-profile"), List.of("shop", "4-shop"), List.of("visit", "5-comments"), List.of("write", "7-description"))) {
+      this.add("<li><img loading=\"lazy\" src=\"%simg/%s.png\" alt=\"\" width=\"1920\" height=\"1080\"><h3>%s</h3><p>%s</p></li>\n",
+          this.root, part.get(1), this.text("about." + part.get(0)), this.text("about." + part.get(0) + "Info"));
+    }
+    this.add("</ul>\n</section>\n");
+  }
+
   private void coins() {
     this.strip("emoji-coin.gif", "coinsTitle", "coinsInfo", "");
   }
@@ -238,13 +268,22 @@ final class SitePage {
 
   private void emojis() {
     this.open("emojis");
+    this.emojis(false);
+    this.add("<h3 class=\"part\">%s</h3>\n", this.text("moving"));
+    this.emojis(true);
+    this.add("</section>\n");
+  }
+
+  private void emojis(boolean moving) {
     this.add("<div class=\"emojis\">\n");
     for (EmojiCatalog.Emoji emoji : EmojiCatalog.all()) {
-      String name = ":" + emoji.name() + ":";
-      this.add("<button class=\"emoji\" type=\"button\" data-name=\"%s\"><img loading=\"lazy\" src=\"%simg/emoji-%s.gif\" alt=\"\" width=\"48\" height=\"48\"><code>%s</code></button>\n",
-          name, this.root, emoji.name(), name);
+      if (emoji.pictures() > 1 == moving) {
+        String name = ":" + emoji.name() + ":";
+        this.add("<button class=\"emoji\" type=\"button\" data-name=\"%s\"><img loading=\"lazy\" src=\"%simg/emoji-%s.gif\" alt=\"\" width=\"72\" height=\"72\"><code>%s</code></button>\n",
+            name, this.root, emoji.name(), name);
+      }
     }
-    this.add("</div>\n</section>\n");
+    this.add("</div>\n");
   }
 
   /** The whole team in one box: its sign, and below it every rank with the people who have it. */
