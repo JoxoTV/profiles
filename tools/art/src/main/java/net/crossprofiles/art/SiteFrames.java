@@ -24,6 +24,8 @@ final class SiteFrames {
   private static final int WIDTH = CORNER_WIDTH * 2 + MIDDLE;
   private static final int HEIGHT = CORNER_HEIGHT * 2 + MIDDLE;
   private static final int SMALL = 34;
+  private static final int BOARD_WIDTH = 240;
+  private static final int BOARD_HEIGHT = 120;
 
   /** What grows on a frame. The place is the corner, from the upper left one to the lower right one. */
   private interface Growth {
@@ -78,9 +80,49 @@ final class SiteFrames {
       }
       all.put("frame-" + names[i] + "-" + frame, ReadmePictures.scaled(c.image(), 2));
     }
+    all.put("panel-" + frame, board(frame, false));
+    all.put("paper-" + frame, board(frame, true));
     Canvas small = new Canvas(SMALL, SMALL);
     beams(small, random, tones, 1, 6);
     all.put("beam-" + frame, ReadmePictures.scaled(small.image(), 2));
+  }
+
+  // --- what is inside of a frame ---
+
+  /** The same planks, bricks, or soil as behind the card. The bright kind is for longer texts. */
+  private static BufferedImage board(String frame, boolean bright) {
+    ArtRandom random = new ArtRandom(ArtRandom.seed("board " + frame));
+    Canvas c = new Canvas(BOARD_WIDTH, BOARD_HEIGHT);
+    switch (frame) {
+      case "default-gray" -> Materials.planks(c, random, 0, 0, BOARD_WIDTH, BOARD_HEIGHT, tones("2c3240 3c4456 475166 525e76", "f2f6fc", bright), 12);
+      case "stone" -> Materials.bricks(c, random, 0, 0, BOARD_WIDTH, BOARD_HEIGHT, tones("26252d 3b3a45 484753 565461", "f4f6f0", bright), 20, 10);
+      case "honey-oak" -> Materials.planks(c, random, 0, 0, BOARD_WIDTH, BOARD_HEIGHT, tones("40200f 613419 734022 824b2a", "fff3d8", bright), 12);
+      case "cherry-blossom" -> Materials.planks(c, random, 0, 0, BOARD_WIDTH, BOARD_HEIGHT, tones("381826 54283a 623044 70394e", "fff2f5", bright), 12);
+      case "starry-sky" -> night(c, random, tones("171a4c 1c2058 232867 2b3076", "f0f2ff", bright), bright);
+      default -> Materials.planks(c, random, 0, 0, BOARD_WIDTH, BOARD_HEIGHT, tones("2c2012 463420 54402a 624c33", "f7f7e6", bright), 12);
+    }
+    return c.image();
+  }
+
+  private static int[] tones(String dark, String paper, boolean bright) {
+    int[] tones = ramp(dark);
+    for (int i = 0; bright && i < tones.length; i++) {
+      tones[i] = Palette.mix(tones[i], rgb(paper), i == 0 ? .84 : .93);
+    }
+    return tones;
+  }
+
+  private static void night(Canvas c, ArtRandom random, int[] tones, boolean bright) {
+    Noise noise = new Noise("night", BOARD_WIDTH);
+    for (int y = 0; y < BOARD_HEIGHT; y++) {
+      for (int x = 0; x < BOARD_WIDTH; x++) {
+        c.px(x, y, Scenery.tone(tones, noise.at(x, y % 120, 40, 24) * 3.4 + .3));
+      }
+    }
+    int[] light = ramp(bright ? "c4ccf4 a8b4ec ffffff" : "4c549c 6a74bc a4acec");
+    for (int i = 0; i < 44; i++) {
+      c.px(random.below(BOARD_WIDTH), random.below(BOARD_HEIGHT), light[random.below(3)]);
+    }
   }
 
   /** The parts between the corners repeat, so nothing may grow there. */
@@ -227,9 +269,9 @@ final class SiteFrames {
 
   private static void cloud(Canvas c, ArtRandom random, Side side) {
     int y = side.y();
-    int[] tones = ramp("4c54a8 6c76cc 98a2ec c4ccfc eef0ff");
     Canvas layer = new Canvas(WIDTH, HEIGHT);
-    Scenery.puffs(layer, List.of(new double[] {side.x(12), y + 3, 6}, new double[] {side.x(21), y, 8}, new double[] {side.x(32), y + 1, 7}, new double[] {side.x(42), y + 4, 5}), y + 5, tones);
+    Scenery.cloud(layer, List.of(new double[] {side.x(11), y + 2, 5}, new double[] {side.x(20), y - 1, 7}, new double[] {side.x(32), y, 6.4}, new double[] {side.x(42), y + 3, 4.4}, new double[] {side.x(26), y + 4, 4}, new double[] {side.x(37), y + 4, 3.4}),
+        ramp("7c86d8 a8b2f0 d4dafc ffffff"));
     layer.outline(NightTheme.STEEL[0]);
     c.over(layer);
   }

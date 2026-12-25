@@ -302,48 +302,65 @@ final class Scenery {
 
   // --- clouds ---
 
-  /** Many round clouds behind each other. The upper edge of every cloud is bright, and it gets darker below. */
-  static void billows(Canvas c, List<double[]> balls, int[] tones) {
+  private static boolean inside(List<double[]> balls, double x, double y) {
     for (double[] ball : balls) {
-      double r = ball[2];
-      for (int y = (int) (ball[1] - r); y <= ball[1] + r; y++) {
-        double up = (y - ball[1]) / r;
-        double half = r * 1.12 * Math.sqrt(Math.max(0, 1 - up * up));
-        for (int x = (int) (ball[0] - half); x <= ball[0] + half; x++) {
-          double side = (x - ball[0]) / r;
-          double light = tones.length * (.86 - (up + 1) * .62 + side * .1 - side * side * .16);
-          c.px(x, y, tone(tones, light + (threshold(x, y) - .5) * 1.1));
+      if (Math.pow(x - ball[0], 2) + Math.pow((y - ball[1]) * 1.12, 2) <= ball[2] * ball[2]) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Flat cloud like in an old game: one shape with a bright edge at the top and two soft shadows at the bottom. The
+   * shape is made of circles, and each of them is its place and its radius.
+   */
+  static void cloud(Canvas c, List<double[]> balls, int[] tones) {
+    double top = c.height;
+    double end = 0;
+    for (double[] ball : balls) {
+      top = Math.min(top, ball[1] - ball[2]);
+      end = Math.max(end, ball[1] + ball[2]);
+    }
+    double high = end - top;
+    for (int y = 0; y < c.height; y++) {
+      for (int x = 0; x < c.width; x++) {
+        if (inside(balls, x, y)) {
+          // The same shape a little higher is brighter, so every curve comes back inside of the cloud.
+          int tone = !inside(balls, x + 1, y + high * .13) ? 0 : !inside(balls, x + 2, y + high * .3) ? 1 : inside(balls, x, y - 2) ? 2 : 3;
+          c.px(x, y, tones[tone]);
         }
       }
     }
   }
 
-  /** Round clouds with a bright side, made of balls. Every ball is its place and its radius. */
-  static void puffs(Canvas c, List<double[]> balls, int floor, int[] tones) {
-    for (int y = 0; y < c.height; y++) {
-      if (y > floor) {
-        break;
-      }
-      for (int x = 0; x < c.width; x++) {
-        double nearest = -1;
-        double light = 0;
-        for (double[] ball : balls) {
-          double dx = x - ball[0];
-          double dy = y - ball[1];
-          double left = ball[2] * ball[2] - dx * dx - dy * dy * 1.25;
-          if (left > 0) {
-            double front = Math.sqrt(left) + ball[1] * .22;
-            if (front > nearest) {
-              nearest = front;
-              light = (dx * .4 - dy * .8 + Math.sqrt(left) * .42) / ball[2];
-            }
+  /** Flat bank of clouds that covers everything below it. Its color gets darker in curved stripes. */
+  static void bank(Canvas c, List<double[]> balls, int[] tones, double step) {
+    for (int x = 0; x < c.width; x++) {
+      boolean below = false;
+      for (int y = 0; y < c.height; y++) {
+        below |= inside(balls, x, y);
+        if (below) {
+          int tone = tones.length - 1;
+          double deep = 2;
+          for (int stripe = 1; tone > 0 && (inside(balls, x, y - deep) || !inside(balls, x, y) || y - deep > highest(balls, x)); stripe++) {
+            tone--;
+            deep += step * stripe;
           }
-        }
-        if (nearest >= 0) {
-          c.px(x, y, tone(tones, (light * .62 + .38) * tones.length + (threshold(x, y) - .5) * .8));
+          c.px(x, y, tones[tone]);
         }
       }
     }
+  }
+
+  /** Upper edge of the circles at a place. */
+  private static double highest(List<double[]> balls, double x) {
+    double top = 1e6;
+    for (double[] ball : balls) {
+      double left = ball[2] * ball[2] - Math.pow(x - ball[0], 2);
+      top = left < 0 ? top : Math.min(top, ball[1] - Math.sqrt(left) / 1.12);
+    }
+    return top;
   }
 
   /** Planet with stripes, craters, and a ring that goes around it. */

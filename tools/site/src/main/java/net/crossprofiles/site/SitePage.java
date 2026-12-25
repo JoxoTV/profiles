@@ -19,6 +19,8 @@ final class SitePage {
   private static final int CLOUDS = 7;
   /** Leaves, petals, bees, or stars. The chosen frame decides which ones. */
   private static final int MOTES = 16;
+  /** The emoji on the board of a section. It moves when somebody points at it. */
+  private static final Map<String, String> MARKS = Map.of("about", "wave", "badges", "trophy", "ranks", "crown", "emojis", "happy", "apply", "rocket", "commands", "robot", "install", "gift");
   /** Width of the card, so a browser takes the picture whose pixels fit best. */
   private static final String CARD_SIZES = "(min-width: 1400px) and (min-height: 820px) 908px, (min-width: 901px) 690px, 100vw";
 
@@ -84,7 +86,7 @@ final class SitePage {
     for (int i = 0; i < MOTES; i++) {
       this.add("<i class=\"mote\"></i>");
     }
-    this.add("<b class=\"dark\"></b>\n</div>\n<b class=\"top\" aria-hidden=\"true\"></b>\n<header>\n<div class=\"bar\">\n<a class=\"brand\" href=\"#top\"><img src=\"%simg/logo.png\" alt=\"\" width=\"48\" height=\"48\">Profiles</a>\n<nav>\n", this.root);
+    this.add("<b class=\"dark\"></b>\n</div>\n<div class=\"front\" aria-hidden=\"true\"><i></i><i></i><i></i></div>\n<b class=\"top\" aria-hidden=\"true\"></b>\n<header>\n<div class=\"bar\">\n<a class=\"brand\" href=\"#top\"><img src=\"%simg/logo.png\" alt=\"\" width=\"48\" height=\"48\">Profiles</a>\n<nav>\n", this.root);
     for (String section : List.of("about", "badges", "ranks", "emojis", "team", "apply")) {
       this.add("<a href=\"#%s\">%s</a>\n", section, this.text(section));
     }
@@ -405,8 +407,11 @@ final class SitePage {
 
   // --- sections ---
 
+  /** Title of a section, and below it a board with an emoji and a text. */
   private void open(String id) {
-    this.add("<section id=\"%s\">\n<h2>%s</h2>\n<p class=\"lead\">%s</p>\n", id, this.text(id), this.text(id + "Info"));
+    EmojiCatalog.Emoji mark = EmojiCatalog.all().stream().filter(emoji -> emoji.name().equals(MARKS.get(id))).findFirst().orElseThrow();
+    this.add("<section id=\"%s\">\n<h2>%s</h2>\n<p class=\"lead\"><i class=\"mark\" style=\"--pictures:%d;background-image:url(%simg/emoji_%s.png)\"></i><span>%s</span></p>\n",
+        id, this.text(id), Math.max(2, mark.pictures()), this.root, mark.name(), this.golden(id + "Info"));
   }
 
   private void strip(String kind, String picture, String title, String info, String buttons) {
@@ -502,7 +507,7 @@ final class SitePage {
       this.add("<li><b class=\"tool %s\">%s</b><h3>%s</h3><p>%s</p><p class=\"buttons\"><a class=\"button\" href=\"%s\">%s</a></p></li>\n",
           job.get(0).toLowerCase(Locale.ROOT), job.get(1), job.get(0), this.text("job." + job.get(0)), ProfileLinks.DISCORD, this.text("applyDiscord"));
     }
-    this.add("</ul>\n<p class=\"note\">%s</p>\n</section>\n", this.text("applyNote"));
+    this.add("</ul>\n<p class=\"note\"><span>%s</span></p>\n</section>\n", this.golden("applyNote"));
   }
 
   private String image(String file) {
@@ -539,8 +544,8 @@ final class SitePage {
 
   private void install() {
     this.open("install");
-    this.add("<ol class=\"grid steps\">\n<li>%s%s</li>\n<li>%s%s</li>\n<li>%s%s</li>\n</ol>\n<p class=\"note\">%s</p>\n</section>\n",
-        this.image("site-step-1.png"), this.text("install1"), this.image("site-step-2.png"), this.text("install2"), this.image("site-step-3.png"), this.text("install3"), this.text("note"));
+    this.add("<ol class=\"grid steps\">\n<li>%s%s</li>\n<li>%s%s</li>\n<li>%s%s</li>\n</ol>\n<p class=\"note\"><span>%s</span></p>\n</section>\n",
+        this.image("site-step-1.png"), this.text("install1"), this.image("site-step-2.png"), this.text("install2"), this.image("site-step-3.png"), this.text("install3"), this.golden("note"));
   }
 
   private void contact() {
@@ -553,6 +558,11 @@ final class SitePage {
   }
 
   // --- texts ---
+
+  /** Text whose words between stars are golden. */
+  private String golden(String key) {
+    return this.text(key).replaceAll("\\*(.+?)\\*", "<b>$1</b>");
+  }
 
   private String text(String key) {
     return escape(this.site.get(key));

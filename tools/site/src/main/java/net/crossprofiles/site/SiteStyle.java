@@ -67,6 +67,15 @@ final class SiteStyle {
       .near { --picture: var(--near); --deep: 590px; box-shadow: 0 680px 0 0 var(--meadow); }
       .cloud { translate: 0 calc(var(--down, 0) * -75vh); }
       .mote { opacity: .9; }
+      /* Now and then, a cloud flies by in front of everything. It is so thin that everybody can still read. */
+      .front { position: fixed; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
+      .front i { position: absolute; left: 0; background: var(--cloud-wide) 0 0 / 100% 100%; image-rendering: pixelated; opacity: .19; transform: translateX(-800px); animation: pass 95s linear infinite; }
+      .front i:nth-child(1) { top: 22vh; width: 744px; height: 312px; animation-delay: -8s; }
+      .front i:nth-child(2) { top: 58vh; width: 468px; height: 228px; background-image: var(--cloud-small); animation-duration: 130s; animation-delay: -70s; }
+      .front i:nth-child(3) { top: 4vh; width: 496px; height: 208px; animation-duration: 160s; animation-delay: -120s; }
+      .night .front { opacity: .4; }
+      /* A cloud needs less than half of the time for its way, and then it is gone for a while. */
+      @keyframes pass { from { transform: translateX(-800px); } 45%, to { transform: translateX(105vw); } }
       /* what hangs from the upper edge of the page */
       .top { position: absolute; left: 0; right: 0; top: 0; z-index: -1; height: 184px; background: var(--top) repeat-x top center / 1920px 184px; image-rendering: pixelated; }
       /* one visit in five: it gets dark, and then the fireworks start */
@@ -79,7 +88,7 @@ final class SiteStyle {
       .night .cloud { opacity: .5; }
       .night .mote { opacity: .5; }
       .sky i { position: absolute; image-rendering: pixelated; background-repeat: no-repeat; background-size: 100% 100%; }
-      .cloud { left: 0; width: 248px; height: 124px; background-image: var(--cloud-wide); aspect-ratio: auto; animation: drift 90s linear infinite; }
+      .cloud { left: 0; width: 248px; height: 104px; background-image: var(--cloud-wide); aspect-ratio: auto; animation: drift 90s linear infinite; }
       """ + clouds() + motes() + themes() + """
       @keyframes glow { to { transform: scale(1.12); } }
       /* boxes hop in one after the other */
@@ -99,10 +108,11 @@ final class SiteStyle {
 
       /* Frames of the same wood, stone, and steel as the ones of the card. There are three kinds, so neighbors do not look the same. */
       .pitch, .about li, .badges li, .jobs li, .steps li, .strip, .plate, .picks {
-        border: 18px solid transparent; border-image: var(--frame-a) 60 120 / 60px 120px / 14px round; background: var(--plate); background-clip: padding-box; }
+        border: 18px solid transparent; border-image: var(--frame-a) 60 120 / 60px 120px / 14px round; background: var(--plate) var(--paper) 0 0 / 480px 240px; background-clip: padding-box; image-rendering: pixelated; }
       .grid > li:nth-child(3n+2), .strip.chat, #commands .plate, .picks.decos { border-image-source: var(--frame-b); }
       .grid > li:nth-child(3n), .strip.bugs, .crew { border-image-source: var(--frame-c); }
-      .bar, section > h2, .drop summary, .language div { border: 14px solid transparent; border-image: var(--beam) 20 / 20px round; background: var(--plate); background-clip: padding-box; }
+      .bar, section > h2, .drop summary, .language div, .lead, .note { border: 14px solid transparent; border-image: var(--beam) 20 / 20px round; background: var(--plate) var(--paper) 0 0 / 480px 240px; background-clip: padding-box; image-rendering: pixelated; }
+      .about img, .card img { image-rendering: auto; }
 
       /* bar: a sign that hangs on two chains */
       header { position: sticky; top: 0; z-index: 3; padding: 20px 20px 0; }
@@ -136,9 +146,14 @@ final class SiteStyle {
       main { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
       section { padding: 52px 0; }
       /* the title is a dark sign, and its text hangs below it on two chains */
-      section > h2 { width: fit-content; margin: 0 0 24px; padding: 2px 20px 8px; background: var(--dark); background-clip: padding-box; color: #fff; }
-      .lead, .note { position: relative; width: fit-content; max-width: 68ch; margin: 0 0 40px; padding: 8px 18px 10px; border: 14px solid transparent; border-image: var(--beam) 20 / 20px round;
-        background: linear-gradient(#fff 55%, var(--plate) 55%); background-clip: padding-box; }
+      section > h2 { width: fit-content; margin: 0 0 24px; padding: 2px 20px 8px; background-image: var(--panel); color: #fff; text-shadow: 0 4px 0 rgb(0 0 0 / .5); }
+      /* The board has the same wood, stone, or sky inside as the card. Important words are golden. */
+      .lead, .note { position: relative; display: flex; align-items: center; gap: 22px; width: fit-content; max-width: 1000px; margin: 0 0 40px; padding: 14px 24px 16px; background-image: var(--panel); color: #fff6e2;
+        box-shadow: inset 0 6px 0 rgb(0 0 0 / .3), inset 0 -2px 0 rgb(255 255 255 / .08); font: 400 1.55rem/1.28 var(--pixel); letter-spacing: .015em; text-shadow: 0 2px 0 rgb(0 0 0 / .65); }
+      .lead b, .note b { color: #ffd95e; font-weight: 400; }
+      .mark { flex: none; width: 72px; height: 72px; background-position: 0 0; background-size: auto 72px; image-rendering: pixelated; filter: drop-shadow(0 4px 0 rgb(0 0 0 / .4)); }
+      .lead:hover .mark { animation: mark .9s infinite; animation-timing-function: steps(var(--pictures), jump-none); }
+      @keyframes mark { to { background-position: 100% 0; } }
       .lead::before, .lead::after { content: ""; position: absolute; left: 14px; top: -38px; width: 20px; height: 24px; background: url("img/site-chain.png") 0 0 / 20px 24px; image-rendering: pixelated; }
       .lead::after { left: 74px; }
 
@@ -184,7 +199,7 @@ final class SiteStyle {
       .drop summary { position: relative; display: flex; align-items: center; gap: 12px; min-height: 126px; padding: 6px 48px 6px 14px; cursor: pointer; list-style: none; font: 400 1.5rem/1.05 var(--pixel); }
       .drop summary::-webkit-details-marker { display: none; }
       .drop summary:hover { filter: brightness(1.04) drop-shadow(0 0 6px #fff); }
-      .drop[open] summary { background-color: var(--sky); }
+      .drop[open] summary { background-image: none; background-color: var(--sky); }
       .what { display: grid; gap: 2px; font-size: 1.75rem; line-height: 1; }
       .what small { width: fit-content; color: var(--accent); font-size: 1.3rem; line-height: 1; }
       /* arrow of three pixel steps */
@@ -281,7 +296,7 @@ final class SiteStyle {
       .jobs .buttons { justify-content: center; gap: 14px; margin: 12px 0 0; }
       .jobs .button { font-size: 1.35rem; padding: 7px 14px 9px; }
       .jobs + .note { margin-left: auto; margin-right: auto; text-align: center; }
-      .note { max-width: 78ch; margin: 30px 0 0; color: var(--quiet); }
+      .note { max-width: 860px; margin: 30px 0 0; font-size: 1.35rem; }
 
       /* commands look like the line where somebody types in the game */
       .typing { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 28px; padding: 22px 24px 26px; }
@@ -366,10 +381,13 @@ final class SiteStyle {
         .picks label > img { height: 44px; }
         .sun { right: -30px; }
         .mote:nth-of-type(2n) { display: none; }
+        .lead, .note { gap: 14px; padding: 12px 14px 14px; font-size: 1.35rem; }
+        .mark { width: 48px; height: 48px; background-size: auto 48px; align-self: start; }
+        .front i { opacity: .15; scale: .6; }
       }
       @media (prefers-reduced-motion: reduce) {
         html { scroll-behavior: auto; }
-        .cloud, .moves, .sun, .jobs li:hover .tool :is(img, i) { animation: none !important; }
+        .cloud, .moves, .sun, .front i, .mark, .jobs li:hover .tool :is(img, i) { animation: none !important; }
         .cloud { transform: translateX(calc(var(--stop) * 1vw)); }
         .mote { display: none; }
       }
@@ -386,7 +404,7 @@ final class SiteStyle {
     for (int i = 0; i < clouds.length; i++) {
       int width = (i % 2 == 0 ? 248 : 156) * clouds[i][1] / 100;
       css.append(line(".cloud:nth-of-type(%d) { top: %dvh; width: %dpx; height: %dpx; animation-duration: %ds; animation-delay: -%ds; --stop: %d;%s }",
-          i + 1, clouds[i][0], width, i % 2 == 0 ? width / 2 : width * 46 / 78, clouds[i][2], clouds[i][2] * (i * 3 % 7) / 7, i * 13 % 90, i % 2 == 0 ? "" : " background-image: var(--cloud-small);"));
+          i + 1, clouds[i][0], width, i % 2 == 0 ? width * 52 / 124 : width * 38 / 78, clouds[i][2], clouds[i][2] * (i * 3 % 7) / 7, i * 13 % 90, i % 2 == 0 ? "" : " background-image: var(--cloud-small);"));
     }
     return css.toString();
   }
@@ -424,7 +442,7 @@ final class SiteStyle {
   private static String pictures(String frame) {
     StringBuilder css = new StringBuilder();
     for (String[] picture : new String[][] {{"air", "sky"}, {"sun", "sun"}, {"cloud-wide", "cloud-wide"}, {"cloud-small", "cloud-small"}, {"far", "far"}, {"middle", "middle"},
-        {"near", "near"}, {"ground", "ground"}, {"soil", "soil"}, {"frame-a", "frame-a"}, {"frame-b", "frame-b"}, {"frame-c", "frame-c"}, {"beam", "beam"}, {"top", "top"}}) {
+        {"near", "near"}, {"ground", "ground"}, {"soil", "soil"}, {"frame-a", "frame-a"}, {"frame-b", "frame-b"}, {"frame-c", "frame-c"}, {"beam", "beam"}, {"panel", "panel"}, {"paper", "paper"}, {"top", "top"}}) {
       css.append(" --").append(picture[0]).append(": url(\"img/site-").append(picture[1]).append('-').append(frame).append(".png\");");
     }
     return css.toString();
