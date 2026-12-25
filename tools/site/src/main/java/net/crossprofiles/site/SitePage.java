@@ -544,8 +544,8 @@ final class SitePage {
 
   private void install() {
     this.open("install");
-    this.add("<ol class=\"grid steps\">\n<li>%s%s</li>\n<li>%s%s</li>\n<li>%s%s</li>\n</ol>\n<p class=\"note\"><span>%s</span></p>\n</section>\n",
-        this.image("site-step-1.png"), this.text("install1"), this.image("site-step-2.png"), this.text("install2"), this.image("site-step-3.png"), this.text("install3"), this.golden("note"));
+    this.add("<ol class=\"grid steps\">\n<li>%s%s</li>\n<li>%s%s</li>\n<li>%s%s</li>\n</ol>\n</section>\n",
+        this.image("site-step-1.png"), this.text("install1"), this.image("site-step-2.png"), this.text("install2"), this.image("site-step-3.png"), this.text("install3"));
   }
 
   private void contact() {
