@@ -182,7 +182,7 @@ final class SiteStyle {
       .crew { padding: 34px 28px 36px; text-align: center; }
       .crew .logo { width: 120px; height: 120px; image-rendering: pixelated; }
       .crew > p { margin: 0 auto 30px; }
-      .crewRanks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+      .crewRanks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
       .crewRanks > div { padding: 22px 12px 10px; border-top: 4px dotted var(--edge); }
       .crewRanks > div > img { height: 48px; width: auto; image-rendering: pixelated; }
       .crewRanks ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; margin-top: 20px; }
@@ -233,7 +233,11 @@ final class SiteStyle {
         .now .mini { display: none; }
         .picks, .picks.decos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 14px; }
         .picks label { font-size: 1.15rem; }
-        .crewRanks { grid-template-columns: minmax(0, 1fr); }
+        .crewRanks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .crewRanks > div { padding: 18px 4px 10px; }
+        .crewRanks > div > img { height: 32px; }
+        .crewRanks .face, .crewRanks .free i { width: 112px; height: 112px; }
+        .crew { padding: 26px 12px 28px; }
         .badges { grid-template-columns: minmax(0, 1fr); }
         .emojis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
         .ranks li { grid-template-columns: 122px 1fr; gap: 16px; }

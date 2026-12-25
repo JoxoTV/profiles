@@ -53,6 +53,7 @@ final class RankSigns {
       entry('O', ".####.|##..##|##..##|##..##|##..##|##..##|.####."),
       entry('P', "#####.|##..##|##..##|#####.|##....|##....|##...."),
       entry('R', "#####.|##..##|##..##|#####.|####..|##.##.|##..##"),
+      entry('S', ".#####|##....|##....|.####.|....##|....##|#####."),
       entry('T', "######|..##..|..##..|..##..|..##..|..##..|..##.."),
       entry('U', "##..##|##..##|##..##|##..##|##..##|##..##|.####."),
       entry('V', "##..##|##..##|##..##|##..##|##..##|.####.|..##.."),
@@ -64,6 +65,11 @@ final class RankSigns {
 
   private static void sign(String id, String text, String rim, String face, String letters, Texture texture) {
     SIGNS.put(id, new Sign(text, ramp(rim), ramp(face), rgb(letters), texture));
+  }
+
+  /** Designer is a badge in the game. On the website, designers belong to the team, so they get a sign, too. */
+  static Canvas designer() {
+    return draw("designer", new Sign("DESIGNER", ramp("3f8f8c 8ce0d4 dcfff6"), ramp("0c3a40 14585c 1f7f80 38a8a4"), rgb("f0fffb"), Texture.SPARKLE));
   }
 
   /** All signs, from the highest to the lowest rank. */
