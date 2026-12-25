@@ -41,6 +41,8 @@ final class SiteStyle {
         --common: #666c7c; --uncommon: #2a7f27; --rare: #1a6bb8; --epic: #7f3bcf; --legendary: #966000; --mythic: #b92c8f;
         --pixel: "Jersey 10", ui-monospace, monospace; --text: system-ui, "Segoe UI", Roboto, sans-serif;
       }
+      /* The browser has to know that this is a length, or it cannot move it softly. */
+      @property --low { syntax: "<length>"; inherits: true; initial-value: 0px; }
       * { box-sizing: border-box; }
       html { scroll-behavior: smooth; scroll-padding-top: 132px; }
       body { margin: 0; background: #fff; color: var(--ink); font: 17px/1.6 var(--text); overflow-x: hidden; }
@@ -125,10 +127,12 @@ final class SiteStyle {
       nav { display: flex; gap: 6px; margin: 0 auto; }
       nav a { flex: none; margin: 4px; padding: 5px 10px 7px; color: var(--ink); font-size: 1.45rem; line-height: 1; text-decoration: none; white-space: nowrap; }
       nav a:hover { color: var(--accent); box-shadow: 0 4px 0 0 var(--accent); }
-      /* In the bar, a button only shines when somebody points at it. It goes down with a click. */
-      .bar .button { --low: 6px; display: flex; align-items: center; gap: 10px; margin: 0 4px 6px; padding: 4px 14px 6px; font-size: 1.4rem; }
-      .bar .button:hover { --low: 6px; translate: none; }
-      .bar .button:active { --low: 2px; translate: 0 4px; filter: brightness(1.12) drop-shadow(0 0 2px #fff) drop-shadow(0 0 10px #fff); }
+      /* The button in the bar goes down with a click like the key P: its lower edge stays where it is, and its top sinks. Nothing shines around it. */
+      .bar .button { --low: 8px; display: flex; align-items: center; gap: 10px; margin: 0 4px 6px; padding: 4px 14px 6px; font-size: 1.4rem; translate: 0 calc(8px - var(--low)); transition: --low .3s ease-out, filter .2s;
+        box-shadow: inset 0 2px 0 rgb(255 255 255 / .75), inset 0 4px 0 rgb(255 255 255 / .28), inset 2px 0 0 rgb(255 255 255 / .28), inset -2px 0 0 rgb(0 0 0 / .18), inset 0 -4px 0 rgb(0 0 0 / .2),
+          0 0 0 2px var(--dark), 0 -4px 0 0 var(--dark), 4px 0 0 0 var(--dark), -4px 0 0 0 var(--dark), 0 calc(var(--low) - 2px) 0 2px var(--dark), 0 var(--low) 0 0 var(--dark); }
+      .bar .button:hover { --low: 8px; translate: 0 calc(8px - var(--low)); filter: brightness(1.1); }
+      .bar .button:is(:active, .down) { --low: 2px; filter: brightness(.92); transition: --low .12s ease-in, filter .12s; }
       .bar .button img { width: 30px; height: auto; }
 
       /* language: a small menu with flags */

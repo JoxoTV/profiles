@@ -305,6 +305,13 @@ final class SitePage {
             row.scrollLeft = chosen.offsetLeft + chosen.offsetWidth / 2 - row.clientWidth / 2;
           });
         });
+        // A quick click would be over before anybody sees it, so the button in the bar stays down for a moment.
+        document.querySelectorAll('.bar .button').forEach(function (button) {
+          var timer;
+          var release = function () { timer = setTimeout(function () { button.classList.remove('down'); }, 260); };
+          button.addEventListener('pointerdown', function () { clearTimeout(timer); button.classList.add('down'); });
+          ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (end) { button.addEventListener(end, release); });
+        });
         // A click copies the name of an emoji or a command.
         document.querySelectorAll('.emoji, .type').forEach(function (button) {
           var code = button.querySelector('code');
