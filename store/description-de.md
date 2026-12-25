@@ -1,31 +1,51 @@
-**Zeig, wer du bist!** Drück `P`, und deine eigene Profilkarte geht auf, bis zum letzten Blatt in Pixel-Art gezeichnet.
+**Zeig, wer du bist!** Drück `P`, und deine eigene Profilkarte geht auf, bis zum letzten Blatt in Pixel-Art gezeichnet. Erzähl etwas über dich, sammle Frames, Dekos und Badges und besuch die Profile von anderen.
 
-**🎨 Mach sie zu deiner**
-- **6 Frames:** Standard Grau, Stone, Honig & Blumen, Kirschblüte, Sternenhimmel und Wald & Moos
-- **7 animierte Dekos** für deinen Kopf: Dschungel, Herbstlaub, Wasserring, Japan-Hut, Sternwolken, Terrarium und Italien-Anzug
-- **Beschreibung** mit 50 eigenen Emojis. Tipp zum Beispiel `:happy:` oder `:fire:`, 31 davon bewegen sich
-- **Lieblingsperson:** zeig allen, wer dir wichtig ist
+**🎨 6 Frames für deine ganze Karte**
+- **Standard Grau:** schlicht und kostenlos
+- **Stone:** alte Mauern mit Moos und einer kleinen Katze
+- **Honig & Blumen:** tropfender Honig, Bienenstöcke und fliegende Bienen
+- **Kirschblüte:** rosa Zweige, Laternen und fallende Blüten
+- **Sternenhimmel:** Mond, Wolken und Sternschnuppen
+- **Wald & Moos:** Blätter, Blumen und Pilze, so weit das Auge reicht
+
+**✨ 7 animierte Dekos für deinen Kopf**
+Dschungel, Herbstlaub, Wasserring, Japan-Hut, Sternwolken, Terrarium und Italien-Anzug. Jede ist in Pixel-Art gezeichnet, und jede bewegt sich.
+
+**💬 Erzähl von dir**
+- Schreib eine Beschreibung mit 50 Emojis, die es nur in Profiles gibt. Tipp zum Beispiel `:happy:`, `:fire:` oder `:crown:`, 31 davon bewegen sich
+- Zeig allen deine Lieblingsperson
+- Beleidigungen werden erkannt und gesperrt, damit es für alle schön bleibt
 
 **🏆 Spielen und sammeln**
-- **Coins:** Du startest mit 500 und bekommst alle 10 Minuten auf einem Server 10 dazu. Coins gibt es nie für echtes Geld
-- **Badges:** 13 Stück, vom goldenen OG bis zum Bug Hunter in Regenbogen. OG gibt es nur bis zum 1. März 2027
-- **Ränge:** von Member über VIP und Legend bis zum Team
+- **Coins:** Du startest mit 500 und bekommst alle 10 Minuten auf einem Server 10 dazu. Damit kaufst du Frames und Dekos. Coins gibt es nie für echtes Geld
 - **Streak:** Komm jeden Tag wieder und halte deine Flamme am Brennen
+- **Reputation:** Bekomm nette Kommentare und steig auf
+- **Ränge:** Member, VIP, VIP+, Legend, Designer, Mod, Team und Founder
+
+**🎖️ Badges mit eigener Seltenheit**
+- **OG:** nur für alle, die Profiles bis zum 1. März 2027 benutzen
+- **Bug Hunter:** für 1, 5, 10 und 20 gefundene Fehler, von Grau bis Regenbogen
+- **Dauerbrenner:** für 30 Tage am Stück
+- **Plaudertasche:** für Kommentare auf 100 verschiedenen Profilen
+- **Publikumsliebling:** für 1.000 Reputation
+- **Champion, Creator, Designer und Beta-Tester:** für besondere Leute, vergeben von JoxoTV
 
 **👋 Triff andere**
-- Öffne ein Profil mit `/profile <Name>` oder einem Mittelklick
-- Hinterlass einen Kommentar und gib Reputation
-- Beleidigungen in Beschreibungen werden gesperrt, und mit `/profile melden <Name>` meldest du einen Spieler
+Öffne ein Profil mit `/profile <Name>` oder einem Mittelklick auf den Spieler. Hinterlass einen Kommentar und gib Reputation. Benimmt sich jemand daneben, meldest du ihn mit `/profile melden <Name>`.
 
-**⌨️ Die wichtigsten Befehle**
+**⌨️ Befehle**
 - `/profile` öffnet dein Profil
+- `/profile <Name>` öffnet das Profil von jemand anderem
 - `/profile hilfe` zeigt alle Befehle
 - `/profile sprache` wechselt zwischen Deutsch und Englisch
+- `/profile rang`, `abzeichen`, `emojis` und `team` zeigen dir alles auf unserer Website
 - `/profile bewerben` zeigt, wie du ins Team kommst
-- `/profile discord` lädt dich auf unseren Discord ein
+- `/profile bug` und `/profile discord` bringen dich auf unseren Discord
 
 **ℹ️ Gut zu wissen**
-Es gibt noch keinen öffentlichen Profiles-Server. Bis dahin liegen dein Profil, deine Coins und deine Kommentare auf deinem eigenen Computer, und andere Spieler sehen sie nicht.
+- Profiles gibt es auf Deutsch und Englisch
+- Es gibt noch keinen öffentlichen Profiles-Server. Bis dahin liegen dein Profil, deine Coins und deine Kommentare auf deinem eigenen Computer, und andere Spieler sehen sie nicht
 
-Probier alle Frames und Dekos live aus: https://joxotv.github.io/profiles/
-Fragen, Ideen oder ein Fehler? Öffne ein Ticket auf unserem Discord: https://discord.gg/pgUGFPa7KV
+**🔗 Mehr von Profiles**
+- Probier alle Frames und Dekos live aus: https://joxotv.github.io/profiles/
+- Fragen, Ideen oder ein Fehler? Öffne ein Ticket auf unserem Discord: https://discord.gg/pgUGFPa7KV

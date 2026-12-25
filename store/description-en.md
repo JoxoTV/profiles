@@ -1,31 +1,51 @@
-**Show who you are!** Press `P`, and your own profile card opens, drawn in pixel art down to the last leaf.
+**Show who you are!** Press `P`, and your own profile card opens, drawn in pixel art down to the last leaf. Tell others about yourself, collect frames, decorations, and badges, and visit the profiles of other players.
 
-**🎨 Make it your own**
-- **6 frames:** Standard Gray, Stone, Honey & Flowers, Cherry Blossom, Starry Sky, and Forest & Moss
-- **7 animated decorations** for your head: Jungle, Autumn, Water Ring, Kasa Hat, Star Clouds, Terrarium, and Italian Suit
-- **Description** with 50 emojis of its own. Type `:happy:` or `:fire:`, for example. 31 of them move
-- **Favorite person:** show everybody who matters to you
+**🎨 6 frames for your whole card**
+- **Standard Gray:** simple and free
+- **Stone:** old walls with moss and a little cat
+- **Honey & Flowers:** dripping honey, beehives, and flying bees
+- **Cherry Blossom:** pink branches, lanterns, and falling petals
+- **Starry Sky:** a moon, clouds, and shooting stars
+- **Forest & Moss:** leaves, flowers, and mushrooms as far as you can see
+
+**✨ 7 animated decorations for your head**
+Jungle, Autumn, Water Ring, Kasa Hat, Star Clouds, Terrarium, and Italian Suit. Every one is drawn in pixel art, and every one moves.
+
+**💬 Tell your story**
+- Write a description with 50 emojis that only exist in Profiles. Type `:happy:`, `:fire:`, or `:crown:`, for example. 31 of them move
+- Show everybody your favorite person
+- Insults are found and locked, so it stays nice for everybody
 
 **🏆 Play and collect**
-- **Coins:** you start with 500 and get 10 more for every 10 minutes on a server. Coins are never sold for real money
-- **Badges:** 13 of them, from the golden OG to the rainbow Bug Hunter. OG is only available until March 1, 2027
-- **Ranks:** from Member to VIP, Legend, and the team
+- **Coins:** you start with 500 and get 10 more for every 10 minutes on a server. Buy frames and decorations with them. Coins are never sold for real money
 - **Streak:** come back every day and keep your flame burning
+- **Reputation:** get kind comments and rise
+- **Ranks:** Member, VIP, VIP+, Legend, Designer, Mod, Team, and Founder
+
+**🎖️ Badges with their own rarity**
+- **OG:** only for everybody who uses Profiles by March 1, 2027
+- **Bug Hunter:** for 1, 5, 10, and 20 found bugs, from gray to rainbow
+- **On Fire:** for 30 days in a row
+- **Chatterbox:** for comments on 100 different profiles
+- **Crowd Favorite:** for 1,000 reputation
+- **Champion, Creator, Designer, and Beta Tester:** for special people, given by JoxoTV
 
 **👋 Meet others**
-- Open a profile with `/profile <name>` or a middle click
-- Leave a comment and give reputation
-- Descriptions with insults are locked, and `/profile report <name>` reports a player
+Open a profile with `/profile <name>` or a middle click on the player. Leave a comment and give reputation. If somebody misbehaves, report them with `/profile report <name>`.
 
-**⌨️ The most important commands**
+**⌨️ Commands**
 - `/profile` opens your profile
+- `/profile <name>` opens the profile of somebody else
 - `/profile help` shows every command
 - `/profile language` switches between English and German
+- `/profile rank`, `badge`, `emojis`, and `team` show you everything on our website
 - `/profile apply` shows how you can join the team
-- `/profile discord` invites you to our Discord
+- `/profile bug` and `/profile discord` take you to our Discord
 
 **ℹ️ Good to know**
-There is no public Profiles server yet. Until then, your profile, your coins, and your comments stay on your own computer, and other players do not see them.
+- Profiles speaks English and German
+- There is no public Profiles server yet. Until then, your profile, your coins, and your comments stay on your own computer, and other players do not see them
 
-Try all frames and decorations live: https://joxotv.github.io/profiles/en/
-A question, an idea, or a bug? Open a ticket on our Discord: https://discord.gg/pgUGFPa7KV
+**🔗 More about Profiles**
+- Try all frames and decorations live: https://joxotv.github.io/profiles/en/
+- A question, an idea, or a bug? Open a ticket on our Discord: https://discord.gg/pgUGFPa7KV
