@@ -223,7 +223,7 @@ final class SiteStyle {
       .about { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .about li { padding: 12px 12px 18px; }
       .badges li, .about li, .jobs li, .steps li { transition: opacity .32s steps(4), transform .32s steps(4), filter .2s steps(4); }
-      :is(.badges, .about, .jobs, .steps) li:hover { filter: brightness(1.02) drop-shadow(0 0 7px rgb(255 255 255 / .9)); }
+      :is(.badges, .about, .jobs) li:hover { filter: brightness(1.02) drop-shadow(0 0 7px rgb(255 255 255 / .9)); }
       .about img { display: block; width: 100%; height: auto; margin-bottom: 14px; }
       .about h3, .about p { margin: 0 8px 4px; }
       .about h3 { font-size: 2rem; }
@@ -315,11 +315,15 @@ final class SiteStyle {
       /* three steps with an arrow between them */
       .steps { gap: 22px 58px; }
       .steps li { position: relative; display: grid; justify-items: center; align-content: start; gap: 12px; padding: 24px 18px 22px; text-align: center; font: 400 1.6rem/1.15 var(--pixel); }
-      .steps img { width: 112px; height: 112px; image-rendering: pixelated; transition: translate .12s steps(3); }
-      /* The keyboard goes down a little, and the magnifying glass looks around. */
-      .steps li:hover:last-child img { translate: 0 6px; }
-      .steps li:hover:nth-child(2) img { animation: look 1.2s steps(12) infinite; }
-      @keyframes look { 25% { translate: -8px 4px; } 50% { translate: 0 8px; } 75% { translate: 8px 4px; } }
+      /* The part of the puzzle hops once, the magnifying glass searches slowly, and the key goes down. The boxes around them stand still. */
+      .act { display: block; width: 112px; height: 112px; }
+      .act img, .act i { display: block; width: 112px; height: 112px; image-rendering: pixelated; }
+      .act i { background: url("img/site-key.png") 0 0 / 784px 112px; transition: background-position .45s steps(6); }
+      .key:hover i { background-position: -672px 0; }
+      .puzzle:hover img { animation: hop .9s ease-in-out; }
+      .lens:hover img { animation: search 4s ease-in-out infinite; }
+      @keyframes hop { 0%, 60%, 100% { translate: 0 0; } 30% { translate: 0 -10px; } 78% { translate: 0 -3px; } }
+      @keyframes search { 0%, 100% { translate: 0 0; } 25% { translate: 7px -4px; } 50% { translate: 1px 5px; } 75% { translate: -7px -1px; } }
       .steps li::before { content: ""; position: absolute; left: 6px; top: 6px; width: 56px; height: 56px; background: var(--numbers) 0 0 / 168px 56px; image-rendering: pixelated; }
       .steps li:nth-child(2)::before { background-position: -56px 0; }
       .steps li:nth-child(3)::before { background-position: -112px 0; }
@@ -395,7 +399,7 @@ final class SiteStyle {
       }
       @media (prefers-reduced-motion: reduce) {
         html { scroll-behavior: auto; }
-        .cloud, .moves, .sun, .front i, .mark, .steps img, .jobs li:hover .tool :is(img, i) { animation: none !important; }
+        .cloud, .moves, .sun, .front i, .mark, .act img, .jobs li:hover .tool :is(img, i) { animation: none !important; }
         .cloud { transform: translateX(calc(var(--stop) * 1vw)); }
         .mote { display: none; }
       }
