@@ -39,7 +39,7 @@ Copy the text from [description-en.md](description-en.md) and [description-de.md
 ## Notes for the reviewer
 
 - **Backend:** the addon sends the UUID and name of the player and the action they started to the backend address in its advanced settings. The default is `http://localhost:3000`, so this data does not leave the computer.
-- **Names and heads:** the addon looks up player names, UUIDs, and heads with the LabyMod API (`labyNetController` and `Icon.head`), for example for the author of a comment. It opens no other connections. `/profile bug`, `/profile web`, `/profile discord`, and `/profile apply` open a page in the browser, and only when the player types them.
+- **Names and heads:** the addon looks up player names, UUIDs, and heads with the LabyMod API (`labyNetController` and `Icon.head`), for example for the author of a comment. It opens no other connections. Some commands, for example `/profile bug`, `/profile web`, and `/profile discord`, open a page in the browser, and only when the player types them.
 - **Files:** the addon only writes `~/.crossprofiles/preview-store.json`. It keeps the profiles while there is no backend.
 - **Coins** are earned by playing. They cannot be bought with real money.
 - **Texts:** `ProfileTexts` reads the same translation files as LabyMod, because players can choose the language of the addon.

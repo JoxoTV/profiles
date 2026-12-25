@@ -90,6 +90,14 @@ record SiteTexts(String language, String other, Map<String, String> texts) {
       Map.entry("about.write", "Erzähl von dir"),
       Map.entry("about.writeInfo", "Mit 50 Emojis, die es nur in Profiles gibt."),
       Map.entry("moving", "Emojis mit Animation"),
+      Map.entry("word.rank", "rang"),
+      Map.entry("word.badge", "abzeichen"),
+      Map.entry("command.ranks", "Zeigt alle Ränge"),
+      Map.entry("command.badges", "Zeigt alle Badges und wie du sie bekommst"),
+      Map.entry("command.emojis", "Zeigt alle Emojis mit ihren Namen"),
+      Map.entry("command.team", "Zeigt, wer zum Team gehört"),
+      Map.entry("command.github", "Öffnet die GitHub-Seite"),
+      Map.entry("command.version", "Zeigt, welche Version du hast"),
       Map.entry("legal", "Profiles ist ein Projekt von JoxoTV. Es gehört nicht zu Mojang, Microsoft oder LabyMod.")
   ));
 
@@ -178,6 +186,14 @@ record SiteTexts(String language, String other, Map<String, String> texts) {
       Map.entry("about.write", "Tell your story"),
       Map.entry("about.writeInfo", "With 50 emojis that only exist in Profiles."),
       Map.entry("moving", "Animated emojis"),
+      Map.entry("word.rank", "rank"),
+      Map.entry("word.badge", "badge"),
+      Map.entry("command.ranks", "Shows all ranks"),
+      Map.entry("command.badges", "Shows all badges and how you get them"),
+      Map.entry("command.emojis", "Shows all emojis with their names"),
+      Map.entry("command.team", "Shows who is in the team"),
+      Map.entry("command.github", "Opens the GitHub page"),
+      Map.entry("command.version", "Shows which version you have"),
       Map.entry("legal", "Profiles is a project by JoxoTV. It does not belong to Mojang, Microsoft, or LabyMod.")
   ));
 
