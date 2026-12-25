@@ -116,7 +116,8 @@ final class SiteFrames {
     Noise noise = new Noise("night", BOARD_WIDTH);
     for (int y = 0; y < BOARD_HEIGHT; y++) {
       for (int x = 0; x < BOARD_WIDTH; x++) {
-        c.px(x, y, Scenery.tone(tones, noise.at(x, y % 120, 40, 24) * 3.4 + .3));
+        // Soft spots would only disturb behind a dark text on a bright board.
+        c.px(x, y, bright ? tones[2] : Scenery.tone(tones, noise.at(x, y % 120, 40, 24) * 3.4 + .3));
       }
     }
     int[] light = ramp(bright ? "c4ccf4 a8b4ec ffffff" : "4c549c 6a74bc a4acec");

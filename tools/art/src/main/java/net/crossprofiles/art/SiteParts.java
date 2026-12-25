@@ -90,7 +90,6 @@ final class SiteParts {
       ...WWWW...
       ..WWWWWW..
       ..WW..WW..
-      ..WW..WW..
       .WWW..WWW.
       .WWWWWWWW.
       .WWWWWWWW.
@@ -100,18 +99,20 @@ final class SiteParts {
       """;
 
   private static final String LETTER_P = """
-      WWWWWWW..
-      WWWWWWWW.
-      WWW..WWWW
-      WWW...WWW
-      WWW...WWW
-      WWW..WWWW
-      WWWWWWWW.
-      WWWWWWW..
-      WWW......
-      WWW......
-      WWW......
-      WWW......
+      WWWWWWWWW..
+      WWWWWWWWWW.
+      WWWWWWWWWWW
+      WWWW...WWWW
+      WWWW....WWW
+      WWWW....WWW
+      WWWW...WWWW
+      WWWWWWWWWWW
+      WWWWWWWWWW.
+      WWWWWWWWW..
+      WWWW.......
+      WWWW.......
+      WWWW.......
+      WWWW.......
       """;
 
   private SiteParts() {
@@ -192,51 +193,126 @@ final class SiteParts {
     return c;
   }
 
-  /** Golden letter on a small blue tile, for the font of the website. */
+  /** Golden letter in the middle of a small blue tile, for the font of the website. */
   private static Canvas letter() {
-    Canvas c = new Canvas(22, 22);
-    Decoration.outlined(c, rgb("10142c"), layer -> Shape.smooth(layer, Shape.roundBox(1, 1, 20, 20, 3), ramp("7c4c0c c88420 f4b838 ffe48c"), (x, y) -> 2.4 - (x + y - 20) * .05));
-    Shape.smooth(c, Shape.roundBox(3, 3, 18, 18, 1.4), ramp("1c2658 283878 344a98 4460b8"), (x, y) -> 2.3 - (y - 3) * .1);
-    c.stamp(LETTER, Map.of('W', rgb("10142c")), 6, 6);
-    c.stamp(LETTER, Map.of('W', rgb("ffd45c")), 6, 5);
-    c.rect(9, 5, 4, 1, rgb("fff6c8"));
-    c.rect(8, 7, 2, 1, rgb("fff6c8"));
-    return c;
-  }
-
-  /** Part of a puzzle, as a picture for addons. */
-  private static Canvas puzzle() {
-    Canvas c = new Canvas(48, 48);
-    Shape part = Shape.roundBox(6, 14, 34, 42, 2).and(Shape.ellipse(20, 11, 6, 6)).and(Shape.ellipse(37, 28, 6, 6)).without(Shape.ellipse(6, 28, 5, 5)).without(Shape.ellipse(20, 42, 5, 5));
-    Decoration.outlined(c, rgb("0e2c14"), layer -> Shape.smooth(layer, part, ramp("1f6c30 2f9444 46b85c 74dc80 b4f8b0"), (x, y) -> 2.7 - (y > 34 ? 1 : 0)));
-    c.rect(9, 17, 8, 2, rgb("d4ffd0"));
-    c.rect(9, 19, 2, 4, rgb("d4ffd0"));
-    return c;
-  }
-
-  /** Golden magnifying glass that has found the P of Profiles. */
-  private static Canvas search() {
-    Canvas c = new Canvas(48, 48);
-    Decoration.outlined(c, rgb("2c1608"), layer -> Shape.smooth(layer, Shape.line(31, 31, 42, 42, 7), ramp("6a3a14 94581f c48434 ecb860"), (x, y) -> 1.6 + (x - y) * .24));
-    Shape.smooth(c, Shape.line(29, 29, 32, 32, 6), ramp("8c5008 d08c18 ffd45c"), (x, y) -> 1.5);
-    Decoration.outlined(c, rgb("3c2004"), layer -> Shape.smooth(layer, Shape.ellipse(19, 19, 16, 16), ramp("b06c0c e09c1c ffc83c ffe88c"), (x, y) -> 2.3 - (x + y - 38) * .05));
-    Shape glass = Shape.ellipse(19, 19, 12, 12);
-    Decoration.outlined(c, rgb("8c5008"), layer -> Shape.smooth(layer, glass, ramp("fff0b0 fff6d0 fffbe8"), (x, y) -> x + y > 44 ? .5 : 1.4));
-    c.stamp(LETTER_P, Map.of('W', rgb("e8b848")), 16, 14);
-    c.stamp(LETTER_P, Map.of('W', rgb("4a2808")), 15, 13);
-    for (int i = 0; i < 6; i++) {
-      c.rect(9 + i / 2, 17 - i, 2, 1, rgb("ffffff"));
+    Canvas c = new Canvas(20, 20);
+    bevel(c, Shape.roundBox(1, 1, 18, 18, 3), "7c4c0c b87418 e8a428 ffcc50 fff0ac", "10142c");
+    bevel(c, Shape.roundBox(3, 3, 16, 16, 1), "18204c 222e6c 2c3c88 3a4ea4 5068c4", "18204c");
+    c.stamp(LETTER, Map.of('W', rgb("ffd45c")), 5, 5);
+    for (int x = 8; x < 12; x++) {
+      c.px(x, 5, rgb("fff6c8"));
     }
     return c;
   }
 
-  /** The key that opens the profile. */
+  // --- pictures of the steps ---
+
+  private static final int STEP = 56;
+
+  /** Part with two bright lines on its upper left side and two dark ones on its lower right side. Tones from dark to light. */
+  private static void bevel(Canvas c, Shape shape, String colors, String outline) {
+    int[] tones = ramp(colors);
+    Decoration.outlined(c, rgb(outline), layer -> {
+      for (int y = 0; y < c.height; y++) {
+        for (int x = 0; x < c.width; x++) {
+          if (shape.contains(x, y)) {
+            int tone = 2;
+            if (!shape.contains(x - 1, y - 1)) {
+              tone = 4;
+            } else if (!shape.contains(x + 1, y + 1)) {
+              tone = 0;
+            } else if (!shape.contains(x - 2, y - 2)) {
+              tone = 3;
+            } else if (!shape.contains(x + 2, y + 2)) {
+              tone = 1;
+            }
+            layer.px(x, y, tones[tone]);
+          }
+        }
+      }
+    });
+  }
+
+  /** Four parts of a puzzle in four colors. The last one is just being added. */
+  private static Canvas puzzle() {
+    Canvas c = new Canvas(STEP, STEP);
+    Shape right = Shape.ellipse(29, 21, 4.6, 4.6).and(Shape.roundBox(24, 19, 28, 23, 0));
+    Shape down = Shape.ellipse(38, 33, 4.6, 4.6).and(Shape.roundBox(36, 28, 40, 33, 0));
+    Shape left = Shape.ellipse(24, 42, 4.6, 4.6).and(Shape.roundBox(25, 40, 29, 44, 0));
+    Shape up = Shape.ellipse(15, 28, 4.6, 4.6).and(Shape.roundBox(13, 29, 17, 34, 0));
+    Shape green = Shape.roundBox(4, 11, 25, 31, 2).and(right).without(grown(15, 28));
+    Shape yellow = Shape.roundBox(4, 33, 26, 53, 2).and(up).without(grown(24, 42));
+    Shape red = Shape.roundBox(28, 33, 49, 53, 2).and(left).without(grown(38, 33));
+    // The blue part comes from the upper right.
+    Shape blue = Shape.roundBox(28, 11, 49, 31, 2).and(down).without(grown(29, 21));
+    bevel(c, yellow, "9c6408 d89418 f8bc34 ffd868 fff4b8", "3c2404");
+    bevel(c, red, "7c1c24 b83038 e05050 f47c74 ffc0b0", "340c10");
+    bevel(c, green, "1c6028 2c8c38 48b850 78dc78 c4fcb8", "0c2c10");
+    bevel(c, (x, y) -> blue.contains(x - 4, y + 7), "1c3c8c 2c5cc0 4884ec 78acfc c4e0ff", "0c1c44");
+    for (int[] shine : new int[][] {{8, 15, 0xe4ffdc}, {8, 37, 0xfffbe0}, {31, 46, 0xffe0d8}, {43, 8, 0xe8f4ff}}) {
+      c.rect(shine[0], shine[1], 5, 2, shine[2]);
+      c.rect(shine[0], shine[1] + 2, 2, 3, shine[2]);
+    }
+    return c;
+  }
+
+  /** Room for the round end of the part next to it. */
+  private static Shape grown(double x, double y) {
+    return Shape.ellipse(x, y, 5.6, 5.6);
+  }
+
+  /** Magnifying glass of steel. It has found the P of Profiles. */
+  private static Canvas search() {
+    Canvas c = new Canvas(STEP, STEP);
+    bevel(c, Shape.line(40, 40, 50, 50, 8.4), "1c1f28 2c303c 3e4452 565e70 7c869c", "0c0e14");
+    for (int i = 0; i < 3; i++) {
+      Shape grip = Shape.line(40 + i * 4, 46 + i * 4 - 1, 46 + i * 4 - 1, 40 + i * 4, 1);
+      Shape.smooth(c, grip, new int[] {rgb("14161e")}, (x, y) -> 0);
+    }
+    bevel(c, Shape.line(35, 35, 39, 39, 6), "5c6474 848ea0 b0bac8 d4dce8 ffffff", "1c2028");
+    bevel(c, Shape.ellipse(21.5, 21.5, 19, 19), "4c5464 747e90 a0aabc c8d2e0 f8fcff", "1a1e28");
+    Shape glass = Shape.ellipse(21.5, 21.5, 14, 14);
+    Decoration.outlined(c, rgb("2c3444"), layer -> {
+      int[] sky = ramp("2c68b8 3c84d8 58a4f0 84c4fc");
+      for (int y = 0; y < STEP; y++) {
+        for (int x = 0; x < STEP; x++) {
+          if (glass.contains(x, y)) {
+            int stripe = x + y;
+            boolean shine = stripe > 27 && stripe < 32 || stripe > 34 && stripe < 36;
+            layer.px(x, y, shine ? rgb("b8e0ff") : sky[Math.max(0, Math.min(3, 3 - (y - 8) / 7))]);
+          }
+        }
+      }
+    });
+    c.stamp(LETTER_P, Map.of('W', rgb("1c3c74")), 17, 16);
+    c.stamp(LETTER_P, Map.of('W', rgb("ffffff")), 16, 15);
+    return c;
+  }
+
+  /** The key that opens the profile, as it looks on a keyboard for games: a high cap that shines from below. */
   private static Canvas keycap() {
-    Canvas c = new Canvas(48, 48);
-    Decoration.outlined(c, rgb("16181f"), layer -> Shape.smooth(layer, Shape.roundBox(4, 6, 43, 44, 5), ramp("4a4e5c 6a6f80 8a90a4"), (x, y) -> y > 38 ? .6 : 1.4));
-    Shape.smooth(c, Shape.roundBox(8, 7, 39, 36, 4), ramp("b4bac8 d8dce8 f0f2f8 ffffff"), (x, y) -> y > 30 ? 1.5 : 2.3);
-    c.stamp(LETTER_P, Map.of('W', rgb("b4bac8")), 20, 16);
-    c.stamp(LETTER_P, Map.of('W', rgb("2a2e3c")), 19, 15);
+    Canvas c = new Canvas(STEP, STEP);
+    Shape cap = (x, y) -> {
+      // The cap gets wider on its way down.
+      double wide = 20.5 + Math.max(0, y - 6) * .12;
+      return y >= 4 && y <= 49 && Math.abs(x - 27.5) <= wide - Math.max(0, 7 - y) - Math.max(0, y - 47);
+    };
+    // Light in all colors that comes out below the key.
+    int[] light = ramp("ff5c8c ff9c4c ffe05c 6ce47c 4cc8fc 8c7cfc e06cf0");
+    for (int x = 3; x < 53; x++) {
+      int color = Palette.mix(light[(x - 3) / 8 % 7], light[((x - 3) / 8 + 1) % 7], (x - 3) % 8 / 8.0);
+      c.rect(x, 48, 1, x < 5 || x > 50 ? 3 : 5, color);
+      if (x > 5 && x < 50) {
+        c.px(x, 53, Palette.mix(color, 0xffffff, .55));
+      }
+    }
+    Decoration.outlined(c, rgb("0a0c14"), layer -> Shape.smooth(layer, cap, ramp("1c202c 2a3040 3a4256 4e586e 6a768e"), (x, y) -> y > 42 ? 1.2 : x < 11 ? 3.2 : x > 44 ? .8 : 2.3));
+    Decoration.outlined(c, rgb("232838"), layer -> bevel(layer, Shape.roundBox(10, 5, 45, 41, 4), "56627c 66728c 78859f 94a2bc d4e0f4", "232838"));
+    // The middle is a little hollow, so a finger does not slip.
+    Shape hollow = Shape.roundBox(14, 9, 41, 37, 6);
+    Shape.smooth(c, hollow, ramp("66728c 6e7a95 8491ab a4b2cc"), (x, y) -> !hollow.contains(x - 1, y - 1) ? -1 : !hollow.contains(x + 1, y + 1) ? 3.4 : y > 30 ? 1.6 : 1);
+    c.stamp(LETTER_P, Map.of('W', rgb("2c3448")), 23, 18);
+    c.stamp(LETTER_P, Map.of('W', rgb("ffffff")), 22, 16);
     return c;
   }
 

@@ -125,9 +125,10 @@ final class SiteStyle {
       nav { display: flex; gap: 6px; margin: 0 auto; }
       nav a { flex: none; margin: 4px; padding: 5px 10px 7px; color: var(--ink); font-size: 1.45rem; line-height: 1; text-decoration: none; white-space: nowrap; }
       nav a:hover { color: var(--accent); box-shadow: 0 4px 0 0 var(--accent); }
-      /* Nothing in the bar goes down when somebody points at it. */
-      .bar .button { --low: 4px; display: flex; align-items: center; gap: 10px; margin: 0 4px 4px; padding: 5px 14px 6px; font-size: 1.4rem; }
-      .bar .button:is(:hover, :active) { --low: 4px; translate: none; }
+      /* In the bar, a button only shines when somebody points at it. It goes down with a click. */
+      .bar .button { --low: 6px; display: flex; align-items: center; gap: 10px; margin: 0 4px 6px; padding: 4px 14px 6px; font-size: 1.4rem; }
+      .bar .button:hover { --low: 6px; translate: none; }
+      .bar .button:active { --low: 2px; translate: 0 4px; }
       .bar .button img { width: 30px; height: auto; }
 
       /* language: a small menu with flags */
@@ -314,7 +315,11 @@ final class SiteStyle {
       /* three steps with an arrow between them */
       .steps { counter-reset: step; gap: 22px 58px; }
       .steps li { position: relative; counter-increment: step; display: grid; justify-items: center; align-content: start; gap: 12px; padding: 24px 18px 22px; text-align: center; font: 400 1.6rem/1.15 var(--pixel); }
-      .steps img { width: 96px; height: 96px; image-rendering: pixelated; }
+      .steps img { width: 112px; height: 112px; image-rendering: pixelated; transition: translate .12s steps(3); }
+      /* Somebody presses the key, and the magnifying glass looks around. */
+      .steps li:hover:last-child img { translate: 0 8px; }
+      .steps li:hover:nth-child(2) img { animation: look 1.2s steps(12) infinite; }
+      @keyframes look { 25% { translate: -8px 4px; } 50% { translate: 0 8px; } 75% { translate: 8px 4px; } }
       .steps li::before { content: counter(step); position: absolute; left: 6px; top: 4px; min-width: 40px; padding: 2px 10px 6px; background: var(--dark); color: #fff; font-size: 1.9rem; line-height: 1; }
       .steps li + li::after { content: ""; position: absolute; left: -40px; top: 50%; width: 6px; height: 6px; background: #fff;
         box-shadow: -6px -6px #fff, -12px -12px #fff, -6px 6px #fff, -12px 12px #fff, -6px 0 #fff, -12px -6px #fff, -12px 6px #fff, 0 6px 0 2px rgb(0 0 0 / .25), -12px 18px 0 2px rgb(0 0 0 / .25); }
@@ -322,12 +327,13 @@ final class SiteStyle {
       /* The end of the page leaves room for the landscape. */
       footer { margin-top: 460px; }
       .ground { height: 216px; background: var(--ground) repeat-x bottom center / 960px 216px; image-rendering: pixelated; }
-      .soil { background: var(--soil) top center / 960px 320px; image-rendering: pixelated; padding: 96px 36px 26px; color: #fff;
+      .soil { background: linear-gradient(transparent 60px, rgb(0 0 0 / .5) 130px), var(--soil) top center / 960px 320px; image-rendering: pixelated; padding: 96px 36px 26px; color: #fff;
         text-shadow: 2px 0 0 #000, -2px 0 0 #000, 0 2px 0 #000, 0 -2px 0 #000, 0 4px 0 rgb(0 0 0 / .6); }
       .soil p { margin: 0; font: 400 1.25rem/1.2 var(--pixel); letter-spacing: .02em; }
       .links { display: flex; flex-wrap: wrap; gap: 10px 30px; margin: 0 0 14px; }
       .soil a { display: flex; align-items: center; gap: 10px; color: #fff; font: 400 1.7rem/1 var(--pixel); text-decoration: none; }
-      .soil a img { width: auto; height: 36px; image-rendering: pixelated; }
+      .soil a img { width: auto; height: 40px; image-rendering: pixelated; }
+      .soil a:first-child img { image-rendering: auto; }
       .soil a:hover { color: #ffe07a; }
 
       @media (max-width: 900px) {
@@ -387,7 +393,7 @@ final class SiteStyle {
       }
       @media (prefers-reduced-motion: reduce) {
         html { scroll-behavior: auto; }
-        .cloud, .moves, .sun, .front i, .mark, .jobs li:hover .tool :is(img, i) { animation: none !important; }
+        .cloud, .moves, .sun, .front i, .mark, .steps img, .jobs li:hover .tool :is(img, i) { animation: none !important; }
         .cloud { transform: translateX(calc(var(--stop) * 1vw)); }
         .mote { display: none; }
       }
