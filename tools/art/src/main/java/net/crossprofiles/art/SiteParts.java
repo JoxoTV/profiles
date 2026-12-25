@@ -135,7 +135,7 @@ final class SiteParts {
     all.put("icon-font", letter().image());
     all.put("step-1", puzzle().image());
     all.put("step-2", search().image());
-    all.put("step-3", keycap().image());
+    all.put("key", keycap());
     all.put("flag-de", flag("202020 dc2c2c ffcc28", "de").image());
     all.put("flag-en", flag("24408c d42c3c ffffff", "en").image());
     return all;
@@ -216,6 +216,8 @@ final class SiteParts {
   // --- pictures of the steps ---
 
   private static final int STEP = 56;
+  /** So many pixels does the key go down. */
+  private static final int KEY_WAY = 6;
 
   /** Part with two bright lines on its upper left side and two dark ones on its lower right side. Tones from dark to light. */
   private static void bevel(Canvas c, Shape shape, String colors, String outline) {
@@ -281,8 +283,22 @@ final class SiteParts {
     return c;
   }
 
-  /** Gray key of a keyboard: a bright top with a rim, and slanted sides that get wider on their way down. */
-  private static Canvas keycap() {
+  /** The key on its way down, one picture for every pixel. */
+  private static BufferedImage keycap() {
+    BufferedImage sheet = new BufferedImage(STEP * (KEY_WAY + 1), STEP, BufferedImage.TYPE_INT_ARGB);
+    for (int down = 0; down <= KEY_WAY; down++) {
+      BufferedImage picture = keycap(down).image();
+      sheet.setRGB(down * STEP, 0, STEP, STEP, picture.getRGB(0, 0, STEP, STEP, null, 0, STEP), 0, STEP);
+    }
+    return sheet;
+  }
+
+  /**
+   * Gray key of a keyboard: a bright top with a rim, and slanted sides that get wider on their way down.
+   *
+   * @param down how many pixels somebody has pressed it down
+   */
+  private static Canvas keycap(int down) {
     Canvas c = new Canvas(STEP, STEP);
     int size = 50;
     int left = (STEP - size) / 2;
@@ -298,11 +314,11 @@ final class SiteParts {
     // The left side is in the light, the right one in the shadow, and the front gets darker below.
     int[] sides = ramp("626066 706e74 7e7c82 8e8c92 a09ea4");
     int line = rgb("565459");
-    for (int y = 2; y < size - 2; y++) {
-      int inset = y < 9 ? 6 - (y - 1) / 2 : Math.max(2, y - size + 6);
+    for (int y = 2 + down; y < size - 2; y++) {
+      int inset = y - down < 9 ? 6 - (y - down - 1) / 2 : Math.max(2, y - size + 6);
       for (int x = inset; x < size - inset; x++) {
-        boolean front = y >= high && x > 6 - (y - high + 1) / 2 && x < size - 7 + (y - high + 1) / 2;
-        double light = front ? 3.4 - (y - high) * .22 : x < size / 2 ? 3.6 - y * .025 : 1.7 - y * .02;
+        boolean front = y >= high + down && x > 6 - (y - high - down + 1) / 2 && x < size - 7 + (y - high - down + 1) / 2;
+        double light = front ? 3.4 - (y - high) * .22 - down * .08 : x < size / 2 ? 3.6 - y * .025 : 1.7 - y * .02;
         c.px(left + x, up + y, Scenery.tone(sides, light));
       }
       c.px(left + inset, up + y, line);
@@ -310,10 +326,10 @@ final class SiteParts {
     }
     c.rect(left + 4, up + size - 3, size - 8, 1, line);
     // The two edges between the front and the sides.
-    for (int y = 0; y < 9; y++) {
+    for (int y = 0; y < 9 && high + down + y < size - 2; y++) {
       int x = 6 - (y + 1) / 2;
-      c.px(left + x, up + high + y, line);
-      c.px(left + size - 1 - x, up + high + y, line);
+      c.px(left + x, up + high + down + y, line);
+      c.px(left + size - 1 - x, up + high + down + y, line);
     }
     // The top is bright above and gets darker below. A reflection lies across it, and it has a fine grain.
     int[] tops = ramp("a9a7ad b6b4ba c3c1c6 d0ced3 dddbe0 ebeaee ffffff");
@@ -321,7 +337,7 @@ final class SiteParts {
     for (int y = 0; y < high; y++) {
       int inset = y == 0 ? 2 : y < 3 ? 1 : Math.max(0, y - high + 3);
       for (int x = inset; x < face - inset; x++) {
-        double light = 4.1 - y * .062;
+        double light = 4.1 - y * .062 - down * .05;
         int slope = x + y;
         light += slope > 43 && slope < 50 || slope > 52 && slope < 55 ? .8 : 0;
         double grain = random.next();
@@ -329,15 +345,15 @@ final class SiteParts {
         // A rim of two pixels: bright on the upper left side, dark on the lower right side.
         light = y == 0 || x == inset ? 5.2 : y == 1 || x == inset + 1 ? 4.6 : x == face - 1 - inset ? .4 : x == face - 2 - inset || y == high - 3 ? 1.3 : light;
         light = y == high - 1 || y > high - 4 && (x == inset || x == face - 1 - inset) ? 6.5 : light;
-        c.px(left + 6 + x, up + y, Scenery.tone(tops, light));
+        c.px(left + 6 + x, up + down + y, Scenery.tone(tops, light));
       }
     }
-    c.rect(left + 6, up + high - 1, 2, 1, line);
-    c.rect(left + 4 + face, up + high - 1, 2, 1, line);
+    c.rect(left + 6, up + down + high - 1, 2, 1, line);
+    c.rect(left + 4 + face, up + down + high - 1, 2, 1, line);
     // The letter stands exactly in the middle. It lies a little deeper, so light falls on its lower right edge.
     Canvas letter = Canvas.of(LETTER_P, Map.of('W', 0));
     int startX = left + 6 + (face - letter.width) / 2;
-    int startY = up + (high - letter.height) / 2;
+    int startY = up + down + (high - letter.height) / 2;
     int[] inks = ramp("141216 232126 312f35 45434a");
     for (int layer = 1; layer >= 0; layer--) {
       for (int y = 0; y < letter.height; y++) {
