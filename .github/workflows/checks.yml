@@ -24,7 +24,7 @@ jobs:
       - name: Build and test the backend
         run: ./gradlew -p backend build
       - name: Build the tools
-        run: ./gradlew -p tools build :art:generate
+        run: ./gradlew -p tools build :art:generate :site:generate
       - name: The textures match the code that draws them
         run: git diff --exit-code -- addon/core/src/main/resources assets/ranks.png
 

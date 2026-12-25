@@ -2,14 +2,9 @@ package net.crossprofiles.preview;
 
 import java.awt.image.BufferedImage;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayDeque;
-import java.util.Deque;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.zip.ZipFile;
 import javax.imageio.ImageIO;
 
@@ -55,22 +50,6 @@ final class Assets {
 
   /** Translations by their full key. */
   Map<String, String> texts(String language) throws IOException {
-    return flatten(Files.readString(this.folder.resolve("i18n/" + language + ".json")));
-  }
-
-  private static Map<String, String> flatten(String json) {
-    Map<String, String> result = new HashMap<>();
-    Deque<String> path = new ArrayDeque<>();
-    Matcher matcher = Pattern.compile("\"([^\"]*)\"\\s*:\\s*(\\{|\"((?:[^\"\\\\]|\\\\.)*)\")|}").matcher(json);
-    while (matcher.find()) {
-      if (matcher.group(1) == null) {
-        path.pollLast();
-      } else if (matcher.group(3) == null) {
-        path.addLast(matcher.group(1));
-      } else {
-        result.put(String.join(".", path) + "." + matcher.group(1), matcher.group(3));
-      }
-    }
-    return result;
+    return Translations.load(this.folder, language);
   }
 }
