@@ -116,14 +116,15 @@ final class SiteStyle {
 
       /* bar: a sign that hangs on two chains */
       header { position: sticky; top: 0; z-index: 3; padding: 20px 20px 0; }
-      .bar { position: relative; display: flex; align-items: center; gap: 8px 20px; max-width: 1200px; margin: 0 auto; padding: 8px 16px; }
+      .bar { position: relative; display: flex; align-items: center; gap: 8px 16px; max-width: 1348px; margin: 0 auto; padding: 8px 16px; }
+      .bar > :not(nav) { flex: none; }
       .bar::before, .bar::after { content: ""; position: absolute; top: -38px; width: 20px; height: 32px; background: url("img/site-chain.png") repeat-y bottom / 20px 24px; image-rendering: pixelated; }
       .bar::before { left: 72px; }
       .bar::after { right: 72px; }
       .brand { display: flex; align-items: center; gap: 12px; color: var(--ink); font-size: 2.2rem; line-height: 1; text-decoration: none; }
       .brand img { width: 44px; height: 44px; }
-      nav { display: flex; gap: 6px; margin: 0 auto; }
-      nav a { flex: none; margin: 4px; padding: 5px 10px 7px; color: var(--ink); font-size: 1.45rem; line-height: 1; text-decoration: none; white-space: nowrap; }
+      nav { display: flex; gap: 2px; margin: 0 auto; }
+      nav a { flex: none; margin: 4px 2px; padding: 5px 7px 7px; color: var(--ink); font-size: 1.4rem; line-height: 1; text-decoration: none; white-space: nowrap; }
       nav a:hover { color: var(--accent); box-shadow: 0 4px 0 0 var(--accent); }
       /* The button in the bar is like the key P: it sinks a little when somebody points at it, and all the way with a click. Its lower
          edge stays where it is. The box around it does not move, so the button cannot slip away from the mouse. */
@@ -346,6 +347,17 @@ final class SiteStyle {
       .soil a:first-child img { image-rendering: auto; }
       .soil a:hover { color: #ffe07a; }
 
+      @media (min-width: 1400px) {
+        nav a { padding: 5px 12px 7px; }
+      }
+      /* Not enough room for one line: the links get a line of their own. */
+      @media (max-width: 1279px) {
+        .bar { flex-wrap: wrap; gap: 2px 16px; }
+        .brand { margin-right: auto; }
+        nav { order: 5; width: 100%; justify-content: center; }
+        nav a { padding: 5px 11px 7px; }
+        html { scroll-padding-top: 172px; }
+      }
       @media (max-width: 900px) {
         header { padding: 6px 6px 0; }
         .bar { flex-wrap: wrap; gap: 2px 8px; padding: 4px 8px; border-width: 10px; border-image-width: 14px; }
@@ -357,8 +369,8 @@ final class SiteStyle {
         .brand img { width: 36px; height: 36px; }
         .language summary span { display: none; }
         .language { font-size: 1.25rem; }
-        nav { order: 5; width: 100%; margin: 0; overflow-x: auto; }
-        nav a { font-size: 1.2rem; padding: 4px 6px 6px; }
+        nav { justify-content: flex-start; margin: 0; overflow-x: auto; }
+        nav a { margin: 2px 1px; padding: 4px 5px 6px; font-size: 1.2rem; }
         html { scroll-padding-top: 126px; }
         .about { grid-template-columns: minmax(0, 1fr); }
         .hero { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 24px; }

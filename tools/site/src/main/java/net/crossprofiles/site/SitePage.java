@@ -87,8 +87,8 @@ final class SitePage {
       this.add("<i class=\"mote\"></i>");
     }
     this.add("<b class=\"dark\"></b>\n</div>\n<div class=\"front\" aria-hidden=\"true\"><i></i><i></i><i></i></div>\n<b class=\"top\" aria-hidden=\"true\"></b>\n<header>\n<div class=\"bar\">\n<a class=\"brand\" href=\"#top\"><img src=\"%simg/logo.png\" alt=\"\" width=\"48\" height=\"48\">Profiles</a>\n<nav>\n", this.root);
-    for (String section : List.of("about", "badges", "ranks", "emojis", "team", "apply")) {
-      this.add("<a href=\"#%s\">%s</a>\n", section, this.text(section));
+    for (String section : List.of("about", "badges", "ranks", "emojis", "team", "apply", "commands", "install")) {
+      this.add("<a href=\"#%s\">%s</a>\n", section, this.text(section.equals("install") ? "installShort" : section));
     }
     this.add("</nav>\n<span class=\"press\"><a class=\"button\" href=\"%s\"><img src=\"%simg/site-discord.png\" alt=\"\">Discord</a></span>\n", ProfileLinks.DISCORD, this.root);
     this.languages();
