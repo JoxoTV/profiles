@@ -136,7 +136,9 @@ final class SiteLandscapes {
     this.hill(middle, front, grass, 0, true);
     int[] moss = ramp("2c5226 44722f 68963e 94bc58 bcd87c");
     for (int[] at : new int[][] {{262, 26, 34}, {236, 18, 22}, {286, 20, 18}, {458, 22, 26}, {486, 30, 42}, {516, 20, 22}, {436, 14, 12}, {250, 14, 10}, {620, 16, 14}, {130, 15, 12}}) {
-      Scenery.rock(middle, EDGE + at[0], front.at(at[0]) + (at[0] == 250 ? 40 : 14), at[1], at[2], stone, moss);
+      int ground = front.at(at[0]) + (at[0] == 250 ? 40 : 14);
+      Scenery.rock(middle, EDGE + at[0], ground, at[1], at[2], stone, moss);
+      this.nestle(middle, EDGE + at[0], ground, at[1], grass);
     }
     this.stream(middle, front, 360, 16, ramp("8c7048 ac8e5c c8aa74 dcc48c ecdcac"), ramp("6c5434 c0dc8c"));
     this.fall(middle, EDGE + 482, front.at(486) - 24, 9);
@@ -396,13 +398,16 @@ final class SiteLandscapes {
     this.all.put("sky-" + this.frame, c.image());
   }
 
+  /** Clouds that are round on all sides. The lower balls are small and lie in the shadow. */
   private void clouds(String text) {
     int[] tones = ramp(text);
-    Canvas wide = new Canvas(104, 44);
-    Scenery.puffs(wide, List.of(new double[] {18, 33, 12}, new double[] {33, 25, 16}, new double[] {52, 20, 19}, new double[] {70, 26, 15}, new double[] {86, 33, 12}, new double[] {48, 34, 14}), 40, tones);
+    Canvas wide = new Canvas(124, 62);
+    Scenery.puffs(wide, List.of(new double[] {20, 36, 13}, new double[] {36, 26, 17}, new double[] {58, 21, 20}, new double[] {80, 27, 17}, new double[] {100, 35, 14}, new double[] {112, 41, 8},
+        new double[] {10, 42, 7}, new double[] {30, 44, 11}, new double[] {48, 47, 12}, new double[] {68, 45, 13}, new double[] {88, 46, 10}), wide.height, tones);
     this.all.put("cloud-wide-" + this.frame, wide.image());
-    Canvas small = new Canvas(66, 34);
-    Scenery.puffs(small, List.of(new double[] {14, 24, 10}, new double[] {28, 16, 14}, new double[] {44, 20, 12}, new double[] {54, 26, 8}), 30, tones);
+    Canvas small = new Canvas(78, 46);
+    Scenery.puffs(small, List.of(new double[] {15, 27, 10}, new double[] {30, 18, 14}, new double[] {48, 21, 13}, new double[] {63, 29, 9}, new double[] {8, 32, 6},
+        new double[] {24, 33, 9}, new double[] {41, 35, 9}, new double[] {56, 34, 7}), small.height, tones);
     this.all.put("cloud-small-" + this.frame, small.image());
   }
 
@@ -632,6 +637,23 @@ final class SiteLandscapes {
   private void firs(Canvas c, Line line, int[][] places, int[] tones, int[] snow) {
     for (int[] at : places) {
       Scenery.fir(c, this.random, EDGE + at[0], line.at(at[0]) + 4, at[1], tones, snow);
+    }
+  }
+
+  /** Grass around the lower edge of a rock, and a soft shadow, so it grows out of the meadow. */
+  private void nestle(Canvas c, int x, int ground, int half, int[] tones) {
+    for (int dx = -half - 5; dx <= half + 5; dx++) {
+      double side = (double) dx / half;
+      int base = ground + 4 - (int) Math.round(Math.min(1.4, Math.pow(side, 4)) * 6);
+      for (int row = 0; row < 3; row++) {
+        if (threshold(x + dx, row) > row * .3) {
+          c.px(x + dx, base + row, tones[row == 0 ? 0 : 1]);
+        }
+      }
+      int high = this.random.between(1, 7);
+      for (int row = 0; row < high; row++) {
+        c.px(x + dx + (row > 3 ? this.random.below(2) : 0), base - row, tones[Math.min(tones.length - 1, 1 + row * 4 / 6)]);
+      }
     }
   }
 

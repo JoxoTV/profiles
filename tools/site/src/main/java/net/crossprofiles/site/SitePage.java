@@ -19,15 +19,12 @@ final class SitePage {
   private static final int CLOUDS = 7;
   /** Leaves, petals, bees, or stars. The chosen frame decides which ones. */
   private static final int MOTES = 16;
+  /** Width of the card, so a browser takes the picture whose pixels fit best. */
+  private static final String CARD_SIZES = "(min-width: 1400px) and (min-height: 820px) 908px, (min-width: 901px) 690px, 100vw";
 
   private final SiteTexts site;
   private final Map<String, String> addon;
   private final List<Team.Member> team;
-  /** Width of the card, so a browser takes the picture whose pixels fit best. */
-  private static final String CARD_SIZES = "(min-width: 1400px) and (min-height: 820px) 908px, (min-width: 901px) 690px, 100vw";
-  /** Changes with the style, so no browser mixes a new page with an old style. */
-  private static final String STYLE_VERSION = Integer.toHexString(SiteStyle.CSS.hashCode());
-
   private final String root;
   private final boolean german;
   private final StringBuilder html = new StringBuilder();
@@ -76,10 +73,10 @@ final class SitePage {
         <meta property="og:description" content="%s">
         <meta property="og:image" content="%simg/thumbnail.png">
         <link rel="icon" href="%simg/logo.png">
-        <link rel="stylesheet" href="%sstyle.css?v=%s">
+        <link rel="stylesheet" href="%sstyle.css">
         </head>
         <body>
-        """, this.site.language(), this.text("title"), this.text("intro"), this.text("title"), this.text("intro"), ProfileLinks.WEBSITE, this.root, this.root, STYLE_VERSION);
+        """, this.site.language(), this.text("title"), this.text("intro"), this.text("title"), this.text("intro"), ProfileLinks.WEBSITE, this.root, this.root);
     this.add("<div class=\"sky\" aria-hidden=\"true\">\n<b class=\"sun\"></b><b class=\"land far\"></b><b class=\"land middle\"></b><b class=\"land near\"></b>\n");
     for (int i = 0; i < CLOUDS; i++) {
       this.add("<i class=\"cloud\"></i>");
@@ -110,8 +107,12 @@ final class SitePage {
         <footer>
         <div class="ground"></div>
         <div class="soil">
-        <p>%s</p>
-        <p class="links"><a href="%s">Discord</a><a href="%s">GitHub</a><a href="%sfont/LICENSE.txt">Jersey 10 (OFL)</a></p>
+        <div class="links">
+        <a href="%2$s"><img src="%4$simg/site-discord.png" alt="">Discord</a>
+        <a href="%3$s"><img src="%4$simg/site-icon-github.png" alt="">GitHub</a>
+        <a href="%4$sfont/LICENSE.txt"><img src="%4$simg/site-icon-font.png" alt="">Jersey 10</a>
+        </div>
+        <p>%1$s</p>
         </div>
         </footer>
         <script>
@@ -250,7 +251,7 @@ final class SitePage {
               if (entry.isIntersecting) { entry.target.classList.add('here'); seen.unobserve(entry.target); }
             });
           }, { rootMargin: '0px 0px -8%% 0px' });
-          document.querySelectorAll('h2, .lead, .grid > li, .strip, .plate, .emoji, .part').forEach(function (box) { seen.observe(box); });
+          document.querySelectorAll('h2, .lead, .note, .grid > li, .strip, .plate, .emoji, .part').forEach(function (box) { seen.observe(box); });
           var sky = document.querySelector('.sky');
           // One visit in five has fireworks.
           if (Math.random() < .2 || location.hash === '#feuerwerk') { fireworks(sky); }
@@ -260,7 +261,8 @@ final class SitePage {
           var sink = function () {
             var way = document.documentElement.scrollHeight - innerHeight;
             var goal = way > 0 ? Math.min(1, Math.max(0, scrollY / way)) : 1;
-            now = now === null || Math.abs(goal - now) < .0005 ? goal : now + (goal - now) * .07;
+            // It follows softly, but it never stays far behind.
+            now = now === null || Math.abs(goal - now) < .0005 ? goal : Math.max(goal - .05, Math.min(goal + .05, now + (goal - now) * .09));
             sky.style.setProperty('--down', now.toFixed(4));
             // At the end of the page, the land goes up together with the soil.
             sky.style.setProperty('--rise', Math.max(0, innerHeight - soil.getBoundingClientRect().top + 90).toFixed(0) + 'px');
@@ -301,13 +303,16 @@ final class SitePage {
             row.scrollLeft = chosen.offsetLeft + chosen.offsetWidth / 2 - row.clientWidth / 2;
           });
         });
-        document.querySelectorAll('.emoji').forEach(function (button) {
+        // A click copies the name of an emoji or a command.
+        document.querySelectorAll('.emoji, .type').forEach(function (button) {
+          var code = button.querySelector('code');
+          var text = code.innerHTML;
+          var timer;
           button.addEventListener('click', function () {
-            var code = button.querySelector('code');
-            var name = button.dataset.name;
-            navigator.clipboard.writeText(name).then(function () {
-              code.textContent = '%s';
-              setTimeout(function () { code.textContent = name; }, 900);
+            navigator.clipboard.writeText(button.dataset.name).then(function () {
+              code.textContent = '%5$s';
+              clearTimeout(timer);
+              timer = setTimeout(function () { code.innerHTML = text; }, 900);
             });
           });
         });
@@ -364,9 +369,9 @@ final class SitePage {
 
   /** Menu that opens below the card. Its button always shows what the card wears. */
   private void menu(String kind, Catalog catalog) {
-    this.add("<details class=\"drop\" name=\"try\">\n<summary><small>%s</small>\n", this.text(kind + "Menu"));
+    this.add("<details class=\"drop\" name=\"try\">\n<summary>\n");
     for (ShopItem item : catalog.items()) {
-      this.add("<span class=\"now now-%s-%s\">%s%s</span>\n", kind, file(item.id()), this.picture(item, catalog), this.label(item, catalog));
+      this.add("<span class=\"now now-%s-%s\">%s<span class=\"what\"><small>%s</small>%s</span></span>\n", kind, file(item.id()), this.picture(item, catalog), this.text(kind + "Menu"), this.label(item, catalog));
     }
     this.add("</summary>\n<div class=\"picks %ss\">\n<div class=\"row\" data-kind=\"%s\">\n", kind, kind);
     for (ShopItem item : catalog.items()) {
@@ -493,7 +498,7 @@ final class SitePage {
   private void apply() {
     this.open("apply");
     this.add("<ul class=\"grid jobs\">\n");
-    for (List<String> job : List.of(List.of("Team", "<img class=\"wrench\" src=\"" + this.root + "img/site-wrench.png\" alt=\"\"><img class=\"hammer\" src=\"" + this.root + "img/site-hammer.png\" alt=\"\"><i class=\"sparks\"></i>"), List.of("Designer", "<i class=\"paint\"></i>"), List.of("Mod", image("emoji-swords.gif")))) {
+    for (List<String> job : List.of(List.of("Team", "<img class=\"wrench\" src=\"" + this.root + "img/site-wrench.png\" alt=\"\"><img class=\"hammer\" src=\"" + this.root + "img/site-hammer.png\" alt=\"\"><i class=\"sparks\"></i>"), List.of("Designer", "<i class=\"paint\"></i>"), List.of("Mod", "<i class=\"swords\"></i>"))) {
       this.add("<li><b class=\"tool %s\">%s</b><h3>%s</h3><p>%s</p><p class=\"buttons\"><a class=\"button\" href=\"%s\">%s</a></p></li>\n",
           job.get(0).toLowerCase(Locale.ROOT), job.get(1), job.get(0), this.text("job." + job.get(0)), ProfileLinks.DISCORD, this.text("applyDiscord"));
     }
@@ -505,7 +510,8 @@ final class SitePage {
   }
 
   private void commands() {
-    this.add("<section id=\"commands\">\n<h2>%s</h2>\n<dl class=\"plate\">\n", this.text("commands"));
+    this.open("commands");
+    this.add("<ul class=\"plate typing\">\n");
     this.command("", "own");
     this.command(" <" + this.site.get("word.name") + ">", "other");
     this.command(" " + this.site.get("word.language"), "language");
@@ -521,17 +527,20 @@ final class SitePage {
     this.command(" github", "github");
     this.command(" version", "version");
     this.command(" " + this.site.get("word.help"), "help");
-    this.add("</dl>\n</section>\n");
+    this.add("</ul>\n</section>\n");
   }
 
+  /** One command. What it does is yellow, and what the player has to fill in is gray. */
   private void command(String words, String key) {
-    this.add("<div><dt><code>/profile%s</code></dt><dd>%s</dd></div>\n", escape(words), this.text("command." + key));
+    String colored = escape(words).replaceAll("(&lt;.*?&gt;)", "<i>$1</i>").replaceAll("^ ([a-zäöüß]+)", " <b>$1</b>");
+    this.add("<li><button class=\"type\" type=\"button\" data-name=\"/profile%s\"><code>/profile%s</code></button><span>%s</span></li>\n",
+        escape(words.replaceAll(" <.*", " ")), colored, this.text("command." + key));
   }
 
   private void install() {
     this.open("install");
-    this.add("<ol class=\"grid steps\">\n<li>%s</li>\n<li>%s</li>\n<li>%s</li>\n</ol>\n<p class=\"note\">%s</p>\n</section>\n",
-        this.text("install1"), this.text("install2"), this.text("install3"), this.text("note"));
+    this.add("<ol class=\"grid steps\">\n<li>%s%s</li>\n<li>%s%s</li>\n<li>%s%s</li>\n</ol>\n<p class=\"note\">%s</p>\n</section>\n",
+        this.image("site-step-1.png"), this.text("install1"), this.image("site-step-2.png"), this.text("install2"), this.image("site-step-3.png"), this.text("install3"), this.text("note"));
   }
 
   private void contact() {

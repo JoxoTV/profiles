@@ -309,7 +309,7 @@ final class EmojiFaces {
   static void angry(EmojiCanvas c, double time) {
     int dark = rgb("4c080c");
     moved(c, Math.rint(swing(time * 2, .1)) * .7 * EmojiCanvas.PIXEL, 0, layer -> {
-      head(layer, ANGRY, MID, 20);
+      head(layer, ANGRY, MID, 18.6);
       pair(layer, 4, 6, dark, "##....", ".###..", "...###");
       pair(layer, 6, 9, dark, "###", "###", ".#.");
       frown(layer, 15, dark);
@@ -327,8 +327,8 @@ final class EmojiFaces {
 
   static void cold(EmojiCanvas c, double time) {
     int dark = rgb("143c70");
-    moved(c, swing(time * 4, .06) > 0 ? EmojiCanvas.PIXEL / 2 : -EmojiCanvas.PIXEL / 2, 0, layer -> {
-      head(layer, COLD, MID, 20);
+    moved(c, Math.rint(swing(time * 2, .1)) * .7 * EmojiCanvas.PIXEL, 0, layer -> {
+      head(layer, COLD, MID, 18.6);
       cheeks(layer, .8);
       pair(layer, 6, 7, dark, OPEN);
       pair(layer, 4, 3, dark, "...##", ".##..", "#....");
