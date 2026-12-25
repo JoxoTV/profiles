@@ -135,7 +135,7 @@ final class EmojiThings {
   }
 
   private static void hand(EmojiCanvas c, double time) {
-    double angle = swing(time, 0) * 12;
+    double angle = swing(time, 0) * 9;
     String outline = "b8700c";
     double[][] fingers = {{14, 24, 9, 12}, {19, 22, 17, 7}, {25, 22, 25.4, 7}, {30.4, 24, 33, 11}};
     for (double[] finger : fingers) {
