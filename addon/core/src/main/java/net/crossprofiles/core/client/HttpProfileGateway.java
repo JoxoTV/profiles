@@ -62,6 +62,11 @@ public final class HttpProfileGateway implements ProfileGateway {
       public void warn(String message) {
         addon.logger().warn("{}", message);
       }
+
+      @Override
+      public void info(String message) {
+        addon.logger().info("{}", message);
+      }
     });
   }
 

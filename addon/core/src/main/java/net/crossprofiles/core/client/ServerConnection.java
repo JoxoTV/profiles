@@ -35,6 +35,8 @@ public final class ServerConnection {
     void onRenderThread(Runnable task);
 
     void warn(String message);
+
+    void info(String message);
   }
 
   public interface Answer {
@@ -95,6 +97,9 @@ public final class ServerConnection {
     this.send("POST", "/v1/login", login, (status, body) -> {
       this.session = status < 300 ? parse(body) : null;
       if (this.loggedIn()) {
+        if (!this.problem.isEmpty()) {
+          this.game.info("Logged in to the server");
+        }
         this.problem = "";
       } else {
         this.refused("the server answered with " + status);
