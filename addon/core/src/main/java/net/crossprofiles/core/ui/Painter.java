@@ -44,7 +44,7 @@ public final class Painter {
     if (size != CardSize.SMALL) {
       return normal;
     }
-    float smaller = normal - 1.0F / guiScale;
+    float smaller = (Math.round(normal * guiScale) - 1) / guiScale;
     return smaller >= MIN_SCALE ? smaller : Math.max(MIN_SCALE, normal * 0.8F);
   }
 
