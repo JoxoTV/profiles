@@ -321,7 +321,8 @@
       "visitors": "Visitors: %s",
       "agoNow": "just now",
       "agoMinutes": "%s min. ago",
-      "agoHours": "%s hours ago"
+      "agoHours": "%s hours ago",
+      "connectLater": "You are connected as soon as the server is open."
     },
     "frame": {
       "default": "Standard Gray",
@@ -606,14 +607,14 @@
     },
     "news": {
       "title": "New in Profiles %s",
-      "1": "Connect with others: everybody sees your profile",
-      "2": "Presents for friends, and a wish list",
-      "3": "A ranking, answers to comments, and codes",
-      "4": "New pictures: fire, star, coins, and more",
-      "5": "Badges in one row, and buttons that go down",
-      "6": "“Large” now really makes your card bigger",
-      "7": "Without animations, nothing hangs in the air",
-      "8": "Report, block, and delete your data"
+      "1": "New pictures: fire, star, coins, heart, and more",
+      "2": "All badges cleaner, in one straight row",
+      "3": "Buttons go down when you click, with a sound",
+      "4": "“Large” now really makes your card bigger",
+      "5": "Without animations, nothing hangs in the air",
+      "6": "The shooting star flies over the whole picture",
+      "7": "/profile tutorial shows the tutorial once more",
+      "8": "Soon online: presents, answers, and a ranking"
     },
     "intro": {
       "1": {

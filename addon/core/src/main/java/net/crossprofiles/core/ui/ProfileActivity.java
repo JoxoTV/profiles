@@ -752,7 +752,7 @@ public class ProfileActivity extends SimpleActivity {
       } else {
         this.showLocalProfile();
         if (wanted) {
-          this.showError("profiles.error.offline");
+          this.showStatus("profiles.ui.connectLater");
         }
       }
     }));

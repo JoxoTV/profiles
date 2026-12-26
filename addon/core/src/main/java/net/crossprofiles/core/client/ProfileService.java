@@ -51,6 +51,7 @@ public final class ProfileService implements ProfileGateway {
   private EconomyConfig economy = new EconomyConfig();
   private boolean economyLoaded;
   private boolean friendsSent;
+  private boolean toldOffline;
 
   public ProfileService(CrossProfilesAddon addon) {
     this.addon = addon;
@@ -160,12 +161,15 @@ public final class ProfileService implements ProfileGateway {
   public void refreshLive(String idOrName, Consumer<Profile> success, Consumer<String> error) {
     this.refreshStatus(answered -> {
       if (!answered) {
-        if (this.wanted()) {
+        if (this.wanted() && !this.toldOffline) {
+          // Once is enough until the server has been there again.
+          this.toldOffline = true;
           error.accept("offline");
         }
         return;
       }
       this.http.loadProfile(idOrName.isEmpty() ? ownId() : idOrName, profile -> {
+        this.toldOffline = false;
         this.cache.put(key(idOrName), profile);
         this.cache.put(key(profile.uuid), profile);
         this.cache.put(key(profile.username), profile);

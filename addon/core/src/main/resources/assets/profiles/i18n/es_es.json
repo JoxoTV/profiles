@@ -321,7 +321,8 @@
       "visitors": "Visitantes: %s",
       "agoNow": "ahora mismo",
       "agoMinutes": "hace %s min",
-      "agoHours": "hace %s h"
+      "agoHours": "hace %s h",
+      "connectLater": "Te conectarás en cuanto abra el servidor."
     },
     "frame": {
       "default": "Gris estándar",
@@ -606,14 +607,14 @@
     },
     "news": {
       "title": "Novedades de Profiles %s",
-      "1": "Conéctate con los demás: todos ven tu perfil",
-      "2": "Regalos para amigos y una lista de deseos",
-      "3": "Clasificación, respuestas y códigos",
-      "4": "Nuevos dibujos: fuego, estrella, monedas y más",
-      "5": "Insignias en fila y botones que se hunden",
-      "6": "«Grande» ahora sí agranda tu tarjeta",
-      "7": "Sin animaciones, ya no flota nada en el aire",
-      "8": "Denunciar, bloquear y borrar tus datos"
+      "1": "Nuevos dibujos: fuego, estrella, monedas y más",
+      "2": "Todas las insignias más limpias y en una fila",
+      "3": "Los botones se hunden, con sonido",
+      "4": "«Grande» ahora sí agranda tu tarjeta",
+      "5": "Sin animaciones, ya no flota nada en el aire",
+      "6": "La estrella fugaz cruza toda la imagen",
+      "7": "/profile tutorial enseña el tutorial otra vez",
+      "8": "Pronto en línea: regalos, respuestas y ranking"
     },
     "intro": {
       "1": {

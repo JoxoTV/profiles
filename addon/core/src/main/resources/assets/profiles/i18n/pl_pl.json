@@ -321,7 +321,8 @@
       "visitors": "Odwiedzający: %s",
       "agoNow": "przed chwilą",
       "agoMinutes": "%s min temu",
-      "agoHours": "%s godz. temu"
+      "agoHours": "%s godz. temu",
+      "connectLater": "Połączymy cię, gdy serwer będzie otwarty."
     },
     "frame": {
       "default": "Standardowa szarość",
@@ -606,14 +607,14 @@
     },
     "news": {
       "title": "Nowości w Profiles %s",
-      "1": "Połącz się z innymi: wszyscy widzą twój profil",
-      "2": "Prezenty dla znajomych i lista życzeń",
-      "3": "Ranking, odpowiedzi na komentarze i kody",
-      "4": "Nowe ikony: ogień, gwiazda, monety i inne",
-      "5": "Odznaki w rzędzie i przyciski, które się wciskają",
-      "6": "„Duży” teraz naprawdę powiększa kartę",
-      "7": "Bez animacji nic już nie wisi w powietrzu",
-      "8": "Zgłaszanie, blokowanie i usuwanie danych"
+      "1": "Nowe ikony: ogień, gwiazda, monety i serce",
+      "2": "Wszystkie odznaki czystsze i w jednym rzędzie",
+      "3": "Przyciski wciskają się z dźwiękiem",
+      "4": "„Duży” teraz naprawdę powiększa kartę",
+      "5": "Bez animacji nic już nie wisi w powietrzu",
+      "6": "Spadająca gwiazda leci przez cały obraz",
+      "7": "/profile tutorial pokazuje samouczek jeszcze raz",
+      "8": "Wkrótce online: prezenty, odpowiedzi i ranking"
     },
     "intro": {
       "1": {

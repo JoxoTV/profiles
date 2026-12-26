@@ -321,7 +321,8 @@
       "visitors": "Besucher: %s",
       "agoNow": "gerade eben",
       "agoMinutes": "vor %s Min.",
-      "agoHours": "vor %s Std."
+      "agoHours": "vor %s Std.",
+      "connectLater": "Sobald der Server offen ist, bist du verbunden."
     },
     "frame": {
       "default": "Standard Grau",
@@ -606,14 +607,14 @@
     },
     "news": {
       "title": "Neu in Profiles %s",
-      "1": "Verbinde dich mit anderen: Alle sehen dein Profil",
-      "2": "Geschenke für Freunde und eine Wunschliste",
-      "3": "Rangliste, Antworten auf Kommentare und Codes",
-      "4": "Neu gezeichnet: Feuer, Stern, Coins und mehr",
-      "5": "Badges gerade in einer Reihe, Knöpfe mit Gefühl",
-      "6": "„Groß“ macht deine Karte jetzt wirklich größer",
-      "7": "Ohne Animationen fliegt nichts mehr herum",
-      "8": "Melden, blockieren und deine Daten löschen"
+      "1": "Neu gezeichnet: Feuer, Stern, Coins, Herz und mehr",
+      "2": "Alle Badges sauberer und gerade in einer Reihe",
+      "3": "Knöpfe gehen beim Klicken rein, mit Sound",
+      "4": "„Groß“ macht deine Karte jetzt wirklich größer",
+      "5": "Ohne Animationen fliegt nichts mehr herum",
+      "6": "Die Sternschnuppe fliegt über das ganze Bild",
+      "7": "/profile tutorial zeigt das Tutorial noch einmal",
+      "8": "Bald online: Geschenke, Antworten und Rangliste"
     },
     "intro": {
       "1": {

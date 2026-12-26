@@ -321,7 +321,8 @@
       "visitors": "Ziyaretçiler: %s",
       "agoNow": "az önce",
       "agoMinutes": "%s dk. önce",
-      "agoHours": "%s saat önce"
+      "agoHours": "%s saat önce",
+      "connectLater": "Sunucu açılınca bağlanacaksın."
     },
     "frame": {
       "default": "Standart Gri",
@@ -606,14 +607,14 @@
     },
     "news": {
       "title": "Profiles %s ile yeni",
-      "1": "Diğerleriyle bağlan: Herkes profilini görür",
-      "2": "Arkadaşlarına hediyeler ve istek listesi",
-      "3": "Sıralama, yorumlara yanıtlar ve kodlar",
-      "4": "Yeni çizimler: ateş, yıldız, coinler ve dahası",
-      "5": "Rozetler tek sırada, düğmeler basılıyor",
-      "6": "“Büyük” artık kartını gerçekten büyütüyor",
-      "7": "Animasyonlar kapalıyken havada bir şey kalmıyor",
-      "8": "Bildir, engelle ve verilerini sil"
+      "1": "Yeni çizimler: ateş, yıldız, coinler, kalp",
+      "2": "Tüm rozetler daha temiz ve tek sırada",
+      "3": "Düğmeler basınca içeri giriyor, sesli",
+      "4": "“Büyük” artık kartını gerçekten büyütüyor",
+      "5": "Animasyonlar kapalıyken havada bir şey kalmıyor",
+      "6": "Kayan yıldız tüm resmi geçiyor",
+      "7": "/profile tutorial eğitimi tekrar gösterir",
+      "8": "Yakında: hediyeler, yanıtlar ve sıralama"
     },
     "intro": {
       "1": {

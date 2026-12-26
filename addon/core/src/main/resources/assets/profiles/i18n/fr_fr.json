@@ -321,7 +321,8 @@
       "visitors": "Visiteurs : %s",
       "agoNow": "à l'instant",
       "agoMinutes": "il y a %s min",
-      "agoHours": "il y a %s h"
+      "agoHours": "il y a %s h",
+      "connectLater": "Tu seras connecté dès que le serveur sera ouvert."
     },
     "frame": {
       "default": "Gris standard",
@@ -606,14 +607,14 @@
     },
     "news": {
       "title": "Nouveau dans Profiles %s",
-      "1": "Connecte-toi : tout le monde voit ton profil",
-      "2": "Des cadeaux pour tes amis et une liste de souhaits",
-      "3": "Classement, réponses aux commentaires et codes",
-      "4": "Nouveaux dessins : feu, étoile, coins et plus",
-      "5": "Badges alignés, et boutons qui s'enfoncent",
-      "6": "« Grand » agrandit maintenant vraiment ta carte",
-      "7": "Sans animations, plus rien ne flotte en l’air",
-      "8": "Signaler, bloquer et supprimer tes données"
+      "1": "Nouveaux dessins : feu, étoile, coins, cœur",
+      "2": "Tous les badges plus nets, bien alignés",
+      "3": "Les boutons s'enfoncent, avec un son",
+      "4": "« Grand » agrandit maintenant vraiment ta carte",
+      "5": "Sans animations, plus rien ne flotte en l’air",
+      "6": "L'étoile filante traverse toute l'image",
+      "7": "/profile tutorial remontre le tutoriel",
+      "8": "Bientôt en ligne : cadeaux, réponses, classement"
     },
     "intro": {
       "1": {
