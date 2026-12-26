@@ -1,5 +1,7 @@
 # Impressum
 
+Angaben nach § 25 Abs. 5 Mediengesetz:
+
 | | |
 | --- | --- |
 | **Medieninhaber** | Josef Fuchs (JoxoTV) |
@@ -20,6 +22,8 @@ Das gilt für dieses Projekt, das Addon Profiles, die Website [profiles-addon.co
 ---
 
 # Legal notice
+
+Information under § 25 (5) of the Austrian Media Act:
 
 | | |
 | --- | --- |
