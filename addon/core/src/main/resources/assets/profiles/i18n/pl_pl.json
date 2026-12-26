@@ -217,6 +217,15 @@
       "decorationEquipped": "Założono dekorację.",
       "badgeSince": "od",
       "bugsFound": "dotąd %s",
+      "badgeNext": "Następna: %s · jeszcze %s (%s/%s %s)",
+      "badgeTop": "Najwyższy poziom osiągnięty",
+      "badgeUnits": {
+        "rep": "reputacji",
+        "hours": "godzin",
+        "presents": "prezentów",
+        "bugs": "błędów",
+        "days": "dni"
+      },
       "edited": "edytowano",
       "commentChanged": "Komentarz zmieniony.",
       "commentPinned": "Komentarz przypięty.",

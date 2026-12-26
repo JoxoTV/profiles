@@ -217,6 +217,15 @@
       "decorationEquipped": "Deko ausgerüstet.",
       "badgeSince": "seit",
       "bugsFound": "bisher %s",
+      "badgeNext": "Als Nächstes: %s · noch %s (%s/%s %s)",
+      "badgeTop": "Höchste Stufe erreicht",
+      "badgeUnits": {
+        "rep": "Rep",
+        "hours": "Stunden",
+        "presents": "Geschenke",
+        "bugs": "Bugs",
+        "days": "Tage"
+      },
       "edited": "bearbeitet",
       "commentChanged": "Kommentar geändert.",
       "commentPinned": "Kommentar angepinnt.",

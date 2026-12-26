@@ -217,6 +217,15 @@
       "decorationEquipped": "Decoration equipped.",
       "badgeSince": "since",
       "bugsFound": "%s so far",
+      "badgeNext": "Next: %s · %s to go (%s/%s %s)",
+      "badgeTop": "Highest level reached",
+      "badgeUnits": {
+        "rep": "rep",
+        "hours": "hours",
+        "presents": "presents",
+        "bugs": "bugs",
+        "days": "days"
+      },
       "edited": "edited",
       "commentChanged": "Comment changed.",
       "commentPinned": "Comment pinned.",

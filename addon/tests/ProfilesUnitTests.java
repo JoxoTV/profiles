@@ -695,6 +695,24 @@ public final class ProfilesUnitTests {
     for (String badge : BadgeCatalog.earned(goals)) {
       check(BadgeCatalog.of(List.of(badge)).get(0).way() == BadgeCatalog.Way.EARNED, badge + " is known");
     }
+    ProfileModels.Profile giver = new ProfileModels.Profile();
+    giver.username = "Alex";
+    check(BadgeCatalog.step("generous2", giver) == null, "an old server does not tell how many presents there were");
+    giver.given = 7;
+    check(new BadgeCatalog.Step("generous3", "presents", 7, 10).equals(BadgeCatalog.step("generous2", giver)) && BadgeCatalog.step("generous2", giver).missing() == 3, "three presents until the next level");
+    check("generous5".equals(BadgeCatalog.step("generous4", giver).next()), "the level after a badge that JoxoTV gave earlier");
+    giver.given = 80;
+    check(new BadgeCatalog.Step(null, "presents", 50, 50).equals(BadgeCatalog.step("generous5", giver)), "nothing comes after the last level");
+    giver.playtimeSeconds = 49L * 3600L + 3599L;
+    check(new BadgeCatalog.Step("veteran2", "hours", 49, 50).equals(BadgeCatalog.step("veteran1", giver)), "only whole hours count");
+    giver.streak = 42;
+    check(new BadgeCatalog.Step("unstoppable", "days", 42, 100).equals(BadgeCatalog.step("flame", giver)), "a long streak leads to the next flame");
+    giver.badges = List.of("flame", "unstoppable");
+    check(BadgeCatalog.step("flame", giver) == null && BadgeCatalog.step("og", giver) == null, "badges without levels have no next one");
+    ProfileModels.Profile owner = new ProfileModels.Profile();
+    owner.username = "JoxoTV";
+    owner.rep = 120;
+    check("favorite2".equals(BadgeCatalog.step("favorite5", owner).next()), "JoxoTV wears every badge, but the real number counts");
     check(BadgeCatalog.shown(List.of("birthday"), "Alex", null, 0).equals(List.of("birthday")), "the cake stays after the birthday");
     check(BadgeCatalog.shown(List.of(), "Joxo_TV", "MEMBER", 0).isEmpty(), "a similar name gets nothing");
     check(BadgeCatalog.shown(List.of("og", "king", "og"), "Alex", "VIP", 0).equals(List.of("og")), "unknown badges and duplicates are dropped");

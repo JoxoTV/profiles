@@ -217,6 +217,15 @@
       "decorationEquipped": "Süs takıldı.",
       "badgeSince": "tarih:",
       "bugsFound": "şu ana kadar %s",
+      "badgeNext": "Sıradaki: %s · %s kaldı (%s/%s %s)",
+      "badgeTop": "En yüksek seviye",
+      "badgeUnits": {
+        "rep": "itibar",
+        "hours": "saat",
+        "presents": "hediye",
+        "bugs": "hata",
+        "days": "gün"
+      },
       "edited": "düzenlendi",
       "commentChanged": "Yorum değiştirildi.",
       "commentPinned": "Yorum sabitlendi.",

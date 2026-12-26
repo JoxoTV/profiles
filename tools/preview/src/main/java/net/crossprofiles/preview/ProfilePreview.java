@@ -90,6 +90,20 @@ public final class ProfilePreview {
     badge.mouseX = 81;
     badge.mouseY = 131;
     preview.save(badge, new File(out, "state_badge.png"));
+    // How far it is to the next level.
+    String[][] levels = {{"state_badge_next", "generous3"}, {"state_badge_next_hours", "veteran2"}, {"state_badge_top", "favorite5"}, {"state_badge_next_days", "flame"}};
+    for (String[] level : levels) {
+      ProfileView.Scene next = scene("planets", true, "VIP");
+      next.profile.username = "Alex";
+      next.profile.badges = List.of(level[1], "og");
+      next.profile.given = 14;
+      next.profile.playtimeSeconds = 73L * 3600L;
+      next.profile.rep = 12_450;
+      next.time = 330L;
+      next.mouseX = 60;
+      next.mouseY = 131;
+      preview.save(next, new File(out, level[0] + ".png"));
+    }
     badge.profile.badges = List.of("og", "staff", "bughunter1", "bughunter2", "bughunter3", "bughunter4");
     badge.profile.equippedDecoration = "autumn";
     badge.edit.badgeScroll = 1;

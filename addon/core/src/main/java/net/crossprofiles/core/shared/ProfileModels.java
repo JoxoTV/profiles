@@ -90,6 +90,8 @@ public final class ProfileModels {
     /** When the player came to Profiles and when they were last there, in milliseconds. 0 if they do not want to show it. */
     public long since;
     public long lastSeen;
+    /** How many presents this player has given to others. Only set on your own profile, and -1 as long as nobody knows it. */
+    public int given = -1;
     /** How many different players have looked at this profile. */
     public int visitors;
     /** Key of the {@link Audience} that may write comments here. */

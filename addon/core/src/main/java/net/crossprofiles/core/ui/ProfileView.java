@@ -291,9 +291,11 @@ public final class ProfileView {
       String since = date == null ? "" : " · " + this.text("badgeSince") + " " + CommentDate.format(date, ZoneId.systemDefault());
       float picture = this.hoveredBadge.width() * 3;
       float pictureH = this.hoveredBadge.height() * 3;
-      float text = Math.max(Math.max(this.p.textWidth(name, 1.0F), this.p.textWidth(info, 1.0F)), this.p.textWidth(rarity + since, SMALL));
+      BadgeCatalog.Step step = this.scene.own ? BadgeCatalog.step(this.hoveredBadge.id(), this.profile) : null;
+      String next = step == null ? "" : this.nextLevel(step);
+      float text = Math.max(Math.max(this.p.textWidth(name, 1.0F), this.p.textWidth(info, 1.0F)), Math.max(this.p.textWidth(rarity + since, SMALL), this.p.textWidth(next, SMALL)));
       float[] box = GuiSlots.BADGES;
-      float[] card = {box[0], box[1] + box[3] + 2, picture + text + 20, 35};
+      float[] card = {box[0], box[1] + box[3] + 2, picture + text + 20, step == null ? 35 : 51};
       this.p.card(card, this.theme.cardRim(), this.theme.cardFill());
       this.badgePicture(this.hoveredBadge, card[0] + 7, card[1] + (float) Math.floor((card[3] - pictureH) / 2.0F), 3);
       float x = card[0] + picture + 14;
@@ -301,6 +303,32 @@ public final class ProfileView {
       this.p.text(info, x, card[1] + 15, this.theme.mutedText(), 1.0F);
       this.p.text(rarity, x, card[1] + 26, ProfilePalette.rarity(this.hoveredBadge.rarity()), SMALL);
       this.p.text(since, x + this.p.textWidth(rarity, SMALL), card[1] + 26, this.theme.mutedText(), SMALL);
+      if (step != null) {
+        this.p.text(next, x, card[1] + 35, step.next() == null ? GOLD : WHITE, SMALL);
+        this.levelBar(x, card[1] + 43, text, step);
+      }
+    }
+
+    /** What comes after a badge, and how much is missing until then. */
+    private String nextLevel(BadgeCatalog.Step step) {
+      ProfileView.Texts texts = ProfileView.this.texts;
+      if (step.next() == null) {
+        return this.text("badgeTop");
+      }
+      String unit = texts.get("profiles.ui.badgeUnits." + step.unit());
+      return texts.get("profiles.ui.badgeNext", texts.get("profiles.badge." + step.next() + ".name"), ProfileView.this.numbers.format(step.missing()),
+          ProfileView.this.numbers.format(step.reached()), ProfileView.this.numbers.format(step.goal()), unit);
+    }
+
+    /** Bar that fills up until the next level. At the last level it is golden. */
+    private void levelBar(float x, float y, float width, BadgeCatalog.Step step) {
+      float full = step.next() == null ? width - 2 : (float) Math.floor((width - 2) * step.reached() / step.goal());
+      this.p.rect(x, y, width, 4, this.theme.cardRim());
+      this.p.rect(x + 1, y + 1, width - 2, 2, 0xFF14161C);
+      if (full > 0.0F) {
+        this.p.rect(x + 1, y + 1, full, 2, step.next() == null ? GOLD : 0xFF6CC24A);
+        this.p.rect(x + 1, y + 1, full, 1, step.next() == null ? 0xFFFFE88C : 0xFFA4E67C);
+      }
     }
 
     /** Since when the player is here, when they were last there, and how many have looked at the profile. */

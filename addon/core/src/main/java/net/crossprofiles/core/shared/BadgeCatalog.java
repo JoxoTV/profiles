@@ -325,6 +325,52 @@ public final class BadgeCatalog {
   }
 
   /**
+   * The way to the next level of a badge.
+   *
+   * @param next id of the next badge, or null for somebody who has reached the last level
+   * @param unit what is counted: rep, hours, presents, bugs, or days
+   * @param reached never more than the goal
+   */
+  public record Step(String next, String unit, long reached, int goal) {
+
+    public long missing() {
+      return this.goal - this.reached;
+    }
+  }
+
+  /** How far a player is on the way to the next level of a badge, or null if it has no levels or if nobody knows the number. */
+  public static Step step(String id, ProfileModels.Profile profile) {
+    // JoxoTV wears every badge, so only the real number counts there.
+    boolean founder = RankCatalog.isFounderAccount(profile.username);
+    if (id.startsWith(FAVORITE)) {
+      return step(FAVORITE, FAVORITE_LEVELS, "rep", profile.rep, founder ? "" : id);
+    }
+    if (id.startsWith(VETERAN)) {
+      return step(VETERAN, VETERAN_LEVELS, "hours", profile.playtimeSeconds / 3600L, founder ? "" : id);
+    }
+    if (id.startsWith(GENEROUS)) {
+      return profile.given < 0 ? null : step(GENEROUS, GENEROUS_LEVELS, "presents", profile.given, founder ? "" : id);
+    }
+    if (id.startsWith(BUG_HUNTER)) {
+      return step(BUG_HUNTER, BUG_HUNTER_LEVELS, "bugs", profile.bugs, founder ? "" : id);
+    }
+    if (id.equals(FLAME) && !profile.badges.contains(UNSTOPPABLE)) {
+      return new Step(UNSTOPPABLE, "days", Math.min(profile.streak, UNSTOPPABLE_DAYS), UNSTOPPABLE_DAYS);
+    }
+    return null;
+  }
+
+  /** @param worn badge that the player wears. JoxoTV can give a level earlier, and then the next one after it counts */
+  private static Step step(String row, int[] goals, String unit, long reached, String worn) {
+    int level = 0;
+    while (level < goals.length && (reached >= goals[level] || worn.compareTo(row + (level + 1)) >= 0)) {
+      level++;
+    }
+    int goal = goals[Math.min(level, goals.length - 1)];
+    return new Step(level == goals.length ? null : row + (level + 1), unit, Math.max(0L, Math.min(reached, goal)), goal);
+  }
+
+  /**
    * What a player shows, in the order of the catalog.
    *
    * @param kept stored badges that the player was given or has earned
