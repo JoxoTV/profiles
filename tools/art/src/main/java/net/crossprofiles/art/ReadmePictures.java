@@ -14,11 +14,12 @@ import java.util.Map;
 final class ReadmePictures {
 
   static final int SCALE = 3;
-  private static final int BACKGROUND = rgb("2a1a12");
-  private static final int SIGN_GAP = 6;
-  private static final int CELL_W = 84;
-  private static final int CELL_H = 92;
-  private static final int PER_ROW = 4;
+  private static final int BACKGROUND = rgb("f6f8fa");
+  /** GitHub shows this animation in its real size, so the pixels stay sharp. */
+  private static final int MOVING_SCALE = 2;
+  private static final int CELL_W = 83;
+  private static final int CELL_H = 86;
+  private static final int PER_ROW = 5;
 
   /** Face in the grid of a Minecraft head, where one character becomes six pixels. */
   private static final String FACE = """
@@ -68,7 +69,7 @@ final class ReadmePictures {
     int rows = (decorations.size() + PER_ROW - 1) / PER_ROW;
     List<BufferedImage> pictures = new ArrayList<>();
     for (int frame = 0; frame < Decoration.FRAMES; frame++) {
-      BufferedImage picture = new BufferedImage(PER_ROW * CELL_W * SCALE, rows * CELL_H * SCALE, BufferedImage.TYPE_INT_RGB);
+      BufferedImage picture = new BufferedImage(PER_ROW * CELL_W * MOVING_SCALE, rows * CELL_H * MOVING_SCALE, BufferedImage.TYPE_INT_RGB);
       Graphics2D g = picture.createGraphics();
       g.setColor(new java.awt.Color(BACKGROUND));
       g.fillRect(0, 0, picture.getWidth(), picture.getHeight());
@@ -79,8 +80,8 @@ final class ReadmePictures {
         // A row that is not full stands in the middle.
         int x = i % PER_ROW * CELL_W + (PER_ROW - inRow) * CELL_W / 2 + (CELL_W - Decoration.SIZE) / 2;
         int y = row * CELL_H + (CELL_H - Decoration.SIZE) / 2;
-        drawScaled(g, head, x + 14, y + 14, SCALE * 6);
-        drawScaled(g, decoration.draw(frame).image(), x, y, SCALE);
+        drawScaled(g, head, x + 14, y + 14, MOVING_SCALE * 6);
+        drawScaled(g, decoration.draw(frame).image(), x, y, MOVING_SCALE);
         i++;
       }
       g.dispose();
@@ -90,7 +91,7 @@ final class ReadmePictures {
   }
 
   private static void drawScaled(Graphics2D g, BufferedImage image, int x, int y, int scale) {
-    g.drawImage(image, x * SCALE, y * SCALE, image.getWidth() * scale, image.getHeight() * scale, null);
+    g.drawImage(image, x * MOVING_SCALE, y * MOVING_SCALE, image.getWidth() * scale, image.getHeight() * scale, null);
   }
 
   /** Cuts off the empty columns on both sides. */
