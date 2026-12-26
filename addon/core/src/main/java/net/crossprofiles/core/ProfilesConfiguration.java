@@ -39,6 +39,9 @@ public class ProfilesConfiguration extends AddonConfig {
   @DropdownSetting
   private final ConfigProperty<CardSize> cardSize = new ConfigProperty<>(CardSize.NORMAL);
 
+  /** The last version whose news the player has seen. It has no field in the settings. */
+  private final ConfigProperty<String> seenVersion = new ConfigProperty<>("");
+
   @SettingSection("advanced")
   private final ProfilesAdvancedConfiguration advanced = new ProfilesAdvancedConfiguration();
 
@@ -75,6 +78,10 @@ public class ProfilesConfiguration extends AddonConfig {
 
   public ConfigProperty<CardSize> cardSize() {
     return this.cardSize;
+  }
+
+  public ConfigProperty<String> seenVersion() {
+    return this.seenVersion;
   }
 
   public ProfilesAdvancedConfiguration advanced() {

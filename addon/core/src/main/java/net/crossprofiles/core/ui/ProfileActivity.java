@@ -1,17 +1,25 @@
 package net.crossprofiles.core.ui;
 
+import java.time.LocalDate;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
 import net.crossprofiles.core.CrossProfilesAddon;
 import net.crossprofiles.core.ProfilesConfiguration;
+import net.crossprofiles.core.client.FriendList;
 import net.crossprofiles.core.client.SessionIdentity;
 import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.BioSanitizer;
 import net.crossprofiles.core.shared.Catalog;
 import net.crossprofiles.core.shared.CommentEconomy;
 import net.crossprofiles.core.shared.CommentText;
+import net.crossprofiles.core.shared.Daily;
+import net.crossprofiles.core.shared.DailyTask;
+import net.crossprofiles.core.shared.Platform;
 import net.crossprofiles.core.shared.PlayerNames;
+import net.crossprofiles.core.shared.Presence;
 import net.crossprofiles.core.shared.ProfileModels;
 import net.crossprofiles.core.shared.ProfileModels.ActionResult;
 import net.crossprofiles.core.shared.ProfileModels.Comment;
@@ -58,6 +66,8 @@ public class ProfileActivity extends SimpleActivity {
   private Profile profile;
   /** The comments of the profile in the chosen order. */
   private List<Comment> comments = List.of();
+  /** What the shops have today. */
+  private final Map<Catalog, List<ShopItem>> shops = new EnumMap<>(Catalog.class);
   private String status = "";
   private boolean statusBad;
   private long statusUntil;
@@ -86,7 +96,25 @@ public class ProfileActivity extends SimpleActivity {
     String cleanedDisplay = PlayerNames.lookupName(displayName);
     this.displayName = cleanedDisplay.isEmpty() ? PlayerNames.PLACEHOLDER : cleanedDisplay;
     this.scene.manageable = this::canManage;
+    this.scene.version = addon.addonInfo().getVersion();
     this.showLocalProfile();
+    this.welcome();
+  }
+
+  /** New players get a short introduction, and everybody else sees the news of an update once. */
+  private void welcome() {
+    if (!this.isOwnProfile()) {
+      this.addon.profiles().progress(DailyTask.VISIT, this.profile.uuid, ignored -> {
+      });
+      return;
+    }
+    String seen = this.addon.configuration().seenVersion().get();
+    if (!this.scene.version.equals(seen)) {
+      boolean known = !seen.isEmpty() || this.addon.profiles().hasPlayed();
+      this.edit.window = known ? ProfileEditState.Window.NEWS : ProfileEditState.Window.INTRO;
+      this.addon.configuration().seenVersion().set(this.scene.version);
+      this.addon.saveConfiguration();
+    }
   }
 
   // --- screen lifecycle ---
@@ -155,6 +183,9 @@ public class ProfileActivity extends SimpleActivity {
     scene.bio = this.shownBio();
     scene.bioLimit = this.bioLimit();
     scene.comments = this.comments;
+    for (Catalog shop : Catalog.values()) {
+      scene.shops.put(shop, this.shops.get(shop));
+    }
     scene.coins = this.viewerCoins();
     scene.wardrobe = this.ownWardrobe();
     scene.animations = this.addon.configuration().animations().get();
@@ -187,9 +218,9 @@ public class ProfileActivity extends SimpleActivity {
     if (isControl(key)) {
       this.edit.controlHeld = true;
     }
-    if (key == Key.ESCAPE && (this.edit.asking != null || this.edit.settings)) {
+    if (key == Key.ESCAPE && (this.edit.asking != null || this.edit.window != null)) {
       this.edit.asking = null;
-      this.edit.settings = false;
+      this.edit.closeWindow();
       return true;
     }
     if (this.edit.focused == ProfileEditState.Focus.NONE || key == null) {
@@ -249,6 +280,8 @@ public class ProfileActivity extends SimpleActivity {
       case BIO -> this.saveBio();
       case FAVORITE -> this.saveFavorite();
       case COMMENT -> this.sendComment(this.edit.activeTierCoins());
+      case STATUS -> this.saveStatus(null);
+      case LINK -> this.saveLink();
       default -> {
       }
     }
@@ -272,7 +305,7 @@ public class ProfileActivity extends SimpleActivity {
     this.updateLayout();
     this.moveMouse(mouse.getX(), mouse.getY());
     this.updatePickerHover();
-    if (!this.handleClick() && this.edit.focused == ProfileEditState.Focus.COMMENT) {
+    if (!this.handleClick() && (this.edit.focused == ProfileEditState.Focus.COMMENT || this.edit.focused == ProfileEditState.Focus.STATUS)) {
       this.edit.stopEditing();
     }
     this.edit.syncEditFocus();
@@ -282,7 +315,7 @@ public class ProfileActivity extends SimpleActivity {
   /** The mouse wheel scrolls a long bio and the badges, and turns the pages of the comments and of the frame shop. */
   @Override
   public boolean mouseScrolled(MutableMouse mouse, double delta) {
-    if (this.edit.asking != null || this.edit.settings) {
+    if (this.edit.asking != null || this.edit.window != null) {
       return true;
     }
     if (delta != 0.0D && this.hovering(GuiSlots.BADGES)) {
@@ -307,17 +340,23 @@ public class ProfileActivity extends SimpleActivity {
       this.answerQuestion();
       return true;
     }
-    if (this.edit.settings) {
-      this.handleSettingsClick();
+    if (this.edit.window != null) {
+      this.handleWindowClick();
+      return true;
+    }
+    if (this.edit.statusOpen && this.handleStatusClick()) {
       return true;
     }
     if (this.clicked(GuiSlots.CLOSE)) {
       ProfileOpener.close();
       return true;
     }
-    if (this.clicked(GuiSlots.gear(this.isOwnProfile()))) {
+    if (this.clicked(WindowSlots.gear(this.isOwnProfile()))) {
       this.edit.stopEditing();
-      this.edit.settings = true;
+      this.edit.window = ProfileEditState.Window.SETTINGS;
+      return true;
+    }
+    if (!this.edit.editingBio && this.handleLinkClick()) {
       return true;
     }
     if (this.hovering(GuiSlots.BADGES)) {
@@ -373,6 +412,18 @@ public class ProfileActivity extends SimpleActivity {
   }
 
   private boolean handleOwnClick() {
+    if (this.clicked(WindowSlots.FRIENDS_BUTTON)) {
+      this.edit.stopEditing();
+      this.edit.friendPage = 0;
+      this.scene.friends = FriendList.known() ? FriendList.all() : null;
+      this.edit.window = ProfileEditState.Window.FRIENDS;
+      return true;
+    }
+    if (this.clicked(GuiSlots.COIN)) {
+      this.edit.stopEditing();
+      this.edit.window = ProfileEditState.Window.REWARDS;
+      return true;
+    }
     if (this.edit.editingBio && this.handleEmojiClick(false)) {
       return true;
     }
@@ -433,7 +484,7 @@ public class ProfileActivity extends SimpleActivity {
   }
 
   private boolean handleShopClick(Catalog shop) {
-    List<ShopItem> items = shop.items();
+    List<ShopItem> items = this.shops.get(shop);
     int perPage = GuiSlots.itemsPerPage(shop);
     int start = this.edit.page() * perPage;
     String worn = this.profile.equipped(shop);
@@ -451,29 +502,161 @@ public class ProfileActivity extends SimpleActivity {
       } else if (!wears || this.edit.tried(shop) != null) {
         this.clickSound();
         this.edit.tryOn(shop, item.id(), worn);
+        this.addon.profiles().progress(DailyTask.TRY_ON, null, ignored -> {
+        });
       }
       return true;
     }
     return false;
   }
 
+  private void handleWindowClick() {
+    switch (this.edit.window) {
+      case SETTINGS -> this.handleSettingsClick();
+      case FRIENDS -> this.handleFriendClick();
+      case REWARDS -> this.handleRewardClick();
+      case LINK -> {
+        if (this.clicked(WindowSlots.LINK_SAVE)) {
+          this.saveLink();
+        } else if (!this.hovering(WindowSlots.LINK)) {
+          this.edit.closeWindow();
+        }
+      }
+      case NEWS -> {
+        if (this.clicked(WindowSlots.NEWS_CLOSE) || !this.hovering(WindowSlots.NEWS)) {
+          this.edit.closeWindow();
+        }
+      }
+      case INTRO -> {
+        if (this.clicked(WindowSlots.introNext(this.edit.introStep)) && ++this.edit.introStep == WindowSlots.STEPS) {
+          this.edit.introStep = 0;
+          this.edit.closeWindow();
+        }
+      }
+    }
+  }
+
+  private void handleFriendClick() {
+    List<FriendRow> friends = this.scene.friends;
+    if (friends == null || !this.hovering(WindowSlots.FRIENDS)) {
+      this.edit.closeWindow();
+      return;
+    }
+    int pages = GuiSlots.pages(friends.size(), WindowSlots.FRIENDS_PER_PAGE);
+    int start = this.edit.friendPage * WindowSlots.FRIENDS_PER_PAGE;
+    if (pages > 1 && this.clicked(WindowSlots.FRIENDS_PREV)) {
+      this.edit.friendPage = Math.max(0, this.edit.friendPage - 1);
+    } else if (pages > 1 && this.clicked(WindowSlots.FRIENDS_NEXT)) {
+      this.edit.friendPage = Math.min(pages - 1, this.edit.friendPage + 1);
+    }
+    for (int i = 0; i < WindowSlots.FRIENDS_PER_PAGE && start + i < friends.size(); i++) {
+      if (this.clicked(WindowSlots.friendRow(i))) {
+        FriendRow friend = friends.get(start + i);
+        ProfileOpener.open(this.addon, friend.uuid(), friend.name());
+        return;
+      }
+    }
+  }
+
+  private void handleRewardClick() {
+    Daily daily = this.profile.daily;
+    if (daily == null || !this.hovering(WindowSlots.REWARDS)) {
+      this.edit.closeWindow();
+      return;
+    }
+    Consumer<ActionResult> done = this.whileOpen(result -> {
+      if (result.ok) {
+        this.sounds.dressed(true);
+        this.finish(result, "profiles.ui.earned", result.earned);
+      }
+    });
+    if (daily.rewardOpen() && this.hovering(WindowSlots.rewardButton(0))) {
+      this.addon.profiles().claimReward(done);
+    }
+    List<DailyTask> tasks = daily.tasks();
+    for (int i = 0; i < tasks.size(); i++) {
+      if (daily.open(tasks.get(i)) && this.hovering(WindowSlots.rewardButton(i + 1))) {
+        this.addon.profiles().claimTask(tasks.get(i), done);
+      }
+    }
+  }
+
+  private boolean handleStatusClick() {
+    for (Presence presence : Presence.values()) {
+      if (presence != Presence.OFFLINE && this.clicked(WindowSlots.statusRow(presence))) {
+        this.saveStatus(presence);
+        return true;
+      }
+    }
+    if (this.clicked(WindowSlots.STATUS_SAVE)) {
+      this.saveStatus(null);
+    } else if (this.hovering(WindowSlots.STATUS_FIELD)) {
+      this.edit.stopEditing();
+      this.edit.focused = ProfileEditState.Focus.STATUS;
+    }
+    return this.hovering(WindowSlots.STATUS_MENU);
+  }
+
+  /** On your own profile, an icon opens the window for your name. On others, it opens their page or copies their name. */
+  private boolean handleLinkClick() {
+    for (Platform platform : Platform.values()) {
+      String name = this.profile.links.get(platform.key());
+      if (name == null && !this.isOwnProfile() || !this.clicked(WindowSlots.link(platform))) {
+        continue;
+      }
+      if (this.isOwnProfile()) {
+        this.edit.startLink(platform, name == null ? "" : name);
+        return true;
+      }
+      String address = platform.address(name);
+      if (address == null) {
+        Laby.labyAPI().minecraft().setClipboard(name);
+        this.showStatus("profiles.ui.linkCopied", name);
+      } else {
+        Laby.labyAPI().minecraft().chatExecutor().openUrl(address);
+      }
+      return true;
+    }
+    return false;
+  }
+
+  private void saveStatus(Presence presence) {
+    String text = presence == null ? this.edit.statusDraft : null;
+    this.addon.profiles().setStatus(presence, text, this.whileOpen(result -> {
+      if (result.ok) {
+        this.edit.stopEditing();
+      }
+      this.finish(result, "profiles.ui.statusSaved");
+    }));
+  }
+
+  private void saveLink() {
+    this.addon.profiles().setLink(this.edit.link, this.edit.linkDraft, this.whileOpen(result -> {
+      if (result.ok) {
+        this.edit.closeWindow();
+      }
+      this.finish(result, "profiles.ui.saved");
+    }));
+  }
+
   /** A click next to the open settings closes them. */
   private void handleSettingsClick() {
     boolean own = this.isOwnProfile();
     ProfilesConfiguration settings = this.addon.configuration();
-    if (this.clicked(GuiSlots.settingButton(own, 0))) {
+    if (this.clicked(WindowSlots.settingButton(own, 0))) {
       settings.animations().set(!settings.animations().get());
-    } else if (this.hovering(GuiSlots.settingButton(own, 1))) {
+    } else if (this.hovering(WindowSlots.settingButton(own, 1))) {
       settings.sounds().set(!settings.sounds().get());
       this.clickSound();
-    } else if (this.clicked(GuiSlots.settingButton(own, 2))) {
+    } else if (this.clicked(WindowSlots.settingButton(own, 2))) {
       settings.cardSize().set(settings.cardSize().get().next());
-    } else if (this.clicked(GuiSlots.settingButton(own, 3))) {
-      this.edit.settings = false;
+    } else if (this.clicked(WindowSlots.settingButton(own, 3))) {
+      this.edit.closeWindow();
       this.pictureIn = 3;
-    } else if (!this.hovering(GuiSlots.settings(own))) {
-      this.edit.settings = false;
+    } else if (!this.hovering(WindowSlots.settings(own))) {
+      this.edit.closeWindow();
     }
+    this.addon.saveConfiguration();
   }
 
   /** Minecraft takes a screenshot, and {@link ProfilePicture} cuts out the card before it is saved. */
@@ -525,6 +708,9 @@ public class ProfileActivity extends SimpleActivity {
   }
 
   private void updatePickerHover() {
+    boolean typing = this.edit.focused == ProfileEditState.Focus.STATUS;
+    this.edit.statusOpen = this.isOwnProfile() && this.edit.window == null && this.edit.asking == null
+        && (typing || this.hovering(WindowSlots.STATUS) || this.edit.statusOpen && this.hovering(WindowSlots.STATUS_MENU));
     this.edit.hoveredTier = -1;
     this.edit.pickerOpen = !this.isOwnProfile() && this.edit.changedComment() == null
         && (this.hovering(GuiSlots.SEND) || this.edit.pickerOpen && this.hovering(GuiSlots.TIER_POPUP));
@@ -672,9 +858,9 @@ public class ProfileActivity extends SimpleActivity {
   }
 
   /** Shows the outcome and loads the changed profile. */
-  private void finish(ActionResult result, String successKey) {
+  private void finish(ActionResult result, String successKey, Object... arguments) {
     if (result.ok) {
-      this.showStatus(successKey);
+      this.showStatus(successKey, arguments);
     } else {
       this.show(this.errorText(result), true);
     }
@@ -742,12 +928,22 @@ public class ProfileActivity extends SimpleActivity {
     }
     this.profile = loaded;
     this.comments = loaded.comments == null ? List.of() : this.edit.order.apply(loaded.comments);
+    for (Catalog shop : Catalog.values()) {
+      this.shops.put(shop, shop.forSale(this.ownWardrobe().owned(shop), LocalDate.now(), this.addon.profiles().economy().seasons));
+    }
+    if (!this.isOwnProfile() && Presence.of(loaded.status) == Presence.OFFLINE) {
+      // LabyMod knows more about friends than the profile does.
+      loaded.status = FriendList.presenceOf(ProfileModels.parseUuid(loaded.uuid)).key();
+    }
     this.refreshDrafts();
     this.showPage(this.edit.page());
   }
 
   private void refreshDrafts() {
     this.edit.refresh(this.bio(), this.favoriteName());
+    if (this.edit.focused != ProfileEditState.Focus.STATUS) {
+      this.edit.statusDraft = this.profile.statusText;
+    }
   }
 
   /** The text of the player, which is empty while the bio is locked. */
@@ -870,7 +1066,7 @@ public class ProfileActivity extends SimpleActivity {
     if (shop == null) {
       return GuiSlots.pages(this.comments.size(), GuiSlots.commentsPerPage(this.isOwnProfile()));
     }
-    return GuiSlots.pages(shop.items().size(), GuiSlots.itemsPerPage(shop));
+    return GuiSlots.pages(this.shops.get(shop).size(), GuiSlots.itemsPerPage(shop));
   }
 
   private void showPage(int page) {

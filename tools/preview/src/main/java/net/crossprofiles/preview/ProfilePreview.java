@@ -7,17 +7,24 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import javax.imageio.ImageIO;
 import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.EmojiCatalog;
 import net.crossprofiles.core.shared.Catalog;
+import net.crossprofiles.core.shared.Daily;
+import net.crossprofiles.core.shared.DailyTask;
+import net.crossprofiles.core.shared.Platform;
+import net.crossprofiles.core.shared.Presence;
 import net.crossprofiles.core.shared.ProfileModels.Comment;
 import net.crossprofiles.core.shared.ProfileModels.Profile;
 import net.crossprofiles.core.shared.RankCatalog;
 import net.crossprofiles.core.shared.ShopItem;
 import net.crossprofiles.core.ui.CommentOrder;
+import net.crossprofiles.core.ui.FriendRow;
 import net.crossprofiles.core.ui.GuiSlots;
 import net.crossprofiles.core.ui.Painter;
 import net.crossprofiles.core.ui.ProfileEditState;
@@ -122,13 +129,63 @@ public final class ProfilePreview {
     preview.save(empty, new File(out, "state_empty.png"));
     preview.comments(out);
     preview.shopping(out);
+    preview.windows(out);
+    preview.friends(out);
     for (boolean own : new boolean[] {true, false}) {
       ProfileView.Scene settings = scene(own ? "ocean" : "nether", own, "LEGEND");
-      settings.edit.settings = true;
+      settings.edit.window = ProfileEditState.Window.SETTINGS;
       settings.sounds = own;
       settings.mouseX = 250;
       settings.mouseY = 95;
       preview.save(settings, new File(out, "state_settings" + (own ? "" : "_visitor") + ".png"));
+    }
+  }
+
+  private void friends(File out) throws IOException {
+    ProfileView.Scene scene = scene("nether", true, "VIP");
+    scene.edit.window = ProfileEditState.Window.FRIENDS;
+    scene.friends = new ArrayList<>();
+    String[] names = {"DonSpero", "Ella", "kleiner_Dino", "Luna", "Notch_Fan99", "Alex", "Max", "Mia", "Kai", "Steve", "BuilderBen", "RedstoneRudi", "EinSehrLangerNam", "Zoe", "Tim", "Pia", "Ole", "Ida"};
+    for (int i = 0; i < names.length; i++) {
+      scene.friends.add(new FriendRow("0", names[i], Presence.values()[i < 3 ? 0 : i < 5 ? 1 : i < 7 ? 2 : 3]));
+    }
+    scene.mouseX = 260;
+    scene.mouseY = 80;
+    this.save(scene, new File(out, "window_friends.png"));
+    ProfileView.Scene shop = scene("snow", true, "VIP");
+    shop.edit.openTab(ProfileEditState.Tab.DECORATIONS);
+    shop.edit.showPage(1, 9);
+    shop.time = 330L;
+    this.save(shop, new File(out, "state_season.png"));
+  }
+
+  /** The windows that open on top of the card, and the menu for the status. */
+  private void windows(File out) throws IOException {
+    String[] frames = {"desert", "snow", "honey_oak", "the_end", "cherry_blossom", "mossy_forest", "starry_sky"};
+    for (int i = 0; i < frames.length; i++) {
+      ProfileView.Scene scene = scene(frames[i], true, "VIP");
+      scene.version = "1.9.0";
+      scene.profile.status = "online";
+      scene.profile.statusText = EmojiCatalog.encode("Spiele BedWars");
+      scene.profile.links.put("youtube", "JoxoTV");
+      scene.profile.links.put("discord", "joxotv");
+      scene.profile.daily = new Daily();
+      scene.profile.daily.begin(LocalDate.of(2026, 12, 24 + i));
+      scene.profile.daily.add(DailyTask.VISIT, 2);
+      scene.profile.daily.add(DailyTask.PLAY, 34);
+      scene.mouseX = 120;
+      scene.mouseY = 150;
+      switch (i) {
+        case 0 -> scene.edit.statusOpen = true;
+        case 1 -> scene.edit.window = ProfileEditState.Window.REWARDS;
+        case 2 -> scene.edit.startLink(Platform.YOUTUBE, "JoxoTV");
+        case 3 -> scene.edit.window = ProfileEditState.Window.NEWS;
+        default -> {
+          scene.edit.window = ProfileEditState.Window.INTRO;
+          scene.edit.introStep = i - 4;
+        }
+      }
+      this.save(scene, new File(out, "window_" + i + ".png"));
     }
   }
 
@@ -199,6 +256,10 @@ public final class ProfilePreview {
     profile.comments.add(comment("Luna", "GG", 1));
     profile.commentCount = 4;
     scene.comments = CommentOrder.NEWEST.apply(profile.comments);
+    scene.day = LocalDate.of(2026, 12, 24);
+    for (Catalog shop : Catalog.values()) {
+      scene.shops.put(shop, shop.forSale(List.of(), scene.day, Map.of()));
+    }
     profile.badges = BadgeCatalog.shown(List.of("og"), profile.username, rank, 7);
     profile.bugs = 7;
     for (String badge : profile.badges) {

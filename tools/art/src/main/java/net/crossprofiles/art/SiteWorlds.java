@@ -11,7 +11,7 @@ import java.awt.image.BufferedImage;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** The landscapes of the frames that came later: desert, snow at night, sea, Nether, and End. */
+/** The landscapes of the frames that came later: desert, snow at night, sea, Nether, fireworks, and End. */
 final class SiteWorlds extends Landscape {
 
   private SiteWorlds(String frame, Map<String, BufferedImage> all) {
@@ -24,6 +24,7 @@ final class SiteWorlds extends Landscape {
     new SiteWorlds("snow", all).north();
     new SiteWorlds("ocean", all).ocean();
     new SiteWorlds("nether", all).nether();
+    new SiteWorlds("fireworks", all).festival();
     new SiteWorlds("the-end", all).end();
     return all;
   }
@@ -376,6 +377,88 @@ final class SiteWorlds extends Landscape {
         c.px(EDGE + x + dx, yy, cover ? tone(carpet, yy == top ? 4 : light - .4) : tone(stone, light));
       }
       c.rect(EDGE + x + dx, end, 1, 2, rgb("fff0a0"));
+    }
+  }
+
+  /** City at a river on New Year's Eve. Fireworks burst over its lights and shine on the water. */
+  private void festival() {
+    this.sky("06061c 0c0c2c 14143e 201c54 342866 503470 74406c", true);
+    this.moon("7c84c0 a8b0dc ccd4f4 e8ecfe ffffff", "5058a0");
+    this.clouds("14142c 1e1e3e 2c2a54 403a6c 5c5088");
+    int[] back = ramp("16143a 1e1c4a 28265c 34306e 443c80");
+    Canvas far = canvas();
+    Object[][] bursts = {{96, 60, 38, Burst.Kind.FLOWER, Burst.RED, Burst.GOLD}, {206, 104, 26, Burst.Kind.RING, Burst.BLUE, Burst.PINK}, {318, 46, 34, Burst.Kind.WILLOW, Burst.GOLD, Burst.RED}, {430, 92, 28, Burst.Kind.FLOWER, Burst.GREEN, Burst.GOLD},
+        {540, 52, 40, Burst.Kind.FLOWER, Burst.VIOLET, Burst.GREEN}, {650, 104, 26, Burst.Kind.RING, Burst.GOLD, Burst.RED}, {756, 54, 36, Burst.Kind.WILLOW, Burst.PINK, Burst.BLUE}, {872, 88, 32, Burst.Kind.FLOWER, Burst.BLUE, Burst.GOLD}};
+    for (Object[] burst : bursts) {
+      Burst.grand(far, EDGE + (Integer) burst[0], (Integer) burst[1], (Integer) burst[2], (Burst.Kind) burst[3], (int[]) burst[4], (int[]) burst[5], 0);
+    }
+    for (int x = 0; x < WIDTH; x += 30) {
+      int width = 24 + this.random.below(12);
+      Monuments.highHouse(far, EDGE + x, 236, width, 46 + this.random.below(58), back, "8c78b8", this.random.below(9) == 0 ? 2 : 0);
+    }
+    far.rect(EDGE, 236, WIDTH, HEIGHT - 236, back[0]);
+    this.save("far", far);
+
+    int[] house = ramp("0c0c24 16163a 222250 302e66 44407e");
+    Canvas middle = canvas();
+    for (int x = 4; x < WIDTH - 20; x += 40) {
+      boolean gap = x > 330 && x < 610;
+      if (!gap) {
+        Monuments.highHouse(middle, EDGE + x, 222, 30 + this.random.below(10), 54 + this.random.below(66), house, this.random.chance(.7) ? "ffc85c" : "8cdcff", this.random.below(3));
+      }
+    }
+    this.water(middle, 222, ramp("0a0c2c 12163e 1c2252 2a3068 40468a 6468b0"));
+    this.reflections(middle, 224, bursts);
+    Monuments.cityBridge(middle, EDGE + 300, 214, 350, 78, ramp("0c0c1c 24243c 3c3c5c 5c5c84 9494bc"));
+    this.save("middle", middle);
+
+    Canvas near = canvas();
+    Line line = waves(268, 7, 2, .8, 3, 5);
+    int[] leaves = ramp("0c1c24 143038 1e444c 2c5c5c 3c7870");
+    for (int[] at : new int[][] {{70, 70}, {250, 60}, {520, 76}, {700, 58}, {900, 66}}) {
+      Scenery.tree(near, this.random, EDGE + at[0], line.at(at[0]) + 4, at[1], ramp("1c1420 342634 503c48"), leaves);
+    }
+    int[] grass = ramp("101c2c 182a38 223c46 2e5054 40686a 588484");
+    this.hill(near, line, grass, 0, true);
+    int[] iron = ramp("0a0a14 1c1c2c 34344c 5c5c7c 8c8cac");
+    int[] light = ramp("7c4c1c f8a838 ffd868 fffbe0");
+    for (int x : new int[] {30, 150, 330, 430, 610, 800, 940}) {
+      Monuments.lampPost(near, EDGE + x, line.at(x) + 4, 44, iron, light);
+    }
+    int[][] colors = {Burst.RED, Burst.BLUE, Burst.GOLD, Burst.GREEN, Burst.PINK, Burst.VIOLET};
+    int[] places = {108, 200, 380, 470, 566, 660, 750, 850};
+    for (int i = 0; i < places.length; i++) {
+      int y = line.at(places[i]) + 12;
+      if (i % 2 == 0) {
+        for (int j = 0; j < 4; j++) {
+          Burst.rocket(near, EDGE + places[i] + 5 + j * 8, y - 34 + j % 2 * 5, colors[(i + j) % 6], 16);
+        }
+        FireworksTheme.box(near, EDGE + places[i], y - 14, 36, 18, colors[i % 6]);
+      } else {
+        FireworksTheme.fountain(near, EDGE + places[i], y);
+      }
+    }
+    this.save("near", near);
+  }
+
+  /** The bursts shine on the water below them, in stripes that the waves move apart. */
+  private void reflections(Canvas c, int top, Object[][] bursts) {
+    for (Object[] burst : bursts) {
+      int x = (Integer) burst[0];
+      int size = (Integer) burst[2];
+      int[] tones = (int[]) burst[4];
+      for (int y = top; y < HEIGHT; y += 1) {
+        double fade = 1 - (double) (y - top) / (HEIGHT - top);
+        double half = size * .7 * (.5 + fade * .6);
+        for (int dx = (int) -half; dx <= half; dx++) {
+          double wave = this.noise.at(x + dx, y * 3, 16, 4);
+          double strong = (1 - Math.abs(dx) / half) * fade;
+          if (wave > .74 - strong * .4) {
+            int px = Math.floorMod(x + dx, WIDTH);
+            c.px(EDGE + px, y, tones[strong > .6 && wave > .7 ? 2 : strong > .25 ? 1 : 0]);
+          }
+        }
+      }
     }
   }
 

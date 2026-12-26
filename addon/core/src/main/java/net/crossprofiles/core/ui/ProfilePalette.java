@@ -41,6 +41,8 @@ public final class ProfilePalette {
       new Tones(0xFF081A1E, 0xFF1E4C50, 0xFF44847E, 0xFF88C4B4), 0xFF44847E, 0xFF081A1E, 0xFF295657, 0xFFB8E0D4);
   private static final Theme NETHER = new Theme(
       new Tones(0xFF140A0E, 0xFF42181E, 0xFF78343A, 0xFFB4666A), 0xFF78343A, 0xFF160A0C, 0xFF4F2126, 0xFFE4B8A4);
+  private static final Theme FIREWORKS = new Theme(
+      new Tones(0xFF0E0A18, 0xFF30284A, 0xFF5E5286, 0xFFA090CC), 0xFFA87C2C, 0xFF0A0814, 0xFF3C3260, 0xFFD8CCF4);
   private static final Theme THE_END = new Theme(
       new Tones(0xFF120A18, 0xFF3C2648, 0xFF6E4E7E, 0xFFA886B8), 0xFF6E4E7E, 0xFF100A18, 0xFF442E53, 0xFFD4BCE4);
 
@@ -70,6 +72,7 @@ public final class ProfilePalette {
       case "snow" -> SNOW;
       case "ocean" -> OCEAN;
       case "nether" -> NETHER;
+      case "fireworks" -> FIREWORKS;
       case "the_end" -> THE_END;
       default -> DEFAULT_GRAY;
     };

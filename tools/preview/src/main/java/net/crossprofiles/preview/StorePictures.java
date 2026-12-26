@@ -137,7 +137,7 @@ public final class StorePictures {
     BufferedImage image = background(0x10241C, 0x2F5A3C);
     Graphics2D g = image.createGraphics();
     this.title(g, "Animated decorations");
-    List<ShopItem> items = Catalog.DECORATIONS.items().subList(1, Catalog.DECORATIONS.items().size());
+    List<ShopItem> items = Catalog.DECORATIONS.items().stream().filter(item -> item.price() > 0 && item.season() == null).toList();
     int size = ShopArt.DECORATION_SIZE * 3;
     for (int i = 0; i < items.size(); i++) {
       // Five in a row. The last ones stand in the middle.
@@ -416,6 +416,9 @@ public final class StorePictures {
     ProfileView.Scene scene = new ProfileView.Scene();
     scene.profile = profile;
     scene.comments = CommentOrder.NEWEST.apply(profile.comments);
+    for (Catalog shop : Catalog.values()) {
+      scene.shops.put(shop, shop.items().stream().filter(item -> item.season() == null).toList());
+    }
     scene.edit = new ProfileEditState();
     scene.username = username;
     scene.favoriteName = "Ella";

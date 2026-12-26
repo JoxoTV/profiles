@@ -1,7 +1,9 @@
 package net.crossprofiles.core.shared;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The two shops with everything they sell, sorted by price. The first item is free and belongs to everybody.
@@ -19,6 +21,7 @@ public enum Catalog {
       new ShopItem("starry_sky", 5000),
       new ShopItem("ocean", 5000),
       new ShopItem("nether", 7500),
+      new ShopItem("fireworks", 8000),
       new ShopItem("mossy_forest", 10000),
       new ShopItem("the_end", 10000)
   ),
@@ -30,6 +33,9 @@ public enum Catalog {
       new ShopItem("cat", 1500),
       new ShopItem("halo", 2000),
       new ShopItem("water", 2500),
+      new ShopItem("santa", 2500, Season.CHRISTMAS),
+      new ShopItem("party", 2500, Season.NEW_YEAR),
+      new ShopItem("bunny", 2500, Season.EASTER),
       new ShopItem("snowfall", 3000),
       new ShopItem("reef", 3500),
       new ShopItem("kasa", 4000),
@@ -37,6 +43,7 @@ public enum Catalog {
       new ShopItem("clouds", 5000),
       new ShopItem("storm", 6000),
       new ShopItem("fire", 6500),
+      new ShopItem("rockets", 7000),
       new ShopItem("terrarium", 7500),
       new ShopItem("suit", 10000),
       new ShopItem("dragon", 10000)
@@ -53,6 +60,27 @@ public enum Catalog {
 
   public List<ShopItem> items() {
     return this.items;
+  }
+
+  /** What a player sees in the shop today: everything that can be bought, and everything that they already own. */
+  public List<ShopItem> forSale(List<String> owned, LocalDate day, Map<String, Boolean> seasons) {
+    List<ShopItem> shown = new ArrayList<>();
+    for (ShopItem item : this.items) {
+      if (Season.open(item.season(), day, seasons) || owned != null && owned.contains(item.id())) {
+        shown.add(item);
+      }
+    }
+    return shown;
+  }
+
+  /** Whether somebody owns everything that is always in the shop. */
+  public boolean complete(List<String> owned) {
+    for (ShopItem item : this.items) {
+      if (item.season() == null && !this.owns(owned, item.id())) {
+        return false;
+      }
+    }
+    return true;
   }
 
   public List<String> ids() {

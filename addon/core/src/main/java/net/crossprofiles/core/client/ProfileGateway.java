@@ -2,6 +2,9 @@ package net.crossprofiles.core.client;
 
 import java.util.function.Consumer;
 import net.crossprofiles.core.shared.Catalog;
+import net.crossprofiles.core.shared.DailyTask;
+import net.crossprofiles.core.shared.Platform;
+import net.crossprofiles.core.shared.Presence;
 import net.crossprofiles.core.shared.ProfileModels.ActionResult;
 
 /**
@@ -25,6 +28,23 @@ public interface ProfileGateway {
 
   /** Changes your own profile. A value that is null stays as it is. */
   void updateSelf(String bio, String favoriteName, Consumer<ActionResult> callback);
+
+  /** Changes the dot and the text next to it. A value that is null stays as it is. */
+  void setStatus(Presence presence, String text, Consumer<ActionResult> callback);
+
+  /** Sets your name on a platform. An empty name removes it. */
+  void setLink(Platform platform, String name, Consumer<ActionResult> callback);
+
+  /** @param birthday day and month, for example 12-24 */
+  void setBirthday(String birthday, Consumer<ActionResult> callback);
+
+  /** Picks up the reward of today. */
+  void claimReward(Consumer<ActionResult> callback);
+
+  void claimTask(DailyTask task, Consumer<ActionResult> callback);
+
+  /** Counts something that the player did for a task. For visits, {@code profile} is the UUID of the player, otherwise null. */
+  void progress(DailyTask task, String profile, Consumer<ActionResult> callback);
 
   void buy(Catalog catalog, String itemId, Consumer<ActionResult> callback);
 

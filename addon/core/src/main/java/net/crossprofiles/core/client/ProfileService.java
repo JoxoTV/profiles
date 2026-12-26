@@ -8,6 +8,9 @@ import java.util.function.Consumer;
 import net.crossprofiles.core.CrossProfilesAddon;
 import net.crossprofiles.core.shared.BioSanitizer;
 import net.crossprofiles.core.shared.Catalog;
+import net.crossprofiles.core.shared.DailyTask;
+import net.crossprofiles.core.shared.Platform;
+import net.crossprofiles.core.shared.Presence;
 import net.crossprofiles.core.shared.PlayerNames;
 import net.crossprofiles.core.shared.ProfileModels;
 import net.crossprofiles.core.shared.ProfileModels.ActionResult;
@@ -176,6 +179,48 @@ public final class ProfileService implements ProfileGateway {
     String cleanBio = bio == null ? null : BioSanitizer.clean(bio);
     String cleanFavorite = favoriteName == null ? null : PlayerNames.lookupName(favoriteName);
     this.perform((gateway, done) -> gateway.updateSelf(cleanBio, cleanFavorite, done), callback);
+  }
+
+  @Override
+  public void setStatus(Presence presence, String text, Consumer<ActionResult> callback) {
+    this.perform((gateway, done) -> gateway.setStatus(presence, text, done), callback);
+  }
+
+  @Override
+  public void setLink(Platform platform, String name, Consumer<ActionResult> callback) {
+    this.perform((gateway, done) -> gateway.setLink(platform, name, done), callback);
+  }
+
+  @Override
+  public void setBirthday(String birthday, Consumer<ActionResult> callback) {
+    this.perform((gateway, done) -> gateway.setBirthday(birthday, done), callback);
+  }
+
+  @Override
+  public void claimReward(Consumer<ActionResult> callback) {
+    this.perform((gateway, done) -> gateway.claimReward(done), callback);
+  }
+
+  @Override
+  public void claimTask(DailyTask task, Consumer<ActionResult> callback) {
+    this.perform((gateway, done) -> gateway.claimTask(task, done), callback);
+  }
+
+  @Override
+  public void progress(DailyTask task, String profile, Consumer<ActionResult> callback) {
+    this.perform((gateway, done) -> gateway.progress(task, profile, done), callback);
+  }
+
+  /** The player has not moved for a while, or moves again. */
+  public void setIdle(boolean idle) {
+    this.local.setIdle(idle);
+    this.whenOnline(() -> this.http.setStatus(idle ? Presence.AWAY : Presence.ONLINE, null, ignored -> {
+    }));
+  }
+
+  /** Whether the player at this computer has already played with the addon. */
+  public boolean hasPlayed() {
+    return this.local.hasPlayed();
   }
 
   @Override

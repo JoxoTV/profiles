@@ -33,6 +33,7 @@ final class SiteTops {
     all.put("top-ocean", algae());
     all.put("top-nether", warts());
     all.put("top-the-end", bloom());
+    all.put("top-fireworks", garland());
     return all;
   }
 
@@ -487,6 +488,54 @@ final class SiteTops {
         c.rect(x + 5, yy, 1, 2, rgb("b484e8"));
       }
       c.stamp(EndTheme.CRYSTAL, crystal, x, y);
+    }
+    return c.folded(EDGE);
+  }
+
+  /** Little flags and golden streamers for a party, with stars that hang down. */
+  private static BufferedImage garland() {
+    ArtRandom random = random("garland");
+    Canvas c = canvas();
+    int[][] colors = {Burst.RED, Burst.GOLD, Burst.BLUE, Burst.PINK, Burst.GREEN, Burst.VIOLET};
+    for (int x = 0; x < WIDTH; x++) {
+      for (int y = 0; y < 9; y++) {
+        c.px(EDGE + x, y, FireworksTheme.LACQUER[y == 0 ? 1 : y < 6 ? 2 : 1]);
+      }
+      c.rect(EDGE + x, 7, 1, 2, FireworksTheme.GOLD[x % 7 == 0 ? 4 : 2]);
+    }
+    for (int i = 0; i < 20; i++) {
+      // Paper that curls while it hangs down.
+      int x = EDGE + 20 + i * 48 + random.below(16);
+      int length = random.between(26, 72);
+      int[] tones = colors[random.below(6)];
+      for (int row = 0; row < length; row++) {
+        double turn = row * .42 + i;
+        int px = x + (int) Math.round(Math.sin(turn) * 4);
+        c.rect(px, 9 + row, 2, 1, tones[Math.cos(turn) > 0 ? 2 : 1]);
+      }
+    }
+    for (int row = 0; row < 2; row++) {
+      for (int x = 0; x < WIDTH; x++) {
+        double part = Math.floorMod(x + row * 60, 120) / 120.0;
+        int y = 9 + (int) Math.round(Math.sin(part * Math.PI) * (16 + row * 9));
+        c.rect(EDGE + x, y, 1, 2, FireworksTheme.GOLD[1]);
+        int flag = Math.floorMod(x + row * 60, 20);
+        if (flag > 3 && flag < 17) {
+          int[] tones = colors[Math.floorMod((x + row * 60) / 20 * 5 + row * 2, 6)];
+          int high = 13 - Math.abs(flag - 10) * 2;
+          for (int down = 0; down < high; down++) {
+            c.px(EDGE + x, y + 2 + down, tones[flag < 8 ? 2 : flag < 13 ? 1 : 0]);
+          }
+        }
+      }
+    }
+    for (int i = 0; i < 12; i++) {
+      int x = EDGE + 40 + i * 80 + random.below(20);
+      int y = random.between(48, 78);
+      for (int yy = 9; yy < y - 6; yy += 3) {
+        c.rect(x, yy, 1, 2, FireworksTheme.GOLD[2]);
+      }
+      Burst.draw(c, x, y, 8, i % 2 == 0 ? Burst.Kind.STAR : Burst.Kind.FLOWER, i % 2 == 0 ? Burst.GOLD : colors[i % 6], 1);
     }
     return c.folded(EDGE);
   }

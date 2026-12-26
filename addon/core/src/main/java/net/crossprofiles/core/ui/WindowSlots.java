@@ -1,0 +1,111 @@
+package net.crossprofiles.core.ui;
+
+import net.crossprofiles.core.shared.DailyTask;
+import net.crossprofiles.core.shared.Platform;
+import net.crossprofiles.core.shared.Presence;
+
+/** Places of the windows that open on top of the card, in the coordinates of {@link GuiSlots}. */
+public final class WindowSlots {
+
+  /** Opens the settings of the card. It sits at the right end of the name plate. */
+  private static final float[] GEAR = {270, 33, 15, 14};
+  private static final float[] VISITOR_GEAR = {344, 33, 15, 14};
+  /** Opens the list of friends. */
+  public static final float[] FRIENDS_BUTTON = {253, 33, 15, 14};
+  public static final float[] FRIENDS = {62, 52, 314, 150};
+  public static final int FRIENDS_PER_PAGE = 16;
+  private static final float[][] FRIEND_ROWS = GuiSlots.each(FRIENDS_PER_PAGE, i -> new float[] {68 + i % 2 * 152, 73 + i / 2 * 16, 150, 15});
+  public static final float[] FRIENDS_PREV = {316, 56, 14, 13};
+  public static final float[] FRIENDS_PAGE = {330, 56, 26, 13};
+  public static final float[] FRIENDS_NEXT = {356, 56, 14, 13};
+
+  private static final float[] SETTINGS = {121, 52, 168, 75};
+  private static final float[] VISITOR_SETTINGS = {195, 52, 168, 75};
+  /** Rows of the settings: animations, sounds, size, and the button that saves a picture. */
+  public static final int SETTING_ROWS = 4;
+  private static final float[][] SETTING_BUTTONS = settingButtons(SETTINGS);
+  private static final float[][] VISITOR_SETTING_BUTTONS = settingButtons(VISITOR_SETTINGS);
+
+  /** Dot and text below the head. */
+  public static final float[] STATUS = {49, 118, 64, 8};
+  /** It touches the dot, or it would close while the mouse moves over. */
+  public static final float[] STATUS_MENU = {49, 126, 134, 63};
+  public static final float[] STATUS_FIELD = {53, 169, 98, 16};
+  public static final float[] STATUS_SAVE = {154, 169, 25, 16};
+  private static final float[][] STATUS_ROWS = GuiSlots.each(Presence.OFFLINE.ordinal(), i -> new float[] {51, 129 + i * 13, 130, 13});
+
+  private static final float[][] LINKS = GuiSlots.each(Platform.values().length, i -> new float[] {125 + i * 13, 135, 11, 11});
+  public static final float[] LINK = {113, 84, 184, 50};
+  public static final float[] LINK_FIELD = {119, 108, 116, 18};
+  public static final float[] LINK_SAVE = {239, 108, 52, 18};
+
+  public static final float[] REWARDS = {137, 52, 252, 101};
+  /** The daily reward and the tasks below it. */
+  private static final float[][] REWARD_BUTTONS = GuiSlots.each(DailyTask.PER_DAY + 1, i -> new float[] {
+      REWARDS[0] + REWARDS[2] - 74, REWARDS[1] + 19 + i * 20, 68, 15
+  });
+
+  public static final float[] NEWS = {62, 58, 314, 146};
+  public static final float[] NEWS_CLOSE = {169, 182, 100, 16};
+
+  /** Steps of the introduction: where its text stands, and what it explains. */
+  public static final int STEPS = 3;
+  private static final float[][] INTRO = {{113, 152, 212, 76}, {177, 54, 212, 76}, {113, 74, 212, 76}};
+  private static final float[][] EXPLAINED = {GuiSlots.BIO, GuiSlots.COIN, {
+      GuiSlots.FRAMES_TAB[0], GuiSlots.FRAMES_TAB[1], GuiSlots.DECO_TAB[0] + GuiSlots.DECO_TAB[2] - GuiSlots.FRAMES_TAB[0], GuiSlots.FRAMES_TAB[3]
+  }};
+  private static final float[][] INTRO_NEXT = GuiSlots.each(STEPS, i -> new float[] {INTRO[i][0] + INTRO[i][2] - 76, INTRO[i][1] + INTRO[i][3] - 21, 70, 15});
+
+  private WindowSlots() {
+  }
+
+  public static float[] gear(boolean ownProfile) {
+    return ownProfile ? GEAR : VISITOR_GEAR;
+  }
+
+  public static float[] settings(boolean ownProfile) {
+    return ownProfile ? SETTINGS : VISITOR_SETTINGS;
+  }
+
+  /** Button at the right end of a row. The one in the last row is as wide as the row. */
+  public static float[] settingButton(boolean ownProfile, int row) {
+    return (ownProfile ? SETTING_BUTTONS : VISITOR_SETTING_BUTTONS)[row];
+  }
+
+  /** Everything that somebody can choose. Nobody can say that they are offline. */
+  public static float[] statusRow(Presence presence) {
+    return STATUS_ROWS[presence.ordinal()];
+  }
+
+  /** Icon of a platform at the bottom of the bio. */
+  public static float[] link(Platform platform) {
+    return LINKS[platform.ordinal()];
+  }
+
+  public static float[] friendRow(int indexOnPage) {
+    return FRIEND_ROWS[indexOnPage];
+  }
+
+  public static float[] rewardButton(int row) {
+    return REWARD_BUTTONS[row];
+  }
+
+  public static float[] intro(int step) {
+    return INTRO[step];
+  }
+
+  /** The part of the card that a step explains. */
+  public static float[] explained(int step) {
+    return EXPLAINED[step];
+  }
+
+  public static float[] introNext(int step) {
+    return INTRO_NEXT[step];
+  }
+
+  private static float[][] settingButtons(float[] panel) {
+    return GuiSlots.each(SETTING_ROWS, i -> i == SETTING_ROWS - 1
+        ? new float[] {panel[0] + 6.0F, panel[1] + 6.0F + i * 17.0F, panel[2] - 12.0F, 14.0F}
+        : new float[] {panel[0] + panel[2] - 60.0F, panel[1] + 5.0F + i * 17.0F, 54.0F, 14.0F});
+  }
+}

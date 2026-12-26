@@ -37,6 +37,10 @@ abstract class Decoration {
     all.put("fire", new FireDecoration());
     all.put("halo", new HaloDecoration());
     all.put("dragon", new DragonDecoration());
+    all.put("rockets", new RocketDecoration());
+    all.put("santa", new SantaDecoration());
+    all.put("bunny", new BunnyDecoration());
+    all.put("party", new PartyDecoration());
     return all;
   }
 

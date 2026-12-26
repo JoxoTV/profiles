@@ -154,16 +154,83 @@ final class Icons {
       ..kddk..
       """;
 
+  /** Opens the list of friends. */
+  private static final String FRIENDS = """
+      .kk..kk.
+      kBBkkOOk
+      kbBkkoOk
+      .kkkkkk.
+      kBBBOOOk
+      kbBBoOOk
+      kbbBooOk
+      kkkkkkkk
+      """;
+
+  private static final String DISCORD = """
+      .bb...bb.
+      bBBbbbBBb
+      bBBBBBBBb
+      bBWWBWWBb
+      bBWWBWWBb
+      bBBBBBBBb
+      bBBWWWBBb
+      bBB...BBb
+      .b.....b.
+      """;
+
+  private static final String YOUTUBE = """
+      .........
+      .rrrrrrr.
+      rRRRRRRRr
+      rRRWRRRRr
+      rRRWWWRRr
+      rRRWRRRRr
+      rRRRRRRRr
+      .rrrrrrr.
+      .........
+      """;
+
+  private static final String TWITCH = """
+      .pppppppp
+      pPPPPPPPp
+      pPWPWPWPp
+      pPWPWPWPp
+      pPPPPPPPp
+      pPPPPPPp.
+      ppPPppp..
+      .pPp.....
+      .pp......
+      """;
+
+  private static final String TIKTOK = """
+      kkkkkkkkk
+      kkkkcWkkk
+      kkkkcWrkk
+      kkkkcWWWk
+      kkcWcWrrk
+      kcWkcWrkk
+      kcWrcWrkk
+      kkWWWrkkk
+      kkkkkkkkk
+      """;
+
   private Icons() {
   }
 
   static Map<String, Canvas> all() {
     Map<String, Canvas> icons = new HashMap<>(Map.of(
+        "icon_friends", Canvas.of(FRIENDS, key("kbBoO", "101428 3c70e0 a4ccff e07c28 ffd0a0")),
         "icon_gear", Canvas.of(GEAR, key("kWgsd", "22242c f4f6fc c4cad8 9298aa 6c7284")),
         "icon_pin", Canvas.of(PIN, key("kWrds", "3a0c10 ff9c94 e0483c a42a2c b8bcc8")),
         "icon_sort_newest", Canvas.of(CLOCK, key("kws", "2a1c30 f4f6fc b4bace")),
         "icon_sort_best", Canvas.of(SMALL_STAR, key("kwlbd", "5a2e0a fffbd8 ffe678 ffc632 e2901c")),
         "icon_sort_positive", Canvas.of(PLUS, key("kGgd", "0c2a10 b8f49c 62c850 2e8a34"))
+    ));
+    icons.putAll(Map.of(
+        "icon_discord", Canvas.of(DISCORD, key("bBW", "3c46b8 5865f2 ffffff")),
+        "icon_youtube", Canvas.of(YOUTUBE, key("rRW", "a81414 f03030 ffffff")),
+        "icon_twitch", Canvas.of(TWITCH, key("pPW", "5c2ca8 9450f4 ffffff")),
+        "icon_tiktok", Canvas.of(TIKTOK, key("kcWr", "141418 2cf0ec ffffff f8285c"))
     ));
     icons.putAll(Map.of(
         "icon_streak", Canvas.of(FLAME, key("krRoyYW", "3c0c08 d03c18 a82810 f47820 ffa830 ffdc60 fffce0")),

@@ -13,6 +13,7 @@ import net.crossprofiles.core.CrossProfilesAddon;
 import net.crossprofiles.core.ProfilesLanguage;
 import net.crossprofiles.core.client.SessionIdentity;
 import net.crossprofiles.core.shared.BadgeCatalog;
+import net.crossprofiles.core.shared.Birthday;
 import net.crossprofiles.core.shared.EmojiCatalog;
 import net.crossprofiles.core.shared.PlayerNames;
 import net.crossprofiles.core.shared.ProfileLinks;
@@ -68,6 +69,7 @@ public class ProfileCommand extends Command {
       case BADGE -> this.setBadge(arguments);
       case REPORT -> this.reportPlayer(arguments);
       case BUG -> this.bug(arguments);
+      case BIRTHDAY -> this.setBirthday(arguments);
       case EMOJIS -> this.openPage("emojisPage", this.website("emojis"));
       case TEAM -> this.openPage("teamPage", this.website("team"));
       case WEB -> this.openPage("webPage", ProfileLinks.website(this.german()));
@@ -225,6 +227,22 @@ public class ProfileCommand extends Command {
     String shown = name != null ? name : remove ? ":" + emoji.name() + ":" : badge.substring(BadgeCatalog.place(badge).length());
     this.addon.profiles().setBadge(arguments[1], badge, !remove,
         result -> this.report(result, remove ? "badgeRemoved" : "badgeGiven", arguments[1], shown));
+  }
+
+  /** On this day, the player wears the birthday badge. */
+  private void setBirthday(String[] arguments) {
+    String birthday = arguments.length < 2 ? null : Birthday.parse(arguments[1]);
+    if (birthday == null) {
+      this.reply("birthdayUsage", NamedTextColor.GRAY);
+      return;
+    }
+    this.addon.profiles().setBirthday(birthday, result -> {
+      if ("birthday_locked".equals(result.code)) {
+        this.reply("birthdayLocked", NamedTextColor.RED);
+      } else {
+        this.report(result, "birthdaySet", arguments[1]);
+      }
+    });
   }
 
   /** Players are reported with a ticket on Discord, where only the team can read it. */

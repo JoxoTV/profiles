@@ -36,6 +36,11 @@ final class Awards {
     all.put("favorite", PlayerAwards.heart());
     all.put("flame", PlayerAwards.flame());
     all.put("chatterbox", PlayerAwards.chatterbox());
+    all.put("collector", PlayerAwards.chest());
+    all.put("anniversary", PlayerAwards.anniversary());
+    all.put("friends", PlayerAwards.friends());
+    all.put("nightowl", PlayerAwards.owl());
+    all.put("birthday", PlayerAwards.cake());
     all.put("bughunter1", beetle("14161a", "565c66 8a919c b8bec8", "767c87", "767c87", "767c87", "767c87", "767c87", "767c87"));
     all.put("bughunter2", beetle("0a200e", "1f6c30 38a048 7cd880", "3cb048", "3cb048", "3cb048", "3cb048", "3cb048", "3cb048"));
     all.put("bughunter3", beetle("2a1602", "9a5c10 d8942c ffdc78", "f0a820", "f0a820", "f0a820", "f0a820", "f0a820", "f0a820"));

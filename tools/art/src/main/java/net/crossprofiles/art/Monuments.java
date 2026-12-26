@@ -241,6 +241,72 @@ final class Monuments {
     }
   }
 
+  /** High house of a city at night. Some of its windows are lit, and a red light blinks on its antenna. */
+  static void highHouse(Canvas c, int x, int ground, int width, int height, int[] tones, String light, int roof) {
+    for (int y = ground - height; y < ground + 3; y++) {
+      for (int dx = 0; dx < width; dx++) {
+        c.px(x + dx, y, tone(tones, tones.length * .3 + dx * 1.5 / width + (dx == 0 || y == ground - height ? 1 : 0) - (dx == width - 1 ? 1 : 0)));
+      }
+    }
+    int glow = rgb(light);
+    for (int row = 4; row < height - 4; row += 6) {
+      for (int dx = 3; dx < width - 3; dx += 5) {
+        double chance = Noise.line(x * .37 + dx * 1.9 + row * 2.3);
+        if (chance > .42) {
+          c.rect(x + dx, ground - height + row, 2, 3, chance > .72 ? mix(glow, 0xffffff, .45) : chance > .55 ? glow : mix(glow, tones[1], .45));
+        } else {
+          c.rect(x + dx, ground - height + row, 2, 3, tones[0]);
+        }
+      }
+    }
+    if (roof == 1) {
+      for (int step = 1; step < 4; step++) {
+        c.rect(x + step * width / 9, ground - height - step * 4, width - step * width * 2 / 9, 4, tones[1]);
+        c.rect(x + step * width / 9, ground - height - step * 4, width - step * width * 2 / 9, 1, tones[3]);
+      }
+    }
+    if (roof > 0) {
+      int top = ground - height - (roof == 1 ? 13 : 0);
+      c.rect(x + width / 2, top - 14, 1, 14, tones[3]);
+      c.rect(x + width / 2 - 1, top - 16, 3, 3, rgb("ff4848"));
+      c.px(x + width / 2, top - 15, rgb("ffd0c0"));
+    }
+  }
+
+  /** Bridge with two towers whose ropes carry little lamps. */
+  static void cityBridge(Canvas c, int x, int y, int width, int height, int[] tones) {
+    int[] towers = {x + width / 5, x + width * 4 / 5};
+    for (int dx = 0; dx < width; dx++) {
+      double between = (double) (x + dx - towers[0]) / (towers[1] - towers[0]);
+      double sag = between < 0 ? 1 + between * 3 : between > 1 ? 1 - (between - 1) * 3 : Math.pow(between * 2 - 1, 2);
+      int rope = y - 5 - (int) Math.round(Math.max(0, sag) * (height - 8));
+      c.rect(x + dx, rope, 1, 2, tones[3]);
+      if (dx % 8 == 0) {
+        c.rect(x + dx, rope, 1, y - rope, tones[2]);
+      }
+      if (dx % 16 == 0) {
+        c.rect(x + dx - 1, rope - 1, 3, 3, rgb("ffd868"));
+        c.px(x + dx, rope, rgb("fffbe0"));
+      }
+      c.rect(x + dx, y, 1, 5, tones[dx % 20 < 10 ? 2 : 1]);
+      c.rect(x + dx, y, 1, 1, tones[4]);
+      if (dx % 12 == 4) {
+        c.rect(x + dx, y + 2, 2, 1, rgb("ffe08c"));
+      }
+    }
+    for (int tower : towers) {
+      for (int side : new int[] {-6, 3}) {
+        c.rect(tower + side, y - height, 4, height + 26, tones[2]);
+        c.rect(tower + side, y - height, 1, height + 26, tones[4]);
+        c.rect(tower + side + 3, y - height, 1, height + 26, tones[1]);
+      }
+      for (int bar = 4; bar < height; bar += 14) {
+        c.rect(tower - 3, y - height + bar, 7, 3, tones[3]);
+      }
+      c.rect(tower - 7, y - height - 2, 15, 3, tones[4]);
+    }
+  }
+
   /** Lamp on a post, with a soft shine around it. */
   static void lampPost(Canvas c, int x, int ground, int height, int[] iron, int[] light) {
     for (int dy = -13; dy <= 13; dy++) {

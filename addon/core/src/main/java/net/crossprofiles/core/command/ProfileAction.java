@@ -12,6 +12,7 @@ public enum ProfileAction {
   EMOJIS("emojis", "emoji"),
   TEAM("team", "staff"),
   REPORT("report", "melden", "reports", "reporten"),
+  BIRTHDAY("birthday", "geburtstag"),
   BUG("bug", "bugs", "bugreport", "fehler"),
   WEB("web", "website", "webseite"),
   DISCORD("discord", "dc", "support", "ticket"),

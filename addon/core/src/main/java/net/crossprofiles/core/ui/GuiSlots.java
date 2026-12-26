@@ -26,6 +26,8 @@ public final class GuiSlots {
   public static final float[] VISITOR_HEADER = {49, 30, 314, 21};
   /** Place for the name in the visitor header. Its middle is the middle of the whole card. */
   public static final float[] VISITOR_TITLE = {75, 30, 288, 21};
+  /** Place for the name on your own profile, left of the two buttons. */
+  public static final float[] OWN_TITLE = {49, 30, 204, 21};
   public static final float[] COIN = {293, 30, 70, 21};
   public static final float[] CLOSE = {367, 30, 22, 21};
   public static final float[] PORTRAIT = {49, 55, 64, 64};
@@ -65,13 +67,6 @@ public final class GuiSlots {
   public static final float[] SIGN_TOGGLE = {286, 228, 15, 17};
   public static final float[] SEND = {311, 224, 78, 26};
   public static final float[] TIER_POPUP = {271, 154, 118, 70};
-  /** Opens the settings of the card. It sits at the right end of the name plate. */
-  private static final float[] GEAR = {270, 33, 15, 14};
-  private static final float[] VISITOR_GEAR = {344, 33, 15, 14};
-  private static final float[] SETTINGS = {121, 52, 168, 75};
-  private static final float[] VISITOR_SETTINGS = {195, 52, 168, 75};
-  /** Rows of the settings: animations, sounds, size, and the button that saves a picture. */
-  public static final int SETTING_ROWS = 4;
   /** Question before an expensive purchase, in the middle of the card. */
   public static final float[] QUESTION = {109, 108, 220, 58};
   public static final float[] QUESTION_YES = {117, 143, 100, 16};
@@ -112,29 +107,7 @@ public final class GuiSlots {
   private static final float[][][] BIO_EMOJIS = emojiCells(BIO_PICKERS);
   private static final float[][][] COMMENT_EMOJIS = emojiCells(COMMENT_PICKERS);
 
-  private static final float[][] SETTING_BUTTONS = settingButtons(SETTINGS);
-  private static final float[][] VISITOR_SETTING_BUTTONS = settingButtons(VISITOR_SETTINGS);
-
   private GuiSlots() {
-  }
-
-  public static float[] gear(boolean ownProfile) {
-    return ownProfile ? GEAR : VISITOR_GEAR;
-  }
-
-  public static float[] settings(boolean ownProfile) {
-    return ownProfile ? SETTINGS : VISITOR_SETTINGS;
-  }
-
-  /** Button at the right end of a row. The one in the last row is as wide as the row. */
-  public static float[] settingButton(boolean ownProfile, int row) {
-    return (ownProfile ? SETTING_BUTTONS : VISITOR_SETTING_BUTTONS)[row];
-  }
-
-  private static float[][] settingButtons(float[] panel) {
-    return each(SETTING_ROWS, i -> i == SETTING_ROWS - 1
-        ? new float[] {panel[0] + 6.0F, panel[1] + 6.0F + i * 17.0F, panel[2] - 12.0F, 14.0F}
-        : new float[] {panel[0] + panel[2] - 60.0F, panel[1] + 5.0F + i * 17.0F, 54.0F, 14.0F});
   }
 
   /** Visitors have a comment bar below the list, so their list is shorter. */
@@ -190,7 +163,7 @@ public final class GuiSlots {
     return TIER_ROWS[tier];
   }
 
-  private static float[][] each(int count, IntFunction<float[]> slot) {
+  static float[][] each(int count, IntFunction<float[]> slot) {
     float[][] slots = new float[count][];
     for (int i = 0; i < count; i++) {
       slots[i] = slot.apply(i);

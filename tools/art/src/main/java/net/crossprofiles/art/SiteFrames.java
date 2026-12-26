@@ -64,6 +64,7 @@ final class SiteFrames {
     add(all, "snow", SnowTheme.SPRUCE, SiteFrames::snow, SiteFrames::snow, SiteFrames::icicles);
     add(all, "ocean", OceanTheme.PRISMARINE, SiteFrames::softCorals, SiteFrames::corals, SiteFrames::softCorals);
     add(all, "nether", NetherTheme.BLACKSTONE, SiteFrames::warts, SiteFrames::fungi, SiteFrames::lava);
+    add(all, "fireworks", FireworksTheme.LACQUER, SiteFrames::bursts, SiteFrames::rockets, SiteFrames::bursts);
     add(all, "the-end", EndTheme.PURPUR, SiteFrames::bloom, SiteFrames::crystals, SiteFrames::bloom);
     return all;
   }
@@ -175,6 +176,7 @@ final class SiteFrames {
       case "snow" -> Materials.planks(c, random, 0, 0, BOARD_WIDTH, BOARD_HEIGHT, tones("20140d 38241a 493122 5a3e2c", "f4f8fe", bright), 12);
       case "ocean" -> Materials.bricks(c, random, 0, 0, BOARD_WIDTH, BOARD_HEIGHT, tones("0c2024 16363a 1e474a 2a5c5c", "eefaf6", bright), 24, 12);
       case "nether" -> Materials.bricks(c, random, 0, 0, BOARD_WIDTH, BOARD_HEIGHT, tones("180a0d 2c1116 3c181d 502428", "fff2ec", bright), 16, 8);
+      case "fireworks" -> night(c, random, tones("0e0a1c 141028 1c1636 261d46", "f6f2ff", bright), bright);
       case "the-end" -> night(c, random, tones("150c20 1c112b 241736 2e1e44", "f8f0ff", bright), bright);
       case "starry-sky" -> night(c, random, tones("171a4c 1c2058 232867 2b3076", "f0f2ff", bright), bright);
       default -> Materials.planks(c, random, 0, 0, BOARD_WIDTH, BOARD_HEIGHT, tones("2c2012 463420 54402a 624c33", "f7f7e6", bright), 12);
@@ -447,6 +449,22 @@ final class SiteFrames {
 
   private static void lava(Canvas c, ArtRandom random, Side side) {
     FrameParts.drips(c, NetherTheme.LAVA, Math.min(side.x(8), side.x(47)), side.y(), 5, 10, 4, 12, 7, 3, 8, 4);
+  }
+
+  private static void bursts(Canvas c, ArtRandom random, Side side) {
+    int y = side.y();
+    Burst.grand(c, side.x(14), y + 5, 12, Burst.Kind.FLOWER, side.right ? Burst.BLUE : Burst.RED, Burst.GOLD);
+    Burst.grand(c, side.x(34), y + 2, 9, Burst.Kind.RING, side.right ? Burst.PINK : Burst.GREEN, Burst.GOLD);
+    Burst.draw(c, side.x(49), y + 3, 6, Burst.Kind.STAR, Burst.GOLD, 1);
+  }
+
+  private static void rockets(Canvas c, ArtRandom random, Side side) {
+    int y = side.y();
+    int[][] colors = {Burst.RED, Burst.GOLD, Burst.BLUE, Burst.PINK};
+    for (int i = 0; i < 4; i++) {
+      Burst.rocket(c, side.x(14 + i * 7), y - 13 + i % 2 * 3, colors[i], 5);
+    }
+    FireworksTheme.fountain(c, side.x(48), y + 2);
   }
 
   private static void bloom(Canvas c, ArtRandom random, Side side) {

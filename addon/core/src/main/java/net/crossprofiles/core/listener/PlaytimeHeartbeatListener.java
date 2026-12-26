@@ -20,6 +20,7 @@ public class PlaytimeHeartbeatListener {
 
   private final CrossProfilesAddon addon;
   private final IdleTimer idle = new IdleTimer();
+  private boolean wasAway;
   private int tickCounter;
   private int pendingSeconds;
   private volatile boolean sending;
@@ -76,6 +77,11 @@ public class PlaytimeHeartbeatListener {
     long now = System.currentTimeMillis();
     Position place = player.position();
     this.idle.update(place.getX(), place.getY(), place.getZ(), player.getRotationYaw(), player.getRotationPitch(), now);
-    return this.idle.away(now);
+    boolean away = this.idle.away(now);
+    if (away != this.wasAway) {
+      this.wasAway = away;
+      this.addon.profiles().setIdle(away);
+    }
+    return away;
   }
 }

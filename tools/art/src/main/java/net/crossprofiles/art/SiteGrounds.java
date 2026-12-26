@@ -103,6 +103,7 @@ final class SiteGrounds {
     add(all, "ocean", new SiteGrounds("ocean", "5c5438 6c6444 7e7652 928a62").seabed(), "4c7878 6c9890 90b8a8", "ff8cb0 ffffff 58c8f8");
     add(all, "nether", new SiteGrounds("nether", "2c0c12 3a1218 4a1a20 5c242a").crimson(), "3d3442 554a5b 7d7086", "ffd040 fff4f4 ffa020");
     add(all, "the-end", new SiteGrounds("the-end", "8c8658 a09a68 b4ae7a c8c48e").bloom(), "aaa470 c4be88 dcd8a4", "d868e8 34a080 7c40cc");
+    add(all, "fireworks", new SiteGrounds("fireworks", "1a1830 24213e 2e2a4e 3a3560").party(), "4c4870 625c8c 807ab0", "f03c4c f8a820 3c8cff ff54b8");
     return all;
   }
 
@@ -441,6 +442,32 @@ final class SiteGrounds {
     Map<Character, Integer> teal = key("kRrodsS", "06242c 30b0a0 14807c ffc050 0c5458 7c5c8c b894c4");
     for (int x : new int[] {20, 140, 206, 284, 340, 444}) {
       this.c.stamp(NetherTheme.FUNGUS, x % 4 == 0 ? red : teal, EDGE + x, line(x + 6) - 8);
+    }
+    return this;
+  }
+
+  private SiteGrounds party() {
+    int[][] colors = {Burst.RED, Burst.BLUE, Burst.GOLD, Burst.GREEN, Burst.PINK, Burst.VIOLET};
+    int[] boxes = {30, 180, 330, 430};
+    for (int i = 0; i < boxes.length; i++) {
+      int y = line(boxes[i] + 18) + 5;
+      for (int j = 0; j < 4; j++) {
+        Burst.rocket(this.c, EDGE + boxes[i] + 5 + j * 8, y - 34 + j % 2 * 5, colors[(i * 2 + j) % 6], 16);
+      }
+      FireworksTheme.box(this.c, EDGE + boxes[i], y - 14, 36, 18, colors[(i * 2) % 6]);
+    }
+    for (int x : new int[] {100, 250, 292, 400}) {
+      Monuments.lampPost(this.c, EDGE + x, line(x) + 4, 26, ramp("0a0a14 1c1c2c 34344c 5c5c7c 8c8cac"), ramp("7c4c1c f8a838 ffd868 fffbe0"));
+    }
+    this.land(ramp("16283a 1e3a48 2a5058 3a6a6c 548886"), 9, ramp("4c4870 625c8c 807ab0"));
+    this.grass(5, 11, ramp("16283a 1e3a48 2a5058 3a6a6c 548886"));
+    for (int x : new int[] {130, 156, 230, 310, 474}) {
+      FireworksTheme.fountain(this.c, EDGE + x, line(x) + 4);
+    }
+    // Confetti that lies in the grass.
+    for (int i = 0; i < 70; i++) {
+      int x = this.random.below(WIDTH);
+      this.c.rect(EDGE + x, line(x) + this.random.below(9), 2, 1, colors[i % 6][1 + i % 2]);
     }
     return this;
   }

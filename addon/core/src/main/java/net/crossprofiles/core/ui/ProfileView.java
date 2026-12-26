@@ -1,7 +1,10 @@
 package net.crossprofiles.core.ui;
 
 import java.text.NumberFormat;
+import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -13,6 +16,8 @@ import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.Catalog;
 import net.crossprofiles.core.shared.CommentEconomy;
 import net.crossprofiles.core.shared.EmojiCatalog;
+import net.crossprofiles.core.shared.Platform;
+import net.crossprofiles.core.shared.Presence;
 import net.crossprofiles.core.shared.ProfileModels;
 import net.crossprofiles.core.shared.ProfileModels.Comment;
 import net.crossprofiles.core.shared.ProfileModels.Profile;
@@ -60,6 +65,13 @@ public final class ProfileView {
     public boolean animations = true;
     public boolean sounds = true;
     public CardSize size = CardSize.NORMAL;
+    /** What the shops have today. */
+    public final Map<Catalog, List<ShopItem>> shops = new EnumMap<>(Catalog.class);
+    public LocalDate day = LocalDate.now();
+    /** Friends in LabyMod, or null while nobody knows them. */
+    public List<FriendRow> friends;
+    /** Version of the addon, for the news. */
+    public String version = "";
     /** Something did not work, so the status is red. */
     public boolean statusBad;
     public boolean caretVisible;
@@ -74,6 +86,7 @@ public final class ProfileView {
   private static final int HOVER = 0x22FFFFFF;
   /** Font size of dates and long comments. */
   private static final float SMALL = 0.67F;
+  private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd.MM.");
 
   private final NumberFormat numbers = NumberFormat.getIntegerInstance(Locale.GERMANY);
   private final Texts texts;
@@ -110,6 +123,7 @@ public final class ProfileView {
     private final Scene scene;
     private final Map<String, List<String>> longMessages = new HashMap<>();
     private final Map<String, List<String>> wholeMessages = new HashMap<>();
+    private final Map<String, String> statusLines = new HashMap<>();
     private Profile profile;
     private ProfileEditState edit;
     private ProfilePalette.Theme theme;
@@ -122,10 +136,12 @@ public final class ProfileView {
     private float[] hintSlot;
     /** A question is open, so nothing behind it reacts to the mouse. */
     private boolean blocked;
+    private final ProfileWindows windows;
 
     private Pass(Painter painter, Scene scene) {
       this.p = painter;
       this.scene = scene;
+      this.windows = new ProfileWindows(painter, scene, ProfileView.this.texts);
     }
 
     private void draw() {
@@ -135,7 +151,7 @@ public final class ProfileView {
       }
       this.profile = this.scene.profile;
       this.edit = this.scene.edit;
-      this.blocked = this.edit.asking != null || this.edit.settings;
+      this.blocked = this.edit.asking != null || this.edit.window != null;
       this.hoveredComment = null;
       this.hint = null;
       String frame = this.shown(Catalog.FRAMES);
@@ -162,7 +178,7 @@ public final class ProfileView {
       this.drawBadgeInfo();
       this.drawHint();
       this.drawQuestion(shop);
-      this.drawSettings();
+      this.windows.draw(this.theme);
       this.drawStatus();
     }
 
@@ -243,11 +259,18 @@ public final class ProfileView {
 
     private void drawTopRows() {
       String title = ProfileView.this.texts.get("profiles.ui.title", this.scene.username.toUpperCase(Locale.ROOT));
-      this.plateText(this.scene.own ? GuiSlots.HEADER : GuiSlots.VISITOR_TITLE, title);
+      this.plateText(this.scene.own ? GuiSlots.OWN_TITLE : GuiSlots.VISITOR_TITLE, title);
       this.hover(GuiSlots.CLOSE);
-      this.iconButton(GuiSlots.gear(this.scene.own), this.theme.button(), "icon_gear.png", this.text("settings"));
+      this.iconButton(WindowSlots.gear(this.scene.own), this.theme.button(), "icon_gear.png", this.text("settings"));
       if (this.scene.own) {
+        this.iconButton(WindowSlots.FRIENDS_BUTTON, this.theme.button(), "icon_friends.png", this.text("friends"));
         this.stat(GuiSlots.COIN, "icon_coins.png", 16, 16, 8, 0, ProfileView.this.numbers.format(this.scene.coins));
+        this.hover(GuiSlots.COIN);
+        this.explain(GuiSlots.COIN, "rewards");
+        if (this.profile.daily != null && this.profile.daily.anythingOpen()) {
+          // Something waits for the player.
+          ProfileWindows.dot(this.p, GuiSlots.COIN[0] + GuiSlots.COIN[2] - 8, GuiSlots.COIN[1] - 2, Presence.BUSY);
+        }
       }
       this.stat(GuiSlots.FLAME, "icon_streak.png", 14, 15, 9, 1, this.text("streak") + " " + this.profile.streak);
       String sign = this.profile.rep >= 0 ? "+" : "";
@@ -263,6 +286,47 @@ public final class ProfileView {
       );
       this.p.head(this.profile.uuid, this.scene.username, this.scene.own, GuiSlots.PORTRAIT[0] + 8, GuiSlots.PORTRAIT[1] + 8, 48);
       this.decoration(this.shown(Catalog.DECORATIONS), GuiSlots.DECORATION);
+      this.drawStatusLine();
+    }
+
+    /** Dot and short text below the head. The whole text shows up under the mouse. */
+    private void drawStatusLine() {
+      float[] slot = WindowSlots.STATUS;
+      Presence presence = Presence.of(this.profile.status);
+      String text = this.profile.statusText.isEmpty() ? ProfileView.this.texts.get("profiles.status." + presence.key()) : this.profile.statusText;
+      this.p.rect(slot[0] + 1, slot[1], slot[2] - 2, slot[3], 0xD0101014);
+      ProfileWindows.dot(this.p, slot[0] + 1, slot[1] + 0.5F, presence);
+      float width = slot[2] - 12;
+      TextWrap.Width measure = part -> EmojiText.width(this.p, part, SMALL);
+      String shown = this.statusLines.computeIfAbsent(text, whole -> TextWrap.ellipsize(whole, width, measure));
+      EmojiText.draw(this.p, shown, slot[0] + 10, slot[1] + 1.4F, WHITE, SMALL, this.scene.time);
+      if (!shown.equals(text) && !this.scene.own && this.hovered(slot)) {
+        this.hint = text;
+        this.hintSlot = slot;
+      }
+    }
+
+    /** Names on other platforms. Players see all icons on their own profile, and dark ones for names that are missing. */
+    private void drawLinks() {
+      for (Platform platform : Platform.values()) {
+        String name = this.profile.links == null ? null : this.profile.links.get(platform.key());
+        if (name == null && !this.scene.own) {
+          continue;
+        }
+        float[] slot = WindowSlots.link(platform);
+        boolean hovered = this.hovered(slot);
+        this.p.texture(platform.icon(), slot[0] + 1, slot[1] + 1, 9, 9);
+        if (name == null) {
+          this.p.rect(slot[0] + 1, slot[1] + 1, 9, 9, hovered ? 0x60000000 : 0xB0101014);
+        } else if (hovered) {
+          this.p.rect(slot[0] + 1, slot[1] + 1, 9, 9, HOVER);
+        }
+        if (hovered) {
+          String title = ProfileView.this.texts.get("profiles.link." + platform.key());
+          this.hint = name == null ? title : title + ": " + name;
+          this.hintSlot = slot;
+        }
+      }
     }
 
     private void decoration(String id, float[] slot) {
@@ -299,6 +363,8 @@ public final class ProfileView {
       }
       if (editing) {
         this.iconButton(GuiSlots.EMOJI_BUTTON, this.theme.button(), "emoji_happy.png", null);
+      } else {
+        this.drawLinks();
       }
       this.editButton(GuiSlots.BIO_EDIT, editing);
     }
@@ -582,7 +648,7 @@ public final class ProfileView {
     }
 
     private void drawShop(Catalog shop) {
-      List<ShopItem> items = shop.items();
+      List<ShopItem> items = this.scene.shops.getOrDefault(shop, List.of());
       int perPage = GuiSlots.itemsPerPage(shop);
       int start = this.edit.page() * perPage;
       for (int i = 0; i < perPage && start + i < items.size(); i++) {
@@ -601,6 +667,14 @@ public final class ProfileView {
           this.p.centered(this.itemName("decoration", item), card[0] + 2, button[1] - 10, card[2] - 4, 9, WHITE, 1.0F);
         }
         this.shopButton(button, item.price(), equipped, shop.owns(this.scene.wardrobe.owned(shop), item.id()));
+        LocalDate lastDay = item.season() == null ? null : item.season().lastDay(this.scene.day);
+        if (lastDay != null) {
+          // Things of a season say how long they are there.
+          String until = ProfileView.this.texts.get("profiles.ui.until", DAY.format(lastDay));
+          float width = this.p.textWidth(until, SMALL) + 6;
+          this.p.rect(card[0] + 1, card[1] + 1, width, 8, 0xD0901C28);
+          this.p.text(until, card[0] + 4, card[1] + 2.4F, WHITE, SMALL);
+        }
         boolean takesOff = tried || equipped && this.edit.tried(shop) != null;
         if (this.hovered(card) && !this.hovered(button) && (takesOff || !equipped)) {
           this.p.rect(card[0] + 1, button[1] - 22, card[2] - 2, 11, 0xC8000000);
@@ -656,26 +730,6 @@ public final class ProfileView {
       this.button(GuiSlots.QUESTION_NO, this.theme.button(), this.text("cancel"));
     }
 
-    /** Panel below the gear. Every row has a button with its value. */
-    private void drawSettings() {
-      if (!this.edit.settings) {
-        return;
-      }
-      this.blocked = false;
-      float[] panel = GuiSlots.settings(this.scene.own);
-      this.p.card(panel, this.theme.mutedText(), this.theme.cardFill());
-      this.setting(0, "animations", this.text(this.scene.animations ? "on" : "off"), this.scene.animations);
-      this.setting(1, "sounds", this.text(this.scene.sounds ? "on" : "off"), this.scene.sounds);
-      this.setting(2, "size", ProfileView.this.texts.get("profiles.size." + this.scene.size.key()), false);
-      this.button(GuiSlots.settingButton(this.scene.own, 3), this.theme.button(), this.text("savePicture"));
-    }
-
-    private void setting(int row, String name, String value, boolean on) {
-      float[] button = GuiSlots.settingButton(this.scene.own, row);
-      this.p.left(this.text(name), GuiSlots.settings(this.scene.own)[0] + 8, button[1], button[3], WHITE, 1.0F);
-      this.button(button, on ? ProfilePalette.SUCCESS : this.theme.button(), value);
-    }
-
     /** Message at the top. While somebody tries things on, it explains how to take them off again. */
     private void drawStatus() {
       boolean message = this.scene.status != null && !this.scene.status.isEmpty();
@@ -696,7 +750,7 @@ public final class ProfileView {
       float width = this.p.textWidth(this.hint, 1.0F) + 10;
       float right = GuiSlots.CLOSE[0] + GuiSlots.CLOSE[2];
       float x = Math.min(right - width, (float) Math.floor(this.hintSlot[0] + (this.hintSlot[2] - width) / 2.0F));
-      float[] card = {x, this.hintSlot[1] - 14, width, 13};
+      float[] card = {Math.max(GuiSlots.HEADER[0], x), this.hintSlot[1] - 14, width, 13};
       this.p.card(card, this.theme.cardRim(), this.theme.cardFill());
       this.p.centered(this.hint, card, WHITE, 1.0F);
     }

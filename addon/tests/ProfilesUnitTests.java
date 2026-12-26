@@ -23,16 +23,22 @@ import net.crossprofiles.core.command.CommandSuggestions;
 import net.crossprofiles.core.command.ProfileAction;
 import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.BioSanitizer;
+import net.crossprofiles.core.shared.Birthday;
 import net.crossprofiles.core.shared.Catalog;
 import net.crossprofiles.core.shared.CommentEconomy;
 import net.crossprofiles.core.shared.CommentText;
+import net.crossprofiles.core.shared.Daily;
 import net.crossprofiles.core.shared.DailyStreak;
+import net.crossprofiles.core.shared.DailyTask;
 import net.crossprofiles.core.shared.EmojiCatalog;
 import net.crossprofiles.core.shared.IdleTimer;
+import net.crossprofiles.core.shared.Platform;
 import net.crossprofiles.core.shared.PlayerNames;
+import net.crossprofiles.core.shared.Presence;
 import net.crossprofiles.core.shared.ProfileModels;
 import net.crossprofiles.core.shared.ProfileModels.Profile;
 import net.crossprofiles.core.shared.RankCatalog;
+import net.crossprofiles.core.shared.Season;
 import net.crossprofiles.core.shared.Shop;
 import net.crossprofiles.core.shared.ShopItem;
 import net.crossprofiles.core.ui.BioLayout;
@@ -46,6 +52,7 @@ import net.crossprofiles.core.ui.ProfilePalette;
 import net.crossprofiles.core.ui.ShopArt;
 import net.crossprofiles.core.ui.TextDraft;
 import net.crossprofiles.core.ui.TextWrap;
+import net.crossprofiles.core.ui.WindowSlots;
 
 /**
  * Headless unit tests for validation, ranks, bio wrapping, comment economy,
@@ -63,6 +70,11 @@ public final class ProfilesUnitTests {
     commentsAndEconomy();
     commentOrder();
     idleTimer();
+    presence();
+    platforms();
+    daily();
+    birthdays();
+    seasons();
     streaks();
     guiSlotsAndPalette();
     badges();
@@ -266,6 +278,102 @@ public final class ProfilesUnitTests {
     return comment;
   }
 
+  private static void presence() {
+    check(Presence.shown(Presence.ONLINE, true) == Presence.AWAY, "somebody who does not move is away");
+    check(Presence.shown(Presence.BUSY, true) == Presence.BUSY, "somebody who is busy stays busy");
+    check(Presence.afterMoving(Presence.AWAY) == Presence.ONLINE && Presence.afterMoving(Presence.BUSY) == Presence.BUSY, "moving only ends being away");
+    check(Presence.of("busy") == Presence.BUSY && Presence.of(null) == Presence.OFFLINE && Presence.of("weg") == Presence.OFFLINE, "unknown means offline");
+    check(inside(WindowSlots.STATUS_FIELD, WindowSlots.STATUS_MENU) && inside(WindowSlots.STATUS_SAVE, WindowSlots.STATUS_MENU), "the field sits in the menu");
+    check(WindowSlots.STATUS[1] + WindowSlots.STATUS[3] == WindowSlots.STATUS_MENU[1], "the menu touches the dot");
+    for (Presence presence : List.of(Presence.ONLINE, Presence.AWAY, Presence.BUSY)) {
+      check(inside(WindowSlots.statusRow(presence), WindowSlots.STATUS_MENU), "every choice sits in the menu");
+    }
+  }
+
+  private static void platforms() {
+    check("JoxoTV".equals(Platform.clean(" @JoxoTV ")), "the sign in front of a name is not part of it");
+    check("https://www.youtube.com/@JoxoTV".equals(Platform.YOUTUBE.address("JoxoTV")), "a name leads to its page");
+    check(Platform.DISCORD.address("joxotv") == null, "Discord has no page for a name");
+    for (String bad : List.of("a", "x".repeat(31), "evil.com/virus", "https://evil.com", "../../login", "na me", "javascript:alert(1)", "name?x=1")) {
+      check("invalid_link".equals(Platform.problem(bad)) && Platform.TWITCH.address(bad) == null, "nobody can hide an address in " + bad);
+    }
+    check("insult".equals(Platform.problem("Hurensohn")), "insults are not allowed as names");
+    check(Platform.problem("") == null && Platform.of("tiktok") == Platform.TIKTOK && Platform.of("myspace") == null, "an empty name removes the link");
+    for (Platform platform : Platform.values()) {
+      check(inside(WindowSlots.link(platform), GuiSlots.BIO) && WindowSlots.link(platform)[0] + 11 <= GuiSlots.BIO_EDIT[0], "the icons sit in the bio next to the button");
+    }
+  }
+
+  private static void birthdays() {
+    check("12-24".equals(Birthday.parse("24.12.")) && "12-24".equals(Birthday.parse(" 24/12 ")) && "02-29".equals(Birthday.parse("29.2")), "a birthday can be typed in different ways");
+    for (String bad : new String[] {null, "", "24", "31.4.", "0.1.", "24.13.", "24.12.2010", "morgen", "-1.5"}) {
+      check(Birthday.parse(bad) == null, bad + " is no birthday");
+    }
+    check(Birthday.isToday("12-24", LocalDate.of(2026, 12, 24)) && !Birthday.isToday("12-24", LocalDate.of(2026, 12, 25)), "the badge comes for one day");
+    check(Birthday.isToday("02-29", LocalDate.of(2027, 2, 28)) && !Birthday.isToday("02-29", LocalDate.of(2028, 2, 28)), "February 29 moves in short years");
+    check(!Birthday.isToday(null, LocalDate.of(2026, 12, 24)) && !Birthday.isToday("", LocalDate.of(2026, 12, 24)), "without a birthday there is no badge");
+    check(Birthday.canChange("", LocalDate.of(2026, 12, 24)) && !Birthday.canChange("2026-12-01", LocalDate.of(2026, 12, 24)) && Birthday.canChange("2026-01-01", LocalDate.of(2026, 12, 24)), "nobody has a birthday every week");
+  }
+
+  private static void seasons() {
+    for (int[] easter : new int[][] {{2024, 3, 31}, {2025, 4, 20}, {2026, 4, 5}, {2027, 3, 28}, {2028, 4, 16}, {2038, 4, 25}}) {
+      LocalDate sunday = LocalDate.of(easter[0], easter[1], easter[2]);
+      check(Season.EASTER.open(sunday) && sunday.plusDays(1).equals(Season.EASTER.lastDay(sunday)) && !Season.EASTER.open(sunday.plusDays(2)) && !Season.EASTER.open(sunday.minusDays(15)), "Easter " + easter[0]);
+    }
+    check(Season.CHRISTMAS.open(LocalDate.of(2026, 12, 1)) && !Season.CHRISTMAS.open(LocalDate.of(2026, 12, 27)), "Christmas ends after its last day");
+    check(Season.NEW_YEAR.open(LocalDate.of(2026, 12, 31)) && Season.NEW_YEAR.open(LocalDate.of(2027, 1, 6)) && !Season.NEW_YEAR.open(LocalDate.of(2027, 1, 7)), "the new year starts in the old one");
+    LocalDate summer = LocalDate.of(2026, 7, 1);
+    check(!Season.open(Season.CHRISTMAS, summer, Map.of()) && Season.open(Season.CHRISTMAS, summer, Map.of("christmas", true)), "a season can be opened by hand");
+    check(!Season.open(Season.CHRISTMAS, LocalDate.of(2026, 12, 10), Map.of("christmas", false)) && Season.open(null, summer, null), "a season can be closed by hand");
+    List<ShopItem> now = Catalog.DECORATIONS.forSale(List.of("none"), summer, Map.of());
+    check(now.stream().noneMatch(item -> item.season() != null), "in summer there is no hat for Christmas");
+    check(Catalog.DECORATIONS.forSale(List.of("santa"), summer, Map.of()).size() == now.size() + 1, "who owns it still sees it");
+    List<String> everything = now.stream().map(ShopItem::id).toList();
+    check(Catalog.DECORATIONS.complete(everything) && !Catalog.DECORATIONS.complete(everything.subList(0, 5)), "things of a season do not count for a full collection");
+  }
+
+  private static void daily() {
+    LocalDate day = LocalDate.of(2026, 12, 24);
+    Set<List<DailyTask>> sets = new HashSet<>();
+    for (int i = 0; i < 6; i++) {
+      List<DailyTask> tasks = DailyTask.of(day.plusDays(i));
+      sets.add(tasks);
+      check(new HashSet<>(tasks).size() == DailyTask.PER_DAY, "three different tasks a day");
+      check(!tasks.contains(DailyTask.PLAY) || !tasks.contains(DailyTask.MARATHON), "only one task asks for minutes");
+    }
+    check(sets.size() == 6, "the tasks change every day");
+    check(Daily.reward(0) == 10 && Daily.reward(5) == 20 && Daily.reward(500) == 50, "a long streak gives more, but never more than 50");
+    Daily daily = new Daily();
+    check(!daily.rewardOpen() && daily.claimReward(3) == 0, "without a day there is nothing to pick up");
+    daily.begin(day);
+    check(daily.claimReward(5) == 20 && daily.claimReward(5) == 0, "the reward can be picked up once");
+    DailyTask task = daily.tasks().get(0);
+    check(daily.claim(task) == 0, "an unfinished task gives nothing");
+    daily.add(task, 1000);
+    check(daily.done(task) == task.goal() && daily.open(task) && daily.anythingOpen(), "the progress stops at the goal");
+    check(daily.claim(task) == task.coins() && daily.claim(task) == 0, "a task pays once");
+    DailyTask closed = List.of(DailyTask.values()).stream().filter(other -> !daily.tasks().contains(other)).findFirst().orElseThrow();
+    daily.add(closed, 1000);
+    check(daily.claim(closed) == 0 && daily.claim(null) == 0, "tasks of other days pay nothing");
+    daily.begin(day.plusDays(1));
+    check(daily.rewardOpen() && daily.paid.isEmpty() && daily.progress.isEmpty(), "a new day starts from the beginning");
+    daily.visit("a");
+    daily.visit("a");
+    daily.visit("b");
+    check(daily.done(DailyTask.VISIT) == 2, "every profile counts once a day");
+    noOverlap("name plate", new float[][] {GuiSlots.OWN_TITLE, WindowSlots.FRIENDS_BUTTON}, WindowSlots.gear(true));
+    for (int i = 0; i < WindowSlots.FRIENDS_PER_PAGE; i++) {
+      check(inside(WindowSlots.friendRow(i), WindowSlots.FRIENDS), "every friend sits in the window");
+    }
+    for (int row = 0; row <= DailyTask.PER_DAY; row++) {
+      check(inside(WindowSlots.rewardButton(row), WindowSlots.REWARDS), "the buttons stay in the window");
+    }
+    for (int step = 0; step < WindowSlots.STEPS; step++) {
+      check(inside(WindowSlots.introNext(step), WindowSlots.intro(step)), "the button stays in the introduction");
+      noOverlap("introduction", new float[][] {WindowSlots.intro(step)}, WindowSlots.explained(step));
+    }
+  }
+
   private static void idleTimer() {
     IdleTimer idle = new IdleTimer();
     long minute = 60_000L;
@@ -365,9 +473,9 @@ public final class ProfilesUnitTests {
     check(Painter.fitScale(640.0F, 360.0F, 3.0F, CardSize.SMALL) == 2.0F / 3.0F, "a small card has one monitor pixel less per texture pixel");
     check(Painter.fitScale(427.0F, 240.0F, 2.0F, CardSize.SMALL) >= 0.55F, "a small card stays readable");
     for (boolean own : new boolean[] {true, false}) {
-      check(inside(GuiSlots.gear(own), own ? GuiSlots.HEADER : GuiSlots.VISITOR_HEADER), "the gear sits on the name plate");
-      for (int row = 0; row < GuiSlots.SETTING_ROWS; row++) {
-        check(inside(GuiSlots.settingButton(own, row), GuiSlots.settings(own)), "the buttons stay in the settings");
+      check(inside(WindowSlots.gear(own), own ? GuiSlots.HEADER : GuiSlots.VISITOR_HEADER), "the gear sits on the name plate");
+      for (int row = 0; row < WindowSlots.SETTING_ROWS; row++) {
+        check(inside(WindowSlots.settingButton(own, row), WindowSlots.settings(own)), "the buttons stay in the settings");
       }
     }
   }
@@ -393,6 +501,10 @@ public final class ProfilesUnitTests {
     check(EmojiCatalog.typed("\uD83D\uDD25").name().equals("fire") && EmojiCatalog.typed("king:") != null && EmojiCatalog.typed("nope") == null, "emojis can be typed in every form");
     check(BadgeCatalog.earned(99, 29, 999).isEmpty(), "nothing comes before the goal");
     check(BadgeCatalog.earned(100, 30, 1000).equals(List.of("favorite", "flame", "chatterbox")), "reached goals give their badges");
+    check(BadgeCatalog.earned(new BadgeCatalog.Goals(0, 0, 0, 9, 59, 364L, false)).isEmpty(), "the newer badges have goals, too");
+    check(BadgeCatalog.earned(new BadgeCatalog.Goals(0, 0, 0, 10, 60, 365L, true)).equals(List.of("collector", "anniversary", "friends", "nightowl")), "friends, nights, a year, and a full collection give badges");
+    check(BadgeCatalog.canonical("birthday") == null && BadgeCatalog.shown(List.of("birthday"), "Alex", null, 0).isEmpty(), "nobody can give away a birthday");
+    check(BadgeCatalog.shown(List.of(), "Alex", null, 0, true).equals(List.of("birthday")), "the birthday badge shows up on the birthday");
     check(BadgeCatalog.shown(List.of(), "Joxo_TV", "MEMBER", 0).isEmpty(), "a similar name gets nothing");
     check(BadgeCatalog.shown(List.of("og", "king", "og"), "Alex", "VIP", 0).equals(List.of("og")), "unknown badges and duplicates are dropped");
     for (String rank : RankCatalog.ALL) {
@@ -479,6 +591,10 @@ public final class ProfilesUnitTests {
     }
     texture(folder, "icon_pin.png", 8, 8);
     texture(folder, "icon_gear.png", 8, 8);
+    texture(folder, "icon_friends.png", 8, 8);
+    for (Platform platform : Platform.values()) {
+      texture(folder, platform.icon(), 9, 9);
+    }
     for (String rank : RankCatalog.ALL) {
       texture(folder, RankCatalog.badgeFile(rank), GuiSlots.BADGE_W, GuiSlots.BADGE_H);
     }
@@ -513,9 +629,9 @@ public final class ProfilesUnitTests {
 
   private static void catalogs() {
     check(prices(Catalog.FRAMES).equals(
-        "default_gray 0, stone 100, honey_oak 2000, cherry_blossom 2000, desert 3000, snow 3000, starry_sky 5000, ocean 5000, nether 7500, mossy_forest 10000, the_end 10000"), "frames and their prices");
+        "default_gray 0, stone 100, honey_oak 2000, cherry_blossom 2000, desert 3000, snow 3000, starry_sky 5000, ocean 5000, nether 7500, fireworks 8000, mossy_forest 10000, the_end 10000"), "frames and their prices");
     check(prices(Catalog.DECORATIONS).equals(
-        "none 0, leaves 500, autumn 1000, cat 1500, halo 2000, water 2500, snowfall 3000, reef 3500, kasa 4000, pharaoh 4500, clouds 5000, storm 6000, fire 6500, terrarium 7500, suit 10000, dragon 10000"), "decorations and their prices");
+        "none 0, leaves 500, autumn 1000, cat 1500, halo 2000, water 2500, santa 2500, party 2500, bunny 2500, snowfall 3000, reef 3500, kasa 4000, pharaoh 4500, clouds 5000, storm 6000, fire 6500, rockets 7000, terrarium 7500, suit 10000, dragon 10000"), "decorations and their prices");
     for (Catalog shop : Catalog.values()) {
       for (int i = 1; i < shop.items().size(); i++) {
         check(shop.items().get(i - 1).price() <= shop.items().get(i).price(), "every shop starts with the cheapest item");

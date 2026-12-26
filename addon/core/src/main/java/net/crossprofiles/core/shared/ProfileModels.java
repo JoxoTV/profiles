@@ -57,6 +57,13 @@ public final class ProfileModels {
     public String username;
     public String bio = "";
     public FavoritePerson favorite = new FavoritePerson();
+    /** Names on other platforms, by the key of the {@link Platform}. */
+    public Map<String, String> links = new HashMap<>();
+    /** Key of the {@link Presence}. */
+    public String status = Presence.OFFLINE.key();
+    public String statusText = "";
+    /** Only set on your own profile. */
+    public Daily daily;
     /** Only set on your own profile. */
     public Integer coins;
     public int rep;
@@ -113,6 +120,8 @@ public final class ProfileModels {
     public int bioMaxLength = 100;
     public int commentMaxLength = 180;
     public int startingCoins = 500;
+    /** Seasons that are switched on or off by hand. All others follow the calendar. */
+    public Map<String, Boolean> seasons = new HashMap<>();
   }
 
   /** Answer to something the player did. */
@@ -123,6 +132,8 @@ public final class ProfileModels {
     /** Short reason that the translations know, for example not_owned. */
     public String code;
     public String error;
+    /** Coins that the player got from the action. */
+    public int earned;
     /** Bugs that a player has found in total, if the action changed them. */
     public int bugs;
     /** The changed profile, if the action changed your own one. */

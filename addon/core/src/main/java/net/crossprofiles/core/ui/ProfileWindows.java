@@ -1,0 +1,263 @@
+package net.crossprofiles.core.ui;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.crossprofiles.core.shared.Daily;
+import net.crossprofiles.core.shared.DailyTask;
+import net.crossprofiles.core.shared.Platform;
+import net.crossprofiles.core.shared.Presence;
+
+/** Draws the windows that open on top of the card, and the menu for the status. Like the view, it never changes state. */
+final class ProfileWindows {
+
+  private static final int WHITE = 0xFFFFFFFF;
+  private static final int GOLD = 0xFFFFE07A;
+  private static final int SHADE = 0xB0000000;
+  private static final int NEWS_LINES = 8;
+
+  private final Painter p;
+  private final ProfileView.Scene scene;
+  private final ProfileView.Texts texts;
+  private final Map<String, List<String>> wrapped = new HashMap<>();
+  private ProfilePalette.Theme theme;
+
+  ProfileWindows(Painter painter, ProfileView.Scene scene, ProfileView.Texts texts) {
+    this.p = painter;
+    this.scene = scene;
+    this.texts = texts;
+  }
+
+  static int color(Presence presence) {
+    return switch (presence) {
+      case ONLINE -> 0xFF4CE05C;
+      case AWAY -> 0xFFFFC83C;
+      case BUSY -> 0xFFF04848;
+      case OFFLINE -> 0xFF8C8C98;
+    };
+  }
+
+  void draw(ProfilePalette.Theme current) {
+    this.theme = current;
+    if (this.scene.edit.statusOpen) {
+      this.statusMenu();
+    }
+    if (this.scene.edit.window == null) {
+      return;
+    }
+    switch (this.scene.edit.window) {
+      case SETTINGS -> this.settings();
+      case FRIENDS -> this.friends();
+      case REWARDS -> this.rewards();
+      case LINK -> this.link();
+      case NEWS -> this.news();
+      case INTRO -> this.intro();
+    }
+  }
+
+  // --- status ---
+
+  /** Round dot with a dark edge. */
+  static void dot(Painter p, float x, float y, Presence presence) {
+    p.rect(x + 1, y, 5, 7, 0xFF101014);
+    p.rect(x, y + 1, 7, 5, 0xFF101014);
+    p.rect(x + 2, y + 1, 3, 5, color(presence));
+    p.rect(x + 1, y + 2, 5, 3, color(presence));
+    p.rect(x + 2, y + 2, 1, 1, 0xC0FFFFFF);
+  }
+
+  private void statusMenu() {
+    this.panel(WindowSlots.STATUS_MENU);
+    Presence shown = Presence.of(this.scene.profile.status);
+    for (Presence presence : Presence.values()) {
+      if (presence == Presence.OFFLINE) {
+        continue;
+      }
+      float[] row = WindowSlots.statusRow(presence);
+      if (this.hovered(row) || presence == shown) {
+        this.p.rect(row[0], row[1], row[2], row[3], this.hovered(row) ? this.theme.button().base() : this.theme.divider());
+      }
+      dot(this.p, row[0] + 5, row[1] + 3, presence);
+      this.p.left(this.texts.get("profiles.status." + presence.key()), row[0] + 17, row[1], row[3], WHITE, 1.0F);
+    }
+    boolean typing = this.scene.edit.focused == ProfileEditState.Focus.STATUS;
+    this.input(WindowSlots.STATUS_FIELD, this.scene.edit.statusDraft, typing, this.text("statusText"));
+    this.button(WindowSlots.STATUS_SAVE, ProfilePalette.SUCCESS, this.text("ok"));
+  }
+
+  // --- windows ---
+
+  private void settings() {
+    this.panel(WindowSlots.settings(this.scene.own));
+    this.setting(0, "animations", this.text(this.scene.animations ? "on" : "off"), this.scene.animations);
+    this.setting(1, "sounds", this.text(this.scene.sounds ? "on" : "off"), this.scene.sounds);
+    this.setting(2, "size", this.texts.get("profiles.size." + this.scene.size.key()), false);
+    this.button(WindowSlots.settingButton(this.scene.own, 3), this.theme.button(), this.text("savePicture"));
+  }
+
+  private void setting(int row, String name, String value, boolean on) {
+    float[] button = WindowSlots.settingButton(this.scene.own, row);
+    this.p.left(this.text(name), WindowSlots.settings(this.scene.own)[0] + 8, button[1], button[3], WHITE, 1.0F);
+    this.button(button, on ? ProfilePalette.SUCCESS : this.theme.button(), value);
+  }
+
+  /** Friends from LabyMod with their dots. A click opens their profile. */
+  private void friends() {
+    float[] window = WindowSlots.FRIENDS;
+    this.shade();
+    this.panel(window);
+    List<FriendRow> friends = this.scene.friends;
+    if (friends == null || friends.isEmpty()) {
+      this.p.centered(this.text("friends"), window[0], window[1] + 7, window[2], 9, GOLD, 1.0F);
+      this.p.centered(this.text(friends == null ? "friendsUnknown" : "friendsNone"), window[0] + 8, window[1] + 60, window[2] - 16, 20, WHITE, 1.0F);
+      return;
+    }
+    this.p.left(this.text("friends") + " (" + friends.size() + ")", window[0] + 8, window[1] + 5, 11, GOLD, 1.0F);
+    int start = this.scene.edit.friendPage * WindowSlots.FRIENDS_PER_PAGE;
+    for (int i = 0; i < WindowSlots.FRIENDS_PER_PAGE && start + i < friends.size(); i++) {
+      FriendRow friend = friends.get(start + i);
+      float[] row = WindowSlots.friendRow(i);
+      if (this.hovered(row)) {
+        this.p.rect(row[0], row[1], row[2], row[3], this.theme.button().base());
+      }
+      this.p.head(friend.uuid(), friend.name(), false, row[0] + 2, row[1] + 1.5F, 12);
+      dot(this.p, row[0] + 18, row[1] + 4, friend.presence());
+      int color = friend.presence() == Presence.OFFLINE && !this.hovered(row) ? this.theme.mutedText() : WHITE;
+      this.p.left(friend.name(), row[0] + 29, row[1], row[3], color, 1.0F);
+    }
+    int pages = GuiSlots.pages(friends.size(), WindowSlots.FRIENDS_PER_PAGE);
+    if (pages > 1) {
+      this.button(WindowSlots.FRIENDS_PREV, this.theme.button(), "<");
+      this.p.centered(this.scene.edit.friendPage + 1 + "/" + pages, WindowSlots.FRIENDS_PAGE, WHITE, 1.0F);
+      this.button(WindowSlots.FRIENDS_NEXT, this.theme.button(), ">");
+    }
+  }
+
+  /** The daily reward and the three tasks of today. */
+  private void rewards() {
+    Daily daily = this.scene.profile.daily;
+    float[] window = WindowSlots.REWARDS;
+    this.panel(window);
+    this.p.centered(this.text("rewards"), window[0], window[1] + 5, window[2], 9, GOLD, 1.0F);
+    if (daily == null) {
+      return;
+    }
+    String streak = this.texts.get("profiles.ui.daily", this.scene.profile.streak);
+    this.reward(0, streak, Daily.reward(this.scene.profile.streak), daily.rewardOpen(), !daily.rewardOpen());
+    List<DailyTask> tasks = daily.tasks();
+    for (int i = 0; i < tasks.size(); i++) {
+      DailyTask task = tasks.get(i);
+      String name = this.texts.get("profiles.task." + task.key(), task.goal()) + "  " + daily.done(task) + "/" + task.goal();
+      this.reward(i + 1, name, task.coins(), daily.open(task), daily.paid(task));
+    }
+  }
+
+  private void reward(int row, String name, int coins, boolean open, boolean paid) {
+    float[] button = WindowSlots.rewardButton(row);
+    float left = WindowSlots.REWARDS[0] + 8;
+    this.p.left(name, left, button[1], button[3], paid ? this.theme.mutedText() : WHITE, this.p.fitText(name, button[0] - left - 4, 1.0F));
+    if (paid) {
+      this.p.centered(this.text("claimed"), button, this.theme.mutedText(), 1.0F);
+      return;
+    }
+    this.p.button(button, open ? ProfilePalette.BUY : this.theme.button(), open && this.hovered(button));
+    this.p.texture("icon_coin.png", button[0] + button[2] - 14, button[1] + 3, 8, 8);
+    this.p.centered("+" + coins, button[0], button[1], button[2] - 14, button[3] - 1, open ? WHITE : 0xFFB8B8C0, 1.0F);
+  }
+
+  private void link() {
+    Platform platform = this.scene.edit.link;
+    float[] window = WindowSlots.LINK;
+    this.panel(window);
+    this.p.texture(platform.icon(), window[0] + 8, window[1] + 8, 9, 9);
+    this.p.left(this.texts.get("profiles.ui.linkTitle", this.texts.get("profiles.link." + platform.key())), window[0] + 22, window[1] + 7, 11, WHITE, 1.0F);
+    this.input(WindowSlots.LINK_FIELD, this.scene.edit.linkDraft, true, "");
+    this.button(WindowSlots.LINK_SAVE, ProfilePalette.SUCCESS, this.text("save"));
+  }
+
+  /** What is new since the last version that the player has seen. */
+  private void news() {
+    this.shade();
+    float[] window = WindowSlots.NEWS;
+    this.panel(window);
+    this.p.centered(this.texts.get("profiles.news.title", this.scene.version), window[0], window[1] + 7, window[2], 9, GOLD, 1.0F);
+    for (int i = 0; i < NEWS_LINES; i++) {
+      float y = window[1] + 23 + i * 12;
+      this.p.texture("icon_sort_best.png", window[0] + 10, y, 8, 8);
+      String line = this.texts.get("profiles.news." + (i + 1));
+      this.p.left(line, window[0] + 23, y, 8, WHITE, this.p.fitText(line, window[2] - 31, 1.0F));
+    }
+    this.button(WindowSlots.NEWS_CLOSE, ProfilePalette.SUCCESS, this.text("understood"));
+  }
+
+  /** Three short steps for new players. The part of the card that a step explains gets a golden frame. */
+  private void intro() {
+    int step = this.scene.edit.introStep;
+    float[] target = WindowSlots.explained(step);
+    float left = GuiSlots.HEADER[0];
+    float right = left + GuiSlots.OWN_LIST[2];
+    float bottom = GuiSlots.OWN_LIST[1] + GuiSlots.OWN_LIST[3];
+    // Everything around the explained part gets dark.
+    this.p.rect(left, GuiSlots.HEADER[1], right - left, target[1] - GuiSlots.HEADER[1], SHADE);
+    this.p.rect(left, target[1], target[0] - left, target[3], SHADE);
+    this.p.rect(target[0] + target[2], target[1], right - target[0] - target[2], target[3], SHADE);
+    this.p.rect(left, target[1] + target[3], right - left, bottom - target[1] - target[3], SHADE);
+    for (float[] line : new float[][] {{target[0] - 1, target[1] - 1, target[2] + 2, 2}, {target[0] - 1, target[1] + target[3] - 1, target[2] + 2, 2},
+        {target[0] - 1, target[1], 2, target[3]}, {target[0] + target[2] - 1, target[1], 2, target[3]}}) {
+      this.p.rect(line[0], line[1], line[2], line[3], GOLD);
+    }
+    float[] window = WindowSlots.intro(step);
+    this.panel(window);
+    this.p.text(this.texts.get("profiles.intro." + (step + 1) + ".title"), window[0] + 8, window[1] + 7, GOLD, 1.0F);
+    List<String> lines = this.wrapped.computeIfAbsent(this.texts.get("profiles.intro." + (step + 1) + ".text"),
+        text -> TextWrap.wrap(text, window[2] - 16, part -> this.p.textWidth(part, 1.0F)));
+    for (int i = 0; i < lines.size(); i++) {
+      this.p.text(lines.get(i), window[0] + 8, window[1] + 19 + i * 10, WHITE, 1.0F);
+    }
+    float[] next = WindowSlots.introNext(step);
+    this.p.left((step + 1) + "/" + WindowSlots.STEPS, window[0] + 8, next[1], next[3], this.theme.mutedText(), 1.0F);
+    this.button(next, ProfilePalette.SUCCESS, this.text(step == WindowSlots.STEPS - 1 ? "start" : "next"));
+  }
+
+  // --- parts ---
+
+  private void shade() {
+    this.p.rect(GuiSlots.HEADER[0], GuiSlots.HEADER[1], GuiSlots.OWN_LIST[2], GuiSlots.OWN_LIST[1] + GuiSlots.OWN_LIST[3] - GuiSlots.HEADER[1], SHADE);
+  }
+
+  private void panel(float[] slot) {
+    this.p.card(slot, this.theme.mutedText(), this.theme.cardFill());
+  }
+
+  private void button(float[] slot, ProfilePalette.Tones tones, String label) {
+    this.p.button(slot, tones, this.hovered(slot));
+    this.p.centered(label, slot[0], slot[1], slot[2], slot[3] - 1, WHITE, 1.0F);
+  }
+
+  /** Field with one line of text. While it is empty, it shows what belongs into it. */
+  private void input(float[] slot, String text, boolean focused, String hint) {
+    this.p.card(slot, this.theme.cardRim(), 0xFF0C0C10);
+    float x = slot[0] + 4;
+    float y = slot[1] + (slot[3] - 8) / 2.0F;
+    if (text.isEmpty() && !focused) {
+      this.p.left(hint, x, slot[1], slot[3], this.theme.mutedText(), this.p.fitText(hint, slot[2] - 8, 1.0F));
+      return;
+    }
+    float width = EmojiText.width(this.p, text, 1.0F);
+    float offset = Math.max(0.0F, width + 3 - slot[2] + 8);
+    this.p.pushClip(x, slot[1] + 1, slot[2] - 8, slot[3] - 2);
+    EmojiText.draw(this.p, text, x - offset, y, WHITE, 1.0F, this.scene.time);
+    if (focused && this.scene.caretVisible) {
+      this.p.rect(x - offset + width + 1, y - 1, 1, 9, WHITE);
+    }
+    this.p.popClip();
+  }
+
+  private boolean hovered(float[] slot) {
+    return GuiSlots.contains(slot, this.scene.mouseX, this.scene.mouseY);
+  }
+
+  private String text(String key) {
+    return this.texts.get("profiles.ui." + key);
+  }
+}

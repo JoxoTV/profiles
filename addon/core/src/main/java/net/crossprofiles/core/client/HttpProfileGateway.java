@@ -20,6 +20,9 @@ import java.util.function.Consumer;
 import net.crossprofiles.core.CrossProfilesAddon;
 import net.crossprofiles.core.shared.BioSanitizer;
 import net.crossprofiles.core.shared.Catalog;
+import net.crossprofiles.core.shared.DailyTask;
+import net.crossprofiles.core.shared.Platform;
+import net.crossprofiles.core.shared.Presence;
 import net.crossprofiles.core.shared.ProfileModels.ActionResult;
 import net.crossprofiles.core.shared.ProfileModels.EconomyConfig;
 import net.crossprofiles.core.shared.ProfileModels.Profile;
@@ -131,6 +134,45 @@ public final class HttpProfileGateway implements ProfileGateway {
     body.addProperty("bio", bio);
     body.addProperty("favoriteName", favoriteName);
     this.action("PATCH", "/v1/me", body, callback);
+  }
+
+  @Override
+  public void setStatus(Presence presence, String text, Consumer<ActionResult> callback) {
+    JsonObject body = new JsonObject();
+    body.addProperty("presence", presence == null ? null : presence.key());
+    body.addProperty("text", text);
+    this.action("PATCH", "/v1/me/status", body, callback);
+  }
+
+  @Override
+  public void setLink(Platform platform, String name, Consumer<ActionResult> callback) {
+    JsonObject body = new JsonObject();
+    body.addProperty("name", name);
+    this.action("PUT", "/v1/me/links/" + platform.key(), body, callback);
+  }
+
+  @Override
+  public void setBirthday(String birthday, Consumer<ActionResult> callback) {
+    JsonObject body = new JsonObject();
+    body.addProperty("birthday", birthday);
+    this.action("PUT", "/v1/me/birthday", body, callback);
+  }
+
+  @Override
+  public void claimReward(Consumer<ActionResult> callback) {
+    this.action("POST", "/v1/me/reward", null, callback);
+  }
+
+  @Override
+  public void claimTask(DailyTask task, Consumer<ActionResult> callback) {
+    this.action("POST", "/v1/me/tasks/" + task.key() + "/claim", null, callback);
+  }
+
+  @Override
+  public void progress(DailyTask task, String profile, Consumer<ActionResult> callback) {
+    JsonObject body = new JsonObject();
+    body.addProperty("profile", profile);
+    this.action("POST", "/v1/me/tasks/" + task.key() + "/progress", body, callback);
   }
 
   @Override

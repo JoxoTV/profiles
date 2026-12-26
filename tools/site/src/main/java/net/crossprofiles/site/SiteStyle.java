@@ -35,6 +35,7 @@ final class SiteStyle {
       new Theme("snow", "#dce9fb", "#a8c6ec", "#2c5f9c", "#1a3c68", "flake", 7, 7, "fall", "#a4c8d8", "#7498c4"),
       new Theme("ocean", "#d4f4f0", "#8ed2d0", "#12707c", "#0a444e", "bubble", 5, 5, "rise", "#144478", "#b8a46c"),
       new Theme("nether", "#ffe0d2", "#eca68c", "#a82c10", "#5c1006", "ember", 4, 4, "rise", "#ec7830", "#2e1f27"),
+      new Theme("fireworks", "#ece6ff", "#bcaef0", "#8a2cb4", "#3c1460", "glow", 4, 4, "shine", "#74406c", "#223c46"),
       new Theme("the-end", "#f2e6fc", "#ccb0e4", "#7a3cac", "#431a64", "spark", 7, 7, "shine", "#54446e", "#563784")
   };
 

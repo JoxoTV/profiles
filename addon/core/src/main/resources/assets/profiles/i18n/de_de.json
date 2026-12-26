@@ -104,7 +104,8 @@
         "bug": "bug",
         "web": "web",
         "discord": "discord",
-        "apply": "bewerben"
+        "apply": "bewerben",
+        "birthday": "geburtstag"
       },
       "help": {
         "title": "Das kannst du mit /profile machen:",
@@ -126,7 +127,8 @@
         "bugGive": "zählt einen gefundenen Fehler und vergibt so das Bug-Hunter-Abzeichen",
         "web": "öffnet unsere Website mit allen Frames, Dekos und Badges",
         "discord": "lädt dich auf unseren Discord ein",
-        "apply": "zeigt, wie du ins Team kommst"
+        "apply": "zeigt, wie du ins Team kommst",
+        "birthday": "gibt dir an deinem Geburtstag ein Badge"
       },
       "bugUsage": "Nutze /profile bug <Name> [Anzahl]. Ohne Anzahl zählt ein Fehler dazu.",
       "bugsCounted": "%s hat jetzt %s Fehler gefunden.",
@@ -141,7 +143,10 @@
       "version": "Du spielst mit Profiles %s.",
       "webPage": "Unsere Website:",
       "discordPage": "Komm auf unseren Discord:",
-      "applyPage": "Hier kannst du dich bewerben:"
+      "applyPage": "Hier kannst du dich bewerben:",
+      "birthdayUsage": "Nutze /profile geburtstag <Tag.Monat>, zum Beispiel /profile geburtstag 24.12.",
+      "birthdaySet": "Alles klar! Am %s trägst du das Geburtstags-Badge.",
+      "birthdayLocked": "Deinen Geburtstag kannst du nur einmal im Jahr ändern."
     },
     "interaction": {
       "viewProfile": "Profil ansehen"
@@ -220,7 +225,23 @@
       "on": "An",
       "off": "Aus",
       "savePicture": "Profil als Bild speichern",
-      "pictureSaved": "Gespeichert bei deinen Screenshots."
+      "pictureSaved": "Gespeichert bei deinen Screenshots.",
+      "statusText": "Was machst du gerade?",
+      "ok": "OK",
+      "statusSaved": "Status gespeichert.",
+      "linkTitle": "Dein Name bei %s",
+      "linkCopied": "%s kopiert.",
+      "rewards": "Coins verdienen",
+      "daily": "Tägliche Belohnung (Streak %s)",
+      "claimed": "Abgeholt",
+      "earned": "+%s Coins!",
+      "understood": "Alles klar",
+      "next": "Weiter",
+      "start": "Los geht's",
+      "until": "bis %s",
+      "friends": "Freunde",
+      "friendsUnknown": "Verbinde dich mit dem LabyMod-Chat, dann siehst du hier deine Freunde.",
+      "friendsNone": "Du hast in LabyMod noch keine Freunde."
     },
     "frame": {
       "default": "Standard Grau",
@@ -234,7 +255,8 @@
       "snow": "Schnee",
       "ocean": "Unterwasser",
       "nether": "Nether",
-      "the_end": "End"
+      "the_end": "End",
+      "fireworks": "Feuerwerk"
     },
     "badge": {
       "og": {
@@ -272,6 +294,26 @@
       "chatterbox": {
         "name": "Plaudertasche",
         "info": "100 Profile kommentiert"
+      },
+      "collector": {
+        "name": "Sammler",
+        "info": "Hat den ganzen Shop leergekauft"
+      },
+      "anniversary": {
+        "name": "Jubiläum",
+        "info": "Seit einem Jahr dabei"
+      },
+      "friends": {
+        "name": "Freundeskreis",
+        "info": "Hat 10 Freunde in LabyMod"
+      },
+      "nightowl": {
+        "name": "Nachteule",
+        "info": "Hat 1 Stunde lang nachts gespielt"
+      },
+      "birthday": {
+        "name": "Geburtstag",
+        "info": "Hat heute Geburtstag"
       },
       "bughunter1": {
         "name": "Bug Hunter Grau",
@@ -318,7 +360,11 @@
       "storm": "Gewitter",
       "fire": "Feuerring",
       "dragon": "Drache",
-      "halo": "Heiligenschein"
+      "halo": "Heiligenschein",
+      "rockets": "Raketen",
+      "santa": "Nikolausmütze",
+      "party": "Partyhut",
+      "bunny": "Hasenohren"
     },
     "error": {
       "self_rep": "Du kannst dir selbst keine Reputation geben.",
@@ -337,7 +383,11 @@
       "invalid_rank": "Unbekannter Rang.",
       "invalid_coins": "Ungültige Coin-Anzahl.",
       "unknown_frame": "Das gibt es nicht im Shop.",
-      "insult": "Beleidigungen sind verboten."
+      "insult": "Beleidigungen sind verboten.",
+      "invalid_link": "Das ist kein gültiger Name.",
+      "nothing_to_claim": "Hier gibt es gerade nichts abzuholen.",
+      "season_over": "Das gibt es gerade nicht zu kaufen.",
+      "birthday_locked": "Deinen Geburtstag kannst du nur einmal im Jahr ändern."
     },
     "order": {
       "newest": "Neueste zuerst",
@@ -348,6 +398,51 @@
       "small": "Klein",
       "normal": "Normal",
       "large": "Groß"
+    },
+    "status": {
+      "online": "Anwesend",
+      "away": "Abwesend",
+      "busy": "Beschäftigt",
+      "offline": "Offline"
+    },
+    "link": {
+      "discord": "Discord",
+      "youtube": "YouTube",
+      "twitch": "Twitch",
+      "tiktok": "TikTok"
+    },
+    "task": {
+      "visit": "Besuche %s Profile",
+      "comment": "Schreib %s Kommentar",
+      "play": "Spiel %s Minuten",
+      "bio": "Ändere deine Beschreibung",
+      "try_on": "Probier %s Sachen an",
+      "marathon": "Spiel %s Minuten"
+    },
+    "news": {
+      "title": "Neu in Profiles %s",
+      "1": "Fünf neue Frames und acht neue Dekos",
+      "2": "Emojis, Anpinnen und Sortieren bei Kommentaren",
+      "3": "Status-Punkt mit eigenem Text unter dem Kopf",
+      "4": "Links zu Discord, YouTube, Twitch und TikTok",
+      "5": "Klick auf deine Coins: Belohnung und Aufgaben",
+      "6": "Alles anprobieren, bevor du es kaufst",
+      "7": "Zahnrad: Animationen, Sounds und Größe",
+      "8": "Dein Profil als Bild speichern"
+    },
+    "intro": {
+      "1": {
+        "title": "Das ist deine Karte",
+        "text": "Schreib etwas über dich und wähl deine Lieblingsperson. Alle können es sehen."
+      },
+      "2": {
+        "title": "Coins",
+        "text": "Fürs Spielen bekommst du Coins. Klick darauf, dann siehst du deine Belohnung und Aufgaben."
+      },
+      "3": {
+        "title": "Frames und Dekos",
+        "text": "Hier kaufst du neue Looks. Klick auf ein Bild, um es anzuprobieren."
+      }
     }
   }
 }

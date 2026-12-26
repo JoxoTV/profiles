@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -21,10 +22,15 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.BioSanitizer;
+import net.crossprofiles.core.shared.Birthday;
 import net.crossprofiles.core.shared.Catalog;
 import net.crossprofiles.core.shared.CommentEconomy;
 import net.crossprofiles.core.shared.CommentText;
+import net.crossprofiles.core.shared.Daily;
 import net.crossprofiles.core.shared.DailyStreak;
+import net.crossprofiles.core.shared.DailyTask;
+import net.crossprofiles.core.shared.Platform;
+import net.crossprofiles.core.shared.Presence;
 import net.crossprofiles.core.shared.PlayerNames;
 import net.crossprofiles.core.shared.ProfileModels;
 import net.crossprofiles.core.shared.ProfileModels.ActionResult;
@@ -34,7 +40,9 @@ import net.crossprofiles.core.shared.ProfileModels.Profile;
 import net.crossprofiles.core.shared.ProfileModels.Viewer;
 import net.crossprofiles.core.shared.ProfileModels.Wardrobe;
 import net.crossprofiles.core.shared.RankCatalog;
+import net.crossprofiles.core.shared.Season;
 import net.crossprofiles.core.shared.Shop;
+import net.crossprofiles.core.shared.ShopItem;
 import net.labymod.api.Laby;
 import net.labymod.api.util.logging.Logging;
 
@@ -48,12 +56,16 @@ public final class LocalProfileStore implements ProfileGateway {
 
   private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
   private static final int MAX_HEARTBEAT_SECONDS = 90;
+  /** The night starts at midnight and ends at five o'clock on the computer of the player. */
+  private static final int NIGHT_ENDS = 5;
 
   private final Logging logger;
   private final Path file = Path.of(System.getProperty("user.home"), ".crossprofiles", "preview-store.json");
   private final EconomyConfig economy = new EconomyConfig();
   private final Map<String, StoredPlayer> players = new HashMap<>();
   private final List<StoredComment> comments = new ArrayList<>();
+  /** The player at this computer has not moved for a while. */
+  private boolean idle;
 
   public LocalProfileStore(Logging logger) {
     this.logger = logger;
@@ -115,12 +127,25 @@ public final class LocalProfileStore implements ProfileGateway {
     this.answer(callback, () -> {
       StoredPlayer self = this.self();
       int credited = Math.max(0, Math.min(seconds, MAX_HEARTBEAT_SECONDS));
+      this.count(self, credited);
       self.playtimeSeconds += credited;
       self.uncreditedSeconds += credited;
       self.coins += self.uncreditedSeconds / this.economy.playtimeIntervalSeconds * this.economy.coinsPerInterval;
       self.uncreditedSeconds %= this.economy.playtimeIntervalSeconds;
       return ActionResult.done();
     });
+  }
+
+  /** Whole minutes on a server count for the tasks. */
+  private void count(StoredPlayer self, int seconds) {
+    int minutes = (int) ((self.playtimeSeconds + seconds) / 60L - self.playtimeSeconds / 60L);
+    if (minutes > 0) {
+      self.daily.add(DailyTask.PLAY, minutes);
+      self.daily.add(DailyTask.MARATHON, minutes);
+      if (LocalTime.now().getHour() < NIGHT_ENDS) {
+        self.nightMinutes += minutes;
+      }
+    }
   }
 
   @Override
@@ -160,6 +185,7 @@ public final class LocalProfileStore implements ProfileGateway {
       comment.coinCost = coinCost;
       comment.repGranted = CommentEconomy.repDelta(coinCost, negative);
       this.comments.add(0, comment);
+      self.daily.add(DailyTask.COMMENT, 1);
       self.coins -= coinCost;
       target.rep += comment.repGranted;
       this.normalize(self);
@@ -273,6 +299,9 @@ public final class LocalProfileStore implements ProfileGateway {
       StoredPlayer self = this.self();
       if (bio != null) {
         String clean = BioSanitizer.clean(bio).trim();
+        if (!clean.isEmpty() && !clean.equals(self.bio) && !clean.equals(BioSanitizer.LOCKED)) {
+          self.daily.add(DailyTask.BIO, 1);
+        }
         self.bio = clean.substring(0, Math.min(clean.length(), this.economy.bioMaxLength));
       }
       if (favoriteName != null) {
@@ -299,9 +328,115 @@ public final class LocalProfileStore implements ProfileGateway {
   }
 
   @Override
+  public void setStatus(Presence presence, String text, Consumer<ActionResult> callback) {
+    this.answer(callback, () -> {
+      StoredPlayer self = this.self();
+      if (text != null) {
+        String clean = CommentText.clean(text, Presence.TEXT_LENGTH);
+        if (!clean.isEmpty() && CommentText.problem(clean) != null) {
+          return ActionResult.failed(CommentText.problem(clean));
+        }
+        self.statusText = clean;
+      }
+      if (presence != null) {
+        self.presence = presence.key();
+        this.idle = false;
+      }
+      return ActionResult.done();
+    });
+  }
+
+  synchronized void setIdle(boolean idle) {
+    this.idle = idle;
+    StoredPlayer self = this.self();
+    if (!idle) {
+      self.presence = Presence.afterMoving(Presence.of(self.presence)).key();
+      this.save();
+    }
+  }
+
+  synchronized boolean hasPlayed() {
+    return this.self().playtimeSeconds > 0L;
+  }
+
+  @Override
+  public void setLink(Platform platform, String name, Consumer<ActionResult> callback) {
+    this.answer(callback, () -> {
+      String clean = Platform.clean(name);
+      String problem = Platform.problem(clean);
+      if (problem != null) {
+        return ActionResult.failed(problem);
+      }
+      if (clean.isEmpty()) {
+        this.self().links.remove(platform.key());
+      } else {
+        this.self().links.put(platform.key(), clean);
+      }
+      return ActionResult.done();
+    });
+  }
+
+  @Override
+  public void setBirthday(String birthday, Consumer<ActionResult> callback) {
+    this.answer(callback, () -> {
+      StoredPlayer self = this.self();
+      LocalDate today = LocalDate.now();
+      if (!Birthday.canChange(self.birthdayChangedOn, today)) {
+        return ActionResult.failed("birthday_locked");
+      }
+      self.birthday = birthday;
+      self.birthdayChangedOn = today.toString();
+      return ActionResult.done();
+    });
+  }
+
+  @Override
+  public void claimReward(Consumer<ActionResult> callback) {
+    this.answer(callback, () -> {
+      StoredPlayer self = this.self();
+      return pay(self, self.daily.claimReward(self.streak));
+    });
+  }
+
+  @Override
+  public void claimTask(DailyTask task, Consumer<ActionResult> callback) {
+    this.answer(callback, () -> {
+      StoredPlayer self = this.self();
+      return pay(self, self.daily.claim(task));
+    });
+  }
+
+  private static ActionResult pay(StoredPlayer self, int coins) {
+    if (coins <= 0) {
+      return ActionResult.failed("nothing_to_claim");
+    }
+    self.coins += coins;
+    ActionResult result = ActionResult.done();
+    result.earned = coins;
+    return result;
+  }
+
+  @Override
+  public void progress(DailyTask task, String profile, Consumer<ActionResult> callback) {
+    this.answer(callback, () -> {
+      Daily daily = this.self().daily;
+      if (task == DailyTask.VISIT) {
+        daily.visit(profile);
+      } else if (task == DailyTask.TRY_ON) {
+        daily.add(task, 1);
+      }
+      return ActionResult.done();
+    });
+  }
+
+  @Override
   public void buy(Catalog catalog, String itemId, Consumer<ActionResult> callback) {
     this.answer(callback, () -> {
       StoredPlayer self = this.self();
+      ShopItem item = catalog.find(itemId);
+      if (item != null && !Season.open(item.season(), LocalDate.now(), this.economy.seasons)) {
+        return ActionResult.failed("season_over");
+      }
       return wear(self, catalog, Shop.buy(catalog, self.owned(catalog), self.coins, itemId));
     });
   }
@@ -407,6 +542,7 @@ public final class LocalProfileStore implements ProfileGateway {
     player.username = name;
     this.normalize(player);
     LocalDate today = LocalDate.now(ZoneOffset.UTC);
+    player.daily.begin(today);
     if (!today.toString().equals(player.lastActiveDate)) {
       player.streak = DailyStreak.next(player.streak, player.lastActiveDate, today);
       player.lastActiveDate = today.toString();
@@ -454,6 +590,9 @@ public final class LocalProfileStore implements ProfileGateway {
   /** Repairs values from older versions and gives everybody what belongs to them. */
   private void normalize(StoredPlayer player) {
     player.bio = BioSanitizer.clean(player.bio);
+    player.daily = player.daily == null ? new Daily() : player.daily;
+    player.links = player.links == null ? new HashMap<>() : player.links;
+    player.statusText = player.statusText == null ? "" : player.statusText;
     player.rank = RankCatalog.canonical(player.rank, player.username);
     player.copyFrom(player, player.username);
     player.badges = player.badges == null ? new ArrayList<>() : player.badges;
@@ -473,7 +612,7 @@ public final class LocalProfileStore implements ProfileGateway {
     if (BadgeCatalog.earnsOg(own, player.badges, player.takenBadges, Instant.now())) {
       player.badges.add(BadgeCatalog.OG);
     }
-    for (String badge : BadgeCatalog.earned(this.commentedProfiles(player), player.streak, player.rep)) {
+    for (String badge : BadgeCatalog.earned(this.goals(player, own))) {
       if (!player.badges.contains(badge) && !player.takenBadges.contains(badge)) {
         player.badges.add(badge);
       }
@@ -485,6 +624,28 @@ public final class LocalProfileStore implements ProfileGateway {
     for (String badge : shown) {
       player.badgeDates.putIfAbsent(badge, System.currentTimeMillis());
     }
+  }
+
+  /** What a player has reached. Only the player at this computer has friends, nights, and a first day here. */
+  private BadgeCatalog.Goals goals(StoredPlayer player, boolean own) {
+    int comments = this.commentedProfiles(player);
+    if (!own) {
+      return new BadgeCatalog.Goals(comments, player.streak, player.rep, 0, 0, 0L, false);
+    }
+    long now = System.currentTimeMillis();
+    if (player.firstSeenAt == 0L) {
+      // Older versions did not store the first day. The oldest badge comes closest to it.
+      player.firstSeenAt = now;
+      for (long date : player.badgeDates == null ? List.<Long>of() : player.badgeDates.values()) {
+        player.firstSeenAt = Math.min(player.firstSeenAt, date);
+      }
+    }
+    boolean collected = true;
+    for (Catalog catalog : Catalog.values()) {
+      collected &= catalog.complete(player.owned(catalog));
+    }
+    long days = (now - player.firstSeenAt) / 86_400_000L;
+    return new BadgeCatalog.Goals(comments, player.streak, player.rep, FriendList.count(), player.nightMinutes, days, collected);
   }
 
   private static String ownId() {
@@ -510,6 +671,13 @@ public final class LocalProfileStore implements ProfileGateway {
     if (named || player.favoriteUuid != null) {
       profile.favorite.uuid = player.favoriteUuid;
       profile.favorite.username = named ? player.favoriteName : "";
+    }
+    profile.links.putAll(player.links);
+    profile.statusText = player.statusText;
+    if (player == self) {
+      // Without a server, nobody knows whether the others are there.
+      profile.status = Presence.shown(Presence.of(self.presence), this.idle).key();
+      profile.daily = self.daily;
     }
     profile.coins = player == self ? self.coins : null;
     profile.rep = player.rep;
@@ -604,11 +772,19 @@ public final class LocalProfileStore implements ProfileGateway {
     private boolean ogChecked;
     private Map<String, Long> badgeDates = new HashMap<>();
     private int bugs;
+    private String presence = Presence.ONLINE.key();
+    private String statusText = "";
+    private Map<String, String> links = new HashMap<>();
+    private Daily daily = new Daily();
+    private String birthday;
+    private String birthdayChangedOn;
+    private int nightMinutes;
+    private long firstSeenAt;
     private long playtimeSeconds;
     private int uncreditedSeconds;
 
     private List<String> shownBadges() {
-      return BadgeCatalog.shown(this.badges, this.username, this.rank, this.bugs);
+      return BadgeCatalog.shown(this.badges, this.username, this.rank, this.bugs, Birthday.isToday(this.birthday, LocalDate.now()));
     }
 
     /** Early versions gave everybody the forest frame. Somebody who never played cannot have bought it. */

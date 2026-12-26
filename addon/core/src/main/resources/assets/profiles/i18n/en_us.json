@@ -104,7 +104,8 @@
         "bug": "bug",
         "web": "web",
         "discord": "discord",
-        "apply": "apply"
+        "apply": "apply",
+        "birthday": "birthday"
       },
       "help": {
         "title": "This is what you can do with /profile:",
@@ -126,7 +127,8 @@
         "bugGive": "counts a found bug, which gives the Bug Hunter badge",
         "web": "opens our website with all frames, decorations, and badges",
         "discord": "invites you to our Discord",
-        "apply": "shows how you can join the team"
+        "apply": "shows how you can join the team",
+        "birthday": "gives you a badge on your birthday"
       },
       "bugUsage": "Use /profile bug <Name> [amount]. Without an amount, one bug is added.",
       "bugsCounted": "%s has now found %s bugs.",
@@ -141,7 +143,10 @@
       "version": "You are playing with Profiles %s.",
       "webPage": "Our website:",
       "discordPage": "Join our Discord:",
-      "applyPage": "Apply for the team here:"
+      "applyPage": "Apply for the team here:",
+      "birthdayUsage": "Use /profile birthday <day.month>, for example /profile birthday 24.12.",
+      "birthdaySet": "Got it! You wear the birthday badge on %s",
+      "birthdayLocked": "You can only change your birthday once a year."
     },
     "interaction": {
       "viewProfile": "View Profile"
@@ -220,7 +225,23 @@
       "on": "On",
       "off": "Off",
       "savePicture": "Save profile as picture",
-      "pictureSaved": "Saved with your screenshots."
+      "pictureSaved": "Saved with your screenshots.",
+      "statusText": "What are you doing?",
+      "ok": "OK",
+      "statusSaved": "Status saved.",
+      "linkTitle": "Your name on %s",
+      "linkCopied": "Copied %s.",
+      "rewards": "Earn coins",
+      "daily": "Daily reward (streak %s)",
+      "claimed": "Picked up",
+      "earned": "+%s coins!",
+      "understood": "Got it",
+      "next": "Next",
+      "start": "Let's go",
+      "until": "until %s",
+      "friends": "Friends",
+      "friendsUnknown": "Connect to the LabyMod chat to see your friends here.",
+      "friendsNone": "You have no friends in LabyMod yet."
     },
     "frame": {
       "default": "Standard Gray",
@@ -234,7 +255,8 @@
       "snow": "Snow",
       "ocean": "Underwater",
       "nether": "Nether",
-      "the_end": "The End"
+      "the_end": "The End",
+      "fireworks": "Fireworks"
     },
     "badge": {
       "og": {
@@ -272,6 +294,26 @@
       "chatterbox": {
         "name": "Chatterbox",
         "info": "Commented on 100 profiles"
+      },
+      "collector": {
+        "name": "Collector",
+        "info": "Bought everything in the shop"
+      },
+      "anniversary": {
+        "name": "Anniversary",
+        "info": "Here for a whole year"
+      },
+      "friends": {
+        "name": "Circle of Friends",
+        "info": "Has 10 friends in LabyMod"
+      },
+      "nightowl": {
+        "name": "Night Owl",
+        "info": "Played for 1 hour at night"
+      },
+      "birthday": {
+        "name": "Birthday",
+        "info": "Celebrates today"
       },
       "bughunter1": {
         "name": "Gray Bug Hunter",
@@ -318,7 +360,11 @@
       "storm": "Thunderstorm",
       "fire": "Ring of Fire",
       "dragon": "Dragon",
-      "halo": "Halo"
+      "halo": "Halo",
+      "rockets": "Rockets",
+      "santa": "Santa Hat",
+      "party": "Party Hat",
+      "bunny": "Bunny Ears"
     },
     "error": {
       "self_rep": "You cannot give reputation to yourself.",
@@ -337,7 +383,11 @@
       "invalid_coins": "Invalid coin amount.",
       "invalid_rank": "Unknown rank.",
       "unknown_frame": "The shop does not have this.",
-      "insult": "Insults are not allowed."
+      "insult": "Insults are not allowed.",
+      "invalid_link": "This is not a valid name.",
+      "nothing_to_claim": "There is nothing to pick up right now.",
+      "season_over": "You cannot buy this right now.",
+      "birthday_locked": "You can only change your birthday once a year."
     },
     "order": {
       "newest": "Newest first",
@@ -348,6 +398,51 @@
       "small": "Small",
       "normal": "Normal",
       "large": "Large"
+    },
+    "status": {
+      "online": "Online",
+      "away": "Away",
+      "busy": "Busy",
+      "offline": "Offline"
+    },
+    "link": {
+      "discord": "Discord",
+      "youtube": "YouTube",
+      "twitch": "Twitch",
+      "tiktok": "TikTok"
+    },
+    "task": {
+      "visit": "Visit %s profiles",
+      "comment": "Write %s comment",
+      "play": "Play for %s minutes",
+      "bio": "Change your description",
+      "try_on": "Try on %s things",
+      "marathon": "Play for %s minutes"
+    },
+    "news": {
+      "title": "New in Profiles %s",
+      "1": "Five new frames and eight new decorations",
+      "2": "Emojis, pins, and an order for comments",
+      "3": "Status dot with your own text below the head",
+      "4": "Links to Discord, YouTube, Twitch, and TikTok",
+      "5": "Click your coins: daily reward and tasks",
+      "6": "Try on everything before you buy it",
+      "7": "Gear: animations, sounds, and size",
+      "8": "Save your profile as a picture"
+    },
+    "intro": {
+      "1": {
+        "title": "This is your card",
+        "text": "Write something about yourself and choose your favorite person. Everybody can see it."
+      },
+      "2": {
+        "title": "Coins",
+        "text": "You get coins for playing. Click them to see your reward and your tasks."
+      },
+      "3": {
+        "title": "Frames and decorations",
+        "text": "Here you buy new looks. Click a picture to try it on."
+      }
     }
   }
 }

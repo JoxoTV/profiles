@@ -7,6 +7,8 @@ import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.Catalog;
 import net.crossprofiles.core.shared.CommentEconomy;
 import net.crossprofiles.core.shared.EmojiCatalog;
+import net.crossprofiles.core.shared.Platform;
+import net.crossprofiles.core.shared.Presence;
 import net.crossprofiles.core.shared.ShopItem;
 
 /**
@@ -37,7 +39,19 @@ public final class ProfileEditState {
     NONE,
     BIO,
     FAVORITE,
-    COMMENT
+    COMMENT,
+    STATUS,
+    LINK
+  }
+
+  /** Something that opens on top of the card. Only one of them can be open. */
+  public enum Window {
+    SETTINGS,
+    FRIENDS,
+    REWARDS,
+    LINK,
+    NEWS,
+    INTRO
   }
 
   /** Longest allowed texts. */
@@ -64,8 +78,17 @@ public final class ProfileEditState {
   public int selectedTier;
   /** What the player only tries on, by shop. */
   private final Map<Catalog, String> tried = new EnumMap<>(Catalog.class);
-  /** The settings of the card are open. */
-  public boolean settings;
+  /** The open window, or null. */
+  public Window window;
+  public int introStep;
+  /** Open page of the list of friends. */
+  public int friendPage;
+  /** The platform whose name somebody types in the open window. */
+  public Platform link;
+  public String linkDraft = "";
+  /** The menu below the head is open. */
+  public boolean statusOpen;
+  public String statusDraft = "";
   /** Expensive item that waits for a yes or a no, or null. */
   public ShopItem asking;
   /** Open page of every tab. */
@@ -168,6 +191,20 @@ public final class ProfileEditState {
     this.commentChanged();
   }
 
+  /** Opens the window for the name on a platform. */
+  public void startLink(Platform platform, String current) {
+    this.stopEditing();
+    this.window = Window.LINK;
+    this.link = platform;
+    this.linkDraft = current;
+    this.focused = Focus.LINK;
+  }
+
+  public void closeWindow() {
+    this.window = null;
+    this.stopEditing();
+  }
+
   /** Takes over loaded values, except for a field that is being edited. */
   public void refresh(String bio, String favorite) {
     if (!this.editingBio) {
@@ -218,6 +255,16 @@ public final class ProfileEditState {
         this.commentEdit.type(character, limits.comment());
         this.commentChanged();
       }
+      case STATUS -> {
+        if (this.statusDraft.length() < Presence.TEXT_LENGTH) {
+          this.statusDraft = EmojiCatalog.encode(this.statusDraft + character);
+        }
+      }
+      case LINK -> {
+        if (this.linkDraft.length() < Platform.NAME_LENGTH && character != ' ') {
+          this.linkDraft += character;
+        }
+      }
       default -> {
       }
     }
@@ -230,6 +277,8 @@ public final class ProfileEditState {
         this.bioChanged();
       }
       case FAVORITE -> this.favoriteDraft = withoutLast(this.favoriteDraft);
+      case STATUS -> this.statusDraft = withoutLast(this.statusDraft);
+      case LINK -> this.linkDraft = withoutLast(this.linkDraft);
       case COMMENT -> {
         this.commentEdit.backspace();
         this.commentChanged();
