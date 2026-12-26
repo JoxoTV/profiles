@@ -9,7 +9,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalTime;
+import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -29,6 +29,7 @@ import net.crossprofiles.core.shared.CommentText;
 import net.crossprofiles.core.shared.Daily;
 import net.crossprofiles.core.shared.DailyStreak;
 import net.crossprofiles.core.shared.DailyTask;
+import net.crossprofiles.core.shared.Milestones;
 import net.crossprofiles.core.shared.Platform;
 import net.crossprofiles.core.shared.Presence;
 import net.crossprofiles.core.shared.PlayerNames;
@@ -57,7 +58,6 @@ public final class LocalProfileStore implements ProfileGateway {
   private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
   private static final int MAX_HEARTBEAT_SECONDS = 90;
   /** The night starts at midnight and ends at five o'clock on the computer of the player. */
-  private static final int NIGHT_ENDS = 5;
 
   private final Logging logger;
   private final Path file = Path.of(System.getProperty("user.home"), ".crossprofiles", "preview-store.json");
@@ -146,10 +146,9 @@ public final class LocalProfileStore implements ProfileGateway {
     if (minutes > 0) {
       self.daily.add(DailyTask.PLAY, minutes);
       self.daily.add(DailyTask.MARATHON, minutes);
-      if (LocalTime.now().getHour() < NIGHT_ENDS) {
-        self.nightMinutes += minutes;
-      }
+      self.milestones.play(minutes, LocalDateTime.now());
     }
+    self.milestones.present(LocalDateTime.now());
   }
 
   @Override
@@ -359,6 +358,11 @@ public final class LocalProfileStore implements ProfileGateway {
     }
   }
 
+  /** The player has joined a server. */
+  synchronized void joined(String host) {
+    this.self().milestones.join(host);
+  }
+
   synchronized boolean hasPlayed() {
     return this.self().playtimeSeconds > 0L;
   }
@@ -406,7 +410,11 @@ public final class LocalProfileStore implements ProfileGateway {
   public void claimTask(DailyTask task, Consumer<ActionResult> callback) {
     this.answer(callback, () -> {
       StoredPlayer self = this.self();
-      return pay(self, self.daily.claim(task));
+      int coins = self.daily.claim(task);
+      if (coins > 0) {
+        self.milestones.finish(LocalDate.parse(self.daily.day), self.daily.paid.size() >= DailyTask.PER_DAY);
+      }
+      return pay(self, coins);
     });
   }
 
@@ -426,6 +434,7 @@ public final class LocalProfileStore implements ProfileGateway {
       Daily daily = this.self().daily;
       if (task == DailyTask.VISIT) {
         daily.visit(profile);
+        this.self().milestones.visit(profile);
       } else if (task == DailyTask.TRY_ON) {
         daily.add(task, 1);
       }
@@ -595,6 +604,7 @@ public final class LocalProfileStore implements ProfileGateway {
   private void normalize(StoredPlayer player) {
     player.bio = BioSanitizer.clean(player.bio);
     player.daily = player.daily == null ? new Daily() : player.daily;
+    player.milestones = player.milestones == null ? new Milestones() : player.milestones;
     player.links = player.links == null ? new HashMap<>() : player.links;
     player.statusText = player.statusText == null ? "" : player.statusText;
     player.rank = RankCatalog.canonical(player.rank, player.username);
@@ -632,9 +642,12 @@ public final class LocalProfileStore implements ProfileGateway {
 
   /** What a player has reached. Only the player at this computer has friends, nights, and a first day here. */
   private BadgeCatalog.Goals goals(StoredPlayer player, boolean own) {
-    int comments = this.commentedProfiles(player);
+    BadgeCatalog.Goals goals = new BadgeCatalog.Goals();
+    goals.commentedProfiles = this.commentedProfiles(player);
+    goals.streak = player.streak;
+    goals.rep = player.rep;
     if (!own) {
-      return new BadgeCatalog.Goals(comments, player.streak, player.rep, 0, 0, 0L, false, false);
+      return goals;
     }
     long now = System.currentTimeMillis();
     if (player.firstSeenAt == 0L) {
@@ -644,13 +657,17 @@ public final class LocalProfileStore implements ProfileGateway {
         player.firstSeenAt = Math.min(player.firstSeenAt, date);
       }
     }
-    boolean collected = true;
+    goals.collected = true;
     for (Catalog catalog : Catalog.values()) {
-      collected &= catalog.complete(player.owned(catalog));
+      goals.collected &= catalog.complete(player.owned(catalog));
     }
-    long days = (now - player.firstSeenAt) / 86_400_000L;
-    boolean celebrated = Birthday.celebrated(player.birthday, player.birthdayChangedOn, LocalDate.now());
-    return new BadgeCatalog.Goals(comments, player.streak, player.rep, FriendList.count(), player.nightMinutes, days, collected, celebrated);
+    goals.days = (now - player.firstSeenAt) / 86_400_000L;
+    goals.celebrated = Birthday.celebrated(player.birthday, player.birthdayChangedOn, LocalDate.now());
+    goals.friends = FriendList.count();
+    goals.hours = player.playtimeSeconds / 3600L;
+    goals.coins = player.coins;
+    goals.done = player.milestones;
+    return goals;
   }
 
   private static String ownId() {
@@ -784,7 +801,7 @@ public final class LocalProfileStore implements ProfileGateway {
     private Daily daily = new Daily();
     private String birthday;
     private String birthdayChangedOn;
-    private int nightMinutes;
+    private Milestones milestones = new Milestones();
     private long firstSeenAt;
     private long playtimeSeconds;
     private int uncreditedSeconds;

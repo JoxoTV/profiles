@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
@@ -37,6 +38,7 @@ import net.crossprofiles.core.shared.DailyStreak;
 import net.crossprofiles.core.shared.DailyTask;
 import net.crossprofiles.core.shared.EmojiCatalog;
 import net.crossprofiles.core.shared.IdleTimer;
+import net.crossprofiles.core.shared.Milestones;
 import net.crossprofiles.core.shared.Platform;
 import net.crossprofiles.core.shared.PlayerNames;
 import net.crossprofiles.core.shared.Presence;
@@ -556,8 +558,45 @@ public final class ProfilesUnitTests {
     check(EmojiCatalog.typed("\uD83D\uDD25").name().equals("fire") && EmojiCatalog.typed("king:") != null && EmojiCatalog.typed("nope") == null, "emojis can be typed in every form");
     check(BadgeCatalog.earned(99, 29, 999).isEmpty(), "nothing comes before the goal");
     check(BadgeCatalog.earned(100, 30, 1000).equals(List.of("favorite", "flame", "chatterbox")), "reached goals give their badges");
-    check(BadgeCatalog.earned(new BadgeCatalog.Goals(0, 0, 0, 9, 59, 364L, false, false)).isEmpty(), "the newer badges have goals, too");
-    check(BadgeCatalog.earned(new BadgeCatalog.Goals(0, 0, 0, 10, 60, 365L, true, true)).equals(List.of("collector", "anniversary", "friends", "nightowl", "birthday")), "friends, nights, a year, a full collection, and a birthday give badges");
+    testMilestones();
+    BadgeCatalog.Goals goals = new BadgeCatalog.Goals();
+    goals.friends = 9;
+    goals.days = 364L;
+    goals.hours = 99L;
+    goals.streak = 29;
+    goals.coins = 9_999;
+    goals.gifts = 9;
+    goals.visitors = 499;
+    goals.done.nightMinutes = 59;
+    goals.done.morningMinutes = 59;
+    goals.done.tasks = 49;
+    goals.done.perfectDays = 6;
+    check(BadgeCatalog.earned(goals).isEmpty(), "the newer badges have goals, too");
+    goals.friends = 10;
+    goals.days = 365L;
+    goals.hours = 100L;
+    goals.streak = 100;
+    goals.coins = 10_000;
+    goals.gifts = 10;
+    goals.visitors = 500;
+    goals.collected = true;
+    goals.celebrated = true;
+    goals.mutual = true;
+    goals.done.nightMinutes = 60;
+    goals.done.morningMinutes = 60;
+    goals.done.tasks = 50;
+    goals.done.perfectDays = 7;
+    goals.done.newYear = true;
+    for (int i = 0; i < 300; i++) {
+      goals.done.visit("player " + i);
+      goals.done.join("mc.server" + i + ".net");
+    }
+    check(goals.done.visited.size() == 100 && goals.done.servers.size() == 10, "nobody stores more than the goals need");
+    check(BadgeCatalog.earned(goals).equals(List.of("collector", "famous", "unstoppable", "anniversary", "generous", "veteran", "midnight", "perfectweek", "saver",
+        "flame", "bestfriends", "explorer", "globetrotter", "busybee", "friends", "nightowl", "earlybird", "birthday")), "every goal gives its badge");
+    for (String badge : BadgeCatalog.earned(goals)) {
+      check(BadgeCatalog.of(List.of(badge)).get(0).way() == BadgeCatalog.Way.EARNED, badge + " is known");
+    }
     check(BadgeCatalog.shown(List.of("birthday"), "Alex", null, 0).equals(List.of("birthday")), "the cake stays after the birthday");
     check(BadgeCatalog.shown(List.of(), "Joxo_TV", "MEMBER", 0).isEmpty(), "a similar name gets nothing");
     check(BadgeCatalog.shown(List.of("og", "king", "og"), "Alex", "VIP", 0).equals(List.of("og")), "unknown badges and duplicates are dropped");
@@ -916,6 +955,34 @@ public final class ProfilesUnitTests {
     check(lookup.uuidOf("Player") == null && lookup.uuidOf("") == null && requests[0] == 1, "placeholders are never requested");
     check(lookup.uuidOf("Steve") == null && requests[0] == 2, "a made-up UUID is not accepted as an answer");
     check(PlayerNames.isNobody("Niemand") && PlayerNames.isNobody(null) && !PlayerNames.isNobody("Alex"), "nobody is detected");
+  }
+
+  private static void testMilestones() {
+    Milestones done = new Milestones();
+    for (String host : List.of("play.example.net", "mc.example.net", "EXAMPLE.net", "example.net.")) {
+      done.join(host);
+    }
+    check(done.servers.size() == 1, "different entrances of a server count once");
+    done.join("10.0.0.1");
+    done.join("10.1.0.1");
+    check(done.servers.size() == 3 && !done.servers.toString().contains("example"), "numbers are different servers, and nobody can read the addresses");
+    done.play(10, LocalDateTime.of(2026, 12, 26, 4, 59));
+    done.play(5, LocalDateTime.of(2026, 12, 26, 5, 0));
+    done.play(5, LocalDateTime.of(2026, 12, 26, 8, 0));
+    check(done.nightMinutes == 10 && done.morningMinutes == 5, "nights and mornings have their own minutes");
+    done.present(LocalDateTime.of(2026, 12, 31, 23, 59));
+    done.present(LocalDateTime.of(2027, 1, 1, 0, 5));
+    check(!done.newYear, "midnight does not come too early or too late");
+    done.present(LocalDateTime.of(2027, 1, 1, 0, 0, 20));
+    check(done.newYear, "somebody was there at midnight");
+    LocalDate day = LocalDate.of(2026, 12, 26);
+    for (int i = 0; i < 3; i++) {
+      done.finish(day.plusDays(i), false);
+      done.finish(day.plusDays(i), true);
+    }
+    check(done.tasks == 6 && done.perfectDays == 3, "perfect days follow each other");
+    done.finish(day.plusDays(4), true);
+    check(done.perfectDays == 1, "a missing day starts again");
   }
 
   private static void check(boolean condition, String message) {

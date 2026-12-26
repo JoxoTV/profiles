@@ -9,6 +9,7 @@ import net.labymod.api.client.component.Component;
 import net.labymod.api.client.component.event.ClickEvent;
 import net.labymod.api.client.component.format.NamedTextColor;
 import net.labymod.api.client.entity.player.ClientPlayer;
+import net.labymod.api.client.network.server.ServerData;
 import net.labymod.api.event.Phase;
 import net.labymod.api.event.Subscribe;
 import net.labymod.api.event.client.lifecycle.GameTickEvent;
@@ -37,7 +38,11 @@ public class PlaytimeHeartbeatListener {
   @Subscribe
   public void onWorldEnter(WorldEnterEvent event) {
     this.idle.reset(System.currentTimeMillis());
+    ServerData server = Laby.labyAPI().serverController().getCurrentServerData();
     if (this.addon.configuration().enabled().get()) {
+      if (server != null && !server.isLan()) {
+        this.addon.profiles().joined(server.address().getHost());
+      }
       this.addon.profiles().refreshStatus(online -> {
       });
     }

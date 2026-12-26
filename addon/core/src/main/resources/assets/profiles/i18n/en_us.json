@@ -328,6 +328,54 @@
         "name": "Birthday",
         "info": "Celebrated a birthday with Profiles"
       },
+      "unstoppable": {
+        "name": "Unstoppable",
+        "info": "100 days in a row"
+      },
+      "explorer": {
+        "name": "Explorer",
+        "info": "Visited 100 profiles"
+      },
+      "globetrotter": {
+        "name": "Globetrotter",
+        "info": "Played on 10 servers"
+      },
+      "veteran": {
+        "name": "Veteran",
+        "info": "Played for 100 hours"
+      },
+      "earlybird": {
+        "name": "Early Bird",
+        "info": "Played for 1 hour in the morning"
+      },
+      "busybee": {
+        "name": "Busy Bee",
+        "info": "Finished 50 tasks"
+      },
+      "saver": {
+        "name": "Piggy Bank",
+        "info": "Had 10,000 coins at once"
+      },
+      "midnight": {
+        "name": "Midnight",
+        "info": "Was there when the year began"
+      },
+      "perfectweek": {
+        "name": "Perfect Week",
+        "info": "All tasks on 7 days in a row"
+      },
+      "bestfriends": {
+        "name": "Best Friends",
+        "info": "Each other's favorite person"
+      },
+      "generous": {
+        "name": "Generous",
+        "info": "Gave 10 presents"
+      },
+      "famous": {
+        "name": "Famous",
+        "info": "500 people visited the profile"
+      },
       "bughunter1": {
         "name": "Gray Bug Hunter",
         "info": "Find 1 bug"

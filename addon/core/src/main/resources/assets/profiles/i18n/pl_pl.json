@@ -328,6 +328,54 @@
         "name": "Urodziny",
         "info": "Urodziny z Profiles"
       },
+      "unstoppable": {
+        "name": "Nie do zatrzymania",
+        "info": "100 dni z rzędu"
+      },
+      "explorer": {
+        "name": "Odkrywca",
+        "info": "Odwiedzone 100 profili"
+      },
+      "globetrotter": {
+        "name": "Obieżyświat",
+        "info": "Gra na 10 serwerach"
+      },
+      "veteran": {
+        "name": "Weteran",
+        "info": "100 godzin gry"
+      },
+      "earlybird": {
+        "name": "Ranny ptaszek",
+        "info": "Godzina gry wcześnie rano"
+      },
+      "busybee": {
+        "name": "Pracowita pszczoła",
+        "info": "50 wykonanych zadań"
+      },
+      "saver": {
+        "name": "Świnka skarbonka",
+        "info": "10 000 monet naraz"
+      },
+      "midnight": {
+        "name": "Północ",
+        "info": "Obecność o północy w sylwestra"
+      },
+      "perfectweek": {
+        "name": "Idealny tydzień",
+        "info": "Wszystkie zadania przez 7 dni"
+      },
+      "bestfriends": {
+        "name": "Bratnie dusze",
+        "info": "Wzajemnie ulubione osoby"
+      },
+      "generous": {
+        "name": "Hojność",
+        "info": "10 podarowanych prezentów"
+      },
+      "famous": {
+        "name": "Sława",
+        "info": "500 osób na profilu"
+      },
       "bughunter1": {
         "name": "Szary łowca błędów",
         "info": "Znajdź 1 błąd"

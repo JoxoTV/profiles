@@ -192,13 +192,25 @@ Badges are small awards in the box below your head. Point at one to see its name
 | <img src="assets/badges/designer.png" alt="Designer" width="32" /> | **Designer** | Legendary | Have an idea for a frame or a decoration | When it becomes part of the addon, from JoxoTV |
 | <img src="assets/badges/creator.png" alt="Creator" width="32" /> | **Creator** | Epic | Show Profiles in videos or streams | When JoxoTV gives it to you |
 | <img src="assets/badges/beta.png" alt="Beta Tester" width="32" /> | **Beta Tester** | Epic | Help to build Profiles in the beta | When JoxoTV gives it to you |
-| <img src="assets/badges/favorite.png" alt="Crowd Favorite" width="32" /> | **Crowd Favorite** | Epic | Collect 1,000 reputation | At once, and it stays forever |
-| <img src="assets/badges/flame.png" alt="On Fire" width="32" /> | **On Fire** | Rare | Come back 30 days in a row | When your streak reaches 30, and it stays forever |
 | <img src="assets/badges/collector.png" alt="Collector" width="32" /> | **Collector** | Mythic | Buy every frame and decoration that is there all year | With the last one, and it stays forever |
+| <img src="assets/badges/famous.png" alt="Famous" width="32" /> | **Famous** | Legendary | 500 people visit your profile | Soon, as soon as profiles are shared online |
+| <img src="assets/badges/unstoppable.png" alt="Unstoppable" width="32" /> | **Unstoppable** | Legendary | Come back 100 days in a row | When your streak reaches 100, and it stays forever |
 | <img src="assets/badges/anniversary.png" alt="Anniversary" width="32" /> | **Anniversary** | Legendary | Use Profiles for a whole year | 365 days after your first day, and it stays forever |
+| <img src="assets/badges/favorite.png" alt="Crowd Favorite" width="32" /> | **Crowd Favorite** | Epic | Collect 1,000 reputation | At once, and it stays forever |
+| <img src="assets/badges/generous.png" alt="Generous" width="32" /> | **Generous** | Epic | Give 10 presents to other players | Soon, as soon as profiles are shared online |
+| <img src="assets/badges/veteran.png" alt="Veteran" width="32" /> | **Veteran** | Epic | Play on servers for 100 hours in total | At once, and it stays forever |
+| <img src="assets/badges/midnight.png" alt="Midnight" width="32" /> | **Midnight** | Epic | Be on a server on New Year's Eve at midnight, in your own time zone | In the first minutes of the new year, and it stays forever |
+| <img src="assets/badges/perfectweek.png" alt="Perfect Week" width="32" /> | **Perfect Week** | Epic | Finish all three tasks and pick up their coins, 7 days in a row | On the 7th day, and it stays forever |
+| <img src="assets/badges/saver.png" alt="Piggy Bank" width="32" /> | **Piggy Bank** | Epic | Have 10,000 coins at once | At once, and it stays forever, even if you spend them |
+| <img src="assets/badges/flame.png" alt="On Fire" width="32" /> | **On Fire** | Rare | Come back 30 days in a row | When your streak reaches 30, and it stays forever |
+| <img src="assets/badges/bestfriends.png" alt="Best Friends" width="32" /> | **Best Friends** | Rare | Choose each other as your favorite person | Soon, as soon as profiles are shared online |
+| <img src="assets/badges/explorer.png" alt="Explorer" width="32" /> | **Explorer** | Rare | Visit 100 different profiles | With the 100th profile, and it stays forever |
+| <img src="assets/badges/globetrotter.png" alt="Globetrotter" width="32" /> | **Globetrotter** | Rare | Play on 10 different servers | With the 10th server, and it stays forever |
+| <img src="assets/badges/busybee.png" alt="Busy Bee" width="32" /> | **Busy Bee** | Rare | Finish 50 tasks and pick up their coins | With the 50th task, and it stays forever |
 | <img src="assets/badges/chatterbox.png" alt="Chatterbox" width="32" /> | **Chatterbox** | Uncommon | Write a comment on 100 different profiles | With the 100th comment, and it stays forever |
 | <img src="assets/badges/friends.png" alt="Circle of Friends" width="32" /> | **Circle of Friends** | Uncommon | Have 10 friends in LabyMod | With your 10th friend, and it stays forever |
 | <img src="assets/badges/nightowl.png" alt="Night Owl" width="32" /> | **Night Owl** | Uncommon | Play on a server between midnight and 5 a.m. for 1 hour in total | At once, and it stays forever |
+| <img src="assets/badges/earlybird.png" alt="Early Bird" width="32" /> | **Early Bird** | Uncommon | Play on a server between 5 and 8 a.m. for 1 hour in total | At once, and it stays forever |
 | <img src="assets/badges/birthday.png" alt="Birthday" width="32" /> | **Birthday** | Rare | Enter your birthday behind the gear or with `/profile birthday` | On your next birthday, and it stays forever. Nobody else sees the date, and we never ask for the year |
 | <img src="assets/badges/bughunter1.png" alt="Gray Bug Hunter" width="32" /> | **Gray Bug Hunter** | Common | Find 1 bug | With your 1st bug |
 | <img src="assets/badges/bughunter2.png" alt="Green Bug Hunter" width="32" /> | **Green Bug Hunter** | Uncommon | Find 5 bugs | With your 5th bug, instead of the gray one |

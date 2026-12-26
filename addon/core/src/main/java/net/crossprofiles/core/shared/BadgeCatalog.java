@@ -63,6 +63,16 @@ public final class BadgeCatalog {
   public static final int FRIENDS = 10;
   public static final int NIGHT_MINUTES = 60;
   public static final int ANNIVERSARY_DAYS = 365;
+  public static final int UNSTOPPABLE_DAYS = 100;
+  public static final int EXPLORED_PROFILES = 100;
+  public static final int SERVERS = 10;
+  public static final int VETERAN_HOURS = 100;
+  public static final int MORNING_MINUTES = 60;
+  public static final int BUSY_TASKS = 50;
+  public static final int SAVED_COINS = 10_000;
+  public static final int PERFECT_DAYS = 7;
+  public static final int GIFTS = 10;
+  public static final int VISITORS = 500;
 
   private static final String CHATTERBOX = "chatterbox";
   private static final String FLAME = "flame";
@@ -72,6 +82,18 @@ public final class BadgeCatalog {
   private static final String FRIENDLY = "friends";
   private static final String NIGHT_OWL = "nightowl";
   private static final String BIRTHDAY = "birthday";
+  private static final String UNSTOPPABLE = "unstoppable";
+  private static final String EXPLORER = "explorer";
+  private static final String GLOBETROTTER = "globetrotter";
+  private static final String VETERAN = "veteran";
+  private static final String EARLY_BIRD = "earlybird";
+  private static final String BUSY_BEE = "busybee";
+  private static final String SAVER = "saver";
+  private static final String MIDNIGHT = "midnight";
+  private static final String PERFECT_WEEK = "perfectweek";
+  private static final String BEST_FRIENDS = "bestfriends";
+  private static final String GENEROUS = "generous";
+  private static final String FAMOUS = "famous";
   private static final String BUG_HUNTER = "bughunter";
   /** Found bugs for the gray, the green, the golden, and the rainbow level. A new level replaces the old one. */
   private static final int[] BUG_HUNTER_LEVELS = {1, 5, 10, 20};
@@ -83,13 +105,25 @@ public final class BadgeCatalog {
       square("designer", Rarity.LEGENDARY, Way.GIVEN, "Designer"),
       square("creator", Rarity.EPIC, Way.GIVEN, "Creator"),
       square("beta", Rarity.EPIC, Way.GIVEN, "Beta"),
-      square(FAVORITE, Rarity.EPIC, Way.EARNED, "Favorite", "Publikumsliebling"),
-      square(FLAME, Rarity.RARE, Way.EARNED, "Flame", "Dauerbrenner"),
       square(COLLECTOR, Rarity.MYTHIC, Way.EARNED, "Collector", "Sammler"),
+      square(FAMOUS, Rarity.LEGENDARY, Way.EARNED, "Famous", "Berühmt"),
+      square(UNSTOPPABLE, Rarity.LEGENDARY, Way.EARNED, "Unstoppable", "Unaufhaltsam"),
       square(ANNIVERSARY, Rarity.LEGENDARY, Way.EARNED, "Anniversary", "Jubiläum"),
+      square(FAVORITE, Rarity.EPIC, Way.EARNED, "Favorite", "Publikumsliebling"),
+      square(GENEROUS, Rarity.EPIC, Way.EARNED, "Generous", "Großzügig"),
+      square(VETERAN, Rarity.EPIC, Way.EARNED, "Veteran", "Urgestein"),
+      square(MIDNIGHT, Rarity.EPIC, Way.EARNED, "Midnight", "Mitternacht"),
+      square(PERFECT_WEEK, Rarity.EPIC, Way.EARNED, "Perfect-Week", "Perfekte-Woche"),
+      square(SAVER, Rarity.EPIC, Way.EARNED, "Piggy-Bank", "Sparschwein"),
+      square(FLAME, Rarity.RARE, Way.EARNED, "Flame", "Dauerbrenner"),
+      square(BEST_FRIENDS, Rarity.RARE, Way.EARNED, "Best-Friends", "Herzensfreunde"),
+      square(EXPLORER, Rarity.RARE, Way.EARNED, "Explorer", "Entdecker"),
+      square(GLOBETROTTER, Rarity.RARE, Way.EARNED, "Globetrotter", "Weltenbummler"),
+      square(BUSY_BEE, Rarity.RARE, Way.EARNED, "Busy-Bee", "Fleißige-Biene"),
       square(CHATTERBOX, Rarity.UNCOMMON, Way.EARNED, "Chatterbox", "Plaudertasche"),
       square(FRIENDLY, Rarity.UNCOMMON, Way.EARNED, "Friends", "Freundeskreis"),
       square(NIGHT_OWL, Rarity.UNCOMMON, Way.EARNED, "Night-Owl", "Nachteule"),
+      square(EARLY_BIRD, Rarity.UNCOMMON, Way.EARNED, "Early-Bird", "Frühaufsteher"),
       square(BIRTHDAY, Rarity.RARE, Way.EARNED, "Birthday", "Geburtstag"),
       square(BUG_HUNTER + 1, Rarity.COMMON, Way.FOLLOWS),
       square(BUG_HUNTER + 2, Rarity.UNCOMMON, Way.FOLLOWS),
@@ -175,31 +209,57 @@ public final class BadgeCatalog {
     return custom == null ? id : customId(custom.custom.emoji, "");
   }
 
-  /**
-   * What a player has done so far.
-   *
-   * @param nightMinutes minutes on a server between midnight and five o'clock
-   * @param days days since the player used Profiles for the first time
-   * @param collected true if they own everything that is always in the shops
-   * @param celebrated true if they have had a birthday since they entered it
-   */
-  public record Goals(int commentedProfiles, int streak, int rep, int friends, int nightMinutes, long days, boolean collected, boolean celebrated) {
+  /** What a player has done so far. Everything that nobody knows stays at 0. */
+  public static final class Goals {
+    public int commentedProfiles;
+    public int streak;
+    public int rep;
+    public int friends;
+    /** Days since the player used Profiles for the first time. */
+    public long days;
+    public long hours;
+    public int coins;
+    /** They own everything that is always in the shops. */
+    public boolean collected;
+    /** They have had a birthday since they entered it. */
+    public boolean celebrated;
+    public Milestones done = new Milestones();
+    /** Two players are the favorite person of each other. Like gifts and visitors, only the backend knows that. */
+    public boolean mutual;
+    public int gifts;
+    public int visitors;
   }
 
   public static List<String> earned(int commentedProfiles, int streak, int rep) {
-    return earned(new Goals(commentedProfiles, streak, rep, 0, 0, 0L, false, false));
+    Goals goals = new Goals();
+    goals.commentedProfiles = commentedProfiles;
+    goals.streak = streak;
+    goals.rep = rep;
+    return earned(goals);
   }
 
   /** The badges that a player has earned. Who has reached a goal once keeps the badge. */
   public static List<String> earned(Goals goals) {
     List<String> earned = new ArrayList<>();
-    addIf(earned, FAVORITE, goals.rep >= FAVORITE_REP);
-    addIf(earned, FLAME, goals.streak >= FLAME_DAYS);
     addIf(earned, COLLECTOR, goals.collected);
+    addIf(earned, FAMOUS, goals.visitors >= VISITORS);
+    addIf(earned, UNSTOPPABLE, goals.streak >= UNSTOPPABLE_DAYS);
     addIf(earned, ANNIVERSARY, goals.days >= ANNIVERSARY_DAYS);
+    addIf(earned, FAVORITE, goals.rep >= FAVORITE_REP);
+    addIf(earned, GENEROUS, goals.gifts >= GIFTS);
+    addIf(earned, VETERAN, goals.hours >= VETERAN_HOURS);
+    addIf(earned, MIDNIGHT, goals.done.newYear);
+    addIf(earned, PERFECT_WEEK, goals.done.perfectDays >= PERFECT_DAYS);
+    addIf(earned, SAVER, goals.coins >= SAVED_COINS);
+    addIf(earned, FLAME, goals.streak >= FLAME_DAYS);
+    addIf(earned, BEST_FRIENDS, goals.mutual);
+    addIf(earned, EXPLORER, goals.done.visited.size() >= EXPLORED_PROFILES);
+    addIf(earned, GLOBETROTTER, goals.done.servers.size() >= SERVERS);
+    addIf(earned, BUSY_BEE, goals.done.tasks >= BUSY_TASKS);
     addIf(earned, CHATTERBOX, goals.commentedProfiles >= CHATTERBOX_COMMENTS);
     addIf(earned, FRIENDLY, goals.friends >= FRIENDS);
-    addIf(earned, NIGHT_OWL, goals.nightMinutes >= NIGHT_MINUTES);
+    addIf(earned, NIGHT_OWL, goals.done.nightMinutes >= NIGHT_MINUTES);
+    addIf(earned, EARLY_BIRD, goals.done.morningMinutes >= MORNING_MINUTES);
     addIf(earned, BIRTHDAY, goals.celebrated);
     return earned;
   }

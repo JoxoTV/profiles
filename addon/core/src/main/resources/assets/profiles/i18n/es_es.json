@@ -328,6 +328,54 @@
         "name": "Cumpleaños",
         "info": "Celebró su cumpleaños con Profiles"
       },
+      "unstoppable": {
+        "name": "Imparable",
+        "info": "100 días seguidos"
+      },
+      "explorer": {
+        "name": "Explorador",
+        "info": "Visitó 100 perfiles"
+      },
+      "globetrotter": {
+        "name": "Trotamundos",
+        "info": "Jugó en 10 servidores"
+      },
+      "veteran": {
+        "name": "Veterano",
+        "info": "Jugó 100 horas"
+      },
+      "earlybird": {
+        "name": "Madrugador",
+        "info": "Jugó 1 hora de madrugada"
+      },
+      "busybee": {
+        "name": "Abeja trabajadora",
+        "info": "Completó 50 tareas"
+      },
+      "saver": {
+        "name": "Hucha",
+        "info": "Tuvo 10.000 monedas a la vez"
+      },
+      "midnight": {
+        "name": "Medianoche",
+        "info": "Estuvo a medianoche en Nochevieja"
+      },
+      "perfectweek": {
+        "name": "Semana perfecta",
+        "info": "Todas las tareas 7 días seguidos"
+      },
+      "bestfriends": {
+        "name": "Mejores amigos",
+        "info": "Personas favoritas mutuas"
+      },
+      "generous": {
+        "name": "Generoso",
+        "info": "Hizo 10 regalos"
+      },
+      "famous": {
+        "name": "Famoso",
+        "info": "500 personas vieron el perfil"
+      },
       "bughunter1": {
         "name": "Cazabugs gris",
         "info": "Encuentra 1 error"

@@ -328,6 +328,54 @@
         "name": "Anniversaire",
         "info": "A fêté son anniversaire avec Profiles"
       },
+      "unstoppable": {
+        "name": "Inarrêtable",
+        "info": "100 jours de suite"
+      },
+      "explorer": {
+        "name": "Explorateur",
+        "info": "A visité 100 profils"
+      },
+      "globetrotter": {
+        "name": "Globe-trotter",
+        "info": "A joué sur 10 serveurs"
+      },
+      "veteran": {
+        "name": "Vétéran",
+        "info": "A joué 100 heures"
+      },
+      "earlybird": {
+        "name": "Lève-tôt",
+        "info": "A joué 1 heure tôt le matin"
+      },
+      "busybee": {
+        "name": "Abeille active",
+        "info": "50 missions réussies"
+      },
+      "saver": {
+        "name": "Tirelire",
+        "info": "A eu 10 000 pièces d'un coup"
+      },
+      "midnight": {
+        "name": "Minuit",
+        "info": "Présent à minuit au Nouvel An"
+      },
+      "perfectweek": {
+        "name": "Semaine parfaite",
+        "info": "Toutes les missions 7 jours de suite"
+      },
+      "bestfriends": {
+        "name": "Meilleurs amis",
+        "info": "Personnes préférées l'une de l'autre"
+      },
+      "generous": {
+        "name": "Généreux",
+        "info": "A offert 10 cadeaux"
+      },
+      "famous": {
+        "name": "Célèbre",
+        "info": "500 personnes ont vu le profil"
+      },
       "bughunter1": {
         "name": "Chasseur de bugs gris",
         "info": "Trouve 1 bug"

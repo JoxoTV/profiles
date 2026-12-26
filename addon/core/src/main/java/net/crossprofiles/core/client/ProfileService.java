@@ -117,6 +117,11 @@ public final class ProfileService implements ProfileGateway {
     });
   }
 
+  /** The player at this computer has joined a server. */
+  public void joined(String host) {
+    this.local.joined(host);
+  }
+
   public void rememberUsername(String uuid, String username) {
     this.local.rememberUsername(uuid, username);
   }

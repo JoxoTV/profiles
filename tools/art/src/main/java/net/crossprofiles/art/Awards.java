@@ -41,6 +41,18 @@ final class Awards {
     all.put("friends", PlayerAwards.friends());
     all.put("nightowl", PlayerAwards.owl());
     all.put("birthday", PlayerAwards.cake());
+    all.put("unstoppable", GoalAwards.soulFlame());
+    all.put("explorer", GoalAwards.compass());
+    all.put("globetrotter", GoalAwards.globe());
+    all.put("veteran", GoalAwards.hourglass());
+    all.put("earlybird", GoalAwards.rooster());
+    all.put("busybee", GoalAwards.bee());
+    all.put("saver", GoalAwards.pig());
+    all.put("midnight", GoalAwards.midnight());
+    all.put("perfectweek", GoalAwards.calendar());
+    all.put("bestfriends", GoalAwards.halves());
+    all.put("generous", GoalAwards.gift());
+    all.put("famous", GoalAwards.celebrity());
     all.put("bughunter1", beetle("14161a", "565c66 8a919c b8bec8", "767c87", "767c87", "767c87", "767c87", "767c87", "767c87"));
     all.put("bughunter2", beetle("0a200e", "1f6c30 38a048 7cd880", "3cb048", "3cb048", "3cb048", "3cb048", "3cb048", "3cb048"));
     all.put("bughunter3", beetle("2a1602", "9a5c10 d8942c ffdc78", "f0a820", "f0a820", "f0a820", "f0a820", "f0a820", "f0a820"));
