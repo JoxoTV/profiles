@@ -15,7 +15,7 @@ Upload it on [laby.net/organizations](https://laby.net/organizations).
 | Source code | https://github.com/JoxoTV/profiles |
 | Icon | `addon/core/src/main/resources/assets/profiles/textures/icon.png` (512 x 512) |
 | Thumbnail | `store/pictures/thumbnail.png` |
-| Pictures | `store/pictures/1-profile.png` to `store/pictures/15-fireworks.png` (1920 x 1080) |
+| Pictures | `store/pictures/1-profile.png` to `store/pictures/16-badges.png` (1920 x 1080) |
 | File | `profiles-release.jar` from the [latest release](https://github.com/JoxoTV/profiles/releases/latest) |
 | News | `store/news/<version>.md`: what is new for the players, in German and in English |
 

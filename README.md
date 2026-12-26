@@ -183,6 +183,10 @@ Your rank stands next to your streak and your reputation. Everybody starts as Me
 
 Badges are small awards in the box below your head. Point at one to see its name, its rarity, and the day you got it. Five fit side by side, and the arrows or the mouse wheel show the rest. Hearts, medals, presents, and beetles have levels: a new level replaces the old one.
 
+<p align="center">
+  <img src="store/pictures/16-badges.png" alt="All badges with their names" width="800" />
+</p>
+
 | | Badge | Rarity | What you have to do | When you get it |
 | :---: | --- | --- | --- | --- |
 | <img src="assets/badges/og.png" alt="OG" width="48" /> | **OG** | Rare | Use Profiles by March 1, 2027 | At once. After that day, nobody can get it anymore |

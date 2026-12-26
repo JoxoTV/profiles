@@ -28,6 +28,7 @@ import net.crossprofiles.core.ui.GuiSlots;
 import net.crossprofiles.core.ui.Painter;
 import net.crossprofiles.core.ui.ProfileEditState;
 import net.crossprofiles.core.ui.ProfileView;
+import net.crossprofiles.core.ui.TextWrap;
 import net.crossprofiles.core.ui.ShopArt;
 
 /**
@@ -75,6 +76,7 @@ public final class StorePictures {
     visit.edit.focused = ProfileEditState.Focus.COMMENT;
     pictures.card("5-comments", "Visit others and leave a comment", "cherry_blossom", visit);
     pictures.ranks();
+    pictures.allBadges();
     ProfileView.Scene writing = own("mossy_forest", "leaves");
     writing.edit.startBio(EmojiCatalog.encode("I build castles :crown: tame dragons :fire: and always share my cookies :love:"), 0L);
     writing.edit.toggleEmojis();
@@ -172,23 +174,47 @@ public final class StorePictures {
     Graphics2D g = image.createGraphics();
     this.title(g, "Ranks and badges");
     ImageSurface surface = new ImageSurface(g, this.assets, 1);
-    int[][] places = {{0, 0}, {1, 0}, {2, 0}, {0, 1}, {1, 1}, {2, 1}, {1, 2}};
-    for (int i = 0; i < places.length; i++) {
-      float width = GuiSlots.BADGE_W * 7;
-      surface.texture(RankCatalog.badgeFile(RankCatalog.ALL.get(i)), 101 + places[i][0] * 600, 230 + places[i][1] * 150, width, GuiSlots.BADGE_H * 7);
+    for (int i = 0; i < RankCatalog.ALL.size(); i++) {
+      float width = GuiSlots.BADGE_W * 6;
+      surface.texture(RankCatalog.badgeFile(RankCatalog.ALL.get(i)), 240 + i % 4 * 480 - width / 2, 200 + i / 4 * 125, width, GuiSlots.BADGE_H * 6);
     }
     List<BadgeCatalog.Badge> badges = BadgeCatalog.all();
-    int half = (badges.size() + 1) / 2;
-    badges(surface, badges.subList(0, half), 706);
-    badges(surface, badges.subList(half, badges.size()), 816);
-    this.centered(g, "Golden OG badge for everybody who uses Profiles by March 1, 2027", WIDTH / 2, 950, 4, GOLD);
+    int rows = 3;
+    int perRow = (badges.size() + rows - 1) / rows;
+    for (int row = 0; row < rows; row++) {
+      badges(surface, badges.subList(row * perRow, Math.min(badges.size(), (row + 1) * perRow)), 510 + row * 130);
+    }
+    this.centered(g, "Golden OG badge for everybody who uses Profiles by March 1, 2027", WIDTH / 2, 945, 4, GOLD);
     this.save(image, g, "6-ranks");
+  }
+
+  /** Every badge with its name below it. */
+  private void allBadges() throws IOException {
+    BufferedImage image = background(0x240A14, 0x6A2230);
+    Graphics2D g = image.createGraphics();
+    List<BadgeCatalog.Badge> badges = BadgeCatalog.all();
+    this.title(g, "All " + badges.size() + " badges");
+    ImageSurface surface = new ImageSurface(g, this.assets, 1);
+    int perRow = 7;
+    for (int i = 0; i < badges.size(); i++) {
+      BadgeCatalog.Badge badge = badges.get(i);
+      int inRow = Math.min(perRow, badges.size() - i / perRow * perRow);
+      int middle = WIDTH / 2 + (2 * (i % perRow) + 1 - inRow) * 132;
+      int y = 158 + i / perRow * 151;
+      surface.texture(badge.file(), middle - badge.width() * 9 / 2, y + (8 - badge.height()) * 9 / 2, badge.width() * 9, badge.height() * 9);
+      List<String> lines = TextWrap.wrap(this.texts.get("profiles.badge." + badge.id() + ".name"), 84, surface::textWidth);
+      for (int line = 0; line < lines.size(); line++) {
+        this.centered(g, lines.get(line), middle, y + 78 + line * 27, 3, WHITE);
+      }
+    }
+    this.save(image, g, "16-badges");
   }
 
   /** One row of badges in the middle of the picture. */
   private static void badges(ImageSurface surface, List<BadgeCatalog.Badge> badges, int y) {
-    int scale = 10;
-    int gap = 60;
+    // Three monitor pixels for every pixel of the badge, so all of them are equally big.
+    int scale = 9;
+    int gap = 54;
     float width = -gap;
     for (BadgeCatalog.Badge badge : badges) {
       width += badge.width() * scale + gap;
