@@ -44,7 +44,8 @@
         "entries": {
           "small": "Küçük",
           "normal": "Normal",
-          "large": "Büyük"
+          "large": "Büyük",
+          "huge": "Kocaman"
         }
       },
       "advanced": {
@@ -583,7 +584,8 @@
     "size": {
       "small": "Küçük",
       "normal": "Normal",
-      "large": "Büyük"
+      "large": "Büyük",
+      "huge": "Kocaman"
     },
     "status": {
       "online": "Çevrimiçi",
@@ -607,12 +609,12 @@
     },
     "news": {
       "title": "Profiles %s ile yeni",
-      "1": "Yeni çizimler: ateş, yıldız, coinler, kalp",
-      "2": "Tüm rozetler daha temiz ve tek sırada",
-      "3": "Düğmeler basınca içeri giriyor, sesli",
-      "4": "“Büyük” artık kartını gerçekten büyütüyor",
-      "5": "Animasyonlar kapalıyken havada bir şey kalmıyor",
-      "6": "Kayan yıldız tüm resmi geçiyor",
+      "1": "Yeni boyut “Kocaman”: kart ekranı kaplıyor",
+      "2": "“Normal” artık büyük ekranlarda daha büyük",
+      "3": "Boyutu karttaki çarktan değiştirebilirsin",
+      "4": "Yeni çizimler: ateş, yıldız, coinler, kalp",
+      "5": "Tüm rozetler daha temiz ve tek sırada",
+      "6": "Düğmeler basınca içeri giriyor, sesli",
       "7": "/profile tutorial eğitimi tekrar gösterir",
       "8": "Yakında: hediyeler, yanıtlar ve sıralama"
     },

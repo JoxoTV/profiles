@@ -6,7 +6,9 @@ import java.util.Locale;
 public enum CardSize {
   SMALL,
   NORMAL,
-  LARGE;
+  LARGE,
+  /** The card itself fills the screen. Only leaves and other things that stick out of the frame end at its edge. */
+  HUGE;
 
   private final String key = this.name().toLowerCase(Locale.ROOT);
 

@@ -44,7 +44,8 @@
         "entries": {
           "small": "Small",
           "normal": "Normal",
-          "large": "Large"
+          "large": "Large",
+          "huge": "Huge"
         }
       },
       "advanced": {
@@ -583,7 +584,8 @@
     "size": {
       "small": "Small",
       "normal": "Normal",
-      "large": "Large"
+      "large": "Large",
+      "huge": "Huge"
     },
     "status": {
       "online": "Online",
@@ -607,12 +609,12 @@
     },
     "news": {
       "title": "New in Profiles %s",
-      "1": "New pictures: fire, star, coins, heart, and more",
-      "2": "All badges cleaner, in one straight row",
-      "3": "Buttons go down when you click, with a sound",
-      "4": "“Large” now really makes your card bigger",
-      "5": "Without animations, nothing hangs in the air",
-      "6": "The shooting star flies over the whole picture",
+      "1": "New size “Huge”: the card fills the whole screen",
+      "2": "“Normal” is bigger now on large screens",
+      "3": "Change the size in the gear at the top of your card",
+      "4": "New pictures: fire, star, coins, heart, and more",
+      "5": "All badges cleaner, in one straight row",
+      "6": "Buttons go down when you click, with a sound",
       "7": "/profile tutorial shows the tutorial once more",
       "8": "Soon online: presents, answers, and a ranking"
     },

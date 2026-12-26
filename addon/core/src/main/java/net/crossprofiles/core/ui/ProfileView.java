@@ -893,7 +893,7 @@ public final class ProfileView {
       }
       String status = message ? this.scene.status : this.text("trying");
       float width = this.p.textWidth(status, 1.0F) + 16;
-      float[] slot = {(GuiSlots.CANVAS_W - width) / 2.0F, 2, width, 16};
+      float[] slot = {(GuiSlots.CANVAS_W - width) / 2.0F, Math.max(2.0F, this.p.screenTop() + 2.0F), width, 16};
       this.p.card(slot, this.theme.cardRim(), this.theme.cardFill());
       this.p.centered(status, slot, message && this.scene.statusBad ? RED : GOLD, 1.0F);
     }

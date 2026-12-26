@@ -44,7 +44,8 @@
         "entries": {
           "small": "Petite",
           "normal": "Normale",
-          "large": "Grande"
+          "large": "Grande",
+          "huge": "Géante"
         }
       },
       "advanced": {
@@ -583,7 +584,8 @@
     "size": {
       "small": "Petite",
       "normal": "Normale",
-      "large": "Grande"
+      "large": "Grande",
+      "huge": "Géante"
     },
     "status": {
       "online": "En ligne",
@@ -607,12 +609,12 @@
     },
     "news": {
       "title": "Nouveau dans Profiles %s",
-      "1": "Nouveaux dessins : feu, étoile, coins, cœur",
-      "2": "Tous les badges plus nets, bien alignés",
-      "3": "Les boutons s'enfoncent, avec un son",
-      "4": "« Grand » agrandit maintenant vraiment ta carte",
-      "5": "Sans animations, plus rien ne flotte en l’air",
-      "6": "L'étoile filante traverse toute l'image",
+      "1": "Nouvelle taille « Géante » : tout l'écran",
+      "2": "« Normale » est plus grande sur les grands écrans",
+      "3": "Change la taille avec l'engrenage de la carte",
+      "4": "Nouveaux dessins : feu, étoile, coins, cœur",
+      "5": "Tous les badges plus nets, bien alignés",
+      "6": "Les boutons s'enfoncent, avec un son",
       "7": "/profile tutorial remontre le tutoriel",
       "8": "Bientôt en ligne : cadeaux, réponses, classement"
     },

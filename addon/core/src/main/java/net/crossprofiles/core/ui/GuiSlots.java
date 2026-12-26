@@ -14,6 +14,9 @@ public final class GuiSlots {
 
   public static final float CANVAS_W = 438.0F;
   public static final float CANVAS_H = 283.0F;
+  /** Room that the card needs without the things that stick out of its frame. The middle is the same. */
+  public static final float BODY_W = 370.0F;
+  public static final float BODY_H = 251.0F;
   /** Decorations in the shop: two monitor pixels per texture pixel at the usual scale of three. */
   public static final float DECO_PREVIEW_SCALE = 2.0F / 3.0F;
   public static final float FRAME_GAP = 4.0F;

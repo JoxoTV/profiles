@@ -44,7 +44,8 @@
         "entries": {
           "small": "Pequeña",
           "normal": "Normal",
-          "large": "Grande"
+          "large": "Grande",
+          "huge": "Enorme"
         }
       },
       "advanced": {
@@ -583,7 +584,8 @@
     "size": {
       "small": "Pequeña",
       "normal": "Normal",
-      "large": "Grande"
+      "large": "Grande",
+      "huge": "Enorme"
     },
     "status": {
       "online": "En línea",
@@ -607,12 +609,12 @@
     },
     "news": {
       "title": "Novedades de Profiles %s",
-      "1": "Nuevos dibujos: fuego, estrella, monedas y más",
-      "2": "Todas las insignias más limpias y en una fila",
-      "3": "Los botones se hunden, con sonido",
-      "4": "«Grande» ahora sí agranda tu tarjeta",
-      "5": "Sin animaciones, ya no flota nada en el aire",
-      "6": "La estrella fugaz cruza toda la imagen",
+      "1": "Nuevo tamaño «Enorme»: llena la pantalla",
+      "2": "«Normal» es más grande en pantallas grandes",
+      "3": "Cambia el tamaño con el engranaje de la tarjeta",
+      "4": "Nuevos dibujos: fuego, estrella, monedas y más",
+      "5": "Todas las insignias más limpias y en una fila",
+      "6": "Los botones se hunden, con sonido",
       "7": "/profile tutorial enseña el tutorial otra vez",
       "8": "Pronto en línea: regalos, respuestas y ranking"
     },

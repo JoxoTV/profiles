@@ -44,7 +44,8 @@
         "entries": {
           "small": "Klein",
           "normal": "Normal",
-          "large": "Groß"
+          "large": "Groß",
+          "huge": "Riesig"
         }
       },
       "advanced": {
@@ -583,7 +584,8 @@
     "size": {
       "small": "Klein",
       "normal": "Normal",
-      "large": "Groß"
+      "large": "Groß",
+      "huge": "Riesig"
     },
     "status": {
       "online": "Anwesend",
@@ -607,12 +609,12 @@
     },
     "news": {
       "title": "Neu in Profiles %s",
-      "1": "Neu gezeichnet: Feuer, Stern, Coins, Herz und mehr",
-      "2": "Alle Badges sauberer und gerade in einer Reihe",
-      "3": "Knöpfe gehen beim Klicken rein, mit Sound",
-      "4": "„Groß“ macht deine Karte jetzt wirklich größer",
-      "5": "Ohne Animationen fliegt nichts mehr herum",
-      "6": "Die Sternschnuppe fliegt über das ganze Bild",
+      "1": "Neue Größe „Riesig“: Die Karte füllt den Bildschirm",
+      "2": "„Normal“ ist auf großen Bildschirmen jetzt größer",
+      "3": "Die Größe stellst du im Zahnrad oben auf der Karte ein",
+      "4": "Neu gezeichnet: Feuer, Stern, Coins, Herz und mehr",
+      "5": "Alle Badges sauberer und gerade in einer Reihe",
+      "6": "Knöpfe gehen beim Klicken rein, mit Sound",
       "7": "/profile tutorial zeigt das Tutorial noch einmal",
       "8": "Bald online: Geschenke, Antworten und Rangliste"
     },

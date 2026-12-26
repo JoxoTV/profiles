@@ -44,7 +44,8 @@
         "entries": {
           "small": "Mała",
           "normal": "Normalna",
-          "large": "Duża"
+          "large": "Duża",
+          "huge": "Ogromna"
         }
       },
       "advanced": {
@@ -583,7 +584,8 @@
     "size": {
       "small": "Mała",
       "normal": "Normalna",
-      "large": "Duża"
+      "large": "Duża",
+      "huge": "Ogromna"
     },
     "status": {
       "online": "Online",
@@ -607,12 +609,12 @@
     },
     "news": {
       "title": "Nowości w Profiles %s",
-      "1": "Nowe ikony: ogień, gwiazda, monety i serce",
-      "2": "Wszystkie odznaki czystsze i w jednym rzędzie",
-      "3": "Przyciski wciskają się z dźwiękiem",
-      "4": "„Duży” teraz naprawdę powiększa kartę",
-      "5": "Bez animacji nic już nie wisi w powietrzu",
-      "6": "Spadająca gwiazda leci przez cały obraz",
+      "1": "Nowy rozmiar „Ogromna”: karta na cały ekran",
+      "2": "„Normalna” jest większa na dużych ekranach",
+      "3": "Rozmiar zmienisz kołem zębatym na karcie",
+      "4": "Nowe ikony: ogień, gwiazda, monety i serce",
+      "5": "Wszystkie odznaki czystsze i w jednym rzędzie",
+      "6": "Przyciski wciskają się z dźwiękiem",
       "7": "/profile tutorial pokazuje samouczek jeszcze raz",
       "8": "Wkrótce online: prezenty, odpowiedzi i ranking"
     },

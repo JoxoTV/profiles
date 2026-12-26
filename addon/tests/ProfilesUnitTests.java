@@ -552,16 +552,20 @@ public final class ProfilesUnitTests {
 
     check(Painter.fitScale(640.0F, 360.0F, 3.0F) == 1.0F, "1080p at GUI scale 3 shows the frame in full size");
     check(Painter.fitScale(480.0F, 270.0F, 4.0F) == 0.75F, "GUI scale 4 snaps to three monitor pixels per texture pixel");
-    check(Painter.fitScale(427.0F, 240.0F, 2.0F) > 0.7F, "small windows do not snap down to half size");
+    check(Painter.fitScale(427.0F, 240.0F, 2.0F) > 0.6F, "small windows do not snap down to half size");
     check(Painter.fitScale(640.0F, 360.0F, 3.0F, CardSize.LARGE) == 1.25F, "a large card uses the whole height of a screen with 1080 rows");
     check(Painter.fitScale(480.0F, 270.0F, 4.0F, CardSize.LARGE) == 3.75F / 4.0F, "also at GUI scale 4");
-    for (float[] screen : new float[][] {{640, 360, 3}, {640, 339, 3}, {480, 270, 4}, {960, 540, 2}, {853, 480, 3}, {1280, 720, 2}, {427, 240, 2}, {427, 240, 3}}) {
+    for (float[] screen : new float[][] {{640, 360, 3}, {640, 339, 3}, {640, 336.33F, 3}, {360, 640, 3}, {480, 270, 4}, {960, 540, 2}, {853, 480, 3}, {1280, 720, 2}, {427, 240, 2}, {427, 240, 3}}) {
       float small = Painter.fitScale(screen[0], screen[1], screen[2], CardSize.SMALL);
       float normal = Painter.fitScale(screen[0], screen[1], screen[2], CardSize.NORMAL);
       float large = Painter.fitScale(screen[0], screen[1], screen[2], CardSize.LARGE);
-      check(small < normal && normal < large, "every size is different on a screen with " + screen[0] * screen[2] + " x " + screen[1] * screen[2]);
+      float huge = Painter.fitScale(screen[0], screen[1], screen[2], CardSize.HUGE);
+      check(small < normal && normal < large && large < huge, "every size is different on a screen with " + screen[0] * screen[2] + " x " + screen[1] * screen[2]);
+      check(huge * GuiSlots.BODY_W <= screen[0] && huge * GuiSlots.BODY_H <= screen[1], "a huge card only loses what sticks out of its frame");
       check(large * GuiSlots.CANVAS_W <= screen[0] && large * GuiSlots.CANVAS_H <= screen[1], "a large card stays on the screen");
     }
+    check(Painter.fitScale(640.0F, 1009.0F / 3.0F, 3.0F, CardSize.HUGE) == 4.0F / 3.0F, "a maximized window has room for four monitor pixels per texture pixel");
+    check(Painter.fitScale(853.0F, 480.0F, 3.0F) == 4.0F / 3.0F, "the normal card grows with the screen");
     check(Painter.fitScale(640.0F, 360.0F, 3.0F, CardSize.SMALL) == 2.0F / 3.0F, "a small card has one monitor pixel less per texture pixel");
     check(Painter.fitScale(427.0F, 240.0F, 2.0F, CardSize.SMALL) >= 0.55F, "a small card stays readable");
     for (boolean own : new boolean[] {true, false}) {

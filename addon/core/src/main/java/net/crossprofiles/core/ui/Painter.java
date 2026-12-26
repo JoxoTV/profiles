@@ -11,6 +11,8 @@ public final class Painter {
   private static final float MIN_TEXT_SCALE = 0.5F;
   /** Pixels of the monitor that stay free next to a large card, both sides together. */
   private static final float LARGE_GAP = 16.0F;
+  /** Part of the free room that the normal card uses. */
+  private static final float NORMAL_PART = 0.85F;
   /** How far a button goes down. */
   private static final float PRESS_DEPTH = 2.0F;
   /** Below this scale, nobody can read the texts anymore. */
@@ -41,16 +43,19 @@ public final class Painter {
     return fitScale(screenWidth, screenHeight, guiScale, CardSize.NORMAL);
   }
 
-  /** A large card uses the whole screen, and a small one has one monitor pixel less per texture pixel. */
+  /** Every size is clearly bigger than the one before, on every screen. A small card has one monitor pixel less per texture pixel. */
   public static float fitScale(float screenWidth, float screenHeight, float guiScale, CardSize size) {
-    float fit = Math.max(MIN_SCALE, Math.min(1.0F, room(screenWidth - 8.0F, screenHeight - 28.0F)));
+    float gap = LARGE_GAP / guiScale;
+    float whole = quarters(room(screenWidth - gap, screenHeight - gap), guiScale);
+    if (size == CardSize.HUGE) {
+      return Math.max(whole, quarters(Math.min(screenWidth / GuiSlots.BODY_W, screenHeight / GuiSlots.BODY_H), guiScale));
+    }
+    float fit = Math.max(MIN_SCALE, Math.min(Math.min(1.0F, whole * 0.9F), room(screenWidth - 8.0F, screenHeight - 28.0F)));
     float crisp = (float) Math.floor(fit * guiScale + 0.001F) / guiScale;
-    float normal = crisp >= fit * 0.85F ? crisp : fit;
+    // Large screens have room for more than one monitor pixel per unit of the interface.
+    float normal = Math.max(crisp >= fit * 0.85F ? crisp : fit, Math.round(whole * guiScale * NORMAL_PART) / guiScale);
     if (size == CardSize.LARGE) {
-      // Only a small gap stays free. Quarters of a pixel let the card grow where a whole one has no room.
-      float gap = LARGE_GAP / guiScale;
-      float room = (float) Math.floor(room(screenWidth - gap, screenHeight - gap) * guiScale * 4.0F) / 4.0F / guiScale;
-      return Math.max(normal, room);
+      return Math.max(normal, whole);
     }
     if (size == CardSize.NORMAL) {
       return normal;
@@ -59,8 +64,18 @@ public final class Painter {
     return smaller >= MIN_SCALE ? smaller : Math.max(MIN_SCALE, normal * 0.8F);
   }
 
+  /** Quarters of a monitor pixel let the card grow where a whole one has no room. */
+  private static float quarters(float scale, float guiScale) {
+    return (float) Math.floor(scale * guiScale * 4.0F + 0.001F) / 4.0F / guiScale;
+  }
+
   private static float room(float width, float height) {
     return Math.min(width / GuiSlots.CANVAS_W, height / GuiSlots.CANVAS_H);
+  }
+
+  /** Upper edge of the screen. It lies below zero, unless a huge card sticks out at the top. */
+  public float screenTop() {
+    return -this.originY / this.scale;
   }
 
   // --- the button that somebody presses ---
