@@ -8,6 +8,7 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import net.crossprofiles.core.CrossProfilesAddon;
 import net.crossprofiles.core.ProfilesConfiguration;
+import net.crossprofiles.core.ProfilesLanguage;
 import net.crossprofiles.core.client.FriendList;
 import net.crossprofiles.core.client.SessionIdentity;
 import net.crossprofiles.core.shared.BadgeCatalog;
@@ -202,6 +203,8 @@ public class ProfileActivity extends SimpleActivity {
     scene.wardrobe = this.ownWardrobe();
     scene.animations = this.addon.configuration().animations().get();
     scene.sounds = this.addon.configuration().sounds().get();
+    ProfilesLanguage language = this.addon.configuration().language().get();
+    scene.language = language == ProfilesLanguage.AUTO ? "" : language.title();
     scene.size = this.addon.configuration().cardSize().get();
     scene.time = scene.animations ? System.currentTimeMillis() : STILL_TIME;
     scene.status = this.pictureIn == 0 && System.currentTimeMillis() < this.statusUntil ? this.status : "";
@@ -671,13 +674,15 @@ public class ProfileActivity extends SimpleActivity {
     boolean own = this.isOwnProfile();
     ProfilesConfiguration settings = this.addon.configuration();
     if (this.clicked(WindowSlots.settingButton(own, 0))) {
+      settings.language().set(settings.language().get().next());
+    } else if (this.clicked(WindowSlots.settingButton(own, 1))) {
       settings.animations().set(!settings.animations().get());
-    } else if (this.hovering(WindowSlots.settingButton(own, 1))) {
+    } else if (this.hovering(WindowSlots.settingButton(own, 2))) {
       settings.sounds().set(!settings.sounds().get());
       this.clickSound();
-    } else if (this.clicked(WindowSlots.settingButton(own, 2))) {
+    } else if (this.clicked(WindowSlots.settingButton(own, 3))) {
       settings.cardSize().set(settings.cardSize().get().next());
-    } else if (own && this.clicked(WindowSlots.settingButton(own, 3))) {
+    } else if (own && this.clicked(WindowSlots.settingButton(own, 4))) {
       this.edit.startBirthday(Birthday.typed(this.profile.birthday));
     } else if (this.clicked(WindowSlots.pictureButton(own))) {
       this.edit.closeWindow();

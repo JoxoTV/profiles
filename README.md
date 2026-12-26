@@ -60,7 +60,7 @@ Press `P` and your profile card opens. Write something about yourself, choose yo
 | **Comments** | Write with emojis, change your own comment for free, and pin the best one at the top. You can sort them, too |
 | **Try on** | Click a frame or a decoration to wear it before you buy it |
 | **Birthday** | Enter it behind the gear. On that day, you get a message and a cake that you keep forever |
-| **Settings** | The gear switches animations and sounds, changes the size, and saves your card as a picture |
+| **Settings** | The gear changes the language and the size, switches animations and sounds, and saves your card as a picture |
 
 ## Commands
 
@@ -324,7 +324,7 @@ We are looking for people who help with Profiles. Choose a job, and tell us abou
 | **Designer** | You come up with frames, decorations, and badges |
 | **Mod** | You look after the players and the chat |
 
-To apply, open a ticket on our [Discord](https://discord.gg/pgUGFPa7KV). Only you and the team can read it. The [website](https://joxotv.github.io/profiles/en/#team) shows who is in the team.
+To apply, open a ticket on our [Discord](https://discord.gg/pgUGFPa7KV). Only you and the team can read it. The [website](https://profiles-addon.com/en/#team) shows who is in the team.
 
 ## Help
 
@@ -336,7 +336,7 @@ Try on every frame and decoration on our website, and meet us on Discord. You he
 
 <table>
   <tr>
-    <td align="center" width="50%"><a href="https://joxotv.github.io/profiles/en/"><img src="assets/page-website.png" alt="The website of Profiles" /></a><br /><a href="https://joxotv.github.io/profiles/en/"><b>Website</b></a><br />In six languages</td>
+    <td align="center" width="50%"><a href="https://profiles-addon.com/en/"><img src="assets/page-website.png" alt="The website of Profiles" /></a><br /><a href="https://profiles-addon.com/en/"><b>Website</b></a><br />In six languages</td>
     <td align="center" width="50%"><a href="https://discord.gg/pgUGFPa7KV"><img src="assets/page-discord.png" alt="A chat with players" /></a><br /><a href="https://discord.gg/pgUGFPa7KV"><b>Discord</b></a><br />News, help, and events</td>
   </tr>
 </table>

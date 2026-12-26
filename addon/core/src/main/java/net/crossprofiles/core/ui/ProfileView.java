@@ -65,6 +65,8 @@ public final class ProfileView {
     public boolean animations = true;
     public boolean sounds = true;
     public CardSize size = CardSize.NORMAL;
+    /** Name of the chosen language, or an empty text for the one of LabyMod. */
+    public String language = "";
     /** What the shops have today. */
     public final Map<Catalog, List<ShopItem>> shops = new EnumMap<>(Catalog.class);
     public LocalDate day = LocalDate.now();

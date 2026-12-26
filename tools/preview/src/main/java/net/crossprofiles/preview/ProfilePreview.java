@@ -157,7 +157,10 @@ public final class ProfilePreview {
       scene.profile.daily.add(DailyTask.PLAY, 34);
       switch (i) {
         case 0 -> scene.edit.statusOpen = true;
-        case 1 -> scene.edit.window = ProfileEditState.Window.SETTINGS;
+        case 1 -> {
+          scene.edit.window = ProfileEditState.Window.SETTINGS;
+          scene.language = this.texts.get("profiles.settings.language.entries.german");
+        }
         case 2 -> scene.edit.window = ProfileEditState.Window.REWARDS;
         case 3 -> scene.edit.window = ProfileEditState.Window.NEWS;
         case 4 -> scene.edit.window = ProfileEditState.Window.BIRTHDAY;

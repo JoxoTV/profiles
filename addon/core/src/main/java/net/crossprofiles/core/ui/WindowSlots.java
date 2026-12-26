@@ -19,10 +19,10 @@ public final class WindowSlots {
   public static final float[] FRIENDS_PAGE = {330, 56, 26, 13};
   public static final float[] FRIENDS_NEXT = {356, 56, 14, 13};
 
-  private static final float[] SETTINGS = {121, 52, 168, 92};
-  private static final float[] VISITOR_SETTINGS = {195, 52, 168, 75};
-  /** Rows of the settings: animations, sounds, size, your birthday, and the button that saves a picture. */
-  private static final int SETTING_ROWS = 5;
+  private static final float[] SETTINGS = {121, 52, 168, 109};
+  private static final float[] VISITOR_SETTINGS = {195, 52, 168, 92};
+  /** Rows of the settings: language, animations, sounds, size, your birthday, and the button that saves a picture. */
+  private static final int SETTING_ROWS = 6;
   private static final float[][] SETTING_BUTTONS = settingButtons(SETTINGS, SETTING_ROWS);
   private static final float[][] VISITOR_SETTING_BUTTONS = settingButtons(VISITOR_SETTINGS, SETTING_ROWS - 1);
 

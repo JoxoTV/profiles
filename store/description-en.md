@@ -61,5 +61,5 @@ Open a profile with `/profile <name>` or a middle click on the player. Leave a c
 - There is no public Profiles server yet. Until then, your profile, your coins, and your comments stay on your own computer, and other players do not see them
 
 **🔗 More about Profiles**
-- Try all frames and decorations live: https://joxotv.github.io/profiles/en/
+- Try all frames and decorations live: https://profiles-addon.com/en/
 - A question, an idea, or a bug? Open a ticket on our Discord: https://discord.gg/pgUGFPa7KV

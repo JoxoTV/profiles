@@ -2,7 +2,7 @@
 
 **🎨 12 Frames für deine ganze Karte**
 - **Standard Grau:** schlicht und kostenlos
-- **Stone:** alte Mauern mit Moos und einer kleinen Katze
+- **Stein:** alte Mauern mit Moos und einer kleinen Katze
 - **Honig & Blumen:** tropfender Honig, Bienenstöcke und fliegende Bienen
 - **Kirschblüte:** rosa Zweige, Laternen und fallende Blüten
 - **Sternenhimmel:** Mond, Wolken und Sternschnuppen
@@ -61,5 +61,5 @@ Dschungel, Herbstlaub, Katze, Heiligenschein, Wasserring, Schneefall, Korallenri
 - Es gibt noch keinen öffentlichen Profiles-Server. Bis dahin liegen dein Profil, deine Coins und deine Kommentare auf deinem eigenen Computer, und andere Spieler sehen sie nicht
 
 **🔗 Mehr von Profiles**
-- Probier alle Frames und Dekos live aus: https://joxotv.github.io/profiles/
+- Probier alle Frames und Dekos live aus: https://profiles-addon.com/
 - Fragen, Ideen oder ein Fehler? Öffne ein Ticket auf unserem Discord: https://discord.gg/pgUGFPa7KV

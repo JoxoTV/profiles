@@ -253,7 +253,8 @@
       "birthdayQuestion": "Doğum günün (gün.ay.)",
       "birthdayTitle": "Doğum günün kutlu olsun!",
       "birthdayText": "Pastan hazır: Doğum günü rozeti artık sonsuza dek senin.",
-      "thanks": "Teşekkürler!"
+      "thanks": "Teşekkürler!",
+      "language": "Dil"
     },
     "frame": {
       "default": "Standart Gri",

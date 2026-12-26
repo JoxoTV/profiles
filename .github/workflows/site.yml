@@ -1,7 +1,7 @@
 name: Website
 
 # Writes the website from the texts and pictures of the addon. It is published on
-# https://joxotv.github.io/profiles as soon as GitHub Pages is switched on for this repository.
+# https://profiles-addon.com as soon as GitHub Pages is switched on for this repository.
 on:
   push:
     branches: [ "main" ]

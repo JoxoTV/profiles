@@ -321,6 +321,7 @@ public final class ProfilesUnitTests {
         check(ProfilesLanguage.parse(language.word().toUpperCase(Locale.ROOT)) == language && ProfilesLanguage.parse(language.file().substring(0, 2)) == language, language + " can be typed");
       }
     }
+    check(ProfilesLanguage.AUTO.next() == ProfilesLanguage.GERMAN && ProfilesLanguage.SPANISH.next() == ProfilesLanguage.AUTO && "Türkçe".equals(ProfilesLanguage.TURKISH.title()), "the button on the card goes through all languages");
     check(ProfilesLanguage.parse("klingonisch") == null && ProfilesLanguage.parse("auto") == ProfilesLanguage.AUTO, "other words are no language");
   }
 
@@ -525,7 +526,7 @@ public final class ProfilesUnitTests {
     check(Painter.fitScale(427.0F, 240.0F, 2.0F, CardSize.SMALL) >= 0.55F, "a small card stays readable");
     for (boolean own : new boolean[] {true, false}) {
       check(inside(WindowSlots.gear(own), own ? GuiSlots.HEADER : GuiSlots.VISITOR_HEADER), "the gear sits on the name plate");
-      for (int row = 0; row < 3; row++) {
+      for (int row = 0; row < 4; row++) {
         check(inside(WindowSlots.settingButton(own, row), WindowSlots.settings(own)), "the buttons stay in the settings");
       }
       check(inside(WindowSlots.pictureButton(own), WindowSlots.settings(own)), "the wide button stays in the settings, too");

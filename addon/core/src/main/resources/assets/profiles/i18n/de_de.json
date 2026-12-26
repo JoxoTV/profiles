@@ -175,7 +175,7 @@
       "favorite": "Lieblingsperson",
       "favoritePlaceholder": "Spielername",
       "save": "Speichern",
-      "edit": "Edit",
+      "edit": "Ändern",
       "repMinus": "-",
       "repPlus": "+",
       "giveRep": "+Rep",
@@ -253,12 +253,13 @@
       "birthdayQuestion": "Dein Geburtstag (Tag.Monat.)",
       "birthdayTitle": "Alles Gute zum Geburtstag!",
       "birthdayText": "Dein Kuchen steht bereit: Das Geburtstags-Badge gehört jetzt für immer dir.",
-      "thanks": "Danke!"
+      "thanks": "Danke!",
+      "language": "Sprache"
     },
     "frame": {
       "default": "Standard Grau",
       "default_gray": "Standard Grau",
-      "stone": "Stone",
+      "stone": "Stein",
       "mossy_forest": "Wald & Moos",
       "honey_oak": "Honig & Blumen",
       "starry_sky": "Sternenhimmel",

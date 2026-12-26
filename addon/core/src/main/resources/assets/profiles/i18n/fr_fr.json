@@ -253,7 +253,8 @@
       "birthdayQuestion": "Ton anniversaire (jour.mois.)",
       "birthdayTitle": "Joyeux anniversaire !",
       "birthdayText": "Ton gâteau est prêt : le badge d'anniversaire est à toi pour toujours.",
-      "thanks": "Merci !"
+      "thanks": "Merci !",
+      "language": "Langue"
     },
     "frame": {
       "default": "Gris standard",

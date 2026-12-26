@@ -5,7 +5,7 @@ public final class ProfileLinks {
 
   public static final String REPOSITORY = "https://github.com/JoxoTV/profiles";
   /** The German page. All other languages have their own folders, for example "en". */
-  public static final String WEBSITE = "https://joxotv.github.io/profiles/";
+  public static final String WEBSITE = "https://profiles-addon.com/";
   /** Players report bugs and apply for the team with a ticket on Discord. */
   public static final String DISCORD = "https://discord.gg/pgUGFPa7KV";
 

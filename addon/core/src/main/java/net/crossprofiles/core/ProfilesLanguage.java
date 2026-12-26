@@ -33,6 +33,16 @@ public enum ProfilesLanguage {
     return this.words.get(0);
   }
 
+  /** The language after this one. After the last one, it starts again. */
+  public ProfilesLanguage next() {
+    return values()[(this.ordinal() + 1) % values().length];
+  }
+
+  /** Name of the language in the language itself. */
+  public String title() {
+    return this.word().substring(0, 1).toUpperCase(Locale.ROOT) + this.word().substring(1);
+  }
+
   /** Returns null for a language that Profiles does not speak. */
   public static ProfilesLanguage parse(String word) {
     for (ProfilesLanguage language : values()) {

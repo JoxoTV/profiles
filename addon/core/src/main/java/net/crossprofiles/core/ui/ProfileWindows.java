@@ -93,12 +93,13 @@ final class ProfileWindows {
 
   private void settings() {
     this.panel(WindowSlots.settings(this.scene.own));
-    this.setting(0, "animations", this.text(this.scene.animations ? "on" : "off"), this.scene.animations);
-    this.setting(1, "sounds", this.text(this.scene.sounds ? "on" : "off"), this.scene.sounds);
-    this.setting(2, "size", this.texts.get("profiles.size." + this.scene.size.key()), false);
+    this.setting(0, "language", this.scene.language.isEmpty() ? this.texts.get("profiles.settings.language.entries.auto") : this.scene.language, false);
+    this.setting(1, "animations", this.text(this.scene.animations ? "on" : "off"), this.scene.animations);
+    this.setting(2, "sounds", this.text(this.scene.sounds ? "on" : "off"), this.scene.sounds);
+    this.setting(3, "size", this.texts.get("profiles.size." + this.scene.size.key()), false);
     if (this.scene.own) {
       String birthday = Birthday.typed(this.scene.profile.birthday);
-      this.setting(3, "birthday", birthday.isEmpty() ? this.text("enter") : birthday, false);
+      this.setting(4, "birthday", birthday.isEmpty() ? this.text("enter") : birthday, false);
     }
     this.button(WindowSlots.pictureButton(this.scene.own), this.theme.button(), this.text("savePicture"));
   }

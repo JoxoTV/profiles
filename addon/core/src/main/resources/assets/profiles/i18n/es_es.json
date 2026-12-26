@@ -253,7 +253,8 @@
       "birthdayQuestion": "Tu cumpleaños (día.mes.)",
       "birthdayTitle": "¡Feliz cumpleaños!",
       "birthdayText": "Tu tarta está lista: la insignia de cumpleaños ya es tuya para siempre.",
-      "thanks": "¡Gracias!"
+      "thanks": "¡Gracias!",
+      "language": "Idioma"
     },
     "frame": {
       "default": "Gris estándar",

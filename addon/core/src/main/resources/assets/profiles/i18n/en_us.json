@@ -253,7 +253,8 @@
       "birthdayQuestion": "Your birthday (day.month.)",
       "birthdayTitle": "Happy birthday!",
       "birthdayText": "Your cake is ready: the birthday badge is yours forever now.",
-      "thanks": "Thank you!"
+      "thanks": "Thank you!",
+      "language": "Language"
     },
     "frame": {
       "default": "Standard Gray",

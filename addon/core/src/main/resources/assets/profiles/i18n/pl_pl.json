@@ -253,7 +253,8 @@
       "birthdayQuestion": "Twoje urodziny (dzień.miesiąc.)",
       "birthdayTitle": "Wszystkiego najlepszego!",
       "birthdayText": "Twój tort czeka: odznaka urodzinowa jest teraz twoja na zawsze.",
-      "thanks": "Dzięki!"
+      "thanks": "Dzięki!",
+      "language": "Język"
     },
     "frame": {
       "default": "Standardowa szarość",
