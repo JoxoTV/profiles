@@ -52,6 +52,18 @@ interface Shape {
     };
   }
 
+  /** Star with five tips that stands on two of them. */
+  static Shape star(double cx, double cy, double outer, double inner) {
+    double[] points = new double[20];
+    for (int i = 0; i < 10; i++) {
+      double angle = -Math.PI / 2 + i * Math.PI / 5;
+      double far = i % 2 == 0 ? outer : inner;
+      points[i * 2] = cx + Math.cos(angle) * far;
+      points[i * 2 + 1] = cy + Math.sin(angle) * far;
+    }
+    return polygon(points);
+  }
+
   /** Starts with a tip at the top and is widest at the bottom. */
   static Shape cone(double cx, double top, double bottom, double half) {
     return (x, y) -> y >= top && y <= bottom && Math.abs(x - cx) <= half * (y - top) / (bottom - top) + .3;
@@ -88,6 +100,17 @@ interface Shape {
         if (shape.contains(x, y)) {
           double light = tone.at(x, y) + (!shape.contains(x - 1, y - 1) ? 1 : 0) - (!shape.contains(x + 1, y + 1) ? 1 : 0);
           c.px(x, y, tones[Math.max(0, Math.min(tones.length - 1, (int) Math.floor(light)))]);
+        }
+      }
+    }
+  }
+
+  /** Fills a shape with clean tones, and its edges look like the rest. */
+  static void flat(Canvas c, Shape shape, int[] tones, Tone tone) {
+    for (int y = -c.margin; y < c.height - c.margin; y++) {
+      for (int x = -c.margin; x < c.width - c.margin; x++) {
+        if (shape.contains(x, y)) {
+          c.px(x, y, tones[Math.max(0, Math.min(tones.length - 1, (int) Math.floor(tone.at(x, y))))]);
         }
       }
     }

@@ -266,7 +266,7 @@ public final class ProfileView {
       this.iconButton(WindowSlots.gear(this.scene.own), this.theme.button(), "icon_gear.png", this.text("settings"));
       if (this.scene.own) {
         this.iconButton(WindowSlots.FRIENDS_BUTTON, this.theme.button(), "icon_friends.png", this.text("friends"));
-        this.stat(GuiSlots.COIN, "icon_coins.png", 16, 16, 8, 0, ProfileView.this.numbers.format(this.scene.coins));
+        this.stat(GuiSlots.COIN, "icon_coins.png", 14, 12, 9, 0, ProfileView.this.numbers.format(this.scene.coins));
         this.hover(GuiSlots.COIN);
         this.explain(GuiSlots.COIN, "rewards");
         if (this.profile.daily != null && this.profile.daily.anythingOpen()) {

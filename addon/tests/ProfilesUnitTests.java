@@ -646,6 +646,7 @@ public final class ProfilesUnitTests {
     for (String icon : List.of("pin", "gear", "friends", "edit", "lock", "coin")) {
       texture(folder, "icon_" + icon + ".png", 24, 24);
     }
+    texture(folder, "icon_coins.png", 42, 36);
     for (Platform platform : Platform.values()) {
       texture(folder, platform.icon(), 27, 27);
     }

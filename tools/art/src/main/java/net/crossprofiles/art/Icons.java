@@ -4,6 +4,7 @@ import static net.crossprofiles.art.Palette.ramp;
 import static net.crossprofiles.art.Palette.rgb;
 import static net.crossprofiles.art.Shape.ellipse;
 import static net.crossprofiles.art.Shape.fill;
+import static net.crossprofiles.art.Shape.flat;
 import static net.crossprofiles.art.Shape.line;
 import static net.crossprofiles.art.Shape.play;
 import static net.crossprofiles.art.Shape.polygon;
@@ -78,16 +79,8 @@ final class Icons {
     Canvas c = new Canvas(size, size);
     double mid = (size - 1) / 2.0;
     double cy = mid + size * .035;
-    double outer = size * .5;
-    double[] points = new double[20];
-    for (int i = 0; i < 10; i++) {
-      double angle = -Math.PI / 2 + i * Math.PI / 5;
-      double far = i % 2 == 0 ? outer : outer * .46;
-      points[i * 2] = mid + Math.cos(angle) * far;
-      points[i * 2 + 1] = cy + Math.sin(angle) * far;
-    }
     int[] tones = ramp("9a500a c87412 e8961c fbb62c ffd04c ffe680 fff8c8");
-    part(c, GOLD_EDGE, polygon(points), tones, (x, y) -> {
+    part(c, GOLD_EDGE, Shape.star(mid, cy, size * .5, size * .23), tones, (x, y) -> {
       double turn = (Math.atan2(y - cy, x - mid) + Math.PI / 2 + Math.TAU) / (Math.PI / 5);
       boolean lit = (int) turn % 2 == 1;
       return (lit ? 4.6 : 2.7) - (x - mid + y - cy) * 1.6 / size;
@@ -96,52 +89,55 @@ final class Icons {
     return c;
   }
 
-  /** Loose pile of coins with grooves around their edges. The one at the top shows a star. */
-  private static Canvas coins() {
-    Canvas c = new Canvas(48, 48);
-    int[] shifts = {4, 0, 6, 2, 4};
-    for (int i = 0; i < shifts.length; i++) {
-      int left = shifts[i] + 3;
-      int top = 35 - i * 7;
-      double middle = left + 18;
-      Shape face = ellipse(middle, top, 18, 5.6);
-      Shape side = (x, y) -> Math.abs(x - middle) <= 18 && y >= top && face.contains(x, y - Math.min(6, y - top));
-      Decoration.outlined(c, GOLD_EDGE, layer -> {
-        smooth(layer, side, GOLD, (x, y) -> 3.1 - (x - middle) * .1 + (Math.floorMod(x, 3) == 0 ? -1.2 : 0));
-        smooth(layer, face, GOLD, (x, y) -> 4.7 - (x - middle) * .05);
-        smooth(layer, ellipse(middle, top, 14.6, 3.9), GOLD, (x, y) -> 3.3 + (x - middle) * .05);
-        smooth(layer, ellipse(middle, top, 13.4, 3.2), GOLD, (x, y) -> 4.2 - (x - middle) * .04);
-      });
-    }
-    int top = 7;
-    for (int[] dot : new int[][] {{25, -2, 1}, {23, -1, 5}, {19, 0, 13}, {22, 1, 7}, {21, 2, 3}, {27, 2, 3}}) {
-      c.rect(dot[0], top + dot[1], dot[2], 1, GOLD[1]);
-    }
-    Decoration.sparkle(c, 41, 5, 3, WHITE, rgb("fff2b0"));
+  // --- coins ---
+
+  /** One coin with a star, for the prices. */
+  private static Canvas coin() {
+    Canvas c = new Canvas(SIZE, SIZE);
+    standing(c, MID, MID, 10.6);
     return c;
+  }
+
+  /**
+   * Low pile of coins, and one with a star that stands in front of it. A small card leaves out the middle one of every three
+   * rows and columns, so all dark lines lie on the others.
+   */
+  private static Canvas coins() {
+    Canvas c = new Canvas(42, 36);
+    lying(c, 10.5, 30);
+    lying(c, 12, 24);
+    lying(c, 10.5, 18);
+    standing(c, 26.5, 17.5, 14);
+    return c;
+  }
+
+  /** Coin that is seen from the side, with grooves around its edge. */
+  private static void lying(Canvas c, double mid, int bottom) {
+    double half = 9.5;
+    Shape side = (x, y) -> {
+      double away = Math.abs(x - mid);
+      int round = away > half - 1 ? 2 : away > half * .55 ? 1 : 0;
+      return away <= half && y >= bottom - 7 && y < bottom - round;
+    };
+    Decoration.outlined(c, GOLD_EDGE, layer -> {
+      flat(layer, side, GOLD, (x, y) -> 3.7 - (x - mid) * .16 - (Math.floorMod(x, 6) < 2 ? 1.4 : 0));
+      smooth(layer, ellipse(mid, bottom - 7, half, 2.6), GOLD, (x, y) -> 4.8 - (x - mid) * .1);
+      flat(layer, ellipse(mid, bottom - 7, half - 3, 1.2), GOLD, (x, y) -> 3.3);
+    });
+  }
+
+  /** Coin that is seen from the front, with a bright rim and a raised star that throws a shadow. */
+  private static void standing(Canvas c, double cx, double cy, double radius) {
+    Shape.Tone shade = (x, y) -> (x - cx + y - cy) * .05;
+    Decoration.outlined(c, GOLD_EDGE, layer -> smooth(layer, ellipse(cx, cy, radius, radius), GOLD, (x, y) -> 4.4 - shade.at(x, y) * 2.2));
+    smooth(c, ellipse(cx, cy, radius - 2, radius - 2), GOLD, (x, y) -> 2.4);
+    flat(c, ellipse(cx, cy, radius - 2.9, radius - 2.9), GOLD, (x, y) -> 3.4 - shade.at(x, y));
+    Shape star = Shape.star(cx, cy + .6, radius * .715, radius * .325);
+    flat(c, (x, y) -> star.contains(x - 1, y - 1) || star.contains(x, y - 1) || star.contains(x - 1, y), GOLD, (x, y) -> 1);
+    flat(c, star, GOLD, (x, y) -> 6 - shade.at(x, y));
   }
 
   // --- shop ---
-
-  private static Canvas coin() {
-    Canvas c = new Canvas(SIZE, SIZE);
-    part(c, GOLD_EDGE, ellipse(MID, MID, 10.6, 10.6), GOLD, (x, y) -> 4.6 - (x - MID + y - MID) * .1);
-    smooth(c, ellipse(MID, MID, 8.3, 8.3), GOLD, (x, y) -> 1.9);
-    fill(c, ellipse(MID, MID, 7.4, 7.4), GOLD, (x, y) -> 3.6 - (x - MID + y - MID) * .1);
-    double[] points = new double[20];
-    for (int i = 0; i < 10; i++) {
-      double angle = -Math.PI / 2 + i * Math.PI / 5;
-      double far = i % 2 == 0 ? 5.8 : 2.7;
-      points[i * 2] = MID + Math.cos(angle) * far;
-      points[i * 2 + 1] = MID + .4 + Math.sin(angle) * far;
-    }
-    Shape mark = polygon(points);
-    smooth(c, (x, y) -> mark.contains(x - 1, y - 1), GOLD, (x, y) -> 1.4);
-    smooth(c, mark, GOLD, (x, y) -> 5.2 - (x - MID + y - MID) * .12);
-    c.rect(4, 6, 1, 3, WHITE);
-    c.rect(5, 5, 1, 2, WHITE);
-    return c;
-  }
 
   private static Canvas lock() {
     Canvas c = new Canvas(SIZE, SIZE);
