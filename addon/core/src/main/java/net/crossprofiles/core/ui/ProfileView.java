@@ -83,6 +83,8 @@ public final class ProfileView {
     public List<FriendRow> friends;
     /** Version of the addon, for the news. */
     public String version = "";
+    /** The button that somebody has just clicked, or null. */
+    public float[] pressed;
     /** Something did not work, so the status is red. */
     public boolean statusBad;
     public boolean caretVisible;
@@ -95,6 +97,7 @@ public final class ProfileView {
   private static final int RED = 0xFFFF8A78;
   private static final int GREEN = 0xFF9BE07A;
   private static final int HOVER = 0x22FFFFFF;
+  private static final int PRESSED = 0x50000000;
   /** Font size of dates and long comments. */
   private static final float SMALL = 0.67F;
   private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd.MM.");
@@ -167,7 +170,9 @@ public final class ProfileView {
       this.hint = null;
       String frame = this.shown(Catalog.FRAMES);
       this.theme = ProfilePalette.of(frame);
+      this.p.press(null);
       this.p.texture(ShopArt.frame(frame, this.scene.own), 0, 0, GuiSlots.CANVAS_W, GuiSlots.CANVAS_H);
+      this.p.press(this.scene.pressed);
       this.drawTopRows();
       this.drawBadges();
       this.drawBio();
@@ -186,6 +191,7 @@ public final class ProfileView {
         this.drawCommentBar();
         this.drawTierPopup();
       }
+      this.p.press(this.scene.pressed);
       this.drawWholeComment();
       this.drawEmojiPicker();
       this.drawBadgeInfo();
@@ -287,15 +293,15 @@ public final class ProfileView {
           this.iconButton(WindowSlots.WISHES_BUTTON, this.theme.button(), "icon_wish.png", this.text("wishes"));
           this.iconButton(WindowSlots.CODE_BUTTON, this.theme.button(), "icon_gift.png", this.text("codeEnter"));
         }
-        this.stat(GuiSlots.COIN, "icon_coins.png", 14, 12, 9, 0, ProfileView.this.numbers.format(this.scene.coins));
         this.hover(GuiSlots.COIN);
+        this.stat(GuiSlots.COIN, "icon_coins.png", 14, 14, 9, 0, ProfileView.this.numbers.format(this.scene.coins));
         this.explain(GuiSlots.COIN, "rewards");
         if (this.profile.daily != null && this.profile.daily.anythingOpen()) {
           // Something waits for the player.
           ProfileWindows.dot(this.p, GuiSlots.COIN[0] + GuiSlots.COIN[2] - 8, GuiSlots.COIN[1] - 2, Presence.BUSY);
         }
       }
-      this.stat(GuiSlots.FLAME, "icon_streak.png", 14, 15, 9, 1, this.text("streak") + " " + this.profile.streak);
+      this.stat(GuiSlots.FLAME, "icon_streak.png", 14, 15, 9, 0, this.text("streak") + " " + this.profile.streak);
       String sign = this.profile.rep >= 0 ? "+" : "";
       this.stat(GuiSlots.REP, "icon_rep.png", 15, 15, 8, 0, this.text("rep") + " " + sign + ProfileView.this.numbers.format(this.profile.rep));
 
@@ -831,7 +837,8 @@ public final class ProfileView {
     /** Small button with a picture of 8 x 8 pixels. {@code explanation} shows up under the mouse and can be null. */
     private void iconButton(float[] slot, ProfilePalette.Tones tones, String icon, String explanation) {
       this.p.button(slot, tones, this.hovered(slot));
-      this.p.texture(icon, slot[0] + (slot[2] - 8) / 2.0F, slot[1] + (float) Math.floor((slot[3] - 9) / 2.0F), 8, 8);
+      // The middle of the bright area: a button has a line at the top and three at the bottom.
+      this.p.texture(icon, slot[0] + thirds((slot[2] - 8) / 2.0F), slot[1] + 1 + thirds((slot[3] - 12) / 2.0F), 8, 8);
       if (explanation != null && this.hovered(slot)) {
         this.hint = explanation;
         this.hintSlot = slot;
@@ -867,7 +874,10 @@ public final class ProfileView {
     }
 
     private void hover(float[] slot) {
-      if (this.hovered(slot)) {
+      if (this.p.sinks(slot)) {
+        // The plates belong to the picture of the frame, so they get dark instead of moving.
+        this.p.rect(slot[0] + 1, slot[1] + 1, slot[2] - 2, slot[3] - 2, PRESSED);
+      } else if (this.hovered(slot)) {
         this.p.rect(slot[0] + 1, slot[1] + 1, slot[2] - 2, slot[3] - 2, HOVER);
       }
     }

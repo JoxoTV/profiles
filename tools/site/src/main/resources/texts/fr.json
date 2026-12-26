@@ -148,5 +148,7 @@
   "privacy.delete": "Tout supprimer",
   "privacy.deleteInfo": "Ouvre ton profil avec *P*, clique sur la *roue dentée*, puis sur *Supprimer mes données*. Ton profil, tes coins, tes achats et tous les commentaires écrits ou reçus disparaissent aussitôt, et après 7 jours aussi des sauvegardes. Seule une sanction en cours reste enregistrée avec ton UUID.",
   "privacy.questions": "Des questions ?",
-  "privacy.questionsInfo": "*JoxoTV* gère le serveur. Écris-nous avec un *ticket* sur notre Discord si tu veux savoir ou corriger quelque chose, ou recevoir tes données. Le lien est en bas de la page."
+  "privacy.questionsInfo": "*JoxoTV* gère le serveur. Écris-nous avec un *ticket* sur notre Discord si tu veux savoir ou corriger quelque chose, ou recevoir tes données. Le lien est en bas de la page.",
+  "imprint": "Mentions légales",
+  "imprintInfo": "Ce site fait partie de *Profiles*, un addon gratuit pour LabyMod. La personne responsable est :"
 }

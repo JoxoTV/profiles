@@ -32,6 +32,7 @@ import net.crossprofiles.core.ui.GuiSlots;
 import net.crossprofiles.core.ui.Painter;
 import net.crossprofiles.core.ui.ProfileEditState;
 import net.crossprofiles.core.ui.ProfileView;
+import net.crossprofiles.core.ui.WindowSlots;
 
 /**
  * Renders the real {@link ProfileView} into PNG files without Minecraft.
@@ -345,6 +346,13 @@ public final class ProfilePreview {
     row.animations = false;
     this.save(row, new File(out, "badges_arrows.png"));
     this.save(row, new File(out, "size_large.png"), 1.25F);
+    row.pressed = WindowSlots.WISHES_BUTTON;
+    this.save(row, new File(out, "pressed_wishes.png"));
+    row.pressed = GuiSlots.BIO_EDIT;
+    this.save(row, new File(out, "pressed_edit.png"));
+    row.pressed = GuiSlots.COIN;
+    this.save(row, new File(out, "pressed_coins.png"));
+    row.pressed = null;
     this.save(row, new File(out, "size_small.png"), 2.0F / 3.0F);
     row.profile.badges = List.of("og", "favorite1", "flame");
     row.edit.tab = ProfileEditState.Tab.DECORATIONS;

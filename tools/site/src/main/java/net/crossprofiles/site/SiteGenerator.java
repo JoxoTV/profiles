@@ -2,6 +2,7 @@ package net.crossprofiles.site;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
@@ -9,6 +10,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 import java.util.stream.Stream;
 import java.util.zip.CRC32;
 import net.crossprofiles.preview.Translations;
@@ -19,6 +21,7 @@ public final class SiteGenerator {
   private static final String[] FONTS = {"jersey-10-latin-400-normal.woff2", "jersey-10-latin-ext-400-normal.woff2", "LICENSE.txt"};
 
   private static final String PRIVACY = "privacy/";
+  private static final String IMPRINT = "imprint/";
 
   private SiteGenerator() {
   }
@@ -55,12 +58,22 @@ public final class SiteGenerator {
     String version = version(out.resolve("img"));
     Files.writeString(out.resolve("style.css"), fresh(SiteStyle.CSS, version));
     List<SiteTexts> languages = SiteTexts.all();
+    Properties contact = new Properties();
+    try (Reader reader = Files.newBufferedReader(Path.of(args[4]).resolveSibling("imprint.properties"))) {
+      contact.load(reader);
+    }
+    // Without a name, there is no page and no link.
+    boolean hasImprint = !contact.getProperty("name", "").isBlank();
     for (SiteTexts texts : languages) {
       Path folder = Files.createDirectories(out.resolve(texts.folder()));
       Map<String, String> words = Translations.load(addon, texts.addon());
-      Files.writeString(folder.resolve("index.html"), fresh(new SitePage(texts, languages, words, team, "").html(), version));
+      Files.writeString(folder.resolve("index.html"), fresh(new SitePage(texts, languages, words, team, "", hasImprint).html(), version));
       Path privacy = Files.createDirectories(folder.resolve(PRIVACY));
-      Files.writeString(privacy.resolve("index.html"), fresh(new SitePage(texts, languages, words, team, PRIVACY).privacy(), version));
+      Files.writeString(privacy.resolve("index.html"), fresh(new SitePage(texts, languages, words, team, PRIVACY, hasImprint).privacy(), version));
+      if (hasImprint) {
+        Path imprint = Files.createDirectories(folder.resolve(IMPRINT));
+        Files.writeString(imprint.resolve("index.html"), fresh(new SitePage(texts, languages, words, team, IMPRINT, true).imprint(contact), version));
+      }
     }
     System.out.println("wrote " + out.toAbsolutePath());
   }

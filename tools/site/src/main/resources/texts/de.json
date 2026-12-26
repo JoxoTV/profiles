@@ -148,5 +148,7 @@
   "privacy.delete": "Alles löschen",
   "privacy.deleteInfo": "Öffne dein Profil mit *P*, klick auf das *Zahnrad* und dann auf *Meine Daten löschen*. Dein Profil, deine Coins, Käufe und alle Kommentare von dir und an dich sind dann sofort weg, und nach 7 Tagen auch aus den Sicherungen. Nur eine laufende Sperre bleibt mit deiner UUID gespeichert.",
   "privacy.questions": "Noch Fragen?",
-  "privacy.questionsInfo": "Den Server betreibt *JoxoTV*. Schreib uns mit einem *Ticket* auf unserem Discord, wenn du etwas wissen, berichtigen oder deine Daten haben möchtest. Unten auf der Seite ist der Link."
+  "privacy.questionsInfo": "Den Server betreibt *JoxoTV*. Schreib uns mit einem *Ticket* auf unserem Discord, wenn du etwas wissen, berichtigen oder deine Daten haben möchtest. Unten auf der Seite ist der Link.",
+  "imprint": "Impressum",
+  "imprintInfo": "Diese Website gehört zu *Profiles*, einem kostenlosen Addon für LabyMod. Dafür verantwortlich ist:"
 }

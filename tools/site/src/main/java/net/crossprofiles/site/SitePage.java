@@ -3,6 +3,7 @@ package net.crossprofiles.site;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Properties;
 import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.Catalog;
 import net.crossprofiles.core.shared.EmojiCatalog;
@@ -32,6 +33,7 @@ final class SitePage {
   private final List<Team.Member> team;
   /** Folder of this page below the main page of its language, or an empty text for the main page itself. */
   private final String folder;
+  private final boolean hasImprint;
   private final String root;
   private final StringBuilder html = new StringBuilder();
 
@@ -39,14 +41,16 @@ final class SitePage {
    * @param languages all languages for the menu
    * @param addon texts of the addon in the same language
    * @param folder folder below the main page of the language, or an empty text
+   * @param hasImprint true if there is a page that tells who runs the website
    */
-  SitePage(SiteTexts site, List<SiteTexts> languages, Map<String, String> addon, List<Team.Member> team, String folder) {
+  SitePage(SiteTexts site, List<SiteTexts> languages, Map<String, String> addon, List<Team.Member> team, String folder, boolean hasImprint) {
     this.site = site;
     this.languages = languages;
     this.addon = addon;
     this.team = team;
     // Way from this page to the main folder.
     this.folder = folder;
+    this.hasImprint = hasImprint;
     this.root = (site.folder().isEmpty() ? "" : "../") + this.home();
   }
 
@@ -62,6 +66,19 @@ final class SitePage {
       this.open("privacy." + topic);
       this.add("</section>\n");
     }
+    this.foot();
+    return this.html.toString();
+  }
+
+  /** Who runs the website. {@code contact} has the lines of the address, as they are written on a letter. */
+  String imprint(Properties contact) {
+    this.head();
+    this.open("imprint");
+    this.add("<p class=\"note\"><span>");
+    for (String line : (contact.getProperty("name") + "|" + contact.getProperty("address") + "|" + contact.getProperty("mail")).split("\\|")) {
+      this.add("%s<br>", escape(line.trim()));
+    }
+    this.add("</span></p>\n</section>\n");
     this.foot();
     return this.html.toString();
   }
@@ -142,7 +159,7 @@ final class SitePage {
         <a href="%2$s"><img src="%4$simg/site-discord.png" alt="">Discord</a>
         <a href="%3$s"><img src="%4$simg/site-icon-github.png" alt="">GitHub</a>
         <a href="%4$sfont/LICENSE.txt"><img src="%4$simg/site-icon-font.png" alt="">Jersey 10</a>
-        <a href="%6$s"><img src="%4$simg/icon_lock.png" alt="">%7$s</a>
+        <a href="%6$s"><img src="%4$simg/icon_lock.png" alt="">%7$s</a>%8$s
         </div>
         <p>%1$s</p>
         </div>
@@ -358,7 +375,8 @@ final class SitePage {
         </script>
         </body>
         </html>
-        """, this.text("legal"), ProfileLinks.DISCORD, ProfileLinks.REPOSITORY, this.root, this.text("copied"), this.folder.isEmpty() ? "privacy/" : "./", this.text("privacy"));
+        """, this.text("legal"), ProfileLinks.DISCORD, ProfileLinks.REPOSITORY, this.root, this.text("copied"), this.home() + "privacy/", this.text("privacy"),
+        this.hasImprint ? "\n<a href=\"" + this.home() + "imprint/\">" + this.text("imprint") + "</a>" : "");
   }
 
   // --- card to try out ---

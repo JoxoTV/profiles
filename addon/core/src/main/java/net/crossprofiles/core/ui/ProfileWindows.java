@@ -49,6 +49,7 @@ final class ProfileWindows {
 
   void draw(ProfilePalette.Theme current) {
     this.theme = current;
+    this.p.press(this.scene.pressed);
     if (this.scene.edit.statusOpen) {
       this.statusMenu();
     }

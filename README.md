@@ -406,7 +406,7 @@ Profiles is coming to the **LabyMod Addon Store**. As soon as it is there:
 3. Press `P`.
 
 > [!NOTE]
-> After the introduction, Profiles asks whether you want to be connected with the others. If you say no, everything stays on your own computer. The [privacy page](https://profiles-addon.com/en/privacy/) explains what our server stores, and you can delete all of it on your card.
+> There is no public Profiles server yet. Until then, your profile, coins, and comments are saved on your own computer.
 
 ## Good to know
 

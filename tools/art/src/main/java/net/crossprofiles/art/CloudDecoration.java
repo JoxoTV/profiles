@@ -3,7 +3,7 @@ package net.crossprofiles.art;
 import static net.crossprofiles.art.Palette.ramp;
 import static net.crossprofiles.art.Palette.rgb;
 
-/** Fluffy clouds with a crescent moon, stars, and a shooting star. */
+/** Fluffy clouds with a crescent moon, stars, and a shooting star that crosses the whole picture. */
 final class CloudDecoration extends Decoration {
 
   /** From the shadow to white. */
@@ -34,9 +34,7 @@ final class CloudDecoration extends Decoration {
     cloud(c, PUFF, a * .5, new Glow(21, 53, 12), new double[][] {{5, 49, 3.6}, {4, 56, 4}, {10, 53, 5}, {9, 61, 6}, {17, 60, 5}});
     outlined(c, EDGE, CloudDecoration::moon);
     cloud(c, PUFF, a, new Glow(21, 60, 9), new double[][] {{6, 66, 4.4}, {12, 66, 5.2}, {19, 68, 4.6}, {25, 67, 3.8}, {31, 69, 3.6}, {37, 71, 2.6}, {42, 72, 1.8}, {12, 71, 4.4}, {22, 71, 4}});
-    if (frame < 9) {
-      shootingStar(c, 65 - frame * 4.2, 34 - frame * 3.2 + frame * frame * .2);
-    }
+    outlined(c, EDGE, layer -> shootingStar(layer, frame));
     return c;
   }
 
@@ -51,11 +49,31 @@ final class CloudDecoration extends Decoration {
     }
   }
 
-  private static void shootingStar(Canvas c, double x, double y) {
-    for (int i = 0; i < 12; i++) {
-      c.px(x + i * 1.2, y + i * .85, TAIL[Math.min(5, i / 2)]);
+  /** Flies in a bow from the upper right corner over the whole picture. On the left, it burns out, and its tail follows. */
+  private static void shootingStar(Canvas c, int frame) {
+    int flight = 11;
+    double place = Math.min(1, (double) frame / flight);
+    int burned = Math.max(0, frame - flight);
+    double length = Math.min(17, 5 + frame * 2.4) - burned * 5.6;
+    for (int i = (int) length; i > 0; i--) {
+      double back = place - i * .0125;
+      double fade = i / Math.max(1, length) * 4 + burned;
+      c.px(starX(back), starY(back), TAIL[(int) Math.min(5, fade)]);
+      if (i < length * .45 && burned == 0) {
+        c.px(starX(back), starY(back) + 1, TAIL[(int) Math.min(5, fade + 2)]);
+      }
     }
-    sparkle(c, round(x), round(y), 2, WHITE, SOFT);
+    if (burned < 4) {
+      sparkle(c, round(starX(place)), round(starY(place)), burned == 0 ? 2 : 4 - burned, WHITE, SOFT);
+    }
+  }
+
+  private static double starX(double place) {
+    return 88 - 90 * place;
+  }
+
+  private static double starY(double place) {
+    return -9 + 14 * place + 24 * place * Math.abs(place);
   }
 
   /** Cloud from circles (x, y, radius), lit from the upper left. */

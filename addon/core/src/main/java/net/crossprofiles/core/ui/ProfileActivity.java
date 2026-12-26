@@ -50,6 +50,8 @@ public class ProfileActivity extends SimpleActivity {
 
   private static final float[] CANVAS = {0.0F, 0.0F, GuiSlots.CANVAS_W, GuiSlots.CANVAS_H};
   private static final long STATUS_VISIBLE_MS = 4_000L;
+  /** How long a clicked button stays down. */
+  private static final long PRESS_MS = 130L;
   /** Moment that everything shows while the animations are switched off. */
   private static final long STILL_TIME = 330L;
   /** A second click delivery right after Edit must not save and close the editor. */
@@ -87,6 +89,8 @@ public class ProfileActivity extends SimpleActivity {
   private float layoutScale;
   private CardSize layoutSize;
   /** Counts down until the card is drawn without any hints on it, so it can be saved as a picture. */
+  private float[] pressedSlot;
+  private long pressedUntil;
   private int pictureIn;
   private boolean loadedLive;
   private int localRevision;
@@ -223,6 +227,13 @@ public class ProfileActivity extends SimpleActivity {
     scene.time = scene.animations ? System.currentTimeMillis() : STILL_TIME;
     scene.status = this.pictureIn == 0 && System.currentTimeMillis() < this.statusUntil ? this.status : "";
     scene.statusBad = this.statusBad;
+    if (this.pressedSlot != null && System.currentTimeMillis() >= this.pressedUntil) {
+      this.pressedSlot = null;
+      if (scene.animations) {
+        this.sounds.release();
+      }
+    }
+    scene.pressed = scene.animations ? this.pressedSlot : null;
     scene.caretVisible = System.currentTimeMillis() / 500L % 2L == 0L;
     boolean picture = this.pictureIn > 0;
     scene.mouseX = picture ? -1.0F : this.mouseX;
@@ -939,9 +950,16 @@ public class ProfileActivity extends SimpleActivity {
   private boolean clicked(float[] slot) {
     boolean hit = this.hovering(slot);
     if (hit) {
+      this.press(slot);
       this.clickSound();
     }
     return hit;
+  }
+
+  /** Lets a button go down for a moment. */
+  private void press(float[] slot) {
+    this.pressedSlot = slot;
+    this.pressedUntil = System.currentTimeMillis() + PRESS_MS;
   }
 
   private void clickSound() {

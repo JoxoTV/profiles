@@ -28,7 +28,7 @@ public final class GuiSlots {
   /** Place for the name in the visitor header. Its middle is the middle of the whole card. */
   public static final float[] VISITOR_TITLE = {75, 30, 288, 21};
   /** Place for the name on your own profile, left of the buttons. */
-  public static final float[] OWN_TITLE = {49, 30, 170, 21};
+  public static final float[] OWN_TITLE = {49, 30, 165, 21};
   public static final float[] COIN = {293, 30, 70, 21};
   public static final float[] CLOSE = {367, 30, 22, 21};
   public static final float[] PORTRAIT = {49, 55, 64, 64};

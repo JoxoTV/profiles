@@ -53,6 +53,8 @@ final class Icons {
     icons.put("icon_youtube", youtube());
     icons.put("icon_twitch", twitch());
     icons.put("icon_tiktok", tiktok());
+    // So they also stand in the middle of their buttons.
+    icons.replaceAll((name, icon) -> icon.centered());
     return icons;
   }
 
@@ -117,34 +119,28 @@ final class Icons {
     return c;
   }
 
-  /** Pile of coins that do not lie exactly on top of each other, and one with a star that leans on it. */
+  /** Loose pile of coins with grooves around their edges. The one at the top shows a star. */
   private static Canvas coins() {
-    Canvas c = new Canvas(42, 36);
-    double[] places = {15, 13.4, 15.6, 14};
-    for (int i = 0; i < places.length; i++) {
-      lying(c, places[i], 34 - i * 6, i == places.length - 1);
+    Canvas c = new Canvas(42, 42);
+    int[] shifts = {3, 0, 5, 2, 3};
+    double half = 16;
+    for (int i = 0; i < shifts.length; i++) {
+      double middle = shifts[i] + 17.5;
+      int top = 31 - i * 6;
+      Shape face = ellipse(middle, top, half, 5);
+      Shape side = (x, y) -> Math.abs(x - middle) <= half && y >= top && face.contains(x, y - Math.min(5, y - top));
+      Decoration.outlined(c, GOLD_EDGE, layer -> {
+        smooth(layer, side, GOLD, (x, y) -> 3.1 - (x - middle) * .112 + (Math.floorMod(x, 3) == 0 ? -1.2 : 0));
+        smooth(layer, face, GOLD, (x, y) -> 4.7 - (x - middle) * .056);
+        smooth(layer, ellipse(middle, top, half - 3, 3.5), GOLD, (x, y) -> 3.3 + (x - middle) * .056);
+        smooth(layer, ellipse(middle, top, half - 4.1, 2.8), GOLD, (x, y) -> 4.2 - (x - middle) * .045);
+      });
     }
-    standing(c, 30, 24, 10);
+    for (int[] dot : new int[][] {{20, 5, 1}, {19, 6, 3}, {15, 7, 11}, {17, 8, 7}, {16, 9, 3}, {22, 9, 3}}) {
+      c.rect(dot[0], dot[1], dot[2], 1, GOLD[1]);
+    }
+    Decoration.sparkle(c, 35, 4, 3, WHITE, rgb("fff2b0"));
     return c;
-  }
-
-  /** Coin that is seen from the side, with grooves around its edge. Only the one at the top shows its face. */
-  private static void lying(Canvas c, double mid, int bottom, boolean top) {
-    double half = 12;
-    double face = bottom - 6;
-    Shape side = (x, y) -> Math.abs(x - mid) <= half && y >= face && y <= bottom - 3.4 + 3.4 * Math.sqrt(Math.max(0, 1 - Math.pow((x - mid) / half, 2)));
-    Shape.Tone light = (x, y) -> {
-      double place = (x - mid) / half;
-      return (place < -.72 ? 4 : place < -.1 ? 5 : place < .4 ? 4 : place < .75 ? 3 : 2) - (Math.floorMod(x, 3) == 0 ? 1 : 0);
-    };
-    Decoration.outlined(c, GOLD_EDGE, layer -> {
-      flat(layer, side, GOLD, light);
-      flat(layer, ellipse(mid, face, half, 3.4), GOLD, (x, y) -> 5);
-      if (top) {
-        flat(layer, ellipse(mid, face, half - 2, 2.2), GOLD, (x, y) -> 3);
-        flat(layer, ellipse(mid + .6, face + .4, half - 3.4, 1.5), GOLD, (x, y) -> 4);
-      }
-    });
   }
 
   /** Coin that is seen from the front, with a bright rim and a raised star that throws a shadow. */

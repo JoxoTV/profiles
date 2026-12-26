@@ -11,6 +11,8 @@ public final class Painter {
   private static final float MIN_TEXT_SCALE = 0.5F;
   /** Pixels of the monitor that stay free next to a large card, both sides together. */
   private static final float LARGE_GAP = 16.0F;
+  /** How far a button goes down. */
+  private static final float PRESS_DEPTH = 2.0F;
   /** Below this scale, nobody can read the texts anymore. */
   private static final float MIN_SCALE = 0.55F;
 
@@ -19,6 +21,9 @@ public final class Painter {
   private final float originY;
   private final float scale;
   private final float guiScale;
+  private float[] pressed;
+  /** The pressed button after it has been drawn. */
+  private float[] sunken;
 
   public Painter(Surface surface, float originX, float originY, float scale, float guiScale) {
     this.surface = surface;
@@ -58,12 +63,33 @@ public final class Painter {
     return Math.min(width / GuiSlots.CANVAS_W, height / GuiSlots.CANVAS_H);
   }
 
+  // --- the button that somebody presses ---
+
+  /** Tells which button goes down, or null. Whatever lies on top of the last buttons calls it again, so it does not move with them. */
+  public void press(float[] slot) {
+    this.pressed = slot;
+    this.sunken = null;
+  }
+
+  /** Whether this button goes down right now. Everything that is drawn on it afterwards goes down with it. */
+  public boolean sinks(float[] slot) {
+    boolean down = this.pressed != null && slot[0] == this.pressed[0] && slot[1] == this.pressed[1] && slot[2] == this.pressed[2];
+    if (down) {
+      this.sunken = slot;
+    }
+    return down;
+  }
+
+  private float down(float x, float y) {
+    return this.sunken != null && GuiSlots.contains(this.sunken, x, y) ? PRESS_DEPTH : 0.0F;
+  }
+
   public void texture(String file, float x, float y, float width, float height) {
-    this.surface.texture(file, this.x(x), this.y(y), width * this.scale, height * this.scale);
+    this.surface.texture(file, this.x(x), this.y(y + this.down(x, y)), width * this.scale, height * this.scale);
   }
 
   public void sprite(String file, int index, int count, int pixels, float x, float y, float size) {
-    this.surface.sprite(file, index, count, pixels, this.x(x), this.y(y), size * this.scale, size * this.scale);
+    this.surface.sprite(file, index, count, pixels, this.x(x), this.y(y + this.down(x, y)), size * this.scale, size * this.scale);
   }
 
   /** Decoration that moves, or stands still if the player wants that. */
@@ -119,7 +145,7 @@ public final class Painter {
   /** Text with its top edge at y. */
   public void text(String text, float x, float y, int color, float textScale) {
     if (text != null && !text.isEmpty()) {
-      this.surface.text(text, this.x(x), this.y(y), color, this.crisp(textScale) * this.scale);
+      this.surface.text(text, this.x(x), this.y(y + this.down(x, y)), color, this.crisp(textScale) * this.scale);
     }
   }
 
@@ -141,15 +167,18 @@ public final class Painter {
 
   /** Raised button: notched outline, light top edge, dark lip at the bottom. */
   public void button(float[] slot, ProfilePalette.Tones tones, boolean hovered) {
+    // A pressed button moves over its own lip, so its bottom stays where it is.
+    float sunk = this.sinks(slot) ? PRESS_DEPTH : 0.0F;
     float x = slot[0];
-    float y = slot[1];
+    float y = slot[1] + sunk;
     float w = slot[2];
-    float h = slot[3];
+    float h = slot[3] - sunk;
+    float lip = 2.0F - sunk;
     this.rect(x + 1, y, w - 2, h, tones.outline());
     this.rect(x, y + 1, w, h - 2, tones.outline());
     this.rect(x + 1, y + 1, w - 2, h - 2, hovered ? tones.light() : tones.base());
-    this.rect(x + 1, y + 1, w - 2, 1, hovered ? 0xFFFFFFFF : tones.light());
-    this.rect(x + 1, y + h - 3, w - 2, 2, tones.shade());
+    this.rect(x + 1, y + 1, w - 2, 1, sunk > 0.0F ? tones.shade() : hovered ? 0xFFFFFFFF : tones.light());
+    this.rect(x + 1, y + h - 1 - lip, w - 2, lip, tones.shade());
   }
 
   /** Recessed card: rim, dark outline, flat fill. */

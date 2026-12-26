@@ -148,5 +148,7 @@
   "privacy.delete": "Delete everything",
   "privacy.deleteInfo": "Open your profile with *P*, click the *gear*, and then *Delete my data*. Your profile, your coins, your purchases, and all comments from you and to you are gone at once, and after 7 days also from the backups. Only a running ban stays stored with your UUID.",
   "privacy.questions": "Any questions?",
-  "privacy.questionsInfo": "*JoxoTV* runs the server. Write to us with a *ticket* on our Discord if you want to know or correct something, or if you want to have your data. The link is at the bottom of this page."
+  "privacy.questionsInfo": "*JoxoTV* runs the server. Write to us with a *ticket* on our Discord if you want to know or correct something, or if you want to have your data. The link is at the bottom of this page.",
+  "imprint": "Legal notice",
+  "imprintInfo": "This website belongs to *Profiles*, a free addon for LabyMod. The person responsible for it is:"
 }

@@ -8,13 +8,13 @@ import net.crossprofiles.core.shared.Presence;
 public final class WindowSlots {
 
   /** Opens the settings of the card. It sits at the right end of the name plate. */
-  private static final float[] GEAR = {270, 33, 15, 14};
-  private static final float[] VISITOR_GEAR = {344, 33, 15, 14};
+  private static final float[] GEAR = plateButton(268);
+  private static final float[] VISITOR_GEAR = plateButton(342);
   /** Opens the list of friends. */
-  public static final float[] FRIENDS_BUTTON = {253, 33, 15, 14};
+  public static final float[] FRIENDS_BUTTON = plateButton(250);
   /** Your own wishes and the field for codes, while the player is connected with the others. */
-  public static final float[] WISHES_BUTTON = {236, 33, 15, 14};
-  public static final float[] CODE_BUTTON = {219, 33, 15, 14};
+  public static final float[] WISHES_BUTTON = plateButton(232);
+  public static final float[] CODE_BUTTON = plateButton(214);
   public static final float[] FRIENDS = {62, 52, 314, 150};
   public static final int FRIENDS_PER_PAGE = 16;
   private static final float[][] FRIEND_ROWS = GuiSlots.each(FRIENDS_PER_PAGE, i -> new float[] {68 + i % 2 * 152, 73 + i / 2 * 16, 150, 15});
@@ -54,7 +54,7 @@ public final class WindowSlots {
   });
 
   /** Opens the presents on the profile of another player, next to the gear. */
-  public static final float[] GIVE = {327, 33, 15, 14};
+  public static final float[] GIVE = plateButton(324);
   public static final float[] PRESENTS = {58, 46, 322, 178};
   public static final int PRESENTS_PER_PAGE = 8;
   private static final float[][] PRESENT_CARDS = GuiSlots.each(PRESENTS_PER_PAGE, i -> new float[] {62.5F + i % 4 * 79, 67 + i / 4 * 77, 76, 74});
@@ -89,6 +89,11 @@ public final class WindowSlots {
   private static final float[][] INTRO_NEXT = GuiSlots.each(STEPS, i -> new float[] {INTRO[i][0] + INTRO[i][2] - 76, INTRO[i][1] + INTRO[i][3] - 21, 70, 15});
 
   private WindowSlots() {
+  }
+
+  /** Button in the middle of the name plate. The plate has 15 pixels, so the button stands on a third of one. */
+  private static float[] plateButton(float x) {
+    return new float[] {x, 32 + 2.0F / 3.0F, 16, 14};
   }
 
   public static float[] gear(boolean ownProfile) {

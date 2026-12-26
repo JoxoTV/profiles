@@ -44,7 +44,7 @@ Jungle, Autumn, Cat, Halo, Water Ring, Snowfall, Coral Reef, Kasa Hat, Pharaoh, 
 - **Champion, Creator, Designer, and Beta Tester:** for special people, given by JoxoTV
 
 **👋 Meet others**
-Open a profile with `/profile <name>` or a middle click on the player. Leave a comment with emojis, give reputation, or buy something from their wish list for them. Your friends from LabyMod have a list of their own, with a dot for everybody who is there right now. If somebody misbehaves, report them with `/profile report <name>`.
+Open a profile with `/profile <name>` or a middle click on the player. Leave a comment with emojis and give reputation. Your friends from LabyMod have a list of their own, with a dot for everybody who is there right now. If somebody misbehaves, report them with `/profile report <name>`.
 
 **⌨️ Commands**
 - `/profile` opens your profile
@@ -58,7 +58,7 @@ Open a profile with `/profile <name>` or a middle click on the player. Leave a c
 
 **ℹ️ Good to know**
 - Profiles speaks English, German, Turkish, Polish, French, and Spanish
-- Profiles asks whether you want to be connected with the others. If you say no, everything stays on your own computer. What our server stores is explained here: https://profiles-addon.com/en/privacy/
+- There is no public Profiles server yet. Until then, your profile, your coins, and your comments stay on your own computer, and other players do not see them
 
 **🔗 More about Profiles**
 - Try all frames and decorations live: https://profiles-addon.com/en/
