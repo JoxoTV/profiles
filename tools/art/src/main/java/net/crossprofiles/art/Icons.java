@@ -23,6 +23,7 @@ final class Icons {
   private static final int SIGN = 27;
   private static final int WHITE = rgb("ffffff");
   private static final int DARK = rgb("16181f");
+  private static final int BLACK = rgb("000000");
   private static final int GOLD_EDGE = rgb("3c1c02");
   private static final int[] GOLD = ramp("7a3c06 b0640e dc8c1c f8b430 ffd458 ffec98 fffbdc");
   private static final int[] STEEL = ramp("3c4254 6a7288 98a2b8 c4ccdc e8eef8 ffffff");
@@ -36,8 +37,8 @@ final class Icons {
     icons.put("icon_rep", star(45));
     icons.put("icon_coins", coins());
     icons.put("icon_coin", coin());
-    icons.put("icon_wish", heart("38020e", "6c0818 9c1228 cc1c38 ec3450 fc5c70 ff94a0", "ffffff"));
-    icons.put("icon_wish_off", heart("101014", "26262e 34343e 44444f 555562 6a6a78 848494", "a8a8b8"));
+    icons.put("icon_wish", heart("a80c30 e82848 ff5c74", "ffffff"));
+    icons.put("icon_wish_off", heart("34343e 50505e 6c6c7c", "a8a8b8"));
     icons.put("icon_gift", gift());
     icons.put("icon_lock", lock());
     icons.put("icon_edit", pencil());
@@ -164,32 +165,34 @@ final class Icons {
   // --- shop ---
 
   /** Heart for a wish: red when it is on the list, and gray when it is not. */
-  private static Canvas heart(String outline, String tones, String light) {
+  private static Canvas heart(String tones, String light) {
     Canvas c = new Canvas(SIZE, SIZE);
     Shape heart = curves(MID, 21.6, 5.4, 17, 1, 12.8, 1, 7.6, 1, 3.8, 3.7, 1.6, 6.5, 1.6, 8.8, 1.6, 10.6, 2.9, MID, 5, 12.4, 2.9, 14.2, 1.6, 16.5, 1.6,
         19.3, 1.6, 22, 3.8, 22, 7.6, 22, 12.8, 17.6, 17, MID, 21.6);
-    Decoration.outlined(c, rgb(outline), layer -> smooth(layer, heart, ramp(tones), (x, y) -> 4.6 - Math.hypot(x - 7, y - 5) * .21));
-    flat(c, line(4.6, 8.4, 6.4, 5, 2.4), new int[] {rgb(light)}, (x, y) -> 0);
+    Shape inside = (x, y) -> heart.contains(x + 2.2, y + 2.2);
+    part(c, BLACK, heart, ramp(tones), (x, y) -> !inside.contains(x, y) ? 0 : heart.contains(x - 1.4, y - 1.6) ? 1 : 2);
+    c.rect(4, 5, 2, 4, rgb(light));
+    c.rect(5, 4, 3, 2, rgb(light));
     return c;
   }
 
-  /** Violet box with a golden ribbon. */
+  /** Green box with a golden ribbon. */
   private static Canvas gift() {
     Canvas c = new Canvas(SIZE, SIZE);
-    int[] paper = ramp("4c1c9c 6a2cc8 8a48ec a870ff c89cff e8d4ff");
-    int edge = rgb("1c0840");
+    int[] paper = ramp("0c7040 16a058 30cc74 74f0a4 d4ffe4");
     for (int side : new int[] {-1, 1}) {
-      Shape loop = curves(MID, 7, MID + side * 2, 2, MID + side * 5, .4, MID + side * 7.6, 1.6, MID + side * 9.6, 3, MID + side * 8, 7, MID, 7);
-      part(c, GOLD_EDGE, loop, GOLD, (x, y) -> 4.4 - (x - MID) * .1 - y * .1);
-      flat(c, ellipse(MID + side * 5.4, 4.2, 1.7, 1.1), GOLD, (x, y) -> 1);
+      Shape loop = roundBox(MID + side * 4.6 - 4, 1, MID + side * 4.6 + 4, 6.6, 2.6);
+      part(c, BLACK, loop, GOLD, (x, y) -> y < 2 ? 5 : y < 5 ? 4 : 3);
+      c.rect((int) Math.round(MID + side * 4.6 - 1.5), 3, 3, 2, BLACK);
     }
-    part(c, edge, roundBox(3, 11, 20, 21.6, 1.4), paper, (x, y) -> x < 8 ? 3 : x < 15 ? 2 : 1);
-    part(c, edge, roundBox(1.4, 7.4, 21.6, 11.6, 1.2), paper, (x, y) -> x < 9 ? 4 : x < 16 ? 3 : 2);
-    c.rect(10, 7, 4, 15, GOLD[4]);
-    c.rect(10, 7, 1, 15, GOLD[5]);
-    c.rect(13, 7, 1, 15, GOLD[2]);
-    c.rect(10, 12, 4, 1, GOLD[1]);
-    part(c, GOLD_EDGE, roundBox(9.6, 4, 13.4, 7.4, 1.2), GOLD, (x, y) -> 4.6 - (x - 10) * .3);
+    part(c, BLACK, roundBox(4, 12, 19, 22, 1), paper, (x, y) -> x < 6 ? 3 : x < 14 ? y < 19 ? 2 : 1 : y < 19 ? 1 : 0);
+    part(c, BLACK, roundBox(2, 7, 21, 11, .8), paper, (x, y) -> y < 8 ? 4 : y < 10 ? 3 : 2);
+    for (int[] bow : new int[][] {{7, 5}, {12, 11}}) {
+      c.rect(10, bow[0], 4, bow[1], GOLD[4]);
+      c.rect(10, bow[0], 1, bow[1], GOLD[6]);
+      c.rect(13, bow[0], 1, bow[1], GOLD[2]);
+    }
+    part(c, BLACK, roundBox(9.6, 3, 13.4, 6.6, 1), GOLD, (x, y) -> y < 4 ? 6 : x < 12 ? 4 : 3);
     return c;
   }
 
@@ -208,35 +211,24 @@ final class Icons {
 
   // --- buttons ---
 
-  /** Yellow pencil with three sides, a metal band, and a pink rubber. */
+  /** Yellow pencil with three sides, a metal band, and a pink rubber. It leans by exactly 45 degrees, so all steps are even. */
   private static Canvas pencil() {
     Canvas c = new Canvas(SIZE, SIZE);
-    int[] wood = ramp("b87c40 e0ac70 fcdca4 fff0d0");
-    int[] body = ramp("c05808 e88410 ffb420 ffd850 fff2a0");
-    int[] rubber = ramp("b03c60 e4688c ff9cb4 ffd0dc");
-    Decoration.outlined(c, rgb("2a1408"), layer -> {
-      for (int y = 0; y < SIZE; y++) {
-        for (int x = 0; x < SIZE; x++) {
-          double along = (x - 1 + 22 - y) / Math.sqrt(2);
-          double across = (x - 1 - 22 + y) / Math.sqrt(2);
-          double wide = Math.min(4.6, .7 + along * .56);
-          if (along < 0 || Math.abs(across) > wide || along > 26.4 && Math.hypot(along - 26.4, across) > 3) {
+    int[] wood = ramp("c88848 f0c080 ffe4b0");
+    int[] body = ramp("d87008 ffb818 ffe868");
+    int[] rubber = ramp("c83460 ff7c9c ffc4d0");
+    int[] metal = ramp("7884a0 b8c4d8 ffffff");
+    Decoration.outlined(c, BLACK, layer -> {
+      for (int y = 1; y < SIZE - 1; y++) {
+        for (int x = 1; x < SIZE - 1; x++) {
+          int along = x - y + 21;
+          int across = x + y - 23;
+          if (along < 0 || along > 38 || Math.abs(across) > Math.min(5, along / 2 + 1) || along > 36 && Math.abs(across) > 4) {
             continue;
           }
-          int color;
-          if (along < 3.2) {
-            color = rgb(across < 0 ? "605c70" : "2c2834");
-          } else if (along < 8.2 + (Math.abs(across) < 1.6 ? 1 : -.4)) {
-            color = Scenery.tone(wood, across < -1 ? 2.8 : across < 1.4 ? 1.9 : .8);
-          } else if (along < 18.6) {
-            // Three sides of the pencil: bright, plain, and dark.
-            color = Scenery.tone(body, across < -1.6 ? 3.7 : across < 1.6 ? 2.3 : 1);
-          } else if (along < 22.4) {
-            color = Scenery.tone(STEEL, (across < -1.6 ? 4.2 : across < 1.6 ? 3 : 1.8) - ((int) along == 20 ? 1.4 : 0));
-          } else {
-            color = Scenery.tone(rubber, across < -1.6 ? 2.9 : across < 1.6 ? 1.9 : .9);
-          }
-          layer.px(x, y, color);
+          int side = across < -1 ? 2 : across < 2 ? 1 : 0;
+          int[] tones = along < 11 ? wood : along < 27 ? body : along < 31 ? metal : rubber;
+          layer.px(x, y, along < 5 ? rgb("26262e") : tones[side]);
         }
       }
     });
@@ -257,25 +249,26 @@ final class Icons {
       }
       return solid && far > 3.3;
     };
-    part(c, DARK, wheel, STEEL, (x, y) -> 3.6 - (x - MID + y - MID) * .09);
+    Shape hub = ellipse(MID, MID, 5.6, 5.6);
+    part(c, BLACK, wheel, STEEL, (x, y) -> hub.contains(x, y) ? x + y < 2 * MID ? 1 : 2 : !wheel.contains(x - 1, y - 1) ? 5 : x + y < 2 * MID ? 4 : !wheel.contains(x + 1, y + 1) ? 2 : 3);
     return c;
   }
 
   private static Canvas friends() {
     Canvas c = new Canvas(SIZE, SIZE);
-    person(c, 16.4, 6.6, "4c1c04", "c4540e ec7c20 ff9c40 ffbc74", "6c3410 94501c b87038");
-    person(c, 7.6, 8.8, "0c1c4c", "2450b8 3c74e4 5c94fc 8cb8ff", "241810 443020 60483a");
+    person(c, 16.4, 6.2, "c4540e ff8c28 ffc078", "7c3c10 b86428");
+    person(c, 7.4, 8.4, "1c48b0 3c84ff 98c8ff", "1c1410 4c3420");
     return c;
   }
 
-  private static void person(Canvas c, double x, double y, String outline, String shirt, String hair) {
+  private static void person(Canvas c, double x, double y, String shirt, String hair) {
     Shape body = roundBox(x - 6.4, y + 5.4, x + 6.4, y + 22, 5).and(roundBox(x - 6.4, y + 10, x + 6.4, 21.8, .6)).without((px, py) -> py > 21.8);
-    part(c, rgb(outline), body, ramp(shirt), (px, py) -> px < x - 1 ? 2 : 1);
-    Shape head = roundBox(x - 4.6, y - 4.8, x + 4.6, y + 4.4, 3);
-    part(c, rgb(outline), head, ramp("d89868 f4c090 ffdcb4"), (px, py) -> 1.4);
-    flat(c, head.without((px, py) -> py > y - 1.4 && (px > x - 3.2 && px < x + 3.2 || py > y + .8)), ramp(hair), (px, py) -> py < y - 3 && px < x + 1 ? 2 : 1);
+    part(c, BLACK, body, ramp(shirt), (px, py) -> py < y + 7.4 ? 2 : px < x + 3 ? 1 : 0);
+    Shape head = roundBox(x - 4.8, y - 5, x + 4.8, y + 4.6, 2.6);
+    part(c, BLACK, head, ramp("e0a070 ffd0a0"), (px, py) -> px < x + 3 && py < y + 3 ? 1 : 0);
+    flat(c, head.without((px, py) -> py > y - 1.4 && (px > x - 3.4 && px < x + 3.4 || py > y + .4)), ramp(hair), (px, py) -> py < y - 3 && px < x + 2 ? 1 : 0);
     for (int side : new int[] {-2, 2}) {
-      c.rect((int) Math.round(x) + side - (side > 0 ? 1 : 0), (int) Math.round(y), 1, 2, rgb(outline));
+      c.rect((int) Math.round(x) + side - (side > 0 ? 1 : 0), (int) Math.round(y), 1, 2, BLACK);
     }
   }
 

@@ -633,14 +633,14 @@
     },
     "news": {
       "title": "Profiles %s ile yeni",
-      "1": "Yazılar ve simgeler artık tam ortada",
+      "1": "Kartta yeni kupa ve daha güzel simgeler",
       "2": "“Düzenle” düğmesinde yeni kalem",
       "3": "Yorumlar: sadece olumlu ya da olumsuz",
       "4": "Bağlantılar, durum ve yazılar kendi kaydolur",
       "5": "Kodlar ve istek listesi artık hep orada",
       "6": "Açık kartlar kendi kendine yenilenir",
-      "7": "Diğer oyuncularla bağlantı onarıldı",
-      "8": "Pencerelerde yazılar artık üst üste binmiyor"
+      "7": "Sunucuya giriş onarıldı",
+      "8": "Sunucumuz artık gece gündüz açık"
     },
     "intro": {
       "1": {

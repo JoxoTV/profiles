@@ -633,14 +633,14 @@
     },
     "news": {
       "title": "New in Profiles %s",
-      "1": "Texts and icons are exactly in the middle now",
-      "2": "New pencil on the button \"Edit\"",
+      "1": "A new cup and nicer icons on the card",
+      "2": "A new pencil on the button \"Edit\"",
       "3": "Comments: show only positive or only negative ones",
       "4": "Links, status, and texts save themselves",
       "5": "Codes and the wish list are always there now",
       "6": "Open cards load themselves again",
-      "7": "The connection with others is repaired",
-      "8": "Texts in windows do not overlap anymore"
+      "7": "The login to the server is repaired",
+      "8": "Our server is there day and night now"
     },
     "intro": {
       "1": {

@@ -8,6 +8,13 @@ public final class Painter {
 
   /** Visible height of the Minecraft font: 7 pixel capitals plus the shadow. */
   private static final float GLYPH_HEIGHT = 8.0F;
+  /** The dots of these letters stick out of the line in the Minecraft font. Here, the letters are as high as all others. */
+  private static final String SHORT_LETTERS = "\u00C4\u00D6\u00DC";
+  private static final int[][] SHORT_ROWS = {
+      {0b01010, 0, 0b01110, 0b10001, 0b11111, 0b10001, 0b10001},
+      {0b01010, 0, 0b01110, 0b10001, 0b10001, 0b10001, 0b01110},
+      {0b01010, 0, 0b10001, 0b10001, 0b10001, 0b10001, 0b01110}
+  };
   private static final float MIN_TEXT_SCALE = 0.5F;
   /** Pixels of the monitor that stay free next to a large card, both sides together. */
   private static final float LARGE_GAP = 16.0F;
@@ -159,8 +166,38 @@ public final class Painter {
 
   /** Text with its top edge at y. */
   public void text(String text, float x, float y, int color, float textScale) {
-    if (text != null && !text.isEmpty()) {
-      this.surface.text(text, this.x(x), this.y(y + this.down(x, y)), color, this.crisp(textScale) * this.scale);
+    if (text == null || text.isEmpty()) {
+      return;
+    }
+    float size = this.crisp(textScale);
+    float top = y + this.down(x, y);
+    int from = 0;
+    for (int i = 0; i < text.length(); i++) {
+      int letter = SHORT_LETTERS.indexOf(text.charAt(i));
+      if (letter >= 0) {
+        this.plain(text.substring(from, i), x + this.textWidth(text.substring(0, from), textScale), top, color, size);
+        float left = x + this.textWidth(text.substring(0, i), textScale);
+        this.letter(SHORT_ROWS[letter], left + size, top + size, color >> 2 & 0x3F3F3F | color & 0xFF000000, size);
+        this.letter(SHORT_ROWS[letter], left, top, color, size);
+        from = i + 1;
+      }
+    }
+    this.plain(text.substring(from), x + this.textWidth(text.substring(0, from), textScale), top, color, size);
+  }
+
+  private void plain(String text, float x, float top, int color, float size) {
+    if (!text.isEmpty()) {
+      this.surface.text(text, this.x(x), this.y(top), color, size * this.scale);
+    }
+  }
+
+  private void letter(int[] rows, float x, float top, int color, float size) {
+    for (int row = 0; row < rows.length; row++) {
+      for (int column = 0; column < 5; column++) {
+        if ((rows[row] >> 4 - column & 1) == 1) {
+          this.rect(x + column * size, top + row * size, size, size, color);
+        }
+      }
     }
   }
 

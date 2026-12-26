@@ -124,20 +124,23 @@ final class PlayerAwards {
     return c;
   }
 
-  /** Golden cup with two handles on a dark base. */
+  /** Golden cup with a white star, on a black base like the one of the clapperboard. */
   static Canvas trophy() {
     Canvas c = new Canvas(SIZE, SIZE);
-    String outline = "341602";
-    Shape handles = ellipse(5, 7, 4.2, 4.2).without(ellipse(5, 7, 2, 2.1)).and(ellipse(18, 7, 4.2, 4.2).without(ellipse(18, 7, 2, 2.1)));
-    part(c, outline, handles, GOLD, (x, y) -> 4.4 - (y - 3) * .35);
-    part(c, outline, roundBox(10, 13, 13, 19, 0), GOLD, (x, y) -> 4 - (x - 10) * .7);
-    Shape cup = (x, y) -> y >= 1.5 && y <= 14.5
-        && Math.abs(x - MID) <= (y < 7 ? 6.6 : 6.6 * Math.sqrt(1 - Math.pow((y - 7) / 8, 2)));
-    part(c, outline, cup, GOLD, (x, y) -> 5.6 - (y - 2) / 5.0 - Math.abs(x - 9) * .22);
-    part(c, "14080a", roundBox(6, 18, 17, 22, 1), ramp("2c1a30 4a2e50 6c4a74 9470a0"), (x, y) -> 2.6 - (y - 18) * .4);
-    smooth(c, (x, y) -> Math.abs(x - MID) + Math.abs(y - 7) * .9 <= 3.2, ramp("ffffff fffde4"), (x, y) -> 1);
-    c.rect(11, 6, 2, 2, GOLD[3]);
-    Decoration.sparkle(c, 20, 2, 2, WHITE, rgb("fff2b0"));
+    String outline = "000000";
+    int[] metal = ramp("8a4a0c c87c18 f0a828 ffcc3c ffe470 fff8c8");
+    for (int side : new int[] {-1, 1}) {
+      double x = MID + side * 7.5;
+      part(c, outline, roundBox(x - 3.6, 3, x + 3.6, 11.2, 3).without(roundBox(x - 1.4, 5.2, x + 1.4, 9, 1)), metal, (px, py) -> py < 5 ? 4 : py < 8 ? 2 : 1);
+    }
+    part(c, outline, roundBox(10, 13, 13, 18, 0), metal, (x, y) -> x < 11 ? 3 : x < 13 ? 2 : 0);
+    Shape cup = (x, y) -> y >= 1 && y <= 14.6 && Math.abs(x - MID) <= (y < 8 ? 7 : 7 * Math.sqrt(Math.max(0, 1 - Math.pow((y - 8) / 7.2, 2))));
+    part(c, outline, cup, metal, (x, y) -> y < 2 ? 5 : y < 3 ? 4 : x < 7 ? 4 : x < 15 ? y < 10 ? 3 : 2 : x < 17 ? 1.4 : .4);
+    c.rect(6, 4, 1, 5, WHITE);
+    smooth(c, Shape.star(MID, 7.6, 4.9, 2.2), ramp("e0e0ea ffffff"), (x, y) -> y > 8 ? .4 : 1);
+    part(c, outline, roundBox(5, 17, 18, 22, 1.2), ramp("131318 1e1e25 2b2b34 3c3c48 5c5c6c 9494a6"), (x, y) -> y < 18 ? 4.4 : 3.4 - (y - 18) * .5);
+    c.rect(9, 19, 6, 2, metal[3]);
+    c.rect(9, 20, 6, 1, metal[1]);
     return c;
   }
 
