@@ -421,14 +421,14 @@
     },
     "news": {
       "title": "New in Profiles %s",
-      "1": "Five new frames and eight new decorations",
-      "2": "Emojis, pins, and an order for comments",
-      "3": "Status dot with your own text below the head",
-      "4": "Links to Discord, YouTube, Twitch, and TikTok",
-      "5": "Click your coins: daily reward and tasks",
-      "6": "Try on everything before you buy it",
-      "7": "Gear: animations, sounds, and size",
-      "8": "Save your profile as a picture"
+      "1": "Six new frames and nine new decorations",
+      "2": "Five new badges and a list of your friends",
+      "3": "Emojis, pins, and sorting for comments",
+      "4": "A status with your own text, and links to your pages",
+      "5": "Click your coins: a reward and tasks",
+      "6": "Try everything on before you buy it",
+      "7": "Gear: animations, sounds, size, and picture",
+      "8": "Special decorations for Christmas, New Year, and Easter"
     },
     "intro": {
       "1": {

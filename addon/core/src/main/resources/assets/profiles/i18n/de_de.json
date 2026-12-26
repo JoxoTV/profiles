@@ -421,14 +421,14 @@
     },
     "news": {
       "title": "Neu in Profiles %s",
-      "1": "Fünf neue Frames und acht neue Dekos",
-      "2": "Emojis, Anpinnen und Sortieren bei Kommentaren",
-      "3": "Status-Punkt mit eigenem Text unter dem Kopf",
-      "4": "Links zu Discord, YouTube, Twitch und TikTok",
+      "1": "Sechs neue Frames und neun neue Dekos",
+      "2": "Fünf neue Badges und eine Freundesliste",
+      "3": "Emojis, Anpinnen und Sortieren bei Kommentaren",
+      "4": "Status mit eigenem Text und Links zu deinen Seiten",
       "5": "Klick auf deine Coins: Belohnung und Aufgaben",
       "6": "Alles anprobieren, bevor du es kaufst",
-      "7": "Zahnrad: Animationen, Sounds und Größe",
-      "8": "Dein Profil als Bild speichern"
+      "7": "Zahnrad: Animationen, Sounds, Größe und Bild",
+      "8": "Besondere Dekos zu Weihnachten, Silvester und Ostern"
     },
     "intro": {
       "1": {

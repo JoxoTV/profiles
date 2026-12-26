@@ -1,7 +1,7 @@
 name: Checks
 
-# Tests of the backend and of the tools. They live outside build.yml because the LabyMod store
-# only accepts addons whose build.yml matches the official addon template.
+# Tests of the tools. They live outside build.yml because the LabyMod store only accepts addons
+# whose build.yml matches the official addon template.
 on:
   push:
     branches: [ "main" ]
@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  backend:
+  pictures:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
@@ -21,12 +21,10 @@ jobs:
           java-version: '25'
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@5e2ebd065dc2488b7a6ad670704656cbbe1e8f60 # v6.1.1
-      - name: Build and test the backend
-        run: ./gradlew -p backend build
       - name: Build the tools
         run: ./gradlew -p tools build :art:generate :site:generate
       - name: The textures match the code that draws them
-        run: git diff --exit-code -- addon/core/src/main/resources assets/ranks.png
+        run: git diff --exit-code -- addon/core/src/main/resources assets/badges assets/ranks
 
   updater:
     runs-on: windows-latest

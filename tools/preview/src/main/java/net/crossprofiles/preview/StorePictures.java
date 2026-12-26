@@ -6,18 +6,24 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import javax.imageio.ImageIO;
 import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.Catalog;
+import net.crossprofiles.core.shared.Daily;
+import net.crossprofiles.core.shared.DailyTask;
 import net.crossprofiles.core.shared.EmojiCatalog;
+import net.crossprofiles.core.shared.Platform;
+import net.crossprofiles.core.shared.Presence;
 import net.crossprofiles.core.shared.ProfileModels.Comment;
 import net.crossprofiles.core.shared.ProfileModels.Profile;
 import net.crossprofiles.core.shared.RankCatalog;
 import net.crossprofiles.core.shared.ShopItem;
 import net.crossprofiles.core.ui.CommentOrder;
+import net.crossprofiles.core.ui.FriendRow;
 import net.crossprofiles.core.ui.GuiSlots;
 import net.crossprofiles.core.ui.Painter;
 import net.crossprofiles.core.ui.ProfileEditState;
@@ -27,7 +33,7 @@ import net.crossprofiles.core.ui.ShopArt;
 /**
  * Pictures for the page in the LabyMod store, 1920 by 1080 pixels each, and the frames in the README.
  * They show the real profile screen. Arguments: assets folder of the addon, Minecraft client jar, folder of the
- * store pictures, folder of the README pictures.
+ * store pictures, folder of the README pictures, folder of the website pictures.
  */
 public final class StorePictures {
 
@@ -76,7 +82,7 @@ public final class StorePictures {
     pictures.card("7-description", "Write something about yourself", "mossy_forest", writing);
     pictures.emojis();
     ProfileView.Scene badge = visit("honey_oak", "autumn");
-    badge.profile.badges = List.of("og", "champion", "bughunter3", "creator", "flame");
+    badge.profile.badges = List.of("og", "collector", "bughunter3", "nightowl", "flame");
     badge.profile.bugs = 12;
     badge.mouseX = 57;
     badge.mouseY = 131;
@@ -86,8 +92,20 @@ public final class StorePictures {
     pictures.card("10-starry-sky", "Under the stars", "starry_sky", frames);
     pictures.card("11-cherry-blossom", "Spring all year long", "cherry_blossom", own("cherry_blossom", "terrarium"));
     pictures.card("12-stone", "As strong as stone", "stone", own("stone", "autumn"));
-    pictures.readme(Path.of(args[3]));
-    pictures.chat(Path.of(args[3]));
+    ProfileView.Scene rewards = own("ocean", "reef");
+    rewards.profile.daily = new Daily();
+    rewards.profile.daily.begin(LocalDate.of(2026, 12, 27));
+    rewards.profile.daily.add(DailyTask.VISIT, 2);
+    rewards.profile.daily.add(DailyTask.PLAY, 34);
+    rewards.edit.window = ProfileEditState.Window.REWARDS;
+    pictures.card("13-rewards", "A reward for every day", "ocean", rewards);
+    ProfileView.Scene friends = own("nether", "fire");
+    friends.friends = friends();
+    friends.edit.window = ProfileEditState.Window.FRIENDS;
+    pictures.card("14-friends", "See which friends are online", "nether", friends);
+    pictures.card("15-fireworks", "Celebrate the new year", "fireworks", own("fireworks", "party"));
+    pictures.readme(Path.of(args[3], "frames"));
+    pictures.chat(Path.of(args[4]), Path.of(args[3]));
   }
 
   // --- pictures ---
@@ -120,11 +138,10 @@ public final class StorePictures {
   private void frames() throws IOException {
     BufferedImage image = background(0x1C1C21, 0x4A4A54);
     Graphics2D g = image.createGraphics();
-    this.title(g, "Eleven frames to collect");
+    this.title(g, "Twelve frames to collect");
     int i = 0;
     for (ShopItem frame : Catalog.FRAMES.items()) {
-      // Four in a row. The last three stand in the middle.
-      int x = 42 + i % 4 * (CARD_W + 28) + (i < 8 ? 0 : (CARD_W + 28) / 2);
+      int x = 42 + i % 4 * (CARD_W + 28);
       int y = 148 + i / 4 * (CARD_H + 27);
       this.profile(g, own(frame.id(), "none"), x, y, 1);
       this.centered(g, this.texts.get("profiles.frame." + frame.id()), x + CARD_W / 2, y + CARD_H + 4, 2, WHITE);
@@ -140,10 +157,10 @@ public final class StorePictures {
     List<ShopItem> items = Catalog.DECORATIONS.items().stream().filter(item -> item.price() > 0 && item.season() == null).toList();
     int size = ShopArt.DECORATION_SIZE * 3;
     for (int i = 0; i < items.size(); i++) {
-      // Five in a row. The last ones stand in the middle.
-      int left = 5 - Math.min(5, items.size() - i / 5 * 5);
-      int x = 126 + i % 5 * 360 + left * 180;
-      int y = 160 + i / 5 * 300;
+      // Six in a row. The last ones stand in the middle.
+      int left = 6 - Math.min(6, items.size() - i / 6 * 6);
+      int x = 71 + i % 6 * 310 + left * 155;
+      int y = 160 + i / 6 * 300;
       this.head(new ImageSurface(g, this.assets, 1), items.get(i).id(), x, y, 3);
       this.centered(g, this.texts.get("profiles.decoration." + items.get(i).id()), x + size / 2, y + size + 14, 3, WHITE);
     }
@@ -160,18 +177,27 @@ public final class StorePictures {
       float width = GuiSlots.BADGE_W * 7;
       surface.texture(RankCatalog.badgeFile(RankCatalog.ALL.get(i)), 101 + places[i][0] * 600, 230 + places[i][1] * 150, width, GuiSlots.BADGE_H * 7);
     }
-    int scale = 12;
-    int gap = 32;
-    float x = WIDTH / 2.0F;
-    for (BadgeCatalog.Badge badge : BadgeCatalog.all()) {
-      x -= (badge.width() * scale + gap) / 2;
+    List<BadgeCatalog.Badge> badges = BadgeCatalog.all();
+    int half = (badges.size() + 1) / 2;
+    badges(surface, badges.subList(0, half), 706);
+    badges(surface, badges.subList(half, badges.size()), 816);
+    this.centered(g, "Golden OG badge for everybody who uses Profiles by March 1, 2027", WIDTH / 2, 950, 4, GOLD);
+    this.save(image, g, "6-ranks");
+  }
+
+  /** One row of badges in the middle of the picture. */
+  private static void badges(ImageSurface surface, List<BadgeCatalog.Badge> badges, int y) {
+    int scale = 10;
+    int gap = 60;
+    float width = -gap;
+    for (BadgeCatalog.Badge badge : badges) {
+      width += badge.width() * scale + gap;
     }
-    for (BadgeCatalog.Badge badge : BadgeCatalog.all()) {
-      surface.texture(badge.file(), x + gap / 2.0F, 762 + (8 - badge.height()) * scale / 2, badge.width() * scale, badge.height() * scale);
+    float x = (WIDTH - width) / 2;
+    for (BadgeCatalog.Badge badge : badges) {
+      surface.texture(badge.file(), x, y + (8 - badge.height()) * scale / 2, badge.width() * scale, badge.height() * scale);
       x += badge.width() * scale + gap;
     }
-    this.centered(g, "Golden OG badge for everybody who uses Profiles by March 1, 2027", WIDTH / 2, 910, 4, GOLD);
-    this.save(image, g, "6-ranks");
   }
 
   /** All emojis with the names that players type. */
@@ -200,7 +226,7 @@ public final class StorePictures {
         Graphics2D g = image.createGraphics();
         this.profile(g, own(frame.id(), "none"), 8 * scale, 6 * scale, scale);
         g.dispose();
-        ImageIO.write(image, "png", folder.resolve("frame-" + frame.id().replace('_', '-') + (scale == 3 ? "" : "-" + scale) + ".png").toFile());
+        ImageIO.write(image, "png", folder.resolve(frame.id().replace('_', '-') + (scale == 3 ? "" : "-" + scale) + ".png").toFile());
       }
     }
   }
@@ -210,7 +236,7 @@ public final class StorePictures {
   }
 
   /** Friendly chat for the link to the Discord server. It hangs in a frame in front of the starry sky of the website. */
-  private void chat(Path folder) throws IOException {
+  private void chat(Path folder, Path out) throws IOException {
     BufferedImage image = new BufferedImage(WIDTH, HEIGHT, BufferedImage.TYPE_INT_RGB);
     Graphics2D g = image.createGraphics();
     tile(g, site(folder, "sky"), 0, 0, WIDTH, HEIGHT, 2);
@@ -243,7 +269,7 @@ public final class StorePictures {
       this.message(surface, messages.get(i), left + 70, top + 208 + i * 148);
     }
     g.dispose();
-    ImageIO.write(image, "png", folder.resolve("page-discord.png").toFile());
+    ImageIO.write(image, "png", out.resolve("page-discord.png").toFile());
   }
 
   private void message(ImageSurface surface, Message message, int x, int y) throws IOException {
@@ -371,6 +397,9 @@ public final class StorePictures {
       case "starry_sky" -> new int[] {0x0A0C24, 0x2E3578};
       case "mossy_forest" -> new int[] {0x14200E, 0x3C5A24};
       case "cherry_blossom" -> new int[] {0x2A1220, 0x7C3C58};
+      case "ocean" -> new int[] {0x08243C, 0x1C6C8C};
+      case "nether" -> new int[] {0x24080C, 0x7C2418};
+      case "fireworks" -> new int[] {0x0C0A20, 0x44307C};
       default -> new int[] {0x1C1C21, 0x4A4A54};
     };
   }
@@ -386,13 +415,27 @@ public final class StorePictures {
     scene.profile.rep = 1284;
     scene.profile.streak = 27;
     scene.bio = EmojiCatalog.encode("Hey, I am Joxo! :wave: I like building, pixel art :heart: and good company. Say hi! :happy:");
+    scene.profile.status = Presence.ONLINE.key();
+    scene.profile.statusText = "Let's build!";
+    scene.profile.links.putAll(Map.of(Platform.DISCORD.key(), "joxotv", Platform.YOUTUBE.key(), "JoxoTV"));
     scene.wardrobe.ownedFrames = Catalog.FRAMES.ids();
     scene.manageable = comment -> true;
     return scene;
   }
 
+  /** Two thirds of them are there right now. */
+  private static List<FriendRow> friends() {
+    List<FriendRow> friends = new ArrayList<>();
+    List<String> names = List.of("Ella", "Alex", "Kai", "Luna", "Max", "Mia", "Noah", "Zoe", "Ben", "Finn", "Ida", "Lea", "Ole", "Pia", "Sam", "Tim");
+    for (int i = 0; i < names.size(); i++) {
+      friends.add(new FriendRow("0", names.get(i), i < 6 ? Presence.ONLINE : i < 8 ? Presence.AWAY : i < 9 ? Presence.BUSY : Presence.OFFLINE));
+    }
+    return friends;
+  }
+
   private static ProfileView.Scene visit(String frame, String decoration) {
     ProfileView.Scene scene = scene("Alex", frame, decoration);
+    scene.profile.status = Presence.ONLINE.key();
     scene.profile.rank = "VIP";
     scene.profile.rep = 356;
     scene.profile.streak = 12;

@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** Pictures in the README: all rank signs in one row, and all decorations moving around a head. */
+/** Pictures in the README: the rank signs, and all decorations moving around a head. */
 final class ReadmePictures {
 
   static final int SCALE = 3;
@@ -35,25 +35,8 @@ final class ReadmePictures {
   private ReadmePictures() {
   }
 
-  static BufferedImage ranks(Iterable<Canvas> signs) {
-    List<BufferedImage> trimmed = new ArrayList<>();
-    int width = -SIGN_GAP;
-    int height = 0;
-    for (Canvas sign : signs) {
-      BufferedImage image = trim(sign.image());
-      trimmed.add(image);
-      width += image.getWidth() + SIGN_GAP;
-      height = image.getHeight();
-    }
-    BufferedImage row = new BufferedImage(width * SCALE, height * SCALE, BufferedImage.TYPE_INT_ARGB);
-    Graphics2D g = row.createGraphics();
-    int x = 0;
-    for (BufferedImage image : trimmed) {
-      drawScaled(g, image, x, 0, SCALE);
-      x += image.getWidth() + SIGN_GAP;
-    }
-    g.dispose();
-    return row;
+  static BufferedImage rank(Canvas sign) {
+    return scaled(trim(sign.image()), SCALE);
   }
 
   static BufferedImage scaled(BufferedImage image, int scale) {

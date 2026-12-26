@@ -3,11 +3,14 @@ package net.crossprofiles.art;
 import static net.crossprofiles.art.Palette.key;
 
 import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 /** Small pictures for the background of the website. They have their real size, and the website makes them bigger. */
-final class SitePictures {
+public final class SitePictures {
 
   private static final String LEAF = """
       ....gG
@@ -64,7 +67,15 @@ final class SitePictures {
   private SitePictures() {
   }
 
-  static Map<String, BufferedImage> all() {
+  /** Argument: folder for the pictures. */
+  public static void main(String[] args) throws IOException {
+    Path folder = Files.createDirectories(Path.of(args[0]));
+    for (Map.Entry<String, BufferedImage> picture : all().entrySet()) {
+      PictureFiles.png(folder.resolve("site-" + picture.getKey() + ".png"), picture.getValue());
+    }
+  }
+
+  private static Map<String, BufferedImage> all() {
     Map<String, BufferedImage> all = new LinkedHashMap<>();
     all.put("bee", Canvas.of(Sprites.BEE, key("kyYwW", "2c1409 e09a1c ffd040 bcdce4 f4ffff")).image());
     all.put("leaf", Canvas.of(LEAF, key("gGHs", "3f7a22 6cab34 a4d45c 5a3a1c")).image());

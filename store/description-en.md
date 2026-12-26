@@ -1,6 +1,6 @@
 **Show who you are!** Press `P`, and your own profile card opens, drawn in pixel art down to the last leaf. Tell others about yourself, collect frames, decorations, and badges, and visit the profiles of other players.
 
-**🎨 11 frames for your whole card**
+**🎨 12 frames for your whole card**
 - **Standard Gray:** simple and free
 - **Stone:** old walls with moss and a little cat
 - **Honey & Flowers:** dripping honey, beehives, and flying bees
@@ -11,18 +11,22 @@
 - **Snow:** a roof full of snow, icicles, and a snowman
 - **Underwater:** colorful corals, seaweed, and little fish
 - **Nether:** a huge red fungus, lava, fire, and ghasts
+- **Fireworks:** rockets burst all around your card
 - **The End:** chorus plants, crystals, and the dragon egg
 
-**✨ 15 animated decorations for your head**
-Jungle, Autumn, Cat, Halo, Water Ring, Snowfall, Coral Reef, Kasa Hat, Pharaoh, Star Clouds, Thunderstorm, Ring of Fire, Terrarium, Italian Suit, and Dragon. Every one is drawn in pixel art, and every one moves.
+**✨ 19 animated decorations for your head**
+Jungle, Autumn, Cat, Halo, Water Ring, Snowfall, Coral Reef, Kasa Hat, Pharaoh, Star Clouds, Thunderstorm, Ring of Fire, Rockets, Terrarium, Italian Suit, and Dragon. Every one is drawn in pixel art, and every one moves. For Christmas, New Year, and Easter, there are a Santa Hat, a Party Hat, and Bunny Ears. Try everything on before you buy it.
 
 **💬 Tell your story**
 - Write a description with 50 emojis that only exist in Profiles. Type `:happy:`, `:fire:`, or `:crown:`, for example. 31 of them move
 - Show everybody your favorite person
-- Insults are found and locked, so it stays nice for everybody
+- Write into your status what you are doing
+- Add your names on Discord, YouTube, Twitch, and TikTok
+- Insults in texts and comments are found and locked, so it stays nice for everybody
 
 **🏆 Play and collect**
 - **Coins:** you start with 500 and get 10 more for every 10 minutes on a server. Buy frames and decorations with them. Coins are never sold for real money
+- **Reward and tasks:** up to 50 coins and three new tasks wait for you every day
 - **Streak:** come back every day and keep your flame burning
 - **Reputation:** get kind comments and rise
 - **Ranks:** Member, VIP, VIP+, Legend, Designer, Mod, Team, and Founder
@@ -33,16 +37,20 @@ Jungle, Autumn, Cat, Halo, Water Ring, Snowfall, Coral Reef, Kasa Hat, Pharaoh, 
 - **On Fire:** for 30 days in a row
 - **Chatterbox:** for comments on 100 different profiles
 - **Crowd Favorite:** for 1,000 reputation
+- **Collector:** for every frame and decoration that is there all year
+- **Anniversary:** for a whole year with Profiles
+- **Circle of Friends, Night Owl, and Birthday:** for 10 friends, for an hour at night, and for your special day
 - **Champion, Creator, Designer, and Beta Tester:** for special people, given by JoxoTV
 
 **👋 Meet others**
-Open a profile with `/profile <name>` or a middle click on the player. Leave a comment and give reputation. If somebody misbehaves, report them with `/profile report <name>`.
+Open a profile with `/profile <name>` or a middle click on the player. Leave a comment with emojis and give reputation. Your friends from LabyMod have a list of their own, with a dot for everybody who is there right now. If somebody misbehaves, report them with `/profile report <name>`.
 
 **⌨️ Commands**
 - `/profile` opens your profile
 - `/profile <name>` opens the profile of somebody else
 - `/profile help` shows every command
 - `/profile language` switches between English and German
+- `/profile birthday 24.12.` gives you a badge on that day
 - `/profile rank`, `badge`, `emojis`, and `team` show you everything on our website
 - `/profile apply` shows how you can join the team
 - `/profile bug` and `/profile discord` take you to our Discord

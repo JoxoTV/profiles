@@ -19,7 +19,11 @@ public final class ArtGenerator {
 
   public static void main(String[] args) throws IOException {
     Path textures = Files.createDirectories(Path.of(args[0]));
-    Path readme = Files.createDirectories(Path.of(args[1]));
+    Path readme = Path.of(args[1]);
+    Path badges = Files.createDirectories(readme.resolve("badges"));
+    Path moving = Files.createDirectories(readme.resolve("decorations"));
+    Path faces = Files.createDirectories(readme.resolve("emojis"));
+    Path ranks = Files.createDirectories(readme.resolve("ranks"));
     for (Theme theme : Theme.all()) {
       BufferedImage visitor = Frames.draw(theme, false);
       PictureFiles.png(textures.resolve("frame_" + theme.id + ".png"), visitor);
@@ -37,26 +41,22 @@ public final class ArtGenerator {
     Map<String, Decoration> decorations = Decoration.all();
     for (Map.Entry<String, Decoration> entry : decorations.entrySet()) {
       PictureFiles.png(textures.resolve("deco_" + entry.getKey() + ".png"), entry.getValue().sheet());
-      PictureFiles.png(readme.resolve("decoration-" + entry.getKey() + ".png"), ReadmePictures.decoration(entry.getValue()));
+      PictureFiles.png(moving.resolve(entry.getKey() + ".png"), ReadmePictures.decoration(entry.getValue()));
     }
     for (Map.Entry<String, Canvas> badge : Awards.all().entrySet()) {
-      PictureFiles.png(readme.resolve("badge-" + badge.getKey() + ".png"), ReadmePictures.scaled(badge.getValue().image(), 4));
+      PictureFiles.png(badges.resolve(badge.getKey() + ".png"), ReadmePictures.scaled(badge.getValue().image(), 4));
     }
     for (Map.Entry<String, List<EmojiCanvas>> emoji : emojis.entrySet()) {
       List<BufferedImage> pictures = new ArrayList<>();
       for (EmojiCanvas picture : emoji.getValue()) {
         pictures.add(ReadmePictures.scaled(picture.image(), 4));
       }
-      PictureFiles.gif(readme.resolve("emoji-" + emoji.getKey() + ".gif"), pictures, 12);
+      PictureFiles.gif(faces.resolve(emoji.getKey() + ".gif"), pictures, 12);
     }
     for (Map.Entry<String, Canvas> sign : signs.entrySet()) {
-      PictureFiles.png(readme.resolve("rank-" + sign.getKey() + ".png"), ReadmePictures.ranks(List.of(sign.getValue())));
+      PictureFiles.png(ranks.resolve(sign.getKey() + ".png"), ReadmePictures.rank(sign.getValue()));
     }
-    for (Map.Entry<String, BufferedImage> picture : SitePictures.all().entrySet()) {
-      PictureFiles.png(readme.resolve("site-" + picture.getKey() + ".png"), picture.getValue());
-    }
-    PictureFiles.png(readme.resolve("ranks.png"), ReadmePictures.ranks(signs.values()));
-    PictureFiles.gif(readme.resolve("decorations.gif"), ReadmePictures.decorations(decorations), 14);
+    PictureFiles.gif(moving.resolve("all.gif"), ReadmePictures.decorations(decorations), 14);
   }
 
   private static void save(Path folder, String prefix, Map<String, Canvas> pictures) throws IOException {

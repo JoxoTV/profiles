@@ -1,6 +1,6 @@
 **Zeig, wer du bist!** Drück `P`, und deine eigene Profilkarte geht auf, bis zum letzten Blatt in Pixel-Art gezeichnet. Erzähl etwas über dich, sammle Frames, Dekos und Badges und besuch die Profile von anderen.
 
-**🎨 11 Frames für deine ganze Karte**
+**🎨 12 Frames für deine ganze Karte**
 - **Standard Grau:** schlicht und kostenlos
 - **Stone:** alte Mauern mit Moos und einer kleinen Katze
 - **Honig & Blumen:** tropfender Honig, Bienenstöcke und fliegende Bienen
@@ -11,18 +11,22 @@
 - **Schnee:** ein Dach voller Schnee, Eiszapfen und ein Schneemann
 - **Unterwasser:** bunte Korallen, Seegras und kleine Fische
 - **Nether:** ein riesiger roter Pilz, Lava, Feuer und Ghasts
+- **Feuerwerk:** Raketen platzen rund um die ganze Karte
 - **End:** Chorus-Pflanzen, Kristalle und das Drachenei
 
-**✨ 15 animierte Dekos für deinen Kopf**
-Dschungel, Herbstlaub, Katze, Heiligenschein, Wasserring, Schneefall, Korallenriff, Japan-Hut, Pharao, Sternwolken, Gewitter, Feuerring, Terrarium, Italien-Anzug und Drache. Jede ist in Pixel-Art gezeichnet, und jede bewegt sich.
+**✨ 19 animierte Dekos für deinen Kopf**
+Dschungel, Herbstlaub, Katze, Heiligenschein, Wasserring, Schneefall, Korallenriff, Japan-Hut, Pharao, Sternwolken, Gewitter, Feuerring, Raketen, Terrarium, Italien-Anzug und Drache. Jede ist in Pixel-Art gezeichnet, und jede bewegt sich. Zu Weihnachten, Silvester und Ostern kommen Nikolausmütze, Partyhut und Hasenohren dazu. Probier alles an, bevor du es kaufst.
 
 **💬 Erzähl von dir**
 - Schreib eine Beschreibung mit 50 Emojis, die es nur in Profiles gibt. Tipp zum Beispiel `:happy:`, `:fire:` oder `:crown:`, 31 davon bewegen sich
 - Zeig allen deine Lieblingsperson
-- Beleidigungen werden erkannt und gesperrt, damit es für alle schön bleibt
+- Schreib in deinen Status, was du gerade machst
+- Trag deine Namen bei Discord, YouTube, Twitch und TikTok ein
+- Beleidigungen in Texten und Kommentaren werden erkannt und gesperrt, damit es für alle schön bleibt
 
 **🏆 Spielen und sammeln**
 - **Coins:** Du startest mit 500 und bekommst alle 10 Minuten auf einem Server 10 dazu. Damit kaufst du Frames und Dekos. Coins gibt es nie für echtes Geld
+- **Belohnung und Aufgaben:** Jeden Tag warten bis zu 50 Coins und drei neue Aufgaben auf dich
 - **Streak:** Komm jeden Tag wieder und halte deine Flamme am Brennen
 - **Reputation:** Bekomm nette Kommentare und steig auf
 - **Ränge:** Member, VIP, VIP+, Legend, Designer, Mod, Team und Founder
@@ -33,16 +37,20 @@ Dschungel, Herbstlaub, Katze, Heiligenschein, Wasserring, Schneefall, Korallenri
 - **Dauerbrenner:** für 30 Tage am Stück
 - **Plaudertasche:** für Kommentare auf 100 verschiedenen Profilen
 - **Publikumsliebling:** für 1.000 Reputation
+- **Sammler:** für alle Frames und Dekos, die es das ganze Jahr gibt
+- **Jubiläum:** für ein ganzes Jahr mit Profiles
+- **Freundeskreis, Nachteule und Geburtstag:** für 10 Freunde, für eine Stunde in der Nacht und für deinen besonderen Tag
 - **Champion, Creator, Designer und Beta-Tester:** für besondere Leute, vergeben von JoxoTV
 
 **👋 Triff andere**
-Öffne ein Profil mit `/profile <Name>` oder einem Mittelklick auf den Spieler. Hinterlass einen Kommentar und gib Reputation. Benimmt sich jemand daneben, meldest du ihn mit `/profile melden <Name>`.
+Öffne ein Profil mit `/profile <Name>` oder einem Mittelklick auf den Spieler. Hinterlass einen Kommentar mit Emojis und gib Reputation. Deine Freunde aus LabyMod stehen in einer eigenen Liste, mit einem Punkt für alle, die gerade da sind. Benimmt sich jemand daneben, meldest du ihn mit `/profile melden <Name>`.
 
 **⌨️ Befehle**
 - `/profile` öffnet dein Profil
 - `/profile <Name>` öffnet das Profil von jemand anderem
 - `/profile hilfe` zeigt alle Befehle
 - `/profile sprache` wechselt zwischen Deutsch und Englisch
+- `/profile geburtstag 24.12.` gibt dir an diesem Tag ein Badge
 - `/profile rang`, `abzeichen`, `emojis` und `team` zeigen dir alles auf unserer Website
 - `/profile bewerben` zeigt, wie du ins Team kommst
 - `/profile bug` und `/profile discord` bringen dich auf unseren Discord

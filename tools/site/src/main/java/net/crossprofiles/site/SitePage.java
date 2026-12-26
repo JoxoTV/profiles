@@ -430,7 +430,7 @@ final class SitePage {
   private void about() {
     this.open("about");
     this.add("<ul class=\"grid about\">\n");
-    for (List<String> part : List.of(List.of("card", "1-profile"), List.of("shop", "4-shop"), List.of("visit", "5-comments"), List.of("write", "7-description"))) {
+    for (List<String> part : List.of(List.of("card", "1-profile"), List.of("shop", "4-shop"), List.of("visit", "5-comments"), List.of("write", "7-description"), List.of("rewards", "13-rewards"), List.of("friends", "14-friends"))) {
       this.add("<li><img loading=\"lazy\" src=\"%simg/%s.png\" alt=\"\" width=\"1920\" height=\"1080\"><h3>%s</h3><p>%s</p></li>\n",
           this.root, part.get(1), this.text("about." + part.get(0)), this.text("about." + part.get(0) + "Info"));
     }
@@ -535,6 +535,7 @@ final class SitePage {
     this.command(" discord", "discord");
     this.command(" " + this.site.get("word.apply"), "apply");
     this.command(" " + this.site.get("word.report") + " <" + this.site.get("word.name") + ">", "report");
+    this.command(" " + this.site.get("word.birthday") + " <" + this.site.get("word.date") + ">", "birthday");
     this.command(" bug", "bug");
     this.command(" github", "github");
     this.command(" version", "version");

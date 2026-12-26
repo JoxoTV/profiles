@@ -1,16 +1,16 @@
-tasks.register<Exec>("build") {
-    group = "build"
-    description = "Builds the Profiles addon."
-    workingDir = file("addon")
-    commandLine("bash", "./gradlew", "build", "--full-stacktrace")
+// The build file of the LabyMod store starts these tasks here. The addon itself has its own folder.
+fun addon(task: String, about: String) = tasks.register<Exec>(task) {
+    group = "profiles"
+    description = about
+    commandLine("bash", "./gradlew", "-p", "addon", task, "--full-stacktrace")
 }
 
-tasks.register<Exec>("createReleaseJar") {
-    group = "build"
-    description = "Creates the Profiles release jar for the Laby Client."
-    dependsOn("build")
-    workingDir = file("addon")
-    commandLine("bash", "./gradlew", "createReleaseJar")
+val build = addon("build", "Builds and tests the addon.")
+addon("test", "Runs the unit tests of the addon.")
+addon("checkAddon", "Runs the checks of the LabyMod store.")
+
+addon("createReleaseJar", "Writes the finished addon into build/libs.").configure {
+    dependsOn(build)
     doLast {
         copy {
             from("addon/build/libs")
@@ -18,18 +18,4 @@ tasks.register<Exec>("createReleaseJar") {
             into(layout.buildDirectory.dir("libs"))
         }
     }
-}
-
-tasks.register<Exec>("test") {
-    group = "verification"
-    description = "Runs the Profiles addon unit tests."
-    workingDir = file("addon")
-    commandLine("bash", "./gradlew", "test")
-}
-
-tasks.register<Exec>("checkAddon") {
-    group = "verification"
-    description = "Runs the LabyMod addon store checks."
-    workingDir = file("addon")
-    commandLine("bash", "./gradlew", "checkAddon")
 }

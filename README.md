@@ -33,18 +33,33 @@ Press `P` and your profile card opens. Write something about yourself, choose yo
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="store/1-profile.png" alt="Your own profile card" /><br />Your own card</td>
-    <td align="center" width="50%"><img src="store/4-shop.png" alt="Decoration shop" /><br />The shop for decorations</td>
+    <td align="center" width="50%"><img src="store/pictures/1-profile.png" alt="Your own profile card" /><br />Your own card</td>
+    <td align="center" width="50%"><img src="store/pictures/4-shop.png" alt="Decoration shop" /><br />The shop for decorations</td>
   </tr>
   <tr>
-    <td align="center" width="50%"><img src="store/5-comments.png" alt="Profile of another player" /><br />A visit with a comment</td>
-    <td align="center" width="50%"><img src="store/7-description.png" alt="Writing a description with emojis" /><br />A description with emojis</td>
+    <td align="center" width="50%"><img src="store/pictures/5-comments.png" alt="Profile of another player" /><br />A visit with a comment</td>
+    <td align="center" width="50%"><img src="store/pictures/7-description.png" alt="Writing a description with emojis" /><br />A description with emojis</td>
   </tr>
   <tr>
-    <td align="center" width="50%"><img src="store/6-ranks.png" alt="Ranks and badges" /><br />Ranks and badges</td>
-    <td align="center" width="50%"><img src="store/8-emojis.png" alt="All emojis" /><br />All 50 emojis</td>
+    <td align="center" width="50%"><img src="store/pictures/6-ranks.png" alt="Ranks and badges" /><br />Ranks and badges</td>
+    <td align="center" width="50%"><img src="store/pictures/8-emojis.png" alt="All emojis" /><br />All 50 emojis</td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="store/pictures/13-rewards.png" alt="Daily reward and tasks" /><br />A reward and three tasks every day</td>
+    <td align="center" width="50%"><img src="store/pictures/14-friends.png" alt="List of friends" /><br />Your friends at a glance</td>
   </tr>
 </table>
+
+## Your card
+
+| | What you can do |
+| --- | --- |
+| **Status** | Show if you are online, away, or busy, and write what you are doing. If you stand still for 5 minutes, the dot turns yellow by itself |
+| **Links** | Add your names on Discord, YouTube, Twitch, and TikTok. Others can copy them or open your page |
+| **Friends** | The button next to the gear shows your friends from LabyMod. A click opens their profile |
+| **Comments** | Write with emojis, change your own comment for free, and pin the best one at the top. You can sort them, too |
+| **Try on** | Click a frame or a decoration to wear it before you buy it |
+| **Settings** | The gear switches animations and sounds, changes the size, and saves your card as a picture |
 
 ## Commands
 
@@ -55,6 +70,7 @@ Suggestions appear while you type, with all players and options.
 | `P` or `/profile` | Opens your profile |
 | `/profile <name>` or a middle click | Opens the profile of another player |
 | `/profile language <deutsch\|english\|auto>` | Switches the language |
+| `/profile birthday <day.month>` | Gives you a badge on your birthday, for example `/profile birthday 24.12.` |
 | `/profile report <name>` | Reports a player with a ticket on our Discord |
 | `/profile bug` | Takes you to our Discord, where you can report a bug |
 | `/profile rank`, `/profile badge`, `/profile emojis` | Shows all ranks, badges, or emojis |
@@ -70,10 +86,12 @@ The German words work, too, for example `/profile sprache`, `/profile bewerben`,
 ## Coins
 
 - **Start:** you begin with 500 coins.
-- **Play:** you get 10 coins every 10 minutes on a server.
+- **Play:** you get 10 coins every 10 minutes on a server. After 5 minutes without moving, there are no more until you walk again.
+- **Come back:** click your coins to pick up the daily reward. It starts at 10 coins and grows with your streak up to 50.
+- **Tasks:** every day has three new ones, such as visiting profiles or trying things on. They bring 10 to 30 coins each.
 - **Spend:** buy frames and decorations, or leave comments for 5 to 500 coins.
 
-Coins only come from playing. They cannot be bought with real money.
+Coins cannot be bought with real money.
 
 Your streak and your reputation start at 0. Come back every day, and your streak grows by one. Miss a day, and it starts again.
 
@@ -83,27 +101,28 @@ A frame changes the look of your whole card. Buy it once in the **Frames** tab, 
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="assets/frame-default-gray.png" alt="Standard Gray" /><br /><b>Standard Gray</b><br />Everybody has it from the start</td>
-    <td align="center" width="50%"><img src="assets/frame-stone.png" alt="Stone" /><br /><b>Stone</b><br />100 coins</td>
+    <td align="center" width="50%"><img src="assets/frames/default-gray.png" alt="Standard Gray" /><br /><b>Standard Gray</b><br />Everybody has it from the start</td>
+    <td align="center" width="50%"><img src="assets/frames/stone.png" alt="Stone" /><br /><b>Stone</b><br />100 coins</td>
   </tr>
   <tr>
-    <td align="center" width="50%"><img src="assets/frame-honey-oak.png" alt="Honey &amp; Flowers" /><br /><b>Honey &amp; Flowers</b><br />2,000 coins</td>
-    <td align="center" width="50%"><img src="assets/frame-cherry-blossom.png" alt="Cherry Blossom" /><br /><b>Cherry Blossom</b><br />2,000 coins</td>
+    <td align="center" width="50%"><img src="assets/frames/honey-oak.png" alt="Honey &amp; Flowers" /><br /><b>Honey &amp; Flowers</b><br />2,000 coins</td>
+    <td align="center" width="50%"><img src="assets/frames/cherry-blossom.png" alt="Cherry Blossom" /><br /><b>Cherry Blossom</b><br />2,000 coins</td>
   </tr>
   <tr>
-    <td align="center" width="50%"><img src="assets/frame-desert.png" alt="Desert" /><br /><b>Desert</b><br />3,000 coins</td>
-    <td align="center" width="50%"><img src="assets/frame-snow.png" alt="Snow" /><br /><b>Snow</b><br />3,000 coins</td>
+    <td align="center" width="50%"><img src="assets/frames/desert.png" alt="Desert" /><br /><b>Desert</b><br />3,000 coins</td>
+    <td align="center" width="50%"><img src="assets/frames/snow.png" alt="Snow" /><br /><b>Snow</b><br />3,000 coins</td>
   </tr>
   <tr>
-    <td align="center" width="50%"><img src="assets/frame-starry-sky.png" alt="Starry Sky" /><br /><b>Starry Sky</b><br />5,000 coins</td>
-    <td align="center" width="50%"><img src="assets/frame-ocean.png" alt="Underwater" /><br /><b>Underwater</b><br />5,000 coins</td>
+    <td align="center" width="50%"><img src="assets/frames/starry-sky.png" alt="Starry Sky" /><br /><b>Starry Sky</b><br />5,000 coins</td>
+    <td align="center" width="50%"><img src="assets/frames/ocean.png" alt="Underwater" /><br /><b>Underwater</b><br />5,000 coins</td>
   </tr>
   <tr>
-    <td align="center" width="50%"><img src="assets/frame-nether.png" alt="Nether" /><br /><b>Nether</b><br />7,500 coins</td>
-    <td align="center" width="50%"><img src="assets/frame-mossy-forest.png" alt="Forest &amp; Moss" /><br /><b>Forest &amp; Moss</b><br />10,000 coins</td>
+    <td align="center" width="50%"><img src="assets/frames/nether.png" alt="Nether" /><br /><b>Nether</b><br />7,500 coins</td>
+    <td align="center" width="50%"><img src="assets/frames/fireworks.png" alt="Fireworks" /><br /><b>Fireworks</b><br />8,000 coins</td>
   </tr>
   <tr>
-    <td align="center" width="50%"><img src="assets/frame-the-end.png" alt="The End" /><br /><b>The End</b><br />10,000 coins</td>
+    <td align="center" width="50%"><img src="assets/frames/mossy-forest.png" alt="Forest &amp; Moss" /><br /><b>Forest &amp; Moss</b><br />10,000 coins</td>
+    <td align="center" width="50%"><img src="assets/frames/the-end.png" alt="The End" /><br /><b>The End</b><br />10,000 coins</td>
   </tr>
 </table>
 
@@ -112,26 +131,37 @@ A frame changes the look of your whole card. Buy it once in the **Frames** tab, 
 Decorations move around the head on your card. Buy them in the **Deco** tab.
 
 <p align="center">
-  <img src="assets/decorations.gif" alt="All decorations in motion" />
+  <img src="assets/decorations/all.gif" alt="All decorations in motion" />
 </p>
 
 | | Decoration | What moves | Price |
 | :---: | --- | --- | --- |
-| <img src="assets/decoration-leaves.png" alt="Jungle" width="76" /> | **Jungle** | Leaves sway, golden dust floats | 500 coins |
-| <img src="assets/decoration-autumn.png" alt="Autumn" width="76" /> | **Autumn** | Leaves fall past the acorns | 1,000 coins |
-| <img src="assets/decoration-cat.png" alt="Cat" width="76" /> | **Cat** | It lies on your head, blinks, and moves its tail | 1,500 coins |
-| <img src="assets/decoration-halo.png" alt="Halo" width="76" /> | **Halo** | A light runs around the golden ring | 2,000 coins |
-| <img src="assets/decoration-water.png" alt="Water Ring" width="76" /> | **Water Ring** | Waves run around the head, drops jump out | 2,500 coins |
-| <img src="assets/decoration-snowfall.png" alt="Snowfall" width="76" /> | **Snowfall** | Snow falls inside of a glass ball full of frost | 3,000 coins |
-| <img src="assets/decoration-reef.png" alt="Coral Reef" width="76" /> | **Coral Reef** | Fish swim over corals, bubbles rise | 3,500 coins |
-| <img src="assets/decoration-kasa.png" alt="Kasa Hat" width="76" /> | **Kasa Hat** | The bamboo hat bows, its ribbon flutters | 4,000 coins |
-| <img src="assets/decoration-pharaoh.png" alt="Pharaoh" width="76" /> | **Pharaoh** | The cobra sways, light runs over the gold | 4,500 coins |
-| <img src="assets/decoration-clouds.png" alt="Star Clouds" width="76" /> | **Star Clouds** | Stars twinkle, a shooting star passes | 5,000 coins |
-| <img src="assets/decoration-storm.png" alt="Thunderstorm" width="76" /> | **Thunderstorm** | It rains, and lightning strikes | 6,000 coins |
-| <img src="assets/decoration-fire.png" alt="Ring of Fire" width="76" /> | **Ring of Fire** | Flames lick up, sparks fly | 6,500 coins |
-| <img src="assets/decoration-terrarium.png" alt="Terrarium" width="76" /> | **Terrarium** | Fireflies fly over the water | 7,500 coins |
-| <img src="assets/decoration-suit.png" alt="Italian Suit" width="76" /> | **Italian Suit** | The flat cap greets, the tie swings | 10,000 coins |
-| <img src="assets/decoration-dragon.png" alt="Dragon" width="76" /> | **Dragon** | It beats its wings and sneezes fire | 10,000 coins |
+| <img src="assets/decorations/leaves.png" alt="Jungle" width="76" /> | **Jungle** | Leaves sway, golden dust floats | 500 coins |
+| <img src="assets/decorations/autumn.png" alt="Autumn" width="76" /> | **Autumn** | Leaves fall past the acorns | 1,000 coins |
+| <img src="assets/decorations/cat.png" alt="Cat" width="76" /> | **Cat** | It lies on your head, blinks, and moves its tail | 1,500 coins |
+| <img src="assets/decorations/halo.png" alt="Halo" width="76" /> | **Halo** | A light runs around the golden ring | 2,000 coins |
+| <img src="assets/decorations/water.png" alt="Water Ring" width="76" /> | **Water Ring** | Waves run around the head, drops jump out | 2,500 coins |
+| <img src="assets/decorations/snowfall.png" alt="Snowfall" width="76" /> | **Snowfall** | Snow falls inside of a glass ball full of frost | 3,000 coins |
+| <img src="assets/decorations/reef.png" alt="Coral Reef" width="76" /> | **Coral Reef** | Fish swim over corals, bubbles rise | 3,500 coins |
+| <img src="assets/decorations/kasa.png" alt="Kasa Hat" width="76" /> | **Kasa Hat** | The bamboo hat bows, its ribbon flutters | 4,000 coins |
+| <img src="assets/decorations/pharaoh.png" alt="Pharaoh" width="76" /> | **Pharaoh** | The cobra sways, light runs over the gold | 4,500 coins |
+| <img src="assets/decorations/clouds.png" alt="Star Clouds" width="76" /> | **Star Clouds** | Stars twinkle, a shooting star passes | 5,000 coins |
+| <img src="assets/decorations/storm.png" alt="Thunderstorm" width="76" /> | **Thunderstorm** | It rains, and lightning strikes | 6,000 coins |
+| <img src="assets/decorations/fire.png" alt="Ring of Fire" width="76" /> | **Ring of Fire** | Flames lick up, sparks fly | 6,500 coins |
+| <img src="assets/decorations/rockets.png" alt="Rockets" width="76" /> | **Rockets** | They fly up around your head and burst in many colors | 7,000 coins |
+| <img src="assets/decorations/terrarium.png" alt="Terrarium" width="76" /> | **Terrarium** | Fireflies fly over the water | 7,500 coins |
+| <img src="assets/decorations/suit.png" alt="Italian Suit" width="76" /> | **Italian Suit** | The flat cap greets, the tie swings | 10,000 coins |
+| <img src="assets/decorations/dragon.png" alt="Dragon" width="76" /> | **Dragon** | It beats its wings and sneezes fire | 10,000 coins |
+
+**Only for a short time**
+
+These come back every year. Who buys them can wear them forever.
+
+| | Decoration | What moves | When | Price |
+| :---: | --- | --- | --- | --- |
+| <img src="assets/decorations/santa.png" alt="Santa Hat" width="76" /> | **Santa Hat** | The bobble swings, a little snow falls | December 1 to 26 | 2,500 coins |
+| <img src="assets/decorations/party.png" alt="Party Hat" width="76" /> | **Party Hat** | Streamers turn, confetti falls | December 27 to January 6 | 2,500 coins |
+| <img src="assets/decorations/bunny.png" alt="Bunny Ears" width="76" /> | **Bunny Ears** | The ears twitch over painted eggs | Two weeks before Easter to Easter Monday | 2,500 coins |
 
 ## Ranks
 
@@ -139,14 +169,14 @@ Your rank stands next to your streak and your reputation. Everybody starts as Me
 
 | | Rarity | What it stands for | When you get it |
 | :---: | --- | --- | --- |
-| <img src="assets/rank-founder.png" alt="Founder" height="30" /> | Mythic | You are JoxoTV | There is only one |
-| <img src="assets/rank-team.png" alt="Team" height="30" /> | Legendary | You work on Profiles | When you join the team |
-| <img src="assets/rank-mod.png" alt="Mod" height="30" /> | Legendary | You look after the players | When you become a moderator |
-| <img src="assets/rank-designer.png" alt="Designer" height="30" /> | Legendary | You design frames, decorations, and badges | When you join as a designer |
-| <img src="assets/rank-legend.png" alt="Legend" height="30" /> | Legendary | Unknown | When JoxoTV gives it to you |
-| <img src="assets/rank-vipplus.png" alt="VIP+" height="30" /> | Epic | Unknown | When JoxoTV gives it to you |
-| <img src="assets/rank-vip.png" alt="VIP" height="30" /> | Rare | Unknown | When JoxoTV gives it to you |
-| <img src="assets/rank-member.png" alt="Member" height="30" /> | Common | You use Profiles | At once, with your first profile |
+| <img src="assets/ranks/founder.png" alt="Founder" height="30" /> | Mythic | You are JoxoTV | There is only one |
+| <img src="assets/ranks/team.png" alt="Team" height="30" /> | Legendary | You work on Profiles | When you join the team |
+| <img src="assets/ranks/mod.png" alt="Mod" height="30" /> | Legendary | You look after the players | When you become a moderator |
+| <img src="assets/ranks/designer.png" alt="Designer" height="30" /> | Legendary | You design frames, decorations, and badges | When you join as a designer |
+| <img src="assets/ranks/legend.png" alt="Legend" height="30" /> | Legendary | Unknown | When JoxoTV gives it to you |
+| <img src="assets/ranks/vipplus.png" alt="VIP+" height="30" /> | Epic | Unknown | When JoxoTV gives it to you |
+| <img src="assets/ranks/vip.png" alt="VIP" height="30" /> | Rare | Unknown | When JoxoTV gives it to you |
+| <img src="assets/ranks/member.png" alt="Member" height="30" /> | Common | You use Profiles | At once, with your first profile |
 
 ## Badges
 
@@ -154,20 +184,25 @@ Badges are small awards in the box below your head. Point at one to see its name
 
 | | Badge | Rarity | What you have to do | When you get it |
 | :---: | --- | --- | --- | --- |
-| <img src="assets/badge-og.png" alt="OG" width="48" /> | **OG** | Rare | Use Profiles by March 1, 2027 | At once. After that day, nobody can get it anymore |
-| <img src="assets/emoji-star.gif" alt="A badge with an emoji" width="32" /> | **A badge just for you** | Unique | Do something special | When JoxoTV makes a badge for you, with an emoji and an own text |
-| <img src="assets/badge-staff.png" alt="Profiles Staff" width="32" /> | **Profiles Staff** | Legendary | Be a Founder, Mod, or Team member | Together with the rank |
-| <img src="assets/badge-champion.png" alt="Champion" width="32" /> | **Champion** | Mythic | Win an event by JoxoTV | After the event, from JoxoTV |
-| <img src="assets/badge-designer.png" alt="Designer" width="32" /> | **Designer** | Legendary | Have an idea for a frame or a decoration | When it becomes part of the addon, from JoxoTV |
-| <img src="assets/badge-creator.png" alt="Creator" width="32" /> | **Creator** | Epic | Show Profiles in videos or streams | When JoxoTV gives it to you |
-| <img src="assets/badge-beta.png" alt="Beta Tester" width="32" /> | **Beta Tester** | Epic | Help to build Profiles in the beta | When JoxoTV gives it to you |
-| <img src="assets/badge-favorite.png" alt="Crowd Favorite" width="32" /> | **Crowd Favorite** | Epic | Collect 1,000 reputation | At once, and it stays forever |
-| <img src="assets/badge-flame.png" alt="On Fire" width="32" /> | **On Fire** | Rare | Come back 30 days in a row | When your streak reaches 30, and it stays forever |
-| <img src="assets/badge-chatterbox.png" alt="Chatterbox" width="32" /> | **Chatterbox** | Uncommon | Write a comment on 100 different profiles | With the 100th comment, and it stays forever |
-| <img src="assets/badge-bughunter1.png" alt="Gray Bug Hunter" width="32" /> | **Gray Bug Hunter** | Common | Find 1 bug | With your 1st bug |
-| <img src="assets/badge-bughunter2.png" alt="Green Bug Hunter" width="32" /> | **Green Bug Hunter** | Uncommon | Find 5 bugs | With your 5th bug, instead of the gray one |
-| <img src="assets/badge-bughunter3.png" alt="Golden Bug Hunter" width="32" /> | **Golden Bug Hunter** | Epic | Find 10 bugs | With your 10th bug, instead of the green one |
-| <img src="assets/badge-bughunter4.png" alt="Rainbow Bug Hunter" width="32" /> | **Rainbow Bug Hunter** | Mythic | Find 20 bugs | With your 20th bug, instead of the golden one |
+| <img src="assets/badges/og.png" alt="OG" width="48" /> | **OG** | Rare | Use Profiles by March 1, 2027 | At once. After that day, nobody can get it anymore |
+| <img src="assets/emojis/star.gif" alt="A badge with an emoji" width="32" /> | **A badge just for you** | Unique | Do something special | When JoxoTV makes a badge for you, with an emoji and an own text |
+| <img src="assets/badges/staff.png" alt="Profiles Staff" width="32" /> | **Profiles Staff** | Legendary | Be a Founder, Mod, or Team member | Together with the rank |
+| <img src="assets/badges/champion.png" alt="Champion" width="32" /> | **Champion** | Mythic | Win an event by JoxoTV | After the event, from JoxoTV |
+| <img src="assets/badges/designer.png" alt="Designer" width="32" /> | **Designer** | Legendary | Have an idea for a frame or a decoration | When it becomes part of the addon, from JoxoTV |
+| <img src="assets/badges/creator.png" alt="Creator" width="32" /> | **Creator** | Epic | Show Profiles in videos or streams | When JoxoTV gives it to you |
+| <img src="assets/badges/beta.png" alt="Beta Tester" width="32" /> | **Beta Tester** | Epic | Help to build Profiles in the beta | When JoxoTV gives it to you |
+| <img src="assets/badges/favorite.png" alt="Crowd Favorite" width="32" /> | **Crowd Favorite** | Epic | Collect 1,000 reputation | At once, and it stays forever |
+| <img src="assets/badges/flame.png" alt="On Fire" width="32" /> | **On Fire** | Rare | Come back 30 days in a row | When your streak reaches 30, and it stays forever |
+| <img src="assets/badges/collector.png" alt="Collector" width="32" /> | **Collector** | Mythic | Buy every frame and decoration that is there all year | With the last one, and it stays forever |
+| <img src="assets/badges/anniversary.png" alt="Anniversary" width="32" /> | **Anniversary** | Legendary | Use Profiles for a whole year | 365 days after your first day, and it stays forever |
+| <img src="assets/badges/chatterbox.png" alt="Chatterbox" width="32" /> | **Chatterbox** | Uncommon | Write a comment on 100 different profiles | With the 100th comment, and it stays forever |
+| <img src="assets/badges/friends.png" alt="Circle of Friends" width="32" /> | **Circle of Friends** | Uncommon | Have 10 friends in LabyMod | With your 10th friend, and it stays forever |
+| <img src="assets/badges/nightowl.png" alt="Night Owl" width="32" /> | **Night Owl** | Uncommon | Play on a server between midnight and 5 a.m. for 1 hour in total | At once, and it stays forever |
+| <img src="assets/badges/birthday.png" alt="Birthday" width="32" /> | **Birthday** | Rare | Enter your birthday with `/profile birthday` | Every year on this day. Nobody sees the date, and we never ask for the year |
+| <img src="assets/badges/bughunter1.png" alt="Gray Bug Hunter" width="32" /> | **Gray Bug Hunter** | Common | Find 1 bug | With your 1st bug |
+| <img src="assets/badges/bughunter2.png" alt="Green Bug Hunter" width="32" /> | **Green Bug Hunter** | Uncommon | Find 5 bugs | With your 5th bug, instead of the gray one |
+| <img src="assets/badges/bughunter3.png" alt="Golden Bug Hunter" width="32" /> | **Golden Bug Hunter** | Epic | Find 10 bugs | With your 10th bug, instead of the green one |
+| <img src="assets/badges/bughunter4.png" alt="Rainbow Bug Hunter" width="32" /> | **Rainbow Bug Hunter** | Mythic | Find 20 bugs | With your 20th bug, instead of the golden one |
 
 **How to become a Bug Hunter**
 
@@ -177,35 +212,35 @@ Badges are small awards in the box below your head. Point at one to see its name
 
 ## Emojis
 
-Put emojis into your description. Click the button with the face next to **Save**, or type a name between two colons, for example `:happy:`. Every emoji only counts as one character.
+Put emojis into your description and your comments. Click the button with the face next to **Save**, or type a name between two colons, for example `:happy:`. Every emoji only counts as one character.
 
 <table>
   <tr>
-    <td align="center" width="16%"><img src="assets/emoji-happy.gif" alt="happy" width="48" height="48" /><br /><code>:happy:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-grin.gif" alt="grin" width="48" height="48" /><br /><code>:grin:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-sweat.gif" alt="sweat" width="48" height="48" /><br /><code>:sweat:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-blush.gif" alt="blush" width="48" height="48" /><br /><code>:blush:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-tongue.gif" alt="tongue" width="48" height="48" /><br /><code>:tongue:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-thinking.gif" alt="thinking" width="48" height="48" /><br /><code>:thinking:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/happy.gif" alt="happy" width="48" height="48" /><br /><code>:happy:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/grin.gif" alt="grin" width="48" height="48" /><br /><code>:grin:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/sweat.gif" alt="sweat" width="48" height="48" /><br /><code>:sweat:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/blush.gif" alt="blush" width="48" height="48" /><br /><code>:blush:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/tongue.gif" alt="tongue" width="48" height="48" /><br /><code>:tongue:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/thinking.gif" alt="thinking" width="48" height="48" /><br /><code>:thinking:</code></td>
   </tr>
   <tr>
-    <td align="center" width="16%"><img src="assets/emoji-wow.gif" alt="wow" width="48" height="48" /><br /><code>:wow:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-sick.gif" alt="sick" width="48" height="48" /><br /><code>:sick:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-devil.gif" alt="devil" width="48" height="48" /><br /><code>:devil:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-robot.gif" alt="robot" width="48" height="48" /><br /><code>:robot:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-cat.gif" alt="cat" width="48" height="48" /><br /><code>:cat:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-skull.gif" alt="skull" width="48" height="48" /><br /><code>:skull:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/wow.gif" alt="wow" width="48" height="48" /><br /><code>:wow:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/sick.gif" alt="sick" width="48" height="48" /><br /><code>:sick:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/devil.gif" alt="devil" width="48" height="48" /><br /><code>:devil:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/robot.gif" alt="robot" width="48" height="48" /><br /><code>:robot:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/cat.gif" alt="cat" width="48" height="48" /><br /><code>:cat:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/skull.gif" alt="skull" width="48" height="48" /><br /><code>:skull:</code></td>
   </tr>
   <tr>
-    <td align="center" width="16%"><img src="assets/emoji-broken.gif" alt="broken" width="48" height="48" /><br /><code>:broken:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-top.gif" alt="top" width="48" height="48" /><br /><code>:top:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-flop.gif" alt="flop" width="48" height="48" /><br /><code>:flop:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-crown.gif" alt="crown" width="48" height="48" /><br /><code>:crown:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-trophy.gif" alt="trophy" width="48" height="48" /><br /><code>:trophy:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-blossom.gif" alt="blossom" width="48" height="48" /><br /><code>:blossom:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/broken.gif" alt="broken" width="48" height="48" /><br /><code>:broken:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/top.gif" alt="top" width="48" height="48" /><br /><code>:top:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/flop.gif" alt="flop" width="48" height="48" /><br /><code>:flop:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/crown.gif" alt="crown" width="48" height="48" /><br /><code>:crown:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/trophy.gif" alt="trophy" width="48" height="48" /><br /><code>:trophy:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/blossom.gif" alt="blossom" width="48" height="48" /><br /><code>:blossom:</code></td>
   </tr>
   <tr>
-    <td align="center" width="16%"><img src="assets/emoji-100.gif" alt="100" width="48" height="48" /><br /><code>:100:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/100.gif" alt="100" width="48" height="48" /><br /><code>:100:</code></td>
   </tr>
 </table>
 
@@ -215,47 +250,47 @@ These emojis move, in the game and here.
 
 <table>
   <tr>
-    <td align="center" width="16%"><img src="assets/emoji-lol.gif" alt="lol" width="48" height="48" /><br /><code>:lol:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-wink.gif" alt="wink" width="48" height="48" /><br /><code>:wink:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-cool.gif" alt="cool" width="48" height="48" /><br /><code>:cool:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-love.gif" alt="love" width="48" height="48" /><br /><code>:love:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-kiss.gif" alt="kiss" width="48" height="48" /><br /><code>:kiss:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-stars.gif" alt="stars" width="48" height="48" /><br /><code>:stars:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/lol.gif" alt="lol" width="48" height="48" /><br /><code>:lol:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/wink.gif" alt="wink" width="48" height="48" /><br /><code>:wink:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/cool.gif" alt="cool" width="48" height="48" /><br /><code>:cool:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/love.gif" alt="love" width="48" height="48" /><br /><code>:love:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/kiss.gif" alt="kiss" width="48" height="48" /><br /><code>:kiss:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/stars.gif" alt="stars" width="48" height="48" /><br /><code>:stars:</code></td>
   </tr>
   <tr>
-    <td align="center" width="16%"><img src="assets/emoji-sleep.gif" alt="sleep" width="48" height="48" /><br /><code>:sleep:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-sad.gif" alt="sad" width="48" height="48" /><br /><code>:sad:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-sob.gif" alt="sob" width="48" height="48" /><br /><code>:sob:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-angry.gif" alt="angry" width="48" height="48" /><br /><code>:angry:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-cold.gif" alt="cold" width="48" height="48" /><br /><code>:cold:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-ghost.gif" alt="ghost" width="48" height="48" /><br /><code>:ghost:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/sleep.gif" alt="sleep" width="48" height="48" /><br /><code>:sleep:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/sad.gif" alt="sad" width="48" height="48" /><br /><code>:sad:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/sob.gif" alt="sob" width="48" height="48" /><br /><code>:sob:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/angry.gif" alt="angry" width="48" height="48" /><br /><code>:angry:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/cold.gif" alt="cold" width="48" height="48" /><br /><code>:cold:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/ghost.gif" alt="ghost" width="48" height="48" /><br /><code>:ghost:</code></td>
   </tr>
   <tr>
-    <td align="center" width="16%"><img src="assets/emoji-heart.gif" alt="heart" width="48" height="48" /><br /><code>:heart:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-fire.gif" alt="fire" width="48" height="48" /><br /><code>:fire:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-star.gif" alt="star" width="48" height="48" /><br /><code>:star:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-lightning.gif" alt="lightning" width="48" height="48" /><br /><code>:lightning:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-wave.gif" alt="wave" width="48" height="48" /><br /><code>:wave:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-party.gif" alt="party" width="48" height="48" /><br /><code>:party:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/heart.gif" alt="heart" width="48" height="48" /><br /><code>:heart:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/fire.gif" alt="fire" width="48" height="48" /><br /><code>:fire:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/star.gif" alt="star" width="48" height="48" /><br /><code>:star:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/lightning.gif" alt="lightning" width="48" height="48" /><br /><code>:lightning:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/wave.gif" alt="wave" width="48" height="48" /><br /><code>:wave:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/party.gif" alt="party" width="48" height="48" /><br /><code>:party:</code></td>
   </tr>
   <tr>
-    <td align="center" width="16%"><img src="assets/emoji-diamond.gif" alt="diamond" width="48" height="48" /><br /><code>:diamond:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-swords.gif" alt="swords" width="48" height="48" /><br /><code>:swords:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-music.gif" alt="music" width="48" height="48" /><br /><code>:music:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-partyface.gif" alt="partyface" width="48" height="48" /><br /><code>:partyface:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-mindblown.gif" alt="mindblown" width="48" height="48" /><br /><code>:mindblown:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-dizzy.gif" alt="dizzy" width="48" height="48" /><br /><code>:dizzy:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/diamond.gif" alt="diamond" width="48" height="48" /><br /><code>:diamond:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/swords.gif" alt="swords" width="48" height="48" /><br /><code>:swords:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/music.gif" alt="music" width="48" height="48" /><br /><code>:music:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/partyface.gif" alt="partyface" width="48" height="48" /><br /><code>:partyface:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/mindblown.gif" alt="mindblown" width="48" height="48" /><br /><code>:mindblown:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/dizzy.gif" alt="dizzy" width="48" height="48" /><br /><code>:dizzy:</code></td>
   </tr>
   <tr>
-    <td align="center" width="16%"><img src="assets/emoji-rocket.gif" alt="rocket" width="48" height="48" /><br /><code>:rocket:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-sparkles.gif" alt="sparkles" width="48" height="48" /><br /><code>:sparkles:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-bomb.gif" alt="bomb" width="48" height="48" /><br /><code>:bomb:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-coin.gif" alt="coin" width="48" height="48" /><br /><code>:coin:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-bell.gif" alt="bell" width="48" height="48" /><br /><code>:bell:</code></td>
-    <td align="center" width="16%"><img src="assets/emoji-snow.gif" alt="snow" width="48" height="48" /><br /><code>:snow:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/rocket.gif" alt="rocket" width="48" height="48" /><br /><code>:rocket:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/sparkles.gif" alt="sparkles" width="48" height="48" /><br /><code>:sparkles:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/bomb.gif" alt="bomb" width="48" height="48" /><br /><code>:bomb:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/coin.gif" alt="coin" width="48" height="48" /><br /><code>:coin:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/bell.gif" alt="bell" width="48" height="48" /><br /><code>:bell:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/snow.gif" alt="snow" width="48" height="48" /><br /><code>:snow:</code></td>
   </tr>
   <tr>
-    <td align="center" width="16%"><img src="assets/emoji-gift.gif" alt="gift" width="48" height="48" /><br /><code>:gift:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/gift.gif" alt="gift" width="48" height="48" /><br /><code>:gift:</code></td>
   </tr>
 </table>
 
@@ -275,8 +310,8 @@ Profiles is coming to the **LabyMod Addon Store**. As soon as it is there:
 ## Good to know
 
 - Profiles speaks **English and German**, in the game and in every command.
-- The whole project is written in **Java**: the addon, the backend, the updater, and the code that draws every picture.
-- [DEVELOPMENT.md](DEVELOPMENT.md) explains how to build the addon, change the artwork, or run your own backend.
+- The whole project is written in **Java**, even the code that draws every picture.
+- Everybody can read the code, but nobody may copy, change, or share it. The [license](LICENSE) has the details.
 
 ## Join the team
 

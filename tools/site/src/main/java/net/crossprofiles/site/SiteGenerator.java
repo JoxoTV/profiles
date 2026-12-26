@@ -20,16 +20,26 @@ public final class SiteGenerator {
   private SiteGenerator() {
   }
 
-  /** Arguments: assets folder of the addon, pictures of the README, pictures of the store, the team, and the output folder. */
+  /**
+   * Arguments: assets folder of the addon, pictures of the README, pictures of the store, pictures that only the website
+   * needs, the team, and the output folder.
+   */
   public static void main(String[] args) throws IOException {
     Path addon = Path.of(args[0]);
-    Path out = Path.of(args[4]);
+    Path readme = Path.of(args[1]);
+    Path out = Path.of(args[5]);
     Files.createDirectories(out.resolve("en"));
-    copyPictures(Path.of(args[1]), out.resolve("img"));
-    copyPictures(Path.of(args[2]), out.resolve("img"));
+    Path img = Files.createDirectories(out.resolve("img"));
+    copyPictures(readme, img, "");
+    for (String folder : List.of("badges", "decorations", "emojis", "frames", "ranks")) {
+      // badges/og.png becomes badge-og.png, so all pictures fit into one folder.
+      copyPictures(readme.resolve(folder), img, folder.substring(0, folder.length() - 1) + "-");
+    }
+    copyPictures(Path.of(args[2]), img, "");
+    copyPictures(Path.of(args[3]), img, "");
     // The sheets with the movements of the decorations, and small pictures of the frames.
-    copyPictures(addon.resolve("textures/gui"), out.resolve("img"));
-    List<Team.Member> team = Team.read(Path.of(args[3]));
+    copyPictures(addon.resolve("textures/gui"), img, "");
+    List<Team.Member> team = Team.read(Path.of(args[4]));
     PlayerFace faces = new PlayerFace();
     for (Team.Member member : team) {
       faces.save(member.name(), out.resolve("img/face-" + member.name() + ".png"), out.resolve("img/site-head.png"));
@@ -64,11 +74,10 @@ public final class SiteGenerator {
     return text.replaceAll("(img/[\\w.-]+\\.(?:png|gif)|style\\.css)", "$1?v=" + version);
   }
 
-  private static void copyPictures(Path from, Path to) throws IOException {
-    Files.createDirectories(to);
+  private static void copyPictures(Path from, Path to, String prefix) throws IOException {
     try (DirectoryStream<Path> pictures = Files.newDirectoryStream(from, "*.{png,gif}")) {
       for (Path picture : pictures) {
-        Files.copy(picture, to.resolve(picture.getFileName()), StandardCopyOption.REPLACE_EXISTING);
+        Files.copy(picture, to.resolve(prefix + picture.getFileName()), StandardCopyOption.REPLACE_EXISTING);
       }
     }
   }

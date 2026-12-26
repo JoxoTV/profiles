@@ -22,4 +22,6 @@ fun render(name: String, main: String, about: String, vararg outputs: File) = ta
 }
 
 render("render", "ProfilePreview", "Renders the profile screen in many states.", layout.buildDirectory.dir("images").get().asFile)
-render("store", "StorePictures", "Draws the pictures for the LabyMod store and the README.", file("../../store"), file("../../assets"))
+render("store", "StorePictures", "Draws the pictures for the LabyMod store and the README.", file("../../store/pictures"), file("../../assets"), file("../site/build/pictures")).configure {
+    dependsOn(":site:draw")
+}
