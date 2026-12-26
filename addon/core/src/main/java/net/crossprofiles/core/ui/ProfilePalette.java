@@ -33,6 +33,16 @@ public final class ProfilePalette {
       new Tones(0xFF0A0C26, 0xFF2A2E6C, 0xFF5058A4, 0xFF868ED4), 0xFF6A74C0, 0xFF0E1130, 0xFF363E84, 0xFFC0C6F4);
   private static final Theme CHERRY_BLOSSOM = new Theme(
       new Tones(0xFF240F1C, 0xFF602A44, 0xFF9C5872, 0xFFD08CA0), 0xFFB06A80, 0xFF281020, 0xFF6C3C54, 0xFFF4C4D0);
+  private static final Theme DESERT = new Theme(
+      new Tones(0xFF241406, 0xFF6C481C, 0xFFAC7C38, 0xFFE0B468), 0xFFAC7C38, 0xFF24150A, 0xFF765226, 0xFFEED4A0);
+  private static final Theme SNOW = new Theme(
+      new Tones(0xFF180E08, 0xFF482C18, 0xFF805838, 0xFFB88C5C), 0xFF805838, 0xFF13111A, 0xFF4F3B33, 0xFFC4D4EC);
+  private static final Theme OCEAN = new Theme(
+      new Tones(0xFF081A1E, 0xFF1E4C50, 0xFF44847E, 0xFF88C4B4), 0xFF44847E, 0xFF081A1E, 0xFF295657, 0xFFB8E0D4);
+  private static final Theme NETHER = new Theme(
+      new Tones(0xFF140A0E, 0xFF42181E, 0xFF78343A, 0xFFB4666A), 0xFF78343A, 0xFF160A0C, 0xFF4F2126, 0xFFE4B8A4);
+  private static final Theme THE_END = new Theme(
+      new Tones(0xFF120A18, 0xFF3C2648, 0xFF6E4E7E, 0xFFA886B8), 0xFF6E4E7E, 0xFF100A18, 0xFF442E53, 0xFFD4BCE4);
 
   private ProfilePalette() {
   }
@@ -56,6 +66,11 @@ public final class ProfilePalette {
       case "honey_oak" -> HONEY_OAK;
       case "starry_sky" -> STARRY_SKY;
       case "cherry_blossom" -> CHERRY_BLOSSOM;
+      case "desert" -> DESERT;
+      case "snow" -> SNOW;
+      case "ocean" -> OCEAN;
+      case "nether" -> NETHER;
+      case "the_end" -> THE_END;
       default -> DEFAULT_GRAY;
     };
   }

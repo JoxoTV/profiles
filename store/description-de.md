@@ -1,15 +1,20 @@
 **Zeig, wer du bist!** Drück `P`, und deine eigene Profilkarte geht auf, bis zum letzten Blatt in Pixel-Art gezeichnet. Erzähl etwas über dich, sammle Frames, Dekos und Badges und besuch die Profile von anderen.
 
-**🎨 6 Frames für deine ganze Karte**
+**🎨 11 Frames für deine ganze Karte**
 - **Standard Grau:** schlicht und kostenlos
 - **Stone:** alte Mauern mit Moos und einer kleinen Katze
 - **Honig & Blumen:** tropfender Honig, Bienenstöcke und fliegende Bienen
 - **Kirschblüte:** rosa Zweige, Laternen und fallende Blüten
 - **Sternenhimmel:** Mond, Wolken und Sternschnuppen
 - **Wald & Moos:** Blätter, Blumen und Pilze, so weit das Auge reicht
+- **Wüste:** hohe Palmen, blühende Agaven und ein Kamel am Wasser
+- **Schnee:** ein Dach voller Schnee, Eiszapfen und ein Schneemann
+- **Unterwasser:** bunte Korallen, Seegras und kleine Fische
+- **Nether:** ein riesiger roter Pilz, Lava, Feuer und Ghasts
+- **End:** Chorus-Pflanzen, Kristalle und das Drachenei
 
-**✨ 7 animierte Dekos für deinen Kopf**
-Dschungel, Herbstlaub, Wasserring, Japan-Hut, Sternwolken, Terrarium und Italien-Anzug. Jede ist in Pixel-Art gezeichnet, und jede bewegt sich.
+**✨ 15 animierte Dekos für deinen Kopf**
+Dschungel, Herbstlaub, Katze, Heiligenschein, Wasserring, Schneefall, Korallenriff, Japan-Hut, Pharao, Sternwolken, Gewitter, Feuerring, Terrarium, Italien-Anzug und Drache. Jede ist in Pixel-Art gezeichnet, und jede bewegt sich.
 
 **💬 Erzähl von dir**
 - Schreib eine Beschreibung mit 50 Emojis, die es nur in Profiles gibt. Tipp zum Beispiel `:happy:`, `:fire:` oder `:crown:`, 31 davon bewegen sich

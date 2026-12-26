@@ -85,11 +85,11 @@ final class HoneyTheme extends Theme {
     comb(c, x + 2, y, new int[][] {{1, 0}, {0, 1}, {1, 1}, {2, 1}});
     c.stamp(Sprites.HONEY_JAR_SMALL,
         key("kRwGLHhdcay", "2c1409 d8483a fff0d8 ffe9b0 fffdf0 fbb52c dd8a18 b8640e fbeccb e0901c a85a14"), x + 42, y);
-    drips(c, 50, PY - 1, 5, 9, 4, 3, 6, 3);
-    drips(c, 186, PY - 1, 3, 6, 10, 5, 3, 7, 4, 3);
-    drips(c, 336, PY - 1, 3, 5, 3, 8, 4);
-    drips(c, R - 9, 36, 16, 9);
-    drips(c, PX - 1, 60, 18);
+    FrameParts.drips(c, HONEY, 50, PY - 1, 5, 9, 4, 3, 6, 3);
+    FrameParts.drips(c, HONEY, 186, PY - 1, 3, 6, 10, 5, 3, 7, 4, 3);
+    FrameParts.drips(c, HONEY, 336, PY - 1, 3, 5, 3, 8, 4);
+    FrameParts.drips(c, HONEY, R - 9, 36, 16, 9);
+    FrameParts.drips(c, HONEY, PX - 1, 60, 18);
     comb(c, 12, 34, new int[][] {{0, 0}, {1, 0}, {0, 1}, {1, 1}, {0, 2}});
     comb(c, 400, 176, new int[][] {{0, 0}, {0, 1}, {1, 1}, {0, 2}, {1, 2}});
     int[][] corners = {{40, -1}, {398, 1}};
@@ -118,29 +118,6 @@ final class HoneyTheme extends Theme {
       }
       c.rect(x + 3, y + 2, 3, 1, HONEY[3]);
     }
-  }
-
-  /** Honey that runs over an edge, with one drop for every length. */
-  private static void drips(Canvas c, int left, int y, int... lengths) {
-    int width = 5;
-    int total = lengths.length * width;
-    c.rect(left, y - 2, total, 5, HONEY[2]);
-    c.rect(left + 1, y - 3, total - 2, 1, HONEY[3]);
-    for (int i = 0; i < lengths.length; i++) {
-      int x = left + i * width;
-      int length = lengths[i];
-      c.rect(x, y + 2, width, Math.max(1, length - 1), HONEY[2]);
-      c.rect(x + 1, y + 1 + length, width - 2, 1, HONEY[2]);
-      c.rect(x + width - 1, y + 2, 1, Math.max(1, length - 1), HONEY[1]);
-      c.rect(x + 1, y + 2 + length, width - 2, 1, HONEY[0]);
-      c.px(x, y + 1 + length, HONEY[0]);
-      c.px(x + width - 1, y + 1 + length, HONEY[0]);
-      if (length > 4) {
-        c.rect(x + 1, y, 1, length - 1, HONEY[4]);
-        c.rect(x + 2, y + length - 1, 1, 1, HONEY[3]);
-      }
-    }
-    c.rect(left + 2, y - 2, Math.max(2, total / 3), 1, HONEY[4]);
   }
 
   private void flowers(Canvas c) {

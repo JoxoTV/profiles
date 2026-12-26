@@ -9,6 +9,8 @@ public final class Painter {
   /** Visible height of the Minecraft font: 7 pixel capitals plus the shadow. */
   private static final float GLYPH_HEIGHT = 8.0F;
   private static final float MIN_TEXT_SCALE = 0.5F;
+  /** Below this scale, nobody can read the texts anymore. */
+  private static final float MIN_SCALE = 0.55F;
 
   private final Surface surface;
   private final float originX;
@@ -29,13 +31,21 @@ public final class Painter {
    * and only gives that up when the frame would shrink by more than 15 percent.
    */
   public static float fitScale(float screenWidth, float screenHeight, float guiScale) {
-    float fit = Math.min(1.0F, Math.min(
-        (screenWidth - 8.0F) / GuiSlots.CANVAS_W,
-        (screenHeight - 28.0F) / GuiSlots.CANVAS_H
-    ));
-    fit = Math.max(0.55F, fit);
+    return fitScale(screenWidth, screenHeight, guiScale, CardSize.NORMAL);
+  }
+
+  /** A large card uses the whole screen, and a small one has one monitor pixel less per texture pixel. */
+  public static float fitScale(float screenWidth, float screenHeight, float guiScale, CardSize size) {
+    float room = Math.min((screenWidth - 8.0F) / GuiSlots.CANVAS_W, (screenHeight - 28.0F) / GuiSlots.CANVAS_H);
+    float fit = Math.max(MIN_SCALE, size == CardSize.LARGE ? room : Math.min(1.0F, room));
     float crisp = (float) Math.floor(fit * guiScale + 0.001F) / guiScale;
-    return crisp >= fit * 0.85F ? crisp : fit;
+    // Above its full size, the card always keeps whole pixels.
+    float normal = crisp >= fit * 0.85F || crisp >= 1.0F ? crisp : fit;
+    if (size != CardSize.SMALL) {
+      return normal;
+    }
+    float smaller = normal - 1.0F / guiScale;
+    return smaller >= MIN_SCALE ? smaller : Math.max(MIN_SCALE, normal * 0.8F);
   }
 
   public void texture(String file, float x, float y, float width, float height) {

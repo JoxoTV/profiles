@@ -28,6 +28,11 @@ final class SiteTops {
     all.put("top-cherry-blossom", branches());
     all.put("top-starry-sky", stars());
     all.put("top-mossy-forest", leaves());
+    all.put("top-desert", awning());
+    all.put("top-snow", fairyLights());
+    all.put("top-ocean", algae());
+    all.put("top-nether", warts());
+    all.put("top-the-end", bloom());
     return all;
   }
 
@@ -337,6 +342,151 @@ final class SiteTops {
     Map<Character, Integer> rose = key("pPwy", "f08cac fcb8cc fff4f8 ffc850");
     for (int i = 0; i < 40; i++) {
       c.stamp(i % 3 == 0 ? Sprites.SAKURA : Sprites.DAISY, i % 3 == 0 ? rose : daisy, EDGE + i * 24 + random.below(16), 2 + random.below(20));
+    }
+    return c.folded(EDGE);
+  }
+
+  // --- newer frames ---
+
+  /** Dense leaves of one kind with vines that hang down from them. */
+  private static void canopy(Canvas c, ArtRandom random, int[] tones, int from, int to, int longest) {
+    for (int x = from + 6; x < to; x += 20) {
+      Plants.vine(c, random, EDGE + x + random.below(12), 14, random.between(longest / 3, longest), tones[0], tones, 4);
+    }
+    for (int x = from; x < to; x += 15) {
+      Plants.foliage(c, random, tones, 1, Plants.blob(EDGE + x + random.below(12), 5 + random.below(9), random.between(13, 23), random.between(8, 16)));
+    }
+  }
+
+  /** Striped cloth over a market, with golden tassels, lamps, and flowers. */
+  private static BufferedImage awning() {
+    ArtRandom random = random("awning");
+    Canvas c = canvas();
+    int[][] stripes = {ramp("0c5458 1c8c8c 48c4b8 9cf0dc"), ramp("c49c6c ecd0a0 fff0d0 ffffff")};
+    for (int x = 0; x < WIDTH; x++) {
+      int cloth = Math.floorMod(x, 48);
+      int[] tones = stripes[x / 24 % 2];
+      double round = Math.sqrt(1 - Math.pow((x % 24 - 11.5) / 12, 2));
+      int end = 20 + (int) Math.round(round * 9);
+      for (int y = 0; y < end; y++) {
+        double light = 2.6 - y * .03 + Math.sin(cloth * .26) * .5 - (y > end - 3 ? 1.4 : 0) - (y < 4 ? 1.2 : 0);
+        c.px(EDGE + x, y, Scenery.tone(tones, light));
+      }
+      c.rect(EDGE + x, 18, 1, 2, rgb("e8ac20"));
+      c.px(EDGE + x, 18, rgb("fff0a0"));
+      if (x % 24 == 12) {
+        c.rect(EDGE + x - 1, end, 3, 3, rgb("e8ac20"));
+        c.rect(EDGE + x - 1, end + 3, 1, 4, rgb("ffd850"));
+        c.rect(EDGE + x + 1, end + 3, 1, 4, rgb("a8700c"));
+      }
+    }
+    Map<Character, Integer> lamp = key("kgGoyYW", "2a1808 a8700c ffd850 d8641c f8a030 ffd868 fffbe0");
+    for (int i = 0; i < 12; i++) {
+      int x = EDGE + 30 + i * 80 + random.below(24);
+      int y = random.between(30, 58);
+      c.rect(x + 4, 18, 1, y - 17, rgb("6c4408"));
+      c.stamp(NetherTheme.LANTERN, lamp, x, y);
+    }
+    int[] scrub = ramp("4c5c14 6c801c 94a82c bccc48 e4ec84");
+    Map<Character, Integer> pink = key("pPwyY", "b82c64 f46c9c ffc4d8 e8a014 ffe468");
+    for (int i = 0; i < 8; i++) {
+      int x = i * 120 + 70 + random.below(20);
+      canopy(c, random, scrub, x, x + 34, 44);
+      for (int j = 0; j < 4; j++) {
+        c.stamp(DesertTheme.BLOSSOM, pink, EDGE + x - 6 + j * 13, 2 + random.below(14));
+      }
+    }
+    return c.folded(EDGE);
+  }
+
+  /** Branches of fir under fresh snow, with a string of colored lights. */
+  private static BufferedImage fairyLights() {
+    ArtRandom random = random("lights");
+    Canvas c = canvas();
+    canopy(c, random, ramp("0c2c28 174438 24604a 3a805c 60a47c"), 0, WIDTH, 34);
+    int[] snow = ramp("84a4d4 b4cdee dceafa ffffff");
+    for (int x = 0; x < WIDTH; x++) {
+      int down = soft(x, 9, 3, 7, 1) + (int) (Noise.line(x / 5.0) * (x < WIDTH - 5 ? 5 : 2));
+      for (int y = 0; y <= down; y++) {
+        c.px(EDGE + x, y, Scenery.tone(snow, 3.6 - Math.max(0, y - down + 5) * .6 + (Noise.line(x / 9.0 + y * .3) - .5)));
+      }
+    }
+    String[] colors = {"ff5c5c ffc4b8", "ffd040 fff8c8", "58d878 d8ffd8", "5cb0ff d8f0ff", "f078d8 ffe0f8"};
+    for (int x = 0; x < WIDTH; x++) {
+      double part = Math.floorMod(x, 96) / 96.0;
+      int y = 24 + (int) Math.round(Math.sin(part * Math.PI) * 22);
+      c.px(EDGE + x, y, rgb("0c1c1c"));
+      if (x % 16 == 8) {
+        int[] light = ramp(colors[x / 16 % colors.length]);
+        c.rect(EDGE + x - 1, y + 1, 3, 2, rgb("2c4038"));
+        c.notched(EDGE + x - 3, y + 3, 7, 8, 2, Palette.mix(light[0], 0, .35));
+        c.notched(EDGE + x - 2, y + 3, 5, 7, 1, light[0]);
+        c.rect(EDGE + x - 1, y + 4, 2, 3, light[1]);
+      }
+    }
+    return c.folded(EDGE);
+  }
+
+  /** Soft corals and algae that hang down from a rock over the water. */
+  private static BufferedImage algae() {
+    ArtRandom random = random("algae");
+    Canvas c = canvas();
+    canopy(c, random, ramp("0c3c3c 14605c 249080 50c49c a4f0c0"), 0, WIDTH, 74);
+    int[][] corals = {ramp("7c1c50 b83878 e8649c ff9cc0 ffd4e4"), ramp("8c2c08 c8501c f47c34 ffac60 ffdcac"), ramp("44207c 6c3cac a068dc cc9cf8 ecd4ff")};
+    for (int i = 0; i < 12; i++) {
+      int x = EDGE + i * 80 + random.below(30);
+      Plants.foliage(c, random, corals[i % 3], 1.1, Plants.blob(x, 12, 20, 11), Plants.blob(x + 18, 16, 12, 9), Plants.blob(x - 6, 26, 9, 10));
+    }
+    Map<Character, Integer> star = key("kOoy", "5c1c10 ffb05c e0702c fff0c8");
+    Map<Character, Integer> bubble = key("bWw", "5cb4cc ffffff c8f0f8");
+    for (int i = 0; i < 9; i++) {
+      c.stamp(OceanTheme.STARFISH, star, EDGE + 46 + i * 106 + random.below(20), 4 + random.below(10));
+      c.stamp(OceanTheme.BUBBLE, bubble, EDGE + 10 + i * 104 + random.below(30), 50 + random.below(34));
+    }
+    return c.folded(EDGE);
+  }
+
+  /** Roof of the Nether: red warts with glowing lamps, lanterns on chains, and lava that runs down. */
+  private static BufferedImage warts() {
+    ArtRandom random = random("warts");
+    Canvas c = canvas();
+    for (int i = 0; i < 8; i++) {
+      FrameParts.drips(c, NetherTheme.LAVA, EDGE + 40 + i * 120 + random.below(20), 20, 12, 30, 18, 44, 24, 10);
+    }
+    canopy(c, random, NetherTheme.WART, 0, WIDTH, 70);
+    Map<Character, Integer> light = key("oyYW", "c04c14 f89830 ffd060 fffbe0");
+    for (int i = 0; i < 34; i++) {
+      c.stamp(NetherTheme.LIGHT, light, EDGE + i * 28 + random.below(18), 2 + random.below(18));
+    }
+    Map<Character, Integer> lantern = key("kgGoyYW", "140c10 5c5060 9c90a0 d8641c f8a030 ffd868 fffbe0");
+    for (int i = 0; i < 10; i++) {
+      int x = EDGE + 20 + i * 96 + random.below(24);
+      int y = random.between(30, 64);
+      for (int yy = 14; yy < y; yy += 3) {
+        c.rect(x + 4, yy, 1, 2, rgb("5c5060"));
+      }
+      c.stamp(NetherTheme.LANTERN, lantern, x, y);
+    }
+    return c.folded(EDGE);
+  }
+
+  /** Violet bloom of the End with white flowers, and crystals on threads of light. */
+  private static BufferedImage bloom() {
+    ArtRandom random = random("bloom");
+    Canvas c = canvas();
+    canopy(c, random, ramp("2c1450 502480 7c44b8 ac74e8 e0b4ff"), 0, WIDTH, 64);
+    Map<Character, Integer> flower = key("kWwpv", "4c2c58 fcf4fc dcc4e4 c084d0 8c4ca4");
+    for (int i = 0; i < 32; i++) {
+      c.stamp(EndTheme.FLOWER, flower, EDGE + i * 30 + random.below(18), 1 + random.below(18));
+    }
+    Map<Character, Integer> crystal = key("kPWpv", "2c0c3c f08cf4 ffffff b850d8 7c2ca4");
+    for (int i = 0; i < 14; i++) {
+      int x = EDGE + 16 + i * 68 + random.below(20);
+      int y = random.between(30, 72);
+      for (int yy = 16; yy < y; yy += 3) {
+        c.rect(x + 5, yy, 1, 2, rgb("b484e8"));
+      }
+      c.stamp(EndTheme.CRYSTAL, crystal, x, y);
     }
     return c.folded(EDGE);
   }

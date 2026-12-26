@@ -39,6 +39,13 @@ final class SitePictures {
       Gg
       """;
 
+  private static final String EMBER = """
+      .oo.
+      oyWo
+      oyyo
+      .oo.
+      """;
+
   private static final String CHAIN = """
       ..kkkkkk..
       .kGWGGggk.
@@ -65,9 +72,15 @@ final class SitePictures {
     all.put("star", Canvas.of(STAR, key("yW", "f8c838 fff0a0")).image());
     all.put("daisy", Canvas.of(Sprites.DAISY, key("wyY", "ffffff d08a1c ffd85c")).image());
     all.put("dot", Canvas.of(DOT, key("gG", "e8f0fa ffffff")).image());
+    all.put("flake", Canvas.of(SnowTheme.FLAKE, key("wW", "c8dcf8 ffffff")).image());
+    all.put("bubble", Canvas.of(OceanTheme.BUBBLE, key("bWw", "8cd4e4 ffffff c8f0f8")).image());
+    all.put("ember", Canvas.of(EMBER, key("oyW", "f87c18 ffc83c fff8c8")).image());
+    all.put("glow", Canvas.of(EMBER, key("oyW", "e8a828 ffe068 fffce0")).image());
+    all.put("spark", Canvas.of(STAR, key("yW", "c07cf0 fce8ff")).image());
     all.put("chain", Canvas.of(CHAIN, key("kdgGW", "1c1e26 565c68 848c9a b8c0cc ffffff")).image());
     all.putAll(SiteGrounds.all());
     all.putAll(SiteLandscapes.all());
+    all.putAll(SiteWorlds.all());
     all.putAll(SiteTops.all());
     all.putAll(SiteFrames.all());
     all.putAll(SiteParts.all());

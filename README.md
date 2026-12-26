@@ -91,8 +91,19 @@ A frame changes the look of your whole card. Buy it once in the **Frames** tab, 
     <td align="center" width="50%"><img src="assets/frame-cherry-blossom.png" alt="Cherry Blossom" /><br /><b>Cherry Blossom</b><br />2,000 coins</td>
   </tr>
   <tr>
+    <td align="center" width="50%"><img src="assets/frame-desert.png" alt="Desert" /><br /><b>Desert</b><br />3,000 coins</td>
+    <td align="center" width="50%"><img src="assets/frame-snow.png" alt="Snow" /><br /><b>Snow</b><br />3,000 coins</td>
+  </tr>
+  <tr>
     <td align="center" width="50%"><img src="assets/frame-starry-sky.png" alt="Starry Sky" /><br /><b>Starry Sky</b><br />5,000 coins</td>
+    <td align="center" width="50%"><img src="assets/frame-ocean.png" alt="Underwater" /><br /><b>Underwater</b><br />5,000 coins</td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="assets/frame-nether.png" alt="Nether" /><br /><b>Nether</b><br />7,500 coins</td>
     <td align="center" width="50%"><img src="assets/frame-mossy-forest.png" alt="Forest &amp; Moss" /><br /><b>Forest &amp; Moss</b><br />10,000 coins</td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="assets/frame-the-end.png" alt="The End" /><br /><b>The End</b><br />10,000 coins</td>
   </tr>
 </table>
 
@@ -101,18 +112,26 @@ A frame changes the look of your whole card. Buy it once in the **Frames** tab, 
 Decorations move around the head on your card. Buy them in the **Deco** tab.
 
 <p align="center">
-  <img src="assets/decorations.gif" alt="All seven decorations in motion" />
+  <img src="assets/decorations.gif" alt="All decorations in motion" />
 </p>
 
 | | Decoration | What moves | Price |
 | :---: | --- | --- | --- |
 | <img src="assets/decoration-leaves.png" alt="Jungle" width="76" /> | **Jungle** | Leaves sway, golden dust floats | 500 coins |
 | <img src="assets/decoration-autumn.png" alt="Autumn" width="76" /> | **Autumn** | Leaves fall past the acorns | 1,000 coins |
+| <img src="assets/decoration-cat.png" alt="Cat" width="76" /> | **Cat** | It lies on your head, blinks, and moves its tail | 1,500 coins |
+| <img src="assets/decoration-halo.png" alt="Halo" width="76" /> | **Halo** | A light runs around the golden ring | 2,000 coins |
 | <img src="assets/decoration-water.png" alt="Water Ring" width="76" /> | **Water Ring** | Waves run around the head, drops jump out | 2,500 coins |
+| <img src="assets/decoration-snowfall.png" alt="Snowfall" width="76" /> | **Snowfall** | Snow falls inside of a glass ball full of frost | 3,000 coins |
+| <img src="assets/decoration-reef.png" alt="Coral Reef" width="76" /> | **Coral Reef** | Fish swim over corals, bubbles rise | 3,500 coins |
 | <img src="assets/decoration-kasa.png" alt="Kasa Hat" width="76" /> | **Kasa Hat** | The bamboo hat bows, its ribbon flutters | 4,000 coins |
+| <img src="assets/decoration-pharaoh.png" alt="Pharaoh" width="76" /> | **Pharaoh** | The cobra sways, light runs over the gold | 4,500 coins |
 | <img src="assets/decoration-clouds.png" alt="Star Clouds" width="76" /> | **Star Clouds** | Stars twinkle, a shooting star passes | 5,000 coins |
+| <img src="assets/decoration-storm.png" alt="Thunderstorm" width="76" /> | **Thunderstorm** | It rains, and lightning strikes | 6,000 coins |
+| <img src="assets/decoration-fire.png" alt="Ring of Fire" width="76" /> | **Ring of Fire** | Flames lick up, sparks fly | 6,500 coins |
 | <img src="assets/decoration-terrarium.png" alt="Terrarium" width="76" /> | **Terrarium** | Fireflies fly over the water | 7,500 coins |
 | <img src="assets/decoration-suit.png" alt="Italian Suit" width="76" /> | **Italian Suit** | The flat cap greets, the tie swings | 10,000 coins |
+| <img src="assets/decoration-dragon.png" alt="Dragon" width="76" /> | **Dragon** | It beats its wings and sneezes fire | 10,000 coins |
 
 ## Ranks
 

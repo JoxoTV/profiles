@@ -142,11 +142,24 @@ final class Icons {
       ..kkkk..
       """;
 
+  /** Opens the settings. */
+  private static final String GEAR = """
+      ..kWWk..
+      kkWggWkk
+      kWggggsk
+      WggkkgsW
+      Wgskkgsg
+      kgggssdk
+      kkgssgkk
+      ..kddk..
+      """;
+
   private Icons() {
   }
 
   static Map<String, Canvas> all() {
     Map<String, Canvas> icons = new HashMap<>(Map.of(
+        "icon_gear", Canvas.of(GEAR, key("kWgsd", "22242c f4f6fc c4cad8 9298aa 6c7284")),
         "icon_pin", Canvas.of(PIN, key("kWrds", "3a0c10 ff9c94 e0483c a42a2c b8bcc8")),
         "icon_sort_newest", Canvas.of(CLOCK, key("kws", "2a1c30 f4f6fc b4bace")),
         "icon_sort_best", Canvas.of(SMALL_STAR, key("kwlbd", "5a2e0a fffbd8 ffe678 ffc632 e2901c")),

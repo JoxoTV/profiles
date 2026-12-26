@@ -22,6 +22,23 @@
         "name": "Spielermenü (Mausrad)",
         "description": "Zeigt „Profil ansehen“ im Spielermenü, wenn du einen Spieler mit dem Mausrad anklickst."
       },
+      "animations": {
+        "name": "Animationen",
+        "description": "Dekos, Emojis und Badges bewegen sich."
+      },
+      "sounds": {
+        "name": "Sounds",
+        "description": "Töne beim Klicken, Kaufen und Ausrüsten."
+      },
+      "cardSize": {
+        "name": "Größe der Karte",
+        "description": "Wie groß die Profilkarte auf dem Bildschirm ist.",
+        "entries": {
+          "small": "Klein",
+          "normal": "Normal",
+          "large": "Groß"
+        }
+      },
       "advanced": {
         "name": "Erweitert",
         "description": "Backend-Adresse und Token für Server-Betreiber. Spieler müssen hier nichts ändern.",
@@ -41,6 +58,9 @@
       "header": {
         "controls": {
           "name": "Steuerung"
+        },
+        "card": {
+          "name": "Profilkarte"
         },
         "advanced": {
           "name": "Erweitert"
@@ -192,7 +212,15 @@
       "tryOn": "Anprobieren",
       "takeOff": "Ausziehen",
       "trying": "Nur anprobiert. Klick nochmal aufs Bild zum Ausziehen.",
-      "askBuy": "Wirklich für %s Coins kaufen?"
+      "askBuy": "Wirklich für %s Coins kaufen?",
+      "settings": "Einstellungen",
+      "animations": "Animationen",
+      "sounds": "Sounds",
+      "size": "Größe",
+      "on": "An",
+      "off": "Aus",
+      "savePicture": "Profil als Bild speichern",
+      "pictureSaved": "Gespeichert bei deinen Screenshots."
     },
     "frame": {
       "default": "Standard Grau",
@@ -201,7 +229,12 @@
       "mossy_forest": "Wald & Moos",
       "honey_oak": "Honig & Blumen",
       "starry_sky": "Sternenhimmel",
-      "cherry_blossom": "Kirschblüte"
+      "cherry_blossom": "Kirschblüte",
+      "desert": "Wüste",
+      "snow": "Schnee",
+      "ocean": "Unterwasser",
+      "nether": "Nether",
+      "the_end": "End"
     },
     "badge": {
       "og": {
@@ -277,7 +310,15 @@
       "kasa": "Japan-Hut",
       "clouds": "Sternwolken",
       "terrarium": "Terrarium",
-      "suit": "Italien-Anzug"
+      "suit": "Italien-Anzug",
+      "cat": "Katze",
+      "snowfall": "Schneefall",
+      "reef": "Korallenriff",
+      "pharaoh": "Pharao",
+      "storm": "Gewitter",
+      "fire": "Feuerring",
+      "dragon": "Drache",
+      "halo": "Heiligenschein"
     },
     "error": {
       "self_rep": "Du kannst dir selbst keine Reputation geben.",
@@ -302,6 +343,11 @@
       "newest": "Neueste zuerst",
       "best": "Meiste Rep zuerst",
       "positive": "Nur positive"
+    },
+    "size": {
+      "small": "Klein",
+      "normal": "Normal",
+      "large": "Groß"
     }
   }
 }

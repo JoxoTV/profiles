@@ -17,7 +17,7 @@ final class SiteStyle {
   /**
    * Colors of a frame, and what moves in the sky.
    *
-   * @param motion fall, fly, or shine
+   * @param motion fall, rise, fly, or shine
    * @param horizon color of the sky behind the mountains
    * @param meadow color of the land below the picture, for the moments when somebody scrolls very fast
    */
@@ -30,7 +30,12 @@ final class SiteStyle {
       new Theme("honey-oak", "#ffe9b8", "#ecc26c", "#9c5a04", "#643602", "bee", 13, 9, "fly", "#fff5dc", "#6e7822"),
       new Theme("cherry-blossom", "#ffdce6", "#f4aec4", "#b83266", "#741a3c", "petal", 4, 3, "fall", "#fff4ea", "#60854b"),
       new Theme("starry-sky", "#dbe2ff", "#a8b6f4", "#4153c4", "#1f2a70", "star", 7, 7, "shine", "#7068b8", "#2b3071"),
-      new Theme("mossy-forest", "#ddf0c4", "#abd084", "#417a18", "#274c0c", "leaf", 6, 6, "fall", "#f4f8d4", "#337526")
+      new Theme("mossy-forest", "#ddf0c4", "#abd084", "#417a18", "#274c0c", "leaf", 6, 6, "fall", "#f4f8d4", "#337526"),
+      new Theme("desert", "#ffe6c0", "#ecb87c", "#a04a12", "#5e2808", "glow", 4, 4, "shine", "#ffe0a0", "#a86434"),
+      new Theme("snow", "#dce9fb", "#a8c6ec", "#2c5f9c", "#1a3c68", "flake", 7, 7, "fall", "#a4c8d8", "#7498c4"),
+      new Theme("ocean", "#d4f4f0", "#8ed2d0", "#12707c", "#0a444e", "bubble", 5, 5, "rise", "#144478", "#b8a46c"),
+      new Theme("nether", "#ffe0d2", "#eca68c", "#a82c10", "#5c1006", "ember", 4, 4, "rise", "#ec7830", "#2e1f27"),
+      new Theme("the-end", "#f2e6fc", "#ccb0e4", "#7a3cac", "#431a64", "spark", 7, 7, "shine", "#54446e", "#563784")
   };
 
   static final String CSS = """
@@ -102,6 +107,7 @@ final class SiteStyle {
       @keyframes arrive { from { opacity: 0; transform: translateX(-36px); } }
       @keyframes drift { from { transform: translateX(-260px); } to { transform: translateX(104vw); } }
       @keyframes fall { from { transform: translate(0, -40px); } 50% { transform: translate(46px, 50vh); } to { transform: translate(-12px, 104vh); } }
+      @keyframes rise { from { transform: translate(0, 104vh); } 50% { transform: translate(30px, 50vh); } to { transform: translate(-10px, -40px); } }
       @keyframes fly { from { transform: translate(-60px, 0); } 25% { transform: translate(26vw, -34px); } 50% { transform: translate(52vw, 10px); } 75% { transform: translate(78vw, -28px); } to { transform: translate(106vw, 0); } }
       @keyframes shine { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
       @keyframes deco { to { background-position: 100% 0; } }
@@ -454,7 +460,7 @@ final class SiteStyle {
       css.append(line("%s { --sky: %s; --edge: %s; --accent: %s; --dark: %s; --mote: url(\"img/site-%s.png\"); --mote-width: %dpx; --mote-height: %dpx; --motion: %s; --speed: %s; --horizon: %s; --meadow: %s;%s }",
           body, theme.sky, theme.edge, theme.accent, theme.dark, theme.mote, theme.moteWidth * 3, theme.moteHeight * 3, theme.motion, theme.motion.equals("shine") ? ".3" : theme.motion.equals("fly") ? "1.7" : "1",
           theme.horizon, theme.meadow, pictures(theme.frame)));
-      if (!theme.motion.equals("fall")) {
+      if (theme.motion.equals("fly") || theme.motion.equals("shine")) {
         // A few bees are enough. More of them would hide the texts.
         if (theme.motion.equals("fly")) {
           css.append(line("%s .mote:nth-of-type(n+14) { display: none; }", body));

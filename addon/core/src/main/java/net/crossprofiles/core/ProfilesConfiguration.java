@@ -1,5 +1,6 @@
 package net.crossprofiles.core;
 
+import net.crossprofiles.core.ui.CardSize;
 import net.labymod.api.addon.AddonConfig;
 import net.labymod.api.client.gui.screen.key.Key;
 import net.labymod.api.client.gui.screen.widget.widgets.input.KeybindWidget.KeyBindSetting;
@@ -28,6 +29,16 @@ public class ProfilesConfiguration extends AddonConfig {
   @SwitchSetting
   private final ConfigProperty<Boolean> showBulletPoint = new ConfigProperty<>(true);
 
+  @SettingSection("card")
+  @SwitchSetting
+  private final ConfigProperty<Boolean> animations = new ConfigProperty<>(true);
+
+  @SwitchSetting
+  private final ConfigProperty<Boolean> sounds = new ConfigProperty<>(true);
+
+  @DropdownSetting
+  private final ConfigProperty<CardSize> cardSize = new ConfigProperty<>(CardSize.NORMAL);
+
   @SettingSection("advanced")
   private final ProfilesAdvancedConfiguration advanced = new ProfilesAdvancedConfiguration();
 
@@ -51,6 +62,19 @@ public class ProfilesConfiguration extends AddonConfig {
 
   public ConfigProperty<Boolean> showBulletPoint() {
     return this.showBulletPoint;
+  }
+
+  /** Decorations, emojis, and badges move. */
+  public ConfigProperty<Boolean> animations() {
+    return this.animations;
+  }
+
+  public ConfigProperty<Boolean> sounds() {
+    return this.sounds;
+  }
+
+  public ConfigProperty<CardSize> cardSize() {
+    return this.cardSize;
   }
 
   public ProfilesAdvancedConfiguration advanced() {

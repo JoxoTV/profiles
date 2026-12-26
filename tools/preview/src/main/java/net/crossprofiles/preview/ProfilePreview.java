@@ -122,6 +122,14 @@ public final class ProfilePreview {
     preview.save(empty, new File(out, "state_empty.png"));
     preview.comments(out);
     preview.shopping(out);
+    for (boolean own : new boolean[] {true, false}) {
+      ProfileView.Scene settings = scene(own ? "ocean" : "nether", own, "LEGEND");
+      settings.edit.settings = true;
+      settings.sounds = own;
+      settings.mouseX = 250;
+      settings.mouseY = 95;
+      preview.save(settings, new File(out, "state_settings" + (own ? "" : "_visitor") + ".png"));
+    }
   }
 
   /** Emojis, long texts, the pinned comment, and the change of your own comment. */

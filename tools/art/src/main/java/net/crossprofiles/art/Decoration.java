@@ -29,6 +29,14 @@ abstract class Decoration {
     all.put("clouds", new CloudDecoration());
     all.put("terrarium", new TerrariumDecoration());
     all.put("suit", new SuitDecoration());
+    all.put("cat", new CatDecoration());
+    all.put("snowfall", new SnowfallDecoration());
+    all.put("reef", new ReefDecoration());
+    all.put("pharaoh", new PharaohDecoration());
+    all.put("storm", new StormDecoration());
+    all.put("fire", new FireDecoration());
+    all.put("halo", new HaloDecoration());
+    all.put("dragon", new DragonDecoration());
     return all;
   }
 

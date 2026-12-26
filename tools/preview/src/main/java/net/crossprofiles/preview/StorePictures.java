@@ -120,13 +120,14 @@ public final class StorePictures {
   private void frames() throws IOException {
     BufferedImage image = background(0x1C1C21, 0x4A4A54);
     Graphics2D g = image.createGraphics();
-    this.title(g, "Six frames to collect");
+    this.title(g, "Eleven frames to collect");
     int i = 0;
     for (ShopItem frame : Catalog.FRAMES.items()) {
-      int x = 243 + i % 3 * (CARD_W + 60);
-      int y = 230 + i / 3 * (CARD_H + 110);
+      // Four in a row. The last three stand in the middle.
+      int x = 42 + i % 4 * (CARD_W + 28) + (i < 8 ? 0 : (CARD_W + 28) / 2);
+      int y = 148 + i / 4 * (CARD_H + 27);
       this.profile(g, own(frame.id(), "none"), x, y, 1);
-      this.centered(g, this.texts.get("profiles.frame." + frame.id()), x + CARD_W / 2, y + CARD_H + 16, 3, WHITE);
+      this.centered(g, this.texts.get("profiles.frame." + frame.id()), x + CARD_W / 2, y + CARD_H + 4, 2, WHITE);
       i++;
     }
     this.save(image, g, "2-frames");
@@ -137,13 +138,14 @@ public final class StorePictures {
     Graphics2D g = image.createGraphics();
     this.title(g, "Animated decorations");
     List<ShopItem> items = Catalog.DECORATIONS.items().subList(1, Catalog.DECORATIONS.items().size());
-    int size = ShopArt.DECORATION_SIZE * 5;
+    int size = ShopArt.DECORATION_SIZE * 3;
     for (int i = 0; i < items.size(); i++) {
-      boolean top = i < 4;
-      int x = top ? 130 + i * 427 : 343 + (i - 4) * 427;
-      int y = top ? 180 : 625;
-      this.head(new ImageSurface(g, this.assets, 1), items.get(i).id(), x, y, 5);
-      this.centered(g, this.texts.get("profiles.decoration." + items.get(i).id()), x + size / 2, y + size + 10, 3, WHITE);
+      // Five in a row. The last ones stand in the middle.
+      int left = 5 - Math.min(5, items.size() - i / 5 * 5);
+      int x = 126 + i % 5 * 360 + left * 180;
+      int y = 160 + i / 5 * 300;
+      this.head(new ImageSurface(g, this.assets, 1), items.get(i).id(), x, y, 3);
+      this.centered(g, this.texts.get("profiles.decoration." + items.get(i).id()), x + size / 2, y + size + 14, 3, WHITE);
     }
     this.save(image, g, "3-decorations");
   }

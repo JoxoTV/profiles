@@ -98,6 +98,11 @@ final class SiteGrounds {
     add(all, "cherry-blossom", new SiteGrounds("cherry-blossom", "472631 57303d 683a49 7a4857").blossom(), "845464 a07080 bc909c", "f8a8c0 ffd0dc");
     add(all, "starry-sky", new SiteGrounds("starry-sky", "1a1d50 232760 2d3270 393f84").moon(), "3f4690 5a64b4 7c88d4", "4cc0e0 a470ec ff8cd8");
     add(all, "mossy-forest", new SiteGrounds("mossy-forest", "3a2412 4a2f19 5a3b21 6c4a2c").meadow(), "70543a 8c7050 ac9070", "ff8c60 ffd060");
+    add(all, "desert", new SiteGrounds("desert", "6c3c1c 804a24 965a2e ac6c3a").oasis(), "a06838 bc8450 d8a470", "2ca4a4 ffd050 6cd4c0");
+    add(all, "snow", new SiteGrounds("snow", "24304c 2e3c5c 3a4a6e 485a82").northernSnow(), "5c7098 7c90b8 9cb0d4", "7ce4ff c4a4ff");
+    add(all, "ocean", new SiteGrounds("ocean", "5c5438 6c6444 7e7652 928a62").seabed(), "4c7878 6c9890 90b8a8", "ff8cb0 ffffff 58c8f8");
+    add(all, "nether", new SiteGrounds("nether", "2c0c12 3a1218 4a1a20 5c242a").crimson(), "3d3442 554a5b 7d7086", "ffd040 fff4f4 ffa020");
+    add(all, "the-end", new SiteGrounds("the-end", "8c8658 a09a68 b4ae7a c8c48e").bloom(), "aaa470 c4be88 dcd8a4", "d868e8 34a080 7c40cc");
     return all;
   }
 
@@ -365,6 +370,96 @@ final class SiteGrounds {
     this.land(green, 9, ramp("70543a 8c7050 ac9070"));
     this.grass(6, 13, green);
     this.flowers(new String[] {"ffffff d08a1c ffd85c", "f8b0c8 d08a1c ffd85c"}, 18);
+    return this;
+  }
+
+  private SiteGrounds oasis() {
+    int[] scrub = ramp("2c5420 44782c 6ca038 a0c84c d8ec80");
+    for (int[] at : new int[][] {{30, 34, 1}, {52, 24, -1}, {226, 36, -1}, {410, 34, 1}, {436, 24, -1}}) {
+      Monuments.palm(this.c, EDGE + at[0], line(at[0]) + 5, at[1], at[2]);
+    }
+    for (int[] at : new int[][] {{96, 14}, {180, 18}, {290, 16}, {352, 13}, {466, 15}}) {
+      DesertTheme.agave(this.c, EDGE + at[0], line(at[0]) + 6, at[1], at[1] > 15);
+    }
+    this.land(ramp("b4743c cc9050 e4ac68 f8cc8c ffe8b4"), 8, ramp("a06838 bc8450 d8a470"));
+    for (int[] at : new int[][] {{120, 16}, {134, 11}, {262, 14}, {318, 17}, {388, 12}}) {
+      DesertTheme.jar(this.c, EDGE + at[0], line(at[0]) + 7, at[1]);
+    }
+    this.grass(4, 9, scrub);
+    return this;
+  }
+
+  private SiteGrounds northernSnow() {
+    int[] fir = ramp("0c2430 143844 20505c 346c74");
+    int[] white = ramp("6c94c4 a4c4e4 d8ecf8 ffffff");
+    for (int[] at : new int[][] {{26, 44}, {54, 30}, {214, 40}, {240, 28}, {376, 46}, {404, 32}, {452, 26}}) {
+      Scenery.fir(this.c, this.random, EDGE + at[0], line(at[0]) + 5, at[1], fir, white);
+    }
+    this.snowman(EDGE + 130, line(130) + 4);
+    this.snowman(EDGE + 310, line(310) + 4);
+    for (int x : new int[] {92, 180, 278, 346, 480}) {
+      Monuments.lampPost(this.c, EDGE + x, line(x) + 4, 26, ramp("10141c 242c3c 3c4860 6c7c98 a4b4cc"), ramp("7c4c1c f8a838 ffd868 fffbe0"));
+    }
+    this.land(ramp("6c90c4 94b4dc bcd6f0 e0effc ffffff"), 10, ramp("5c7098 7c90b8 9cb0d4"));
+    return this;
+  }
+
+  private SiteGrounds seabed() {
+    for (int[] at : new int[][] {{20, 44}, {150, 40}, {262, 46}, {392, 42}, {470, 38}}) {
+      Reef.blades(this.c, EDGE + at[0], line(at[0]) + 6, at[1], Reef.WEED, .06, -.08, .03);
+    }
+    Reef.fan(this.c, EDGE + 60, line(60) + 5, 34, 1, Reef.VIOLET);
+    Reef.fan(this.c, EDGE + 334, line(334) + 5, 36, -1, Reef.PINK);
+    this.land(ramp("a89460 c4b078 dccc94 f0e4b4 fffae0"), 8, ramp("4c7878 6c9890 90b8a8"));
+    Object[][] corals = {{100, 20, Reef.ORANGE}, {230, 18, Reef.GOLD}, {430, 20, Reef.PINK}};
+    for (Object[] coral : corals) {
+      int x = (Integer) coral[0];
+      Reef.tubes(this.c, EDGE + x, line(x) + 6, (Integer) coral[1], (int[]) coral[2]);
+    }
+    for (int x : new int[] {128, 300, 452}) {
+      Reef.brain(this.c, EDGE + x, line(x) + 6, 9, x == 300 ? Reef.BLUE : Reef.PINK);
+    }
+    for (int x : new int[] {196, 368}) {
+      Reef.arms(this.c, EDGE + x, line(x) + 6, 18, x == 196 ? Reef.BLUE : Reef.VIOLET);
+    }
+    for (int x : new int[] {40, 176, 280, 410}) {
+      this.c.stamp(OceanTheme.STARFISH, key("kOoy", "5c1c10 ff8c5c d8542c ffd8a8"), EDGE + x, line(x) - 2);
+    }
+    return this;
+  }
+
+  private SiteGrounds crimson() {
+    int[] stem = ramp("3c1428 6c2c4c a0547c");
+    for (int[] at : new int[][] {{56, 36}, {240, 40}, {420, 36}}) {
+      Monuments.fungus(this.c, this.random, EDGE + at[0], line(at[0]) + 4, at[1], NetherTheme.WART, stem);
+    }
+    for (int x : new int[] {110, 180, 306, 366, 470}) {
+      this.c.stamp(NetherTheme.FLAME, key("royW", "d8380c f87c18 ffc83c fff8c8"), EDGE + x, line(x) - 11, x % 4 == 0);
+    }
+    this.land(NetherTheme.WART, 9, ramp("3d3442 554a5b 7d7086"));
+    Map<Character, Integer> red = key("kRrodsS", "2c0810 dc4438 a8242c ffc050 6c101c b89080 f0d4bc");
+    Map<Character, Integer> teal = key("kRrodsS", "06242c 30b0a0 14807c ffc050 0c5458 7c5c8c b894c4");
+    for (int x : new int[] {20, 140, 206, 284, 340, 444}) {
+      this.c.stamp(NetherTheme.FUNGUS, x % 4 == 0 ? red : teal, EDGE + x, line(x + 6) - 8);
+    }
+    return this;
+  }
+
+  private SiteGrounds bloom() {
+    int[] violet = ramp("3c2464 5c3890 8858c0 b484e8 e0bcff");
+    for (int[] at : new int[][] {{44, 44, 1}, {200, 40, -1}, {352, 46, 1}, {452, 36, -1}}) {
+      Monuments.chorus(this.c, EDGE + at[0], line(at[0]) + 4, at[1], at[2]);
+    }
+    for (int x : new int[] {100, 256, 304, 410}) {
+      Scenery.crystals(this.c, EDGE + x, line(x) + 4, 24, ramp("4c2898 7c4cd0 a87cf0 d4b0ff faf0ff"));
+    }
+    this.land(violet, 9, ramp("aaa470 c4be88 dcd8a4"));
+    this.grass(5, 11, violet);
+    Map<Character, Integer> flower = key("kWwpv", "4c2c58 fcf4fc dcc4e4 c084d0 8c4ca4");
+    for (int i = 0; i < 14; i++) {
+      int x = 8 + i * 34 + this.random.below(14);
+      this.c.stamp(EndTheme.FLOWER, flower, EDGE + x, line(x) - 5 + this.random.below(6));
+    }
     return this;
   }
 

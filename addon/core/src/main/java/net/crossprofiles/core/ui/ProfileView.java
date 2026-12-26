@@ -56,6 +56,10 @@ public final class ProfileView {
     /** Comments with buttons: all of them on your own profile, but only your own one on others. */
     public Predicate<Comment> manageable = comment -> false;
     public String status = "";
+    /** Settings of the card, as the open panel shows them. */
+    public boolean animations = true;
+    public boolean sounds = true;
+    public CardSize size = CardSize.NORMAL;
     /** Something did not work, so the status is red. */
     public boolean statusBad;
     public boolean caretVisible;
@@ -131,7 +135,7 @@ public final class ProfileView {
       }
       this.profile = this.scene.profile;
       this.edit = this.scene.edit;
-      this.blocked = this.edit.asking != null;
+      this.blocked = this.edit.asking != null || this.edit.settings;
       this.hoveredComment = null;
       this.hint = null;
       String frame = this.shown(Catalog.FRAMES);
@@ -158,6 +162,7 @@ public final class ProfileView {
       this.drawBadgeInfo();
       this.drawHint();
       this.drawQuestion(shop);
+      this.drawSettings();
       this.drawStatus();
     }
 
@@ -240,6 +245,7 @@ public final class ProfileView {
       String title = ProfileView.this.texts.get("profiles.ui.title", this.scene.username.toUpperCase(Locale.ROOT));
       this.plateText(this.scene.own ? GuiSlots.HEADER : GuiSlots.VISITOR_TITLE, title);
       this.hover(GuiSlots.CLOSE);
+      this.iconButton(GuiSlots.gear(this.scene.own), this.theme.button(), "icon_gear.png", this.text("settings"));
       if (this.scene.own) {
         this.stat(GuiSlots.COIN, "icon_coins.png", 16, 16, 8, 0, ProfileView.this.numbers.format(this.scene.coins));
       }
@@ -648,6 +654,26 @@ public final class ProfileView {
       this.p.centered(ProfileView.this.texts.get("profiles.ui.askBuy", price), card[0] + 4, card[1] + 19, card[2] - 8, 9, WHITE, 1.0F);
       this.button(GuiSlots.QUESTION_YES, ProfilePalette.BUY, this.text("buy"));
       this.button(GuiSlots.QUESTION_NO, this.theme.button(), this.text("cancel"));
+    }
+
+    /** Panel below the gear. Every row has a button with its value. */
+    private void drawSettings() {
+      if (!this.edit.settings) {
+        return;
+      }
+      this.blocked = false;
+      float[] panel = GuiSlots.settings(this.scene.own);
+      this.p.card(panel, this.theme.mutedText(), this.theme.cardFill());
+      this.setting(0, "animations", this.text(this.scene.animations ? "on" : "off"), this.scene.animations);
+      this.setting(1, "sounds", this.text(this.scene.sounds ? "on" : "off"), this.scene.sounds);
+      this.setting(2, "size", ProfileView.this.texts.get("profiles.size." + this.scene.size.key()), false);
+      this.button(GuiSlots.settingButton(this.scene.own, 3), this.theme.button(), this.text("savePicture"));
+    }
+
+    private void setting(int row, String name, String value, boolean on) {
+      float[] button = GuiSlots.settingButton(this.scene.own, row);
+      this.p.left(this.text(name), GuiSlots.settings(this.scene.own)[0] + 8, button[1], button[3], WHITE, 1.0F);
+      this.button(button, on ? ProfilePalette.SUCCESS : this.theme.button(), value);
     }
 
     /** Message at the top. While somebody tries things on, it explains how to take them off again. */

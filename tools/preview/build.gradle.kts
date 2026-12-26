@@ -6,7 +6,7 @@ sourceSets.main.get().java {
     // The real profile screen without the classes that need the game.
     srcDir("../../addon/core/src/main/java")
     include("net/crossprofiles/preview/**", "net/crossprofiles/core/shared/**", "net/crossprofiles/core/client/CommentDate.java")
-    for (name in listOf("BioLayout", "CommentOrder", "EmojiText", "GuiSlots", "Painter", "ProfileEditState", "ProfilePalette", "ProfileView", "ShopArt", "Surface", "TextDraft", "TextWrap")) {
+    for (name in listOf("BioLayout", "CardSize", "CommentOrder", "EmojiText", "GuiSlots", "Painter", "ProfileEditState", "ProfilePalette", "ProfileView", "ShopArt", "Surface", "TextDraft", "TextWrap")) {
         include("net/crossprofiles/core/ui/$name.java")
     }
 }

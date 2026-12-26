@@ -47,7 +47,8 @@ abstract class Theme {
   }
 
   static List<Theme> all() {
-    return List.of(new PlainTheme(), new StoneTheme(), new ForestTheme(), new HoneyTheme(), new NightTheme(), new BlossomTheme());
+    return List.of(new PlainTheme(), new StoneTheme(), new ForestTheme(), new HoneyTheme(), new NightTheme(), new BlossomTheme(),
+        new DesertTheme(), new SnowTheme(), new OceanTheme(), new NetherTheme(), new EndTheme());
   }
 
   /** Plain frames have no texture and no decoration. */

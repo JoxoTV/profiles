@@ -7,6 +7,7 @@ import net.crossprofiles.core.listener.PlaytimeHeartbeatListener;
 import net.crossprofiles.core.listener.ProfileKeybindListener;
 import net.crossprofiles.core.listener.ProfileTypingListener;
 import net.crossprofiles.core.listener.ProfilesConfigMigrator;
+import net.crossprofiles.core.ui.ProfilePicture;
 import net.labymod.api.addon.LabyAddon;
 import net.labymod.api.models.addon.annotation.AddonMain;
 
@@ -31,6 +32,7 @@ public class CrossProfilesAddon extends LabyAddon<ProfilesConfiguration> {
     this.registerListener(new PlaytimeHeartbeatListener(this));
     this.registerListener(new ProfileKeybindListener(this));
     this.registerListener(new ProfileTypingListener());
+    this.registerListener(new ProfilePicture(this));
     this.labyAPI().interactionMenuRegistry().register(new ViewProfileBulletPoint(this));
 
     this.logger().info("Profiles enabled");

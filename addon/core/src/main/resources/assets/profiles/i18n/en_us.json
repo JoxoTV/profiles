@@ -22,6 +22,23 @@
         "name": "Player menu (mouse wheel)",
         "description": "Shows View Profile in the player menu when you middle-click someone."
       },
+      "animations": {
+        "name": "Animations",
+        "description": "Decorations, emojis, and badges move."
+      },
+      "sounds": {
+        "name": "Sounds",
+        "description": "Sounds for clicking, buying, and putting things on."
+      },
+      "cardSize": {
+        "name": "Size of the card",
+        "description": "How big the profile card is on the screen.",
+        "entries": {
+          "small": "Small",
+          "normal": "Normal",
+          "large": "Large"
+        }
+      },
       "advanced": {
         "name": "Advanced",
         "description": "Backend address and token for server owners. Players can leave this page unchanged.",
@@ -41,6 +58,9 @@
       "header": {
         "controls": {
           "name": "Controls"
+        },
+        "card": {
+          "name": "Profile card"
         },
         "advanced": {
           "name": "Advanced"
@@ -192,7 +212,15 @@
       "tryOn": "Try on",
       "takeOff": "Take off",
       "trying": "Just trying it on. Click the picture again to take it off.",
-      "askBuy": "Really buy this for %s coins?"
+      "askBuy": "Really buy this for %s coins?",
+      "settings": "Settings",
+      "animations": "Animations",
+      "sounds": "Sounds",
+      "size": "Size",
+      "on": "On",
+      "off": "Off",
+      "savePicture": "Save profile as picture",
+      "pictureSaved": "Saved with your screenshots."
     },
     "frame": {
       "default": "Standard Gray",
@@ -201,7 +229,12 @@
       "mossy_forest": "Forest & Moss",
       "honey_oak": "Honey & Flowers",
       "starry_sky": "Starry Sky",
-      "cherry_blossom": "Cherry Blossom"
+      "cherry_blossom": "Cherry Blossom",
+      "desert": "Desert",
+      "snow": "Snow",
+      "ocean": "Underwater",
+      "nether": "Nether",
+      "the_end": "The End"
     },
     "badge": {
       "og": {
@@ -277,7 +310,15 @@
       "kasa": "Kasa Hat",
       "clouds": "Star Clouds",
       "terrarium": "Terrarium",
-      "suit": "Italian Suit"
+      "suit": "Italian Suit",
+      "cat": "Cat",
+      "snowfall": "Snowfall",
+      "reef": "Coral Reef",
+      "pharaoh": "Pharaoh",
+      "storm": "Thunderstorm",
+      "fire": "Ring of Fire",
+      "dragon": "Dragon",
+      "halo": "Halo"
     },
     "error": {
       "self_rep": "You cannot give reputation to yourself.",
@@ -302,6 +343,11 @@
       "newest": "Newest first",
       "best": "Most rep first",
       "positive": "Only positive"
+    },
+    "size": {
+      "small": "Small",
+      "normal": "Normal",
+      "large": "Large"
     }
   }
 }

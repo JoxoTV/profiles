@@ -64,6 +64,8 @@ public final class ProfileEditState {
   public int selectedTier;
   /** What the player only tries on, by shop. */
   private final Map<Catalog, String> tried = new EnumMap<>(Catalog.class);
+  /** The settings of the card are open. */
+  public boolean settings;
   /** Expensive item that waits for a yes or a no, or null. */
   public ShopItem asking;
   /** Open page of every tab. */

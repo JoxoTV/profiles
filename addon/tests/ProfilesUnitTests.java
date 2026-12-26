@@ -36,6 +36,7 @@ import net.crossprofiles.core.shared.RankCatalog;
 import net.crossprofiles.core.shared.Shop;
 import net.crossprofiles.core.shared.ShopItem;
 import net.crossprofiles.core.ui.BioLayout;
+import net.crossprofiles.core.ui.CardSize;
 import net.crossprofiles.core.ui.CommentOrder;
 import net.crossprofiles.core.ui.GuiSlots;
 import net.crossprofiles.core.ui.Painter;
@@ -352,7 +353,7 @@ public final class ProfilesUnitTests {
     check(GuiSlots.pages(0, 3) == 1, "an empty list still has one page");
 
     check(ProfilePalette.of("default") == ProfilePalette.of("default_gray"), "legacy default uses the gray palette");
-    check(ProfilePalette.of("nether") == ProfilePalette.of("default_gray"), "unknown frames use the gray palette");
+    check(ProfilePalette.of("lava") == ProfilePalette.of("default_gray"), "unknown frames use the gray palette");
     for (ShopItem frame : Catalog.FRAMES.items()) {
       check("default_gray".equals(frame.id()) || ProfilePalette.of(frame.id()) != ProfilePalette.of("default_gray"), frame.id() + " has its own palette");
     }
@@ -360,6 +361,15 @@ public final class ProfilesUnitTests {
     check(Painter.fitScale(640.0F, 360.0F, 3.0F) == 1.0F, "1080p at GUI scale 3 shows the frame in full size");
     check(Painter.fitScale(480.0F, 270.0F, 4.0F) == 0.75F, "GUI scale 4 snaps to three monitor pixels per texture pixel");
     check(Painter.fitScale(427.0F, 240.0F, 2.0F) > 0.7F, "small windows do not snap down to half size");
+    check(Painter.fitScale(960.0F, 540.0F, 2.0F, CardSize.LARGE) == 1.5F, "a large card uses the room on the screen");
+    check(Painter.fitScale(640.0F, 360.0F, 3.0F, CardSize.SMALL) == 2.0F / 3.0F, "a small card has one monitor pixel less per texture pixel");
+    check(Painter.fitScale(427.0F, 240.0F, 2.0F, CardSize.SMALL) >= 0.55F, "a small card stays readable");
+    for (boolean own : new boolean[] {true, false}) {
+      check(inside(GuiSlots.gear(own), own ? GuiSlots.HEADER : GuiSlots.VISITOR_HEADER), "the gear sits on the name plate");
+      for (int row = 0; row < GuiSlots.SETTING_ROWS; row++) {
+        check(inside(GuiSlots.settingButton(own, row), GuiSlots.settings(own)), "the buttons stay in the settings");
+      }
+    }
   }
 
   private static void badges() {
@@ -468,6 +478,7 @@ public final class ProfilesUnitTests {
       texture(folder, order.icon(), 8, 8);
     }
     texture(folder, "icon_pin.png", 8, 8);
+    texture(folder, "icon_gear.png", 8, 8);
     for (String rank : RankCatalog.ALL) {
       texture(folder, RankCatalog.badgeFile(rank), GuiSlots.BADGE_W, GuiSlots.BADGE_H);
     }
@@ -502,9 +513,9 @@ public final class ProfilesUnitTests {
 
   private static void catalogs() {
     check(prices(Catalog.FRAMES).equals(
-        "default_gray 0, stone 100, honey_oak 2000, cherry_blossom 2000, starry_sky 5000, mossy_forest 10000"), "frames and their prices");
+        "default_gray 0, stone 100, honey_oak 2000, cherry_blossom 2000, desert 3000, snow 3000, starry_sky 5000, ocean 5000, nether 7500, mossy_forest 10000, the_end 10000"), "frames and their prices");
     check(prices(Catalog.DECORATIONS).equals(
-        "none 0, leaves 500, autumn 1000, water 2500, kasa 4000, clouds 5000, terrarium 7500, suit 10000"), "decorations and their prices");
+        "none 0, leaves 500, autumn 1000, cat 1500, halo 2000, water 2500, snowfall 3000, reef 3500, kasa 4000, pharaoh 4500, clouds 5000, storm 6000, fire 6500, terrarium 7500, suit 10000, dragon 10000"), "decorations and their prices");
     for (Catalog shop : Catalog.values()) {
       for (int i = 1; i < shop.items().size(); i++) {
         check(shop.items().get(i - 1).price() <= shop.items().get(i).price(), "every shop starts with the cheapest item");
@@ -512,7 +523,7 @@ public final class ProfilesUnitTests {
     }
     check("default_gray".equals(Catalog.FRAMES.canonical("default")), "the old name of the gray frame still works");
     check("stone".equals(Catalog.FRAMES.canonical("  stone  ")), "spaces around an id do not matter");
-    check("default_gray".equals(Catalog.FRAMES.canonical("nether")) && Catalog.FRAMES.find("nether") == null, "unknown frames count as gray");
+    check("default_gray".equals(Catalog.FRAMES.canonical("lava")) && Catalog.FRAMES.find("lava") == null, "unknown frames count as gray");
     check("none".equals(Catalog.DECORATIONS.canonical(null)) && "none".equals(Catalog.DECORATIONS.canonical("lava")), "unknown decorations count as none");
     check(Catalog.DECORATIONS.cleanOwned(null).equals(List.of("none")), "old profiles own no decoration");
     check(Catalog.DECORATIONS.cleanOwned(List.of("water", "lava", "water")).equals(List.of("none", "water")), "unknown and double items are dropped");
@@ -532,7 +543,7 @@ public final class ProfilesUnitTests {
   private static void shop() {
     check(!Shop.asksFirst(Catalog.DECORATIONS.find("leaves")) && Shop.asksFirst(Catalog.FRAMES.find("mossy_forest")), "only expensive things need a second yes");
     List<String> gray = List.of("default_gray");
-    check("unknown_frame".equals(Shop.buy(Catalog.FRAMES, gray, 5000, "nether").error()), "buying something unknown is rejected");
+    check("unknown_frame".equals(Shop.buy(Catalog.FRAMES, gray, 5000, "lava").error()), "buying something unknown is rejected");
     check("insufficient_coins".equals(Shop.buy(Catalog.FRAMES, gray, 9999, "mossy_forest").error()), "buying without enough coins is rejected");
     Shop.Outcome moss = Shop.buy(Catalog.FRAMES, gray, 12500, "mossy_forest");
     check(moss.ok() && moss.coins() == 2500 && "mossy_forest".equals(moss.equipped()), "buying spends the coins and puts the item on");

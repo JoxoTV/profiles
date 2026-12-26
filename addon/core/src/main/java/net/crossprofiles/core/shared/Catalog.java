@@ -14,19 +14,32 @@ public enum Catalog {
       new ShopItem("stone", 100),
       new ShopItem("honey_oak", 2000),
       new ShopItem("cherry_blossom", 2000),
+      new ShopItem("desert", 3000),
+      new ShopItem("snow", 3000),
       new ShopItem("starry_sky", 5000),
-      new ShopItem("mossy_forest", 10000)
+      new ShopItem("ocean", 5000),
+      new ShopItem("nether", 7500),
+      new ShopItem("mossy_forest", 10000),
+      new ShopItem("the_end", 10000)
   ),
   /** Animations around the player head. */
   DECORATIONS(
       new ShopItem("none", 0),
       new ShopItem("leaves", 500),
       new ShopItem("autumn", 1000),
+      new ShopItem("cat", 1500),
+      new ShopItem("halo", 2000),
       new ShopItem("water", 2500),
+      new ShopItem("snowfall", 3000),
+      new ShopItem("reef", 3500),
       new ShopItem("kasa", 4000),
+      new ShopItem("pharaoh", 4500),
       new ShopItem("clouds", 5000),
+      new ShopItem("storm", 6000),
+      new ShopItem("fire", 6500),
       new ShopItem("terrarium", 7500),
-      new ShopItem("suit", 10000)
+      new ShopItem("suit", 10000),
+      new ShopItem("dragon", 10000)
   );
 
   /** Early versions saved the free frame under this name. */

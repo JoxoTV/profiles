@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
 import net.crossprofiles.core.CrossProfilesAddon;
+import net.crossprofiles.core.ProfilesConfiguration;
 import net.crossprofiles.core.client.SessionIdentity;
 import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.BioSanitizer;
@@ -37,6 +38,8 @@ public class ProfileActivity extends SimpleActivity {
 
   private static final float[] CANVAS = {0.0F, 0.0F, GuiSlots.CANVAS_W, GuiSlots.CANVAS_H};
   private static final long STATUS_VISIBLE_MS = 4_000L;
+  /** Moment that everything shows while the animations are switched off. */
+  private static final long STILL_TIME = 330L;
   /** A second click delivery right after Edit must not save and close the editor. */
   private static final long DOUBLE_CLICK_GUARD_MS = 250L;
   /** Shared by all profile screens, so names are only looked up once per game session. */
@@ -50,6 +53,7 @@ public class ProfileActivity extends SimpleActivity {
   private final PlayerHeads heads = new PlayerHeads(LOOKUP);
   private final LabySurface surface = new LabySurface(this.heads);
   private final ProfileView.Scene scene = new ProfileView.Scene();
+  private final ProfileSounds sounds;
 
   private Profile profile;
   /** The comments of the profile in the chosen order. */
@@ -67,6 +71,9 @@ public class ProfileActivity extends SimpleActivity {
   private float layoutWidth;
   private float layoutHeight;
   private float layoutScale;
+  private CardSize layoutSize;
+  /** Counts down until the card is drawn without any hints on it, so it can be saved as a picture. */
+  private int pictureIn;
   private boolean loadedLive;
   private int localRevision;
   private volatile int viewGeneration;
@@ -74,6 +81,7 @@ public class ProfileActivity extends SimpleActivity {
   public ProfileActivity(CrossProfilesAddon addon, String targetId, String displayName) {
     this.addon = addon;
     this.view = new ProfileView(addon.texts());
+    this.sounds = new ProfileSounds(addon);
     this.targetId = PlayerNames.lookupName(targetId);
     String cleanedDisplay = PlayerNames.lookupName(displayName);
     this.displayName = cleanedDisplay.isEmpty() ? PlayerNames.PLACEHOLDER : cleanedDisplay;
@@ -129,6 +137,9 @@ public class ProfileActivity extends SimpleActivity {
     context.canvas().submitAbsoluteRect(0.0F, 0.0F, this.screenWidth(), this.screenHeight(), 0x99000000);
     super.render(context);
     this.surface.drawWithPixelFont(() -> this.view.draw(this.painter, this.scene()));
+    if (this.pictureIn > 0 && --this.pictureIn == 0) {
+      this.takePicture();
+    }
   }
 
   /** Updates everything the view shows in this render pass. */
@@ -146,12 +157,16 @@ public class ProfileActivity extends SimpleActivity {
     scene.comments = this.comments;
     scene.coins = this.viewerCoins();
     scene.wardrobe = this.ownWardrobe();
-    scene.time = System.currentTimeMillis();
-    scene.status = System.currentTimeMillis() < this.statusUntil ? this.status : "";
+    scene.animations = this.addon.configuration().animations().get();
+    scene.sounds = this.addon.configuration().sounds().get();
+    scene.size = this.addon.configuration().cardSize().get();
+    scene.time = scene.animations ? System.currentTimeMillis() : STILL_TIME;
+    scene.status = this.pictureIn == 0 && System.currentTimeMillis() < this.statusUntil ? this.status : "";
     scene.statusBad = this.statusBad;
     scene.caretVisible = System.currentTimeMillis() / 500L % 2L == 0L;
-    scene.mouseX = this.mouseX;
-    scene.mouseY = this.mouseY;
+    boolean picture = this.pictureIn > 0;
+    scene.mouseX = picture ? -1.0F : this.mouseX;
+    scene.mouseY = picture ? -1.0F : this.mouseY;
     return scene;
   }
 
@@ -172,8 +187,9 @@ public class ProfileActivity extends SimpleActivity {
     if (isControl(key)) {
       this.edit.controlHeld = true;
     }
-    if (key == Key.ESCAPE && this.edit.asking != null) {
+    if (key == Key.ESCAPE && (this.edit.asking != null || this.edit.settings)) {
       this.edit.asking = null;
+      this.edit.settings = false;
       return true;
     }
     if (this.edit.focused == ProfileEditState.Focus.NONE || key == null) {
@@ -266,7 +282,7 @@ public class ProfileActivity extends SimpleActivity {
   /** The mouse wheel scrolls a long bio and the badges, and turns the pages of the comments and of the frame shop. */
   @Override
   public boolean mouseScrolled(MutableMouse mouse, double delta) {
-    if (this.edit.asking != null) {
+    if (this.edit.asking != null || this.edit.settings) {
       return true;
     }
     if (delta != 0.0D && this.hovering(GuiSlots.BADGES)) {
@@ -291,8 +307,17 @@ public class ProfileActivity extends SimpleActivity {
       this.answerQuestion();
       return true;
     }
+    if (this.edit.settings) {
+      this.handleSettingsClick();
+      return true;
+    }
     if (this.clicked(GuiSlots.CLOSE)) {
       ProfileOpener.close();
+      return true;
+    }
+    if (this.clicked(GuiSlots.gear(this.isOwnProfile()))) {
+      this.edit.stopEditing();
+      this.edit.settings = true;
       return true;
     }
     if (this.hovering(GuiSlots.BADGES)) {
@@ -432,6 +457,34 @@ public class ProfileActivity extends SimpleActivity {
     return false;
   }
 
+  /** A click next to the open settings closes them. */
+  private void handleSettingsClick() {
+    boolean own = this.isOwnProfile();
+    ProfilesConfiguration settings = this.addon.configuration();
+    if (this.clicked(GuiSlots.settingButton(own, 0))) {
+      settings.animations().set(!settings.animations().get());
+    } else if (this.hovering(GuiSlots.settingButton(own, 1))) {
+      settings.sounds().set(!settings.sounds().get());
+      this.clickSound();
+    } else if (this.clicked(GuiSlots.settingButton(own, 2))) {
+      settings.cardSize().set(settings.cardSize().get().next());
+    } else if (this.clicked(GuiSlots.settingButton(own, 3))) {
+      this.edit.settings = false;
+      this.pictureIn = 3;
+    } else if (!this.hovering(GuiSlots.settings(own))) {
+      this.edit.settings = false;
+    }
+  }
+
+  /** Minecraft takes a screenshot, and {@link ProfilePicture} cuts out the card before it is saved. */
+  private void takePicture() {
+    float width = GuiSlots.CANVAS_W * this.scale;
+    float height = GuiSlots.CANVAS_H * this.scale;
+    ProfilePicture.next(this.originX / this.layoutWidth, this.originY / this.layoutHeight, width / this.layoutWidth, height / this.layoutHeight);
+    Laby.labyAPI().minecraft().takeScreenshot();
+    this.showStatus("profiles.ui.pictureSaved");
+  }
+
   /** The question before an expensive purchase keeps everything else closed until somebody answers it. */
   private void answerQuestion() {
     ShopItem item = this.edit.asking;
@@ -497,7 +550,7 @@ public class ProfileActivity extends SimpleActivity {
   }
 
   private void clickSound() {
-    Laby.labyAPI().minecraft().sounds().playButtonPress();
+    this.sounds.click();
   }
 
   // --- actions ---
@@ -610,6 +663,7 @@ public class ProfileActivity extends SimpleActivity {
     String kind = shop == Catalog.FRAMES ? "frame" : "decoration";
     return this.whileOpen(result -> {
       if (result.ok) {
+        this.sounds.dressed(outcome.equals("Bought"));
         this.edit.takeOff(shop);
         this.profile.equip(shop, item.id());
       }
@@ -827,13 +881,15 @@ public class ProfileActivity extends SimpleActivity {
     float width = this.screenWidth();
     float height = this.screenHeight();
     float gui = this.guiScale();
-    if (this.painter != null && width == this.layoutWidth && height == this.layoutHeight && gui == this.layoutScale) {
+    CardSize size = this.addon.configuration().cardSize().get();
+    if (this.painter != null && width == this.layoutWidth && height == this.layoutHeight && gui == this.layoutScale && size == this.layoutSize) {
       return;
     }
     this.layoutWidth = width;
     this.layoutHeight = height;
     this.layoutScale = gui;
-    this.scale = Painter.fitScale(width, height, gui);
+    this.layoutSize = size;
+    this.scale = Painter.fitScale(width, height, gui, size);
     this.originX = Math.round((width - GuiSlots.CANVAS_W * this.scale) / 2.0F);
     this.originY = Math.round((height - GuiSlots.CANVAS_H * this.scale) / 2.0F);
     this.painter = new Painter(this.surface, this.originX, this.originY, this.scale, gui);

@@ -60,6 +60,11 @@ final class SiteFrames {
     add(all, "cherry-blossom", BlossomTheme.WOOD, SiteFrames::blossoms, SiteFrames::petals, SiteFrames::blossoms);
     add(all, "starry-sky", NightTheme.STEEL, SiteFrames::cloud, SiteFrames::stars, SiteFrames::moon);
     add(all, "mossy-forest", ForestTheme.BARK, SiteFrames::leaves, SiteFrames::mushrooms, SiteFrames::leaves);
+    add(all, "desert", DesertTheme.SANDSTONE, SiteFrames::scrub, SiteFrames::agaves, SiteFrames::scrub);
+    add(all, "snow", SnowTheme.SPRUCE, SiteFrames::snow, SiteFrames::snow, SiteFrames::icicles);
+    add(all, "ocean", OceanTheme.PRISMARINE, SiteFrames::softCorals, SiteFrames::corals, SiteFrames::softCorals);
+    add(all, "nether", NetherTheme.BLACKSTONE, SiteFrames::warts, SiteFrames::fungi, SiteFrames::lava);
+    add(all, "the-end", EndTheme.PURPUR, SiteFrames::bloom, SiteFrames::crystals, SiteFrames::bloom);
     return all;
   }
 
@@ -166,6 +171,11 @@ final class SiteFrames {
       case "stone" -> Materials.bricks(c, random, 0, 0, BOARD_WIDTH, BOARD_HEIGHT, tones("26252d 3b3a45 484753 565461", "f4f6f0", bright), 20, 10);
       case "honey-oak" -> Materials.planks(c, random, 0, 0, BOARD_WIDTH, BOARD_HEIGHT, tones("40200f 613419 734022 824b2a", "fff3d8", bright), 12);
       case "cherry-blossom" -> Materials.planks(c, random, 0, 0, BOARD_WIDTH, BOARD_HEIGHT, tones("381826 54283a 623044 70394e", "fff2f5", bright), 12);
+      case "desert" -> Materials.bricks(c, random, 0, 0, BOARD_WIDTH, BOARD_HEIGHT, tones("4a3016 65441f 7a5529 946c38", "fff3d8", bright), 24, 12);
+      case "snow" -> Materials.planks(c, random, 0, 0, BOARD_WIDTH, BOARD_HEIGHT, tones("20140d 38241a 493122 5a3e2c", "f4f8fe", bright), 12);
+      case "ocean" -> Materials.bricks(c, random, 0, 0, BOARD_WIDTH, BOARD_HEIGHT, tones("0c2024 16363a 1e474a 2a5c5c", "eefaf6", bright), 24, 12);
+      case "nether" -> Materials.bricks(c, random, 0, 0, BOARD_WIDTH, BOARD_HEIGHT, tones("180a0d 2c1116 3c181d 502428", "fff2ec", bright), 16, 8);
+      case "the-end" -> night(c, random, tones("150c20 1c112b 241736 2e1e44", "f8f0ff", bright), bright);
       case "starry-sky" -> night(c, random, tones("171a4c 1c2058 232867 2b3076", "f0f2ff", bright), bright);
       default -> Materials.planks(c, random, 0, 0, BOARD_WIDTH, BOARD_HEIGHT, tones("2c2012 463420 54402a 624c33", "f7f7e6", bright), 12);
     }
@@ -380,5 +390,82 @@ final class SiteFrames {
     Plants.foliage(c, random, green, 1.1, Plants.blob(side.x(12), y + 3, 9, 6));
     int from = Math.min(side.x(8), side.x(46));
     Plants.grass(c, random, from, from + 36, y + 4, 3, 7, green);
+  }
+
+  private static void scrub(Canvas c, ArtRandom random, Side side) {
+    int y = side.y();
+    int[] tones = ramp("4c5c14 6c801c 94a82c bccc48 e4ec84");
+    for (int i = 0; i < 5; i++) {
+      Plants.vine(c, random, side.x(12 + i * 7), y + 6, random.between(4, 9), tones[0], tones, 1);
+    }
+    Plants.foliage(c, random, tones, 1.1, Plants.blob(side.x(12), y + 2, 10, 6), Plants.blob(side.x(27), y, 11, 5), Plants.blob(side.x(41), y + 1, 8, 4));
+    c.stamp(DesertTheme.BLOSSOM, key("pPwyY", "b82c64 f46c9c ffc4d8 e8a014 ffe468"), side.x(14) - 4, y - 4);
+    c.stamp(DesertTheme.BLOSSOM, key("pPwyY", "c84c10 ff9c3c ffdca0 b85c10 fff0a0"), side.x(34) - 4, y - 5);
+  }
+
+  private static void agaves(Canvas c, ArtRandom random, Side side) {
+    int y = side.y();
+    DesertTheme.agave(c, side.x(17), y + 6, 13, false);
+    DesertTheme.jar(c, side.x(36), y + 3, 12);
+    DesertTheme.jar(c, side.x(47), y + 3, 8);
+  }
+
+  private static void softCorals(Canvas c, ArtRandom random, Side side) {
+    int y = side.y();
+    int[] weed = ramp("0c3c3c 14605c 249080 50c49c a4f0c0");
+    for (int i = 0; i < 5; i++) {
+      Plants.vine(c, random, side.x(18 + i * 7), y + 6, random.between(4, 9), weed[1], weed, 1);
+    }
+    Plants.foliage(c, random, weed, 1.1, Plants.blob(side.x(34), y, 14, 5), Plants.blob(side.x(47), y + 1, 6, 3));
+    Plants.foliage(c, random, side.right ? ramp("8c2c08 c8501c f47c34 ffac60 ffdcac") : ramp("7c1c50 b83878 e8649c ff9cc0 ffd4e4"), 1.15, Plants.blob(side.x(13), y + 2, 10, 7), Plants.blob(side.x(9), y + 10, 5, 6), Plants.blob(side.x(24), y, 7, 4));
+  }
+
+  private static void corals(Canvas c, ArtRandom random, Side side) {
+    int y = side.y() + 3;
+    Reef.tubes(c, side.x(14), y, 16, side.right ? Reef.ORANGE : Reef.GOLD);
+    Reef.brain(c, side.x(32), y, 8, side.right ? Reef.VIOLET : Reef.PINK);
+    Reef.arms(c, side.x(48), y, 12, Reef.BLUE);
+  }
+
+  private static void warts(Canvas c, ArtRandom random, Side side) {
+    int y = side.y();
+    for (int i = 0; i < 6; i++) {
+      Plants.vine(c, random, side.x(10 + i * 7), y + 6, random.between(5, 11), NetherTheme.WART[1], NetherTheme.WART, 1);
+    }
+    Plants.foliage(c, random, NetherTheme.WART, 1.15, Plants.blob(side.x(12), y + 2, 10, 7), Plants.blob(side.x(27), y, 11, 5), Plants.blob(side.x(42), y + 1, 8, 4));
+    for (int[] at : new int[][] {{13, -3}, {29, -3}, {43, -1}}) {
+      c.stamp(NetherTheme.LIGHT, key("oyYW", "c04c14 f89830 ffd060 fffbe0"), side.x(at[0]) - 3, y + at[1]);
+    }
+  }
+
+  private static void fungi(Canvas c, ArtRandom random, Side side) {
+    int y = side.y();
+    c.stamp(NetherTheme.FLAME, key("royW", "d8380c f87c18 ffc83c fff8c8"), side.x(30) - 5, y - 10);
+    c.stamp(NetherTheme.FUNGUS, key("kRrodsS", "2c0810 dc4438 a8242c ffc050 6c101c b89080 f0d4bc"), side.x(16) - 6, y - 9);
+    c.stamp(NetherTheme.FUNGUS, key("kRrodsS", "06242c 30b0a0 14807c ffc050 0c5458 7c5c8c b894c4"), side.x(45) - 6, y - 9);
+  }
+
+  private static void lava(Canvas c, ArtRandom random, Side side) {
+    FrameParts.drips(c, NetherTheme.LAVA, Math.min(side.x(8), side.x(47)), side.y(), 5, 10, 4, 12, 7, 3, 8, 4);
+  }
+
+  private static void bloom(Canvas c, ArtRandom random, Side side) {
+    int y = side.y();
+    int[] tones = ramp("2c1450 502480 7c44b8 ac74e8 e0b4ff");
+    for (int i = 0; i < 6; i++) {
+      Plants.vine(c, random, side.x(12 + i * 7), y + 6, random.between(4, 10), tones[1], tones, 1);
+    }
+    Plants.foliage(c, random, tones, 1.15, Plants.blob(side.x(12), y + 2, 10, 7), Plants.blob(side.x(27), y, 11, 5), Plants.blob(side.x(42), y + 1, 8, 4));
+    for (int[] at : new int[][] {{14, -4}, {31, -4}, {44, -2}}) {
+      c.stamp(EndTheme.FLOWER, key("kWwpv", "4c2c58 fcf4fc dcc4e4 c084d0 8c4ca4"), side.x(at[0]) - 4, y + at[1]);
+    }
+  }
+
+  private static void crystals(Canvas c, ArtRandom random, Side side) {
+    int y = side.y();
+    Map<Character, Integer> tones = key("kPWpv", "2c0c3c f08cf4 ffffff b850d8 7c2ca4");
+    for (int[] at : new int[][] {{16, -8}, {30, -5}, {44, -7}}) {
+      c.stamp(EndTheme.CRYSTAL, tones, side.x(at[0]) - 6, y + at[1]);
+    }
   }
 }
