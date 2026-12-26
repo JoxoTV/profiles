@@ -148,7 +148,7 @@
   "privacy.delete": "Usuń wszystko",
   "privacy.deleteInfo": "Otwórz profil klawiszem *P*, kliknij *zębatkę*, a potem *Usuń moje dane*. Twój profil, monety, zakupy i wszystkie komentarze od ciebie i do ciebie znikają od razu, a po 7 dniach także z kopii. Tylko trwająca blokada zostaje zapisana z twoim UUID.",
   "privacy.questions": "Masz pytania?",
-  "privacy.questionsInfo": "Serwer prowadzi *JoxoTV*. Jeśli chcesz się czegoś dowiedzieć, coś poprawić lub dostać swoje dane, napisz do nas przez *ticket* na Discordzie. Link jest na dole strony.",
+  "privacy.questionsInfo": "Serwer prowadzi *JoxoTV*. Kto to jest, mówi *nota prawna* na dole strony. Jeśli chcesz się czegoś dowiedzieć, coś poprawić lub dostać swoje dane, napisz do nas przez *ticket* na Discordzie. Link jest na dole strony.",
   "imprint": "Nota prawna",
   "imprintInfo": "Informacje o tej stronie:",
   "imprint.owner": "Właściciel strony",

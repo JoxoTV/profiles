@@ -148,7 +148,7 @@
   "privacy.delete": "Borrar todo",
   "privacy.deleteInfo": "Abre tu perfil con *P*, haz clic en el *engranaje* y luego en *Borrar mis datos*. Tu perfil, tus monedas, tus compras y todos los comentarios tuyos y para ti desaparecen al momento, y tras 7 días también de las copias. Solo una sanción en curso queda guardada con tu UUID.",
   "privacy.questions": "¿Alguna pregunta?",
-  "privacy.questionsInfo": "El servidor lo lleva *JoxoTV*. Escríbenos con un *ticket* en nuestro Discord si quieres saber o corregir algo, o recibir tus datos. El enlace está al final de la página.",
+  "privacy.questionsInfo": "El servidor lo lleva *JoxoTV*. El *aviso legal* al final de la página dice quién es. Escríbenos con un *ticket* en nuestro Discord si quieres saber o corregir algo, o recibir tus datos. El enlace está al final de la página.",
   "imprint": "Aviso legal",
   "imprintInfo": "Sobre esta web:",
   "imprint.owner": "Titular de la web",

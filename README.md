@@ -413,6 +413,7 @@ Profiles is coming to the **LabyMod Addon Store**. As soon as it is there:
 - Profiles speaks **English, German, Turkish, Polish, French, and Spanish**, in the game and on the website.
 - The whole project is written in **Java**, even the code that draws every picture.
 - Everybody can read the code, but nobody may copy, change, or share it. The [license](LICENSE) has the details.
+- The [legal notice](IMPRINT.md) tells who is behind Profiles, and the [privacy page](https://profiles-addon.com/en/privacy/) explains what our server stores.
 
 ## Join the team
 
