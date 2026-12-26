@@ -524,9 +524,7 @@
       "receiver_owns": "Le joueur l'a déjà.",
       "too_many_gifts": "Tu as assez offert pour aujourd'hui. Reviens demain !",
       "too_many_wishes": "Pas plus de %s souhaits.",
-      "muted": "Tu es en sourdine pour le moment.",
-      "banned": "Tu es banni.",
-      "bio_locked": "Ta description est verrouillée."
+      "muted": "Tu es en sourdine pour le moment."
     },
     "order": {
       "newest": "Les plus récents",

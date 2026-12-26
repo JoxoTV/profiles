@@ -524,9 +524,7 @@
       "receiver_owns": "El jugador ya lo tiene.",
       "too_many_gifts": "Ya has regalado bastante por hoy. ¡Vuelve mañana!",
       "too_many_wishes": "No puedes tener más de %s deseos.",
-      "muted": "Ahora mismo estás silenciado.",
-      "banned": "Estás bloqueado.",
-      "bio_locked": "Tu descripción está bloqueada."
+      "muted": "Ahora mismo estás silenciado."
     },
     "order": {
       "newest": "Más recientes",

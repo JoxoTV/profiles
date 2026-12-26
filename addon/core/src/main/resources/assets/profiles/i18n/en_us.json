@@ -524,9 +524,7 @@
       "receiver_owns": "The player already has this.",
       "too_many_gifts": "You have given enough for today. Come back tomorrow!",
       "too_many_wishes": "You cannot have more than %s wishes.",
-      "muted": "You are muted right now.",
-      "banned": "You are banned.",
-      "bio_locked": "Your description is locked."
+      "muted": "You are muted right now."
     },
     "order": {
       "newest": "Newest first",

@@ -524,9 +524,7 @@
       "receiver_owns": "Oyuncuda bu zaten var.",
       "too_many_gifts": "Bugünlük yeterince hediye verdin. Yarın devam!",
       "too_many_wishes": "En fazla %s istek olabilir.",
-      "muted": "Şu anda susturuldun.",
-      "banned": "Engellendin.",
-      "bio_locked": "Açıklaman kilitli."
+      "muted": "Şu anda susturuldun."
     },
     "order": {
       "newest": "Önce en yeniler",

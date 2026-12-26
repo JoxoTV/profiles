@@ -524,9 +524,7 @@
       "receiver_owns": "Das hat der Spieler schon.",
       "too_many_gifts": "Für heute hast du genug verschenkt. Morgen geht es weiter!",
       "too_many_wishes": "Mehr als %s Wünsche gehen nicht.",
-      "muted": "Du bist gerade stummgeschaltet.",
-      "banned": "Du bist gesperrt.",
-      "bio_locked": "Deine Beschreibung ist gesperrt."
+      "muted": "Du bist gerade stummgeschaltet."
     },
     "order": {
       "newest": "Neueste zuerst",

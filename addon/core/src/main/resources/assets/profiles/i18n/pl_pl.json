@@ -524,9 +524,7 @@
       "receiver_owns": "Gracz już to ma.",
       "too_many_gifts": "Na dziś wystarczy prezentów. Wróć jutro!",
       "too_many_wishes": "Nie można mieć więcej niż %s życzeń.",
-      "muted": "Masz teraz wyciszenie.",
-      "banned": "Masz blokadę.",
-      "bio_locked": "Twój opis jest zablokowany."
+      "muted": "Masz teraz wyciszenie."
     },
     "order": {
       "newest": "Najnowsze",
