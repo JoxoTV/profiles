@@ -58,7 +58,7 @@ Open a profile with `/profile <name>` or a middle click on the player. Leave a c
 
 **ℹ️ Good to know**
 - Profiles speaks English, German, Turkish, Polish, French, and Spanish
-- Our server opens soon. Profiles asks whether you want to be connected with the others. If you say no, everything stays on your own computer. What our server stores is explained here: https://profiles-addon.com/en/privacy/
+- Our server is always there. Profiles asks whether you want to be connected with the others. If you say no, everything stays on your own computer. What our server stores is explained here: https://profiles-addon.com/en/privacy/
 
 **🔗 More about Profiles**
 - Try all frames and decorations live: https://profiles-addon.com/en/

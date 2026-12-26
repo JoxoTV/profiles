@@ -8,7 +8,7 @@ import net.crossprofiles.core.listener.LoginListener;
 import net.crossprofiles.core.listener.PlaytimeHeartbeatListener;
 import net.crossprofiles.core.listener.ProfileKeybindListener;
 import net.crossprofiles.core.listener.ProfileTypingListener;
-import net.crossprofiles.core.listener.ProfilesConfigMigrator;
+import net.crossprofiles.core.shared.ProfileLinks;
 import net.crossprofiles.core.ui.ProfilePicture;
 import net.labymod.api.addon.LabyAddon;
 import net.labymod.api.models.addon.annotation.AddonMain;
@@ -24,6 +24,7 @@ public class CrossProfilesAddon extends LabyAddon<ProfilesConfiguration> {
   protected void enable() {
     instance = this;
     this.registerSettingCategory();
+    this.findServer();
     this.profiles = new ProfileService(this);
     if (this.configuration().enabled().get()) {
       this.profiles.refreshStatus(online -> this.logger().info("Profiles backend is {}", online ? "reachable" : "offline"));
@@ -31,7 +32,6 @@ public class CrossProfilesAddon extends LabyAddon<ProfilesConfiguration> {
 
     this.registerCommand(new ProfileCommand(this));
     this.registerCommand(new ModCommand(this));
-    this.registerListener(new ProfilesConfigMigrator());
     this.registerListener(new LoginListener(this));
     this.registerListener(new PlaytimeHeartbeatListener(this));
     this.registerListener(new ProfileKeybindListener(this));
@@ -40,6 +40,15 @@ public class CrossProfilesAddon extends LabyAddon<ProfilesConfiguration> {
     this.labyAPI().interactionMenuRegistry().register(new ViewProfileBulletPoint(this));
 
     this.logger().info("Profiles enabled");
+  }
+
+  /** Until version 1.9, the server ran on the computer of the player. Whoever had Profiles before still has that address in the settings. */
+  private void findServer() {
+    String address = this.configuration().backendUrl().get();
+    if (address == null || address.isBlank() || ProfileLinks.isOldServer(address)) {
+      this.configuration().backendUrl().set(ProfileLinks.SERVER);
+      this.saveConfiguration();
+    }
   }
 
   @Override

@@ -407,7 +407,7 @@ Profiles is coming to the **LabyMod Addon Store**. As soon as it is there:
 3. Press `P`.
 
 > [!NOTE]
-> Our server opens soon. After the introduction, Profiles asks whether you want to be connected with the others. If you say no, everything stays on your own computer. The [privacy page](https://profiles-addon.com/en/privacy/) explains what our server stores, and you can delete all of it on your card.
+> Our server is always there. After the introduction, Profiles asks whether you want to be connected with the others. If you say no, everything stays on your own computer. The [privacy page](https://profiles-addon.com/en/privacy/) explains what our server stores, and you can delete all of it on your card.
 
 ## Good to know
 

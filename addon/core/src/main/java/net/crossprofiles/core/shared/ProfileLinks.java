@@ -14,6 +14,11 @@ public final class ProfileLinks {
   private ProfileLinks() {
   }
 
+  /** Whether this is the address from the time before there was a server for everybody. */
+  public static boolean isOldServer(String address) {
+    return address.trim().matches("http://(localhost|127\\.0\\.0\\.1):3000/?");
+  }
+
   /** The page that explains what the server stores. */
   public static String privacy(String language) {
     return website(language) + "privacy/";

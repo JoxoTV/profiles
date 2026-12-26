@@ -45,6 +45,7 @@ import net.crossprofiles.core.shared.PlayerNames;
 import net.crossprofiles.core.shared.Presence;
 import net.crossprofiles.core.shared.Present;
 import net.crossprofiles.core.shared.ProfileModels.Profile;
+import net.crossprofiles.core.shared.ProfileLinks;
 import net.crossprofiles.core.shared.ProfileModels;
 import net.crossprofiles.core.shared.RankCatalog;
 import net.crossprofiles.core.shared.Season;
@@ -78,6 +79,7 @@ public final class ProfilesUnitTests {
     emojis();
     commentsAndEconomy();
     commentOrder();
+    serverAddress();
     idleTimer();
     presence();
     platforms();
@@ -282,6 +284,15 @@ public final class ProfilesUnitTests {
     check("empty_comment".equals(CommentText.problem(CommentText.clean("   ", 180))), "an empty comment is refused");
     for (String insult : List.of("Du Hurensohn", "4rschl0ch", "h.u.r.e", "Hur:heart:ensohn")) {
       check("insult".equals(CommentText.problem(CommentText.clean(insult, 180))), "the insult " + insult + " is refused in comments, too");
+    }
+  }
+
+  private static void serverAddress() {
+    for (String old : List.of("http://localhost:3000", "http://127.0.0.1:3000", " http://localhost:3000/ ")) {
+      check(ProfileLinks.isOldServer(old), old + " is from the time before the server for everybody");
+    }
+    for (String own : List.of(ProfileLinks.SERVER, "http://localhost:3005", "https://localhost:3000.example.com")) {
+      check(!ProfileLinks.isOldServer(own), own + " stays");
     }
   }
 

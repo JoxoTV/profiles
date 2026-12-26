@@ -58,7 +58,7 @@ Dschungel, Herbstlaub, Katze, Heiligenschein, Wasserring, Schneefall, Korallenri
 
 **ℹ️ Gut zu wissen**
 - Profiles gibt es auf Deutsch, Englisch, Türkisch, Polnisch, Französisch und Spanisch
-- Unser Server öffnet bald. Profiles fragt dich, ob du mit anderen verbunden sein willst. Sagst du Nein, bleibt alles auf deinem Computer. Was unser Server speichert, steht hier: https://profiles-addon.com/privacy/
+- Unser Server ist immer da. Profiles fragt dich, ob du mit anderen verbunden sein willst. Sagst du Nein, bleibt alles auf deinem Computer. Was unser Server speichert, steht hier: https://profiles-addon.com/privacy/
 
 **🔗 Mehr von Profiles**
 - Probier alle Frames und Dekos live aus: https://profiles-addon.com/
