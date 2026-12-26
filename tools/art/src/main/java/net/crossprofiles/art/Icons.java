@@ -44,6 +44,9 @@ final class Icons {
     icons.put("icon_gear", gear());
     icons.put("icon_friends", friends());
     icons.put("icon_pin", pin());
+    icons.put("icon_reply", reply());
+    icons.put("icon_report", flag());
+    icons.put("icon_shield", shield());
     icons.put("icon_sort_newest", clock());
     icons.put("icon_sort_best", star(SIZE));
     icons.put("icon_sort_positive", plus());
@@ -285,6 +288,32 @@ final class Icons {
     part(c, edge, ellipse(MID, 4, 6.4, 2.8), red, (x, y) -> 4 - (x - MID) * .16);
     c.rect(8, 3, 3, 1, WHITE);
     c.rect(9, 7, 1, 4, red[4]);
+    return c;
+  }
+
+  /** Bent arrow that leads back to the one who has written. */
+  private static Canvas reply() {
+    Canvas c = new Canvas(SIZE, SIZE);
+    Shape tip = polygon(1, 9.6, 10, 1.4, 10, 17.8);
+    Shape bow = curves(9, 6.6, 17.6, 6.6, 22.4, 11.6, 22.2, 21.6, 19.4, 15.6, 15.6, 12.8, 9, 12.8, 9, 12, 9, 8, 9, 6.6);
+    part(c, rgb("06203c"), tip.and(bow), ramp("1c5cb0 2c7cdc 4ca4fc 84c8ff c4e6ff"), (x, y) -> 3.2 - (y - 2) * .1);
+    return c;
+  }
+
+  private static Canvas flag() {
+    Canvas c = new Canvas(SIZE, SIZE);
+    part(c, DARK, roundBox(3.4, 1.4, 5.8, 22, .8), STEEL, (x, y) -> x < 5 ? 4 : 2);
+    Shape cloth = curves(6.6, 2.6, 11, .8, 14.6, 5.4, 21.4, 2.8, 20.4, 6, 20.4, 10, 21.4, 13.4, 14.6, 16, 11, 11.6, 6.6, 13.4, 6.6, 10, 6.6, 6, 6.6, 2.6);
+    part(c, rgb("38040a"), cloth, ramp("8c1018 c01c26 ec3a3e ff6c60 ffa090"), (x, y) -> x < 11 ? 3 : x < 16 ? 1.9 : 2.8);
+    return c;
+  }
+
+  private static Canvas shield() {
+    Canvas c = new Canvas(SIZE, SIZE);
+    Shape shape = curves(MID, 1, 14.6, 3.4, 17.8, 4, 21, 3.8, 21.6, 12.6, 18.6, 19, MID, 22, 4.4, 19, 1.4, 12.6, 2, 3.8, 5.2, 4, 8.4, 3.4, MID, 1);
+    part(c, rgb("08183c"), shape, ramp("1c48a0 2c68d0 4c90f8 8cbcff c8e0ff"), (x, y) -> x < MID ? 3 : 1.6);
+    c.rect(10, 6, 3, 8, WHITE);
+    c.rect(10, 16, 3, 3, WHITE);
     return c;
   }
 

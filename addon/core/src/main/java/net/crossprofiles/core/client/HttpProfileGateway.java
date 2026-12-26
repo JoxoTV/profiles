@@ -5,10 +5,12 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.function.Consumer;
 import net.crossprofiles.core.CrossProfilesAddon;
+import net.crossprofiles.core.shared.Audience;
 import net.crossprofiles.core.shared.BioSanitizer;
 import net.crossprofiles.core.shared.Catalog;
 import net.crossprofiles.core.shared.DailyTask;
@@ -18,6 +20,7 @@ import net.crossprofiles.core.shared.Present;
 import net.crossprofiles.core.shared.ProfileModels.ActionResult;
 import net.crossprofiles.core.shared.ProfileModels.EconomyConfig;
 import net.crossprofiles.core.shared.ProfileModels.Profile;
+import net.crossprofiles.core.shared.ProfileModels.Ranking;
 import net.labymod.api.Laby;
 
 /**
@@ -120,7 +123,6 @@ public final class HttpProfileGateway implements ProfileGateway {
     this.action("POST", "/v1/playtime/heartbeat", body, callback);
   }
 
-  @Override
   public void postComment(String targetId, String message, int coinCost, boolean negative, Consumer<ActionResult> callback) {
     JsonObject body = new JsonObject();
     body.addProperty("message", message);
@@ -251,6 +253,50 @@ public final class HttpProfileGateway implements ProfileGateway {
     JsonObject body = new JsonObject();
     body.addProperty("amount", amount);
     this.action("POST", "/v1/profiles/" + encode(targetId) + "/bugs", body, callback);
+  }
+
+  /** Answers a comment on your own profile. An empty text takes the answer away. */
+  public void reply(String commentId, String message, Consumer<ActionResult> callback) {
+    JsonObject body = new JsonObject();
+    body.addProperty("message", message);
+    this.action("PUT", "/v1/comments/" + encode(commentId) + "/reply", body, callback);
+  }
+
+  /** @param commentId the comment, or null for the whole profile */
+  public void report(String commentId, String profileUuid, String reason, Consumer<ActionResult> callback) {
+    JsonObject body = new JsonObject();
+    body.addProperty("reason", reason);
+    this.action("POST", commentId == null ? "/v1/profiles/" + encode(profileUuid) + "/report" : "/v1/comments/" + encode(commentId) + "/report", body, callback);
+  }
+
+  public void setBlocked(String uuid, boolean blocked, Consumer<ActionResult> callback) {
+    this.action(blocked ? "PUT" : "DELETE", "/v1/me/blocked/" + encode(uuid), null, callback);
+  }
+
+  /**
+   * Changes who may write comments, and what others see. Everything that is null stays as it is.
+   *
+   * @param friends UUIDs of the friends in LabyMod. Only sent if nobody else may write comments
+   */
+  public void setPrivacy(Audience commentsFrom, List<String> friends, Boolean showTimes, Consumer<ActionResult> callback) {
+    JsonObject body = new JsonObject();
+    body.addProperty("commentsFrom", commentsFrom == null ? null : commentsFrom.key());
+    body.addProperty("showTimes", showTimes);
+    if (friends != null) {
+      body.add("friends", GSON.toJsonTree(friends));
+    }
+    this.action("PATCH", "/v1/me/privacy", body, callback);
+  }
+
+  /** Only calls back if the server has answered. */
+  public void loadRanking(Consumer<Ranking> callback) {
+    this.connection.request("GET", "/v1/ranking", null, (status, body) -> {
+      Ranking ranking = status < 300 ? this.parse(body, Ranking.class) : null;
+      if (ranking != null) {
+        callback.accept(ranking);
+      }
+    }, problem -> {
+    });
   }
 
   /** Deletes everything that the server knows about the player. */

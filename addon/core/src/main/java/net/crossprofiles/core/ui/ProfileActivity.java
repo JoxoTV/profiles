@@ -11,6 +11,7 @@ import net.crossprofiles.core.ProfilesConfiguration;
 import net.crossprofiles.core.ProfilesLanguage;
 import net.crossprofiles.core.client.FriendList;
 import net.crossprofiles.core.client.SessionIdentity;
+import net.crossprofiles.core.shared.Audience;
 import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.BioSanitizer;
 import net.crossprofiles.core.shared.Birthday;
@@ -27,6 +28,7 @@ import net.crossprofiles.core.shared.ProfileLinks;
 import net.crossprofiles.core.shared.ProfileModels;
 import net.crossprofiles.core.shared.ProfileModels.ActionResult;
 import net.crossprofiles.core.shared.ProfileModels.Comment;
+import net.crossprofiles.core.shared.ProfileModels.Place;
 import net.crossprofiles.core.shared.ProfileModels.Profile;
 import net.crossprofiles.core.shared.ProfileModels.Wardrobe;
 import net.crossprofiles.core.shared.Shop;
@@ -322,6 +324,7 @@ public class ProfileActivity extends SimpleActivity {
       case COMMENT -> this.sendComment(this.edit.activeTierCoins());
       case STATUS -> this.saveStatus(null);
       case LINK -> this.saveLink();
+      case REPLY -> this.saveReply();
       default -> {
       }
     }
@@ -459,6 +462,11 @@ public class ProfileActivity extends SimpleActivity {
     this.edit.scrollBadges(step, BadgeCatalog.of(this.profile.badges).size());
   }
 
+  /** Whether somebody can write a comment on the open profile. */
+  private boolean writable() {
+    return !this.profile.absent && !this.profile.blocked && this.profile.commentsOpen;
+  }
+
   private boolean handleOwnClick() {
     if (this.clicked(WindowSlots.FRIENDS_BUTTON)) {
       this.edit.stopEditing();
@@ -473,6 +481,12 @@ public class ProfileActivity extends SimpleActivity {
     }
     if (this.scene.together && this.clicked(WindowSlots.WISHES_BUTTON)) {
       this.openPresents();
+      return true;
+    }
+    if (this.scene.together && this.clicked(WindowSlots.TOP_BUTTON)) {
+      this.edit.stopEditing();
+      this.edit.window = ProfileEditState.Window.TOP;
+      this.addon.profiles().loadRanking(this.whileOpen(ranking -> this.scene.ranking = ranking));
       return true;
     }
     if (this.clicked(GuiSlots.COIN)) {
@@ -518,6 +532,14 @@ public class ProfileActivity extends SimpleActivity {
     if (this.scene.together && this.clicked(WindowSlots.GIVE)) {
       this.openPresents();
       return true;
+    }
+    if (this.scene.together && this.clicked(WindowSlots.PROTECT_BUTTON)) {
+      this.edit.stopEditing();
+      this.edit.window = ProfileEditState.Window.PROTECT;
+      return true;
+    }
+    if (!this.writable()) {
+      return false;
     }
     if (this.handleEmojiClick(true)) {
       return true;
@@ -650,6 +672,16 @@ public class ProfileActivity extends SimpleActivity {
         }
       }
       case SETTINGS -> this.handleSettingsClick();
+      case REPLY -> {
+        if (this.clicked(WindowSlots.REPLY_SAVE)) {
+          this.saveReply();
+        } else if (!this.hovering(WindowSlots.REPLY)) {
+          this.edit.closeWindow();
+        }
+      }
+      case PROTECT -> this.handleProtectClick();
+      case REPORT -> this.handleReportClick();
+      case TOP -> this.handleRankingClick();
       case FRIENDS -> this.handleFriendClick();
       case REWARDS -> this.handleRewardClick();
       case LINK -> {
@@ -711,6 +743,62 @@ public class ProfileActivity extends SimpleActivity {
         }
       }
     }));
+  }
+
+  private void saveReply() {
+    Comment comment = this.edit.replyTo;
+    this.addon.profiles().reply(comment.id, this.edit.replyDraft.trim(), this.whileOpen(result -> {
+      if (result.ok) {
+        this.edit.closeWindow();
+      }
+      this.finish(result, "profiles.ui.saved");
+    }));
+  }
+
+  private void handleReportClick() {
+    for (int i = 0; i < WindowSlots.REASONS; i++) {
+      if (this.clicked(WindowSlots.reportReason(i))) {
+        String comment = this.edit.reportedComment;
+        this.edit.closeWindow();
+        this.addon.profiles().report(comment, this.profile.uuid, ProfileWindows.REASONS[i], this.whileOpen(result -> this.finish(result, "profiles.ui.reported")));
+        return;
+      }
+    }
+    if (this.clicked(WindowSlots.REPORT_CANCEL) || !this.hovering(WindowSlots.REPORT)) {
+      this.edit.closeWindow();
+    }
+  }
+
+  private void handleProtectClick() {
+    if (this.clicked(WindowSlots.PROTECT_REPORT)) {
+      this.edit.startReport(null);
+    } else if (this.clicked(WindowSlots.PROTECT_BLOCK)) {
+      boolean blocked = !this.profile.blocked;
+      this.edit.closeWindow();
+      this.addon.profiles().setBlocked(this.profile.uuid, blocked,
+          this.whileOpen(result -> this.finish(result, blocked ? "profiles.ui.blockDone" : "profiles.ui.unblockDone", this.shownUsername())));
+    } else if (!this.hovering(WindowSlots.PROTECT)) {
+      this.edit.closeWindow();
+    }
+  }
+
+  private void handleRankingClick() {
+    for (int i = 0; i < WindowSlots.TOP_LISTS; i++) {
+      if (this.clicked(WindowSlots.topTab(i))) {
+        this.edit.topList = i;
+        return;
+      }
+    }
+    List<Place> places = ProfileWindows.places(this.scene.ranking, this.edit.topList);
+    for (int i = 0; i < places.size() && i < WindowSlots.TOP_PLACES; i++) {
+      if (this.clicked(WindowSlots.topRow(i))) {
+        ProfileOpener.open(this.addon, places.get(i).uuid, places.get(i).username);
+        return;
+      }
+    }
+    if (!this.hovering(WindowSlots.TOP)) {
+      this.edit.closeWindow();
+    }
   }
 
   private void handleFriendClick() {
@@ -868,6 +956,11 @@ public class ProfileActivity extends SimpleActivity {
       } else {
         this.edit.window = ProfileEditState.Window.CONNECT;
       }
+    } else if (own && this.clicked(WindowSlots.settingButton(true, 6))) {
+      Audience next = Audience.of(this.profile.commentsFrom).next();
+      this.addon.profiles().setCommentsFrom(next, this.whileOpen(result -> this.finish(result, "profiles.ui.saved")));
+    } else if (own && this.clicked(WindowSlots.settingButton(true, 7))) {
+      this.addon.profiles().setShowTimes(!this.profile.showTimes, this.whileOpen(result -> this.finish(result, "profiles.ui.saved")));
     } else if (own && this.clicked(WindowSlots.deleteDataButton())) {
       this.edit.window = ProfileEditState.Window.DELETE;
     } else if (this.clicked(WindowSlots.pictureButton(own))) {
@@ -908,7 +1001,16 @@ public class ProfileActivity extends SimpleActivity {
     int start = this.edit.page() * perPage;
     for (int row = 0; row < perPage && start + row < this.comments.size(); row++) {
       Comment comment = this.comments.get(start + row);
-      if (!this.canManage(comment)) {
+      boolean manageable = this.canManage(comment);
+      if (this.scene.together && own && this.clicked(GuiSlots.replyButton(row))) {
+        this.edit.startReply(comment);
+        return true;
+      }
+      if (this.scene.together && (own || !manageable) && this.clicked(GuiSlots.reportButton(own, row))) {
+        this.edit.startReport(comment.id);
+        return true;
+      }
+      if (!manageable) {
         continue;
       }
       if (this.clicked(GuiSlots.deleteButton(own, row))) {
@@ -932,7 +1034,7 @@ public class ProfileActivity extends SimpleActivity {
     this.edit.statusOpen = this.isOwnProfile() && this.edit.window == null && this.edit.asking == null
         && (typing || this.hovering(WindowSlots.STATUS) || this.edit.statusOpen && this.hovering(WindowSlots.STATUS_MENU));
     this.edit.hoveredTier = -1;
-    this.edit.pickerOpen = !this.isOwnProfile() && !this.profile.absent && this.edit.changedComment() == null
+    this.edit.pickerOpen = !this.isOwnProfile() && this.writable() && this.edit.changedComment() == null
         && (this.hovering(GuiSlots.SEND) || this.edit.pickerOpen && this.hovering(GuiSlots.TIER_POPUP));
     for (int i = 0; this.edit.pickerOpen && i < CommentEconomy.TIERS.length; i++) {
       if (this.hovering(GuiSlots.tierRow(i))) {
@@ -974,7 +1076,11 @@ public class ProfileActivity extends SimpleActivity {
     String text = CommentText.clean(this.edit.commentDraft, this.limits().comment());
     String problem = CommentText.problem(text);
     String changed = this.edit.changedComment();
-    if (this.isOwnProfile()) {
+    if (!this.addon.profiles().online() && !this.addon.configuration().online().get()) {
+      // Comments go to the other players, so this needs the connection.
+      this.edit.stopEditing();
+      this.edit.window = ProfileEditState.Window.CONNECT;
+    } else if (this.isOwnProfile()) {
       this.showError("profiles.ui.selfComment");
     } else if (problem != null) {
       this.showError("profiles.error." + problem);

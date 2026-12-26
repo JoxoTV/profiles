@@ -4,6 +4,7 @@ import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
@@ -22,6 +23,7 @@ import net.crossprofiles.core.shared.Present;
 import net.crossprofiles.core.shared.ProfileModels;
 import net.crossprofiles.core.shared.ProfileModels.Comment;
 import net.crossprofiles.core.shared.ProfileModels.Profile;
+import net.crossprofiles.core.shared.ProfileModels.Ranking;
 import net.crossprofiles.core.shared.ProfileModels.Wardrobe;
 import net.crossprofiles.core.shared.RankCatalog;
 import net.crossprofiles.core.shared.ShopItem;
@@ -79,6 +81,8 @@ public final class ProfileView {
     public boolean newcomer;
     /** What you can give to the player whose profile is open. */
     public List<Present> presents = List.of();
+    /** The best players, or null while they are on their way. */
+    public Ranking ranking;
     /** Friends in LabyMod, or null while nobody knows them. */
     public List<FriendRow> friends;
     /** Version of the addon, for the news. */
@@ -118,6 +122,18 @@ public final class ProfileView {
       this.pass = new Pass(painter, scene);
     }
     this.pass.draw();
+  }
+
+  /** Short text for a time in the past. After a day, it is the date. */
+  static String ago(Texts texts, long then, long now) {
+    long minutes = (now - then) / 60_000L;
+    if (minutes < 3) {
+      return texts.get("profiles.ui.agoNow");
+    }
+    if (minutes < 60) {
+      return texts.get("profiles.ui.agoMinutes", minutes);
+    }
+    return minutes < 60 * 24 ? texts.get("profiles.ui.agoHours", minutes / 60) : CommentDate.format(then, ZoneId.systemDefault());
   }
 
   /** Lines of the bio box. The result stays the same until the text or the layout changes. */
@@ -185,8 +201,9 @@ public final class ProfileView {
       } else {
         this.drawShop(shop);
       }
-      if (!this.scene.own && this.profile.absent) {
-        this.p.left(this.text("absentInvite"), GuiSlots.COMMENT_FIELD[0] + 8, GuiSlots.COMMENT_FIELD[1], GuiSlots.COMMENT_FIELD[3], this.theme.mutedText(), 1.0F);
+      if (!this.scene.own && this.closed() != null) {
+        this.p.rect(GuiSlots.SEND[0] + 1, GuiSlots.SEND[1] + 1, GuiSlots.SEND[2] - 2, GuiSlots.SEND[3] - 2, 0xA0101014);
+        this.p.left(this.text(this.closed()), GuiSlots.COMMENT_FIELD[0] + 8, GuiSlots.COMMENT_FIELD[1], GuiSlots.COMMENT_FIELD[3], this.theme.mutedText(), 1.0F);
       } else if (!this.scene.own) {
         this.drawCommentBar();
         this.drawTierPopup();
@@ -195,10 +212,16 @@ public final class ProfileView {
       this.drawWholeComment();
       this.drawEmojiPicker();
       this.drawBadgeInfo();
+      this.drawTimes();
       this.drawHint();
       this.drawQuestion(shop);
       this.windows.draw(this.theme);
       this.drawStatus();
+    }
+
+    /** Why nobody can write here, or null if it is possible. */
+    private String closed() {
+      return this.profile.absent ? "absentInvite" : this.profile.blocked ? "blockedInfo" : this.profile.commentsOpen ? null : "commentsClosed";
     }
 
     /** What the card shows from this shop: the thing that somebody tries on, or the one that the player wears. */
@@ -279,12 +302,39 @@ public final class ProfileView {
       this.p.text(since, x + this.p.textWidth(rarity, SMALL), card[1] + 26, this.theme.mutedText(), SMALL);
     }
 
+    /** Since when the player is here, when they were last there, and how many have looked at the profile. */
+    private void drawTimes() {
+      if (!this.scene.together || this.profile.absent || !this.hovered(GuiSlots.PORTRAIT)) {
+        return;
+      }
+      ProfileView.Texts texts = ProfileView.this.texts;
+      List<String> lines = new ArrayList<>();
+      if (this.profile.since > 0L) {
+        lines.add(texts.get("profiles.ui.since", CommentDate.format(this.profile.since, ZoneId.systemDefault())));
+      }
+      if (this.profile.lastSeen > 0L && !this.scene.own) {
+        lines.add(texts.get("profiles.ui.lastSeen", ago(texts, this.profile.lastSeen, System.currentTimeMillis())));
+      }
+      lines.add(texts.get("profiles.ui.visitors", ProfileView.this.numbers.format(this.profile.visitors)));
+      float width = 0.0F;
+      for (String line : lines) {
+        width = Math.max(width, this.p.textWidth(line, 1.0F));
+      }
+      float[] slot = GuiSlots.PORTRAIT;
+      float[] card = {slot[0] + slot[2] + 3, slot[1] + 2, width + 16, lines.size() * 11 + 9};
+      this.p.card(card, this.theme.cardRim(), this.theme.cardFill());
+      for (int i = 0; i < lines.size(); i++) {
+        this.p.text(lines.get(i), card[0] + 8, card[1] + 6 + i * 11, i == 0 ? GOLD : WHITE, 1.0F);
+      }
+    }
+
     private void drawTopRows() {
       String title = ProfileView.this.texts.get("profiles.ui.title", this.scene.username.toUpperCase(Locale.ROOT));
       this.plateText(this.scene.own ? GuiSlots.OWN_TITLE : GuiSlots.VISITOR_TITLE, title);
       this.hover(GuiSlots.CLOSE);
       this.iconButton(WindowSlots.gear(this.scene.own), this.theme.button(), "icon_gear.png", this.text("settings"));
       if (!this.scene.own && this.scene.together && !this.profile.absent) {
+        this.iconButton(WindowSlots.PROTECT_BUTTON, this.theme.button(), "icon_shield.png", this.text("protect"));
         this.iconButton(WindowSlots.GIVE, this.theme.button(), "icon_gift.png", this.text("give"));
       }
       if (this.scene.own) {
@@ -292,6 +342,7 @@ public final class ProfileView {
         if (this.scene.together) {
           this.iconButton(WindowSlots.WISHES_BUTTON, this.theme.button(), "icon_wish.png", this.text("wishes"));
           this.iconButton(WindowSlots.CODE_BUTTON, this.theme.button(), "icon_gift.png", this.text("codeEnter"));
+          this.iconButton(WindowSlots.TOP_BUTTON, this.theme.button(), "badge_champion.png", this.text("ranking"));
         }
         this.hover(GuiSlots.COIN);
         this.stat(GuiSlots.COIN, "icon_coins.png", 14, 14, 9, 0, ProfileView.this.numbers.format(this.scene.coins));
@@ -545,15 +596,17 @@ public final class ProfileView {
 
     private void comment(Comment comment, float[] row, int index) {
       boolean buttons = this.scene.manageable.test(comment);
+      boolean answered = comment.reply != null && !comment.reply.isEmpty();
+      int places = (buttons ? 2 : 0) + (this.scene.together ? this.scene.own ? 2 : buttons ? 0 : 1 : 0);
       float head = 16.0F;
       this.p.head(comment.authorUuid, comment.authorName, false, row[0] + 1, row[1] + (float) Math.floor((row[3] - head) / 2.0F), head);
       float x = row[0] + head + 7;
-      float width = row[2] - head - (buttons ? 37 : 9);
+      float width = row[2] - head - (places == 0 ? 9 : 7 + places * 15);
 
       String author = comment.authorName == null || ProfileModels.looksLikeUuid(comment.authorName) ? "" : comment.authorName.trim();
       int rep = comment.rep();
       String message = comment.message == null ? "" : comment.message;
-      boolean small = EmojiText.width(this.p, message, 1.0F) > width;
+      boolean small = answered || EmojiText.width(this.p, message, 1.0F) > width;
       float nameY = row[1] + (small ? 0 : (row[3] - 19.0F) / 2.0F);
       float nameX = x;
       if (comment.pinned) {
@@ -570,10 +623,13 @@ public final class ProfileView {
 
       if (small) {
         // Long messages switch to a smaller font and get a second line. Under the mouse, they are shown in full.
-        List<String> lines = this.longMessages.computeIfAbsent(message, text -> this.twoLines(text, width));
+        List<String> lines = answered ? List.of(this.oneLine(message, width)) : this.longMessages.computeIfAbsent(message, text -> this.twoLines(text, width));
         float lineHeight = Math.min(7.0F, (row[3] - 9.0F) / 2.0F);
         for (int i = 0; i < lines.size(); i++) {
           EmojiText.draw(this.p, lines.get(i), x, nameY + 9 + i * lineHeight, WHITE, SMALL, this.scene.time);
+        }
+        if (answered) {
+          this.answer(this.oneLine(comment.reply, width - 8), x, nameY + 9 + lineHeight, SMALL);
         }
         if (this.hovered(row) && this.scene.mouseX < x + width && !this.overEmojis()) {
           this.hoveredComment = comment;
@@ -585,6 +641,26 @@ public final class ProfileView {
       if (buttons) {
         this.commentButtons(comment, index);
       }
+      // These two only come up under the mouse, so the list stays calm.
+      if (this.scene.together && this.hovered(row)) {
+        if (this.scene.own) {
+          this.iconButton(GuiSlots.replyButton(index), this.theme.button(), "icon_reply.png", this.text(answered ? "replyChange" : "reply"));
+        }
+        if (this.scene.own || !buttons) {
+          this.iconButton(GuiSlots.reportButton(this.scene.own, index), this.theme.button(), "icon_report.png", this.text("report"));
+        }
+      }
+    }
+
+    /** What the owner of the profile has answered, behind a small bent line. */
+    private void answer(String text, float x, float y, float scale) {
+      this.p.rect(x + 1, y, 1, 4 * scale + 1, GOLD);
+      this.p.rect(x + 1, y + 4 * scale, 4, 1, GOLD);
+      EmojiText.draw(this.p, text, x + 8, y, GOLD, scale, this.scene.time);
+    }
+
+    private String oneLine(String text, float width) {
+      return this.longMessages.computeIfAbsent(text + width, whole -> List.of(TextWrap.ellipsize(text, width, part -> EmojiText.width(this.p, part, SMALL)))).get(0);
     }
 
     private void commentButtons(Comment comment, int index) {
@@ -617,12 +693,23 @@ public final class ProfileView {
       float[] row = this.hoveredRow;
       List<String> lines = this.wholeMessages.computeIfAbsent(this.hoveredComment.message,
           text -> TextWrap.wrap(text, row[2] - 14, part -> EmojiText.width(this.p, part, 1.0F)));
-      float height = lines.size() * 10 + 8;
+      String reply = this.hoveredComment.reply == null ? "" : this.hoveredComment.reply;
+      List<String> answer = reply.isEmpty() ? List.of() : this.wholeMessages.computeIfAbsent("> " + reply,
+          text -> TextWrap.wrap(reply, row[2] - 24, part -> EmojiText.width(this.p, part, 1.0F)));
+      float height = (lines.size() + answer.size()) * 10 + 8;
       float below = row[1] + row[3];
       float[] card = {row[0], below + height > GuiSlots.CANVAS_H - 10 ? row[1] - height : below, row[2], height};
       this.p.card(card, this.theme.cardRim(), this.theme.cardFill());
       for (int i = 0; i < lines.size(); i++) {
         EmojiText.draw(this.p, lines.get(i), card[0] + 7, card[1] + 5 + i * 10, WHITE, 1.0F, this.scene.time);
+      }
+      for (int i = 0; i < answer.size(); i++) {
+        float y = card[1] + 5 + (lines.size() + i) * 10;
+        if (i == 0) {
+          this.answer(answer.get(0), card[0] + 7, y, 1.0F);
+        } else {
+          EmojiText.draw(this.p, answer.get(i), card[0] + 15, y, GOLD, 1.0F, this.scene.time);
+        }
       }
     }
 

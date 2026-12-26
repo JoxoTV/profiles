@@ -24,7 +24,6 @@ import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.BioSanitizer;
 import net.crossprofiles.core.shared.Birthday;
 import net.crossprofiles.core.shared.Catalog;
-import net.crossprofiles.core.shared.CommentEconomy;
 import net.crossprofiles.core.shared.CommentText;
 import net.crossprofiles.core.shared.Daily;
 import net.crossprofiles.core.shared.DailyStreak;
@@ -153,62 +152,6 @@ public final class LocalProfileStore implements ProfileGateway {
       self.milestones.play(minutes, LocalDateTime.now());
     }
     self.milestones.present(LocalDateTime.now());
-  }
-
-  @Override
-  public void postComment(String targetId, String message, int coinCost, boolean negative, Consumer<ActionResult> callback) {
-    this.answer(callback, () -> {
-      StoredPlayer self = this.self();
-      StoredPlayer target = this.findOrCreate(targetId);
-      String text = CommentText.clean(message, this.economy.commentMaxLength);
-      String problem = CommentText.problem(text);
-      if (self == target) {
-        return ActionResult.failed("self_comment");
-      }
-      if (problem != null) {
-        return ActionResult.failed(problem);
-      }
-      if (!CommentEconomy.validTier(coinCost)) {
-        return ActionResult.failed("invalid_coin_cost");
-      }
-      StoredComment earlier = this.commentFrom(self, target);
-      if (earlier != null && !earlier.hidden) {
-        return ActionResult.failed("already_commented");
-      }
-      if (self.coins < coinCost) {
-        return ActionResult.failed("insufficient_coins");
-      }
-      if (earlier != null) {
-        // Only the newest opinion of a player counts.
-        this.removeComment(earlier);
-      }
-      StoredComment comment = new StoredComment();
-      comment.id = UUID.randomUUID().toString();
-      comment.profileUuid = target.uuid;
-      comment.authorUuid = self.uuid;
-      comment.authorName = self.username;
-      comment.message = text;
-      comment.createdAt = System.currentTimeMillis();
-      comment.coinCost = coinCost;
-      comment.repGranted = CommentEconomy.repDelta(coinCost, negative);
-      this.comments.add(0, comment);
-      self.daily.add(DailyTask.COMMENT, 1);
-      self.coins -= coinCost;
-      target.rep += comment.repGranted;
-      this.normalize(self);
-      this.normalize(target);
-      return ActionResult.done();
-    });
-  }
-
-  /** Everybody can only write one comment on each profile. */
-  private StoredComment commentFrom(StoredPlayer author, StoredPlayer target) {
-    for (StoredComment comment : this.comments) {
-      if (comment.isFrom(author) && comment.isOn(target)) {
-        return comment;
-      }
-    }
-    return null;
   }
 
   private int commentedProfiles(StoredPlayer author) {

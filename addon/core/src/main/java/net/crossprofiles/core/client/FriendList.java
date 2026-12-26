@@ -41,6 +41,17 @@ public final class FriendList {
     return friends;
   }
 
+  public static List<String> ids() {
+    List<String> ids = new ArrayList<>();
+    LabyConnectSession session = session();
+    if (session != null) {
+      for (Friend friend : session.getFriends()) {
+        ids.add(friend.getUniqueId().toString());
+      }
+    }
+    return ids;
+  }
+
   public static int count() {
     LabyConnectSession session = session();
     return session == null ? 0 : session.getFriends().size();

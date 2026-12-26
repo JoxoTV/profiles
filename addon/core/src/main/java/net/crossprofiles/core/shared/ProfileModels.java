@@ -85,6 +85,19 @@ public final class ProfileModels {
     public List<String> wishes = new ArrayList<>();
     /** Presents that nobody has unpacked yet. Only set on your own profile. */
     public List<Gift> gifts = new ArrayList<>();
+    /** When the player came to Profiles and when they were last there, in milliseconds. 0 if they do not want to show it. */
+    public long since;
+    public long lastSeen;
+    /** How many different players have looked at this profile. */
+    public int visitors;
+    /** Key of the {@link Audience} that may write comments here. */
+    public String commentsFrom = Audience.ALL.key();
+    /** The player who looks at the profile may write a comment here. */
+    public boolean commentsOpen = true;
+    /** The player who looks at the profile has blocked this one. */
+    public boolean blocked;
+    /** Only set on your own profile: others see since when you are here and when you were last there. */
+    public boolean showTimes = true;
     /** The player who looks at the profile. */
     public Viewer viewer;
   }
@@ -101,6 +114,21 @@ public final class ProfileModels {
     public String from;
     /** Short form of the thing, see {@link Present}. */
     public String item;
+  }
+
+  /** The best players, in the order of their places. */
+  public static final class Ranking {
+    public List<Place> rep = new ArrayList<>();
+    public List<Place> streak = new ArrayList<>();
+    public List<Place> badges = new ArrayList<>();
+    /** Your own places in the same order, or 0 if you have none yet. */
+    public int[] own = new int[3];
+  }
+
+  public static final class Place {
+    public String uuid;
+    public String username;
+    public int value;
   }
 
   public static final class FavoritePerson {
@@ -120,6 +148,8 @@ public final class ProfileModels {
     public long editedAt;
     /** The owner of the profile wants this comment at the top. */
     public boolean pinned;
+    /** What the owner of the profile has answered, or null. */
+    public String reply;
 
     /** What the comment did to the reputation. Comments from early versions do not say it. */
     public int rep() {

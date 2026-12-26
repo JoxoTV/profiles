@@ -14,8 +14,6 @@ import net.crossprofiles.core.shared.ProfileModels.ActionResult;
  */
 public interface ProfileGateway {
 
-  void postComment(String targetId, String message, int coinCost, boolean negative, Consumer<ActionResult> callback);
-
   void deleteComment(String commentId, Consumer<ActionResult> callback);
 
   /** Changes the text of your own comment. Its price and its reputation stay as they are. */

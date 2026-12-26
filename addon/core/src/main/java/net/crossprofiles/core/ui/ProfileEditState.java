@@ -11,6 +11,7 @@ import net.crossprofiles.core.shared.EmojiCatalog;
 import net.crossprofiles.core.shared.Platform;
 import net.crossprofiles.core.shared.Presence;
 import net.crossprofiles.core.shared.Present;
+import net.crossprofiles.core.shared.ProfileModels.Comment;
 import net.crossprofiles.core.shared.ShopItem;
 
 /**
@@ -43,7 +44,8 @@ public final class ProfileEditState {
     FAVORITE,
     COMMENT,
     STATUS,
-    LINK
+    LINK,
+    REPLY
   }
 
   /** Something that opens on top of the card. Only one of them can be open. */
@@ -62,7 +64,15 @@ public final class ProfileEditState {
     /** Asks once whether the player wants to be connected with the others. */
     CONNECT,
     /** Asks before everything on the server is deleted. */
-    DELETE
+    DELETE,
+    /** One line for the answer to a comment. */
+    REPLY,
+    /** Reports or blocks the player whose profile is open. */
+    PROTECT,
+    /** Asks what is wrong with a comment or a profile. */
+    REPORT,
+    /** The best players. */
+    TOP
   }
 
   /**
@@ -79,6 +89,7 @@ public final class ProfileEditState {
   }
 
   public static final int FAVORITE_MAX_LENGTH = 17;
+  public static final int REPLY_MAX_LENGTH = 100;
   /** The same key can arrive through two events. Anything closer together than this is one key press. */
   private static final long REPEAT_GUARD_MS = 20L;
 
@@ -108,6 +119,13 @@ public final class ProfileEditState {
   public Present giving;
   /** The open field is for a code instead of a name. */
   public boolean typingCode;
+  /** The comment that you answer. */
+  public Comment replyTo;
+  public String replyDraft = "";
+  /** The comment that you report, or null for the whole profile. */
+  public String reportedComment;
+  /** Open list of the best players. */
+  public int topList;
   /** The platform whose name somebody types in the open window. */
   public Platform link;
   public String linkDraft = "";
@@ -241,6 +259,21 @@ public final class ProfileEditState {
     this.typingCode = true;
   }
 
+  public void startReply(Comment comment) {
+    this.stopEditing();
+    this.window = Window.REPLY;
+    this.replyTo = comment;
+    this.replyDraft = comment.reply == null ? "" : comment.reply;
+    this.focused = Focus.REPLY;
+  }
+
+  /** @param comment id of the comment, or null for the whole profile */
+  public void startReport(String comment) {
+    this.stopEditing();
+    this.window = Window.REPORT;
+    this.reportedComment = comment;
+  }
+
   public void closeWindow() {
     this.window = null;
     this.giving = null;
@@ -302,6 +335,11 @@ public final class ProfileEditState {
           this.statusDraft = EmojiCatalog.encode(this.statusDraft + character);
         }
       }
+      case REPLY -> {
+        if (this.replyDraft.length() < REPLY_MAX_LENGTH) {
+          this.replyDraft = EmojiCatalog.encode(this.replyDraft + character);
+        }
+      }
       case LINK -> {
         if (this.linkDraft.length() < Platform.NAME_LENGTH && character != ' ') {
           this.linkDraft += character;
@@ -321,6 +359,7 @@ public final class ProfileEditState {
       case FAVORITE -> this.favoriteDraft = withoutLast(this.favoriteDraft);
       case STATUS -> this.statusDraft = withoutLast(this.statusDraft);
       case LINK -> this.linkDraft = withoutLast(this.linkDraft);
+      case REPLY -> this.replyDraft = withoutLast(this.replyDraft);
       case COMMENT -> {
         this.commentEdit.backspace();
         this.commentChanged();

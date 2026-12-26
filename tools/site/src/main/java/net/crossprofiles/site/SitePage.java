@@ -70,17 +70,28 @@ final class SitePage {
     return this.html.toString();
   }
 
-  /** Who runs the website. {@code contact} has the lines of the address, as they are written on a letter. */
+  /** Who runs the website, and what the law wants to be written about it. The mail address can be missing. */
   String imprint(Properties contact) {
     this.head();
     this.open("imprint");
     this.add("<p class=\"note\"><span>");
-    for (String line : (contact.getProperty("name") + "|" + contact.getProperty("address") + "|" + contact.getProperty("mail")).split("\\|")) {
-      this.add("%s<br>", escape(line.trim()));
-    }
+    this.fact("owner", escape(contact.getProperty("name")));
+    this.fact("place", escape(contact.getProperty("place")));
+    this.fact("purpose", this.text("imprint.purposeInfo"));
+    String mail = escape(contact.getProperty("mail", ""));
+    String ticket = "<a href=\"" + ProfileLinks.DISCORD + "\">" + this.text("imprint.contactInfo") + "</a>";
+    this.fact("contact", mail.isEmpty() ? ticket : mail + ", " + ticket);
     this.add("</span></p>\n</section>\n");
+    for (String topic : List.of("liability", "rights", "scope")) {
+      this.open("imprint." + topic);
+      this.add("</section>\n");
+    }
     this.foot();
     return this.html.toString();
+  }
+
+  private void fact(String name, String value) {
+    this.add("<b>%s:</b> %s<br>\n", this.text("imprint." + name), value);
   }
 
   String html() {

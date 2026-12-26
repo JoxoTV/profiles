@@ -3,7 +3,9 @@ package net.crossprofiles.core.ui;
 import java.text.NumberFormat;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import net.crossprofiles.core.shared.Audience;
 import net.crossprofiles.core.shared.Birthday;
 import net.crossprofiles.core.shared.Catalog;
 import net.crossprofiles.core.shared.Daily;
@@ -12,6 +14,8 @@ import net.crossprofiles.core.shared.Platform;
 import net.crossprofiles.core.shared.Presence;
 import net.crossprofiles.core.shared.Present;
 import net.crossprofiles.core.shared.ProfileModels.Gift;
+import net.crossprofiles.core.shared.ProfileModels.Place;
+import net.crossprofiles.core.shared.ProfileModels.Ranking;
 
 /** Draws the windows that open on top of the card, and the menu for the status. Like the view, it never changes state. */
 final class ProfileWindows {
@@ -20,6 +24,11 @@ final class ProfileWindows {
   private static final int GOLD = 0xFFFFE07A;
   private static final int SHADE = 0xB0000000;
   private static final int NEWS_LINES = 8;
+  /** Short forms for the server and parts of the names in the translations. */
+  static final String[] REASONS = {"insult", "spam", "unfit", "other"};
+  private static final String[] TOP_LISTS = {"rep", "streak", "topBadges"};
+  /** Gold, silver, and bronze for the first three places. */
+  private static final int[] MEDALS = {0xFFFFD040, 0xFFD4DCE8, 0xFFE09050};
   private static final int CONFETTI = 34;
   private static final float PRESENT_SCALE = 0.55F;
   private static final int[] PAPER = {0xFFFF5C6C, 0xFFFFC83C, 0xFF4CB8FF, 0xFF5CE070, 0xFFFF7CC8, 0xFFB47CFF};
@@ -68,6 +77,10 @@ final class ProfileWindows {
       case UNPACK -> this.unpack();
       case CONNECT -> this.connect();
       case DELETE -> this.delete();
+      case REPLY -> this.reply();
+      case PROTECT -> this.protect();
+      case REPORT -> this.report();
+      case TOP -> this.top();
     }
   }
 
@@ -113,6 +126,8 @@ final class ProfileWindows {
       String birthday = Birthday.typed(this.scene.profile.birthday);
       this.setting(4, "birthday", birthday.isEmpty() ? this.text("enter") : birthday, false);
       this.setting(5, "connected", this.text(this.scene.connected ? "on" : "off"), this.scene.connected);
+      this.setting(6, "commentsFrom", this.texts.get("profiles.audience." + Audience.of(this.scene.profile.commentsFrom).key()), false);
+      this.setting(7, "showTimes", this.text(this.scene.profile.showTimes ? "on" : "off"), this.scene.profile.showTimes);
       this.button(WindowSlots.deleteDataButton(), ProfilePalette.DANGER, this.text("deleteData"));
     }
     this.button(WindowSlots.pictureButton(this.scene.own), this.theme.button(), this.text("savePicture"));
@@ -215,6 +230,74 @@ final class ProfileWindows {
     this.p.centered(this.text("connectMore"), more, this.hovered(more) ? WHITE : this.theme.mutedText(), 1.0F);
     this.button(WindowSlots.CONNECT_NO, this.theme.button(), this.text("connectNo"));
     this.button(WindowSlots.CONNECT_YES, ProfilePalette.SUCCESS, this.text("connectYes"));
+  }
+
+  // --- the other players ---
+
+  private void reply() {
+    this.shade();
+    float[] window = WindowSlots.REPLY;
+    this.panel(window);
+    this.p.texture("icon_reply.png", window[0] + 8, window[1] + 7, 8, 8);
+    this.p.left(this.texts.get("profiles.ui.replyTo", this.scene.edit.replyTo.authorName), window[0] + 21, window[1] + 6, 11, GOLD, 1.0F);
+    this.input(WindowSlots.REPLY_FIELD, this.scene.edit.replyDraft, true, "");
+    this.button(WindowSlots.REPLY_SAVE, ProfilePalette.SUCCESS, this.text("save"));
+  }
+
+  private void protect() {
+    this.shade();
+    float[] window = WindowSlots.PROTECT;
+    this.panel(window);
+    this.p.centered(this.scene.username, window[0], window[1] + 7, window[2], 9, GOLD, 1.0F);
+    this.button(WindowSlots.PROTECT_REPORT, this.theme.button(), this.text("reportProfile"));
+    boolean blocked = this.scene.profile.blocked;
+    this.button(WindowSlots.PROTECT_BLOCK, blocked ? ProfilePalette.SUCCESS : ProfilePalette.DANGER, this.text(blocked ? "unblock" : "block"));
+  }
+
+  private void report() {
+    this.shade();
+    float[] window = WindowSlots.REPORT;
+    this.panel(window);
+    this.p.centered(this.text("reportTitle"), window[0], window[1] + 7, window[2], 9, GOLD, 1.0F);
+    for (int i = 0; i < WindowSlots.REASONS; i++) {
+      this.button(WindowSlots.reportReason(i), ProfilePalette.DANGER, this.texts.get("profiles.reason." + REASONS[i]));
+    }
+    this.button(WindowSlots.REPORT_CANCEL, this.theme.button(), this.text("cancel"));
+  }
+
+  /** The ten best players of the open list. A click opens their profile. */
+  private void top() {
+    this.shade();
+    float[] window = WindowSlots.TOP;
+    this.panel(window);
+    this.p.left(this.text("ranking"), window[0] + 8, window[1] + 5, 11, GOLD, 1.0F);
+    int open = this.scene.edit.topList;
+    for (int i = 0; i < WindowSlots.TOP_LISTS; i++) {
+      this.button(WindowSlots.topTab(i), i == open ? ProfilePalette.BUY : this.theme.button(), this.text(TOP_LISTS[i]).toUpperCase(Locale.ROOT));
+    }
+    List<Place> places = places(this.scene.ranking, open);
+    if (places.isEmpty()) {
+      this.p.centered(this.scene.ranking == null ? "..." : this.text("topNone"), window[0] + 8, window[1] + 70, window[2] - 16, 20, WHITE, 1.0F);
+      return;
+    }
+    for (int i = 0; i < places.size() && i < WindowSlots.TOP_PLACES; i++) {
+      Place place = places.get(i);
+      float[] row = WindowSlots.topRow(i);
+      this.p.rect(row[0], row[1], row[2], row[3], this.hovered(row) ? this.theme.button().base() : 0x30000000);
+      int color = i < MEDALS.length ? MEDALS[i] : this.theme.mutedText();
+      this.p.centered(i + 1 + ".", row[0] + 1, row[1], 16, row[3], color, 1.0F);
+      this.p.head(place.uuid, place.username, false, row[0] + 18, row[1] + 3, 15);
+      String value = this.numbers.format(place.value);
+      float right = row[0] + row[2] - 4 - this.p.textWidth(value, 1.0F);
+      this.p.left(value, right, row[1], row[3], GOLD, 1.0F);
+      this.p.left(place.username, row[0] + 37, row[1], row[3], WHITE, this.p.fitText(place.username, right - row[0] - 40, 1.0F));
+    }
+    int own = this.scene.ranking.own[open];
+    this.p.centered(this.texts.get("profiles.ui.topOwn", own == 0 ? "-" : own + "."), WindowSlots.TOP_OWN, WHITE, 1.0F);
+  }
+
+  static List<Place> places(Ranking ranking, int list) {
+    return ranking == null ? List.of() : list == 0 ? ranking.rep : list == 1 ? ranking.streak : ranking.badges;
   }
 
   private void delete() {

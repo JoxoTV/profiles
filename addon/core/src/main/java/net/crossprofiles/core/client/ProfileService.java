@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
 import net.crossprofiles.core.CrossProfilesAddon;
+import net.crossprofiles.core.shared.Audience;
 import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.BioSanitizer;
 import net.crossprofiles.core.shared.Catalog;
@@ -18,6 +19,7 @@ import net.crossprofiles.core.shared.ProfileModels;
 import net.crossprofiles.core.shared.ProfileModels.ActionResult;
 import net.crossprofiles.core.shared.ProfileModels.EconomyConfig;
 import net.crossprofiles.core.shared.ProfileModels.Profile;
+import net.crossprofiles.core.shared.ProfileModels.Ranking;
 import net.crossprofiles.core.shared.RankCatalog;
 
 /**
@@ -48,6 +50,7 @@ public final class ProfileService implements ProfileGateway {
   private volatile long lastPingAt;
   private EconomyConfig economy = new EconomyConfig();
   private boolean economyLoaded;
+  private boolean friendsSent;
 
   public ProfileService(CrossProfilesAddon addon) {
     this.addon = addon;
@@ -166,9 +169,19 @@ public final class ProfileService implements ProfileGateway {
         this.cache.put(key(idOrName), profile);
         this.cache.put(key(profile.uuid), profile);
         this.cache.put(key(profile.username), profile);
+        this.sendFriends(profile);
         success.accept(profile);
       }, error);
     });
+  }
+
+  /** Friends come and go, so the server gets the list again once per start of the game, if it needs it. */
+  private void sendFriends(Profile profile) {
+    if (!this.friendsSent && FriendList.known() && ownId().equals(profile.uuid) && Audience.of(profile.commentsFrom) == Audience.FRIENDS) {
+      this.friendsSent = true;
+      this.http.setPrivacy(null, FriendList.ids(), null, ignored -> {
+      });
+    }
   }
 
   /** The player at this computer has joined a server. */
@@ -213,9 +226,35 @@ public final class ProfileService implements ProfileGateway {
     }));
   }
 
-  @Override
+  /** Comments are for the other players, so there are none without the server. */
   public void postComment(String targetId, String message, int coinCost, boolean negative, Consumer<ActionResult> callback) {
-    this.perform((gateway, done) -> gateway.postComment(targetId, message, coinCost, negative, done), callback);
+    this.onServer(done -> this.http.postComment(targetId, message, coinCost, negative, done), callback);
+  }
+
+  public void reply(String commentId, String message, Consumer<ActionResult> callback) {
+    this.onServer(done -> this.http.reply(commentId, message, done), callback);
+  }
+
+  /** @param commentId the comment, or null for the whole profile */
+  public void report(String commentId, String profileUuid, String reason, Consumer<ActionResult> callback) {
+    this.onServer(done -> this.http.report(commentId, profileUuid, reason, done), callback);
+  }
+
+  public void setBlocked(String uuid, boolean blocked, Consumer<ActionResult> callback) {
+    this.onServer(done -> this.http.setBlocked(uuid, blocked, done), callback);
+  }
+
+  /** The server only gets the list of friends while nobody else may write comments. */
+  public void setCommentsFrom(Audience audience, Consumer<ActionResult> callback) {
+    this.onServer(done -> this.http.setPrivacy(audience, audience == Audience.FRIENDS ? FriendList.ids() : null, null, done), callback);
+  }
+
+  public void setShowTimes(boolean shown, Consumer<ActionResult> callback) {
+    this.onServer(done -> this.http.setPrivacy(null, null, shown, done), callback);
+  }
+
+  public void loadRanking(Consumer<Ranking> callback) {
+    this.http.loadRanking(callback);
   }
 
   @Override
@@ -359,11 +398,15 @@ public final class ProfileService implements ProfileGateway {
 
   /** Runs an action that makes no sense without the other players, so it needs the backend. */
   private void together(Action action, Consumer<ActionResult> callback) {
+    this.onServer(done -> action.run(this.http, done), callback);
+  }
+
+  private void onServer(Consumer<Consumer<ActionResult>> action, Consumer<ActionResult> callback) {
     if (!this.online) {
       callback.accept(ActionResult.failed("offline"));
       return;
     }
-    action.run(this.http, result -> callback.accept(result.unreachable ? ActionResult.failed("offline") : result));
+    action.accept(result -> callback.accept(result.unreachable ? ActionResult.failed("offline") : result));
   }
 
   /** Runs the task if the backend answers. While it is offline, it is only asked again after a short pause. */

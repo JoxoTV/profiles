@@ -15,6 +15,10 @@ public final class WindowSlots {
   /** Your own wishes and the field for codes, while the player is connected with the others. */
   public static final float[] WISHES_BUTTON = plateButton(232);
   public static final float[] CODE_BUTTON = plateButton(214);
+  /** Opens the best players. */
+  public static final float[] TOP_BUTTON = plateButton(196);
+  /** On other profiles: reports the player or blocks them. */
+  public static final float[] PROTECT_BUTTON = plateButton(306);
   public static final float[] FRIENDS = {62, 52, 314, 150};
   public static final int FRIENDS_PER_PAGE = 16;
   private static final float[][] FRIEND_ROWS = GuiSlots.each(FRIENDS_PER_PAGE, i -> new float[] {68 + i % 2 * 152, 73 + i / 2 * 16, 150, 15});
@@ -22,10 +26,13 @@ public final class WindowSlots {
   public static final float[] FRIENDS_PAGE = {330, 56, 26, 13};
   public static final float[] FRIENDS_NEXT = {356, 56, 14, 13};
 
-  private static final float[] SETTINGS = {121, 52, 168, 143};
+  private static final float[] SETTINGS = {121, 52, 168, 177};
   private static final float[] VISITOR_SETTINGS = {195, 52, 168, 92};
-  /** Rows with a value: language, animations, sounds, size, and only on your own profile your birthday and the connection. */
-  private static final int SETTING_ROWS = 6;
+  /**
+   * Rows with a value: language, animations, sounds, size, and only on your own profile your birthday, the connection, who may
+   * write comments, and whether others see your times.
+   */
+  private static final int SETTING_ROWS = 8;
   private static final int VISITOR_SETTING_ROWS = 4;
   /** Below them are the buttons that save a picture and delete your data. */
   private static final float[][] SETTING_BUTTONS = settingButtons(SETTINGS, SETTING_ROWS, SETTING_ROWS + 2);
@@ -77,6 +84,28 @@ public final class WindowSlots {
   public static final float[] CONNECT_NO = {97, 167, 120, 16};
   public static final float[] CONNECT_YES = {221, 167, 120, 16};
 
+  /** One line for the answer to a comment. */
+  public static final float[] REPLY = {59, 94, 320, 50};
+  public static final float[] REPLY_FIELD = {65, 118, 244, 18};
+  public static final float[] REPLY_SAVE = {313, 118, 60, 18};
+
+  public static final float[] PROTECT = {129, 82, 180, 72};
+  public static final float[] PROTECT_REPORT = {137, 104, 164, 18};
+  public static final float[] PROTECT_BLOCK = {137, 128, 164, 18};
+
+  public static final int REASONS = 4;
+  public static final float[] REPORT = {99, 78, 240, 94};
+  public static final float[] REPORT_CANCEL = {107, 149, 224, 16};
+  private static final float[][] REPORT_REASONS = GuiSlots.each(REASONS, i -> new float[] {107 + i % 2 * 114, 100 + i / 2 * 23, 110, 19});
+
+  /** The best players in three lists. */
+  public static final float[] TOP = {62, 50, 314, 164};
+  public static final int TOP_LISTS = 3;
+  public static final int TOP_PLACES = 10;
+  private static final float[][] TOP_TABS = GuiSlots.each(TOP_LISTS, i -> new float[] {190 + i * 61, 54, 58, 14});
+  private static final float[][] TOP_ROWS = GuiSlots.each(TOP_PLACES, i -> new float[] {68 + i / 5 * 152, 74 + i % 5 * 23, 150, 21});
+  public static final float[] TOP_OWN = {62, 194, 314, 14};
+
   public static final float[] NEWS = {62, 58, 314, 146};
   public static final float[] NEWS_CLOSE = {169, 182, 100, 16};
 
@@ -126,6 +155,18 @@ public final class WindowSlots {
   /** Icon of a platform at the bottom of the bio. */
   public static float[] link(Platform platform) {
     return LINKS[platform.ordinal()];
+  }
+
+  public static float[] reportReason(int reason) {
+    return REPORT_REASONS[reason];
+  }
+
+  public static float[] topTab(int list) {
+    return TOP_TABS[list];
+  }
+
+  public static float[] topRow(int place) {
+    return TOP_ROWS[place];
   }
 
   public static float[] friendRow(int indexOnPage) {

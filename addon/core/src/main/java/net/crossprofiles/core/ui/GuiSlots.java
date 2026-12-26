@@ -28,7 +28,7 @@ public final class GuiSlots {
   /** Place for the name in the visitor header. Its middle is the middle of the whole card. */
   public static final float[] VISITOR_TITLE = {75, 30, 288, 21};
   /** Place for the name on your own profile, left of the buttons. */
-  public static final float[] OWN_TITLE = {49, 30, 165, 21};
+  public static final float[] OWN_TITLE = {49, 30, 147, 21};
   public static final float[] COIN = {293, 30, 70, 21};
   public static final float[] CLOSE = {367, 30, 22, 21};
   public static final float[] PORTRAIT = {49, 55, 64, 64};
@@ -36,6 +36,8 @@ public final class GuiSlots {
   public static final float[] DECORATION = {43 - ShopArt.DECORATION_MARGIN, 49 - ShopArt.DECORATION_MARGIN, ShopArt.DECORATION_SIZE, ShopArt.DECORATION_SIZE};
   /** Box for the badges below the head. It starts right after the decoration. */
   public static final float[] BADGES = {49, 126, 64, 11};
+  /** Gap in a full row of five badges that are 8 pixels wide. */
+  private static final float BADGE_GAP = 11.0F / 3.0F;
   /** Arrows in the badge box. They only show up if there are more badges than places. */
   public static final float[] BADGES_LEFT = {50, 127, 4, 9};
   public static final float[] BADGES_RIGHT = {108, 127, 4, 9};
@@ -82,6 +84,8 @@ public final class GuiSlots {
   private static final float[][] VISITOR_DELETE = rowButtons(VISITOR_ROWS, 0);
   private static final float[][] OWN_PIN = rowButtons(OWN_ROWS, 1);
   private static final float[][] VISITOR_CHANGE = rowButtons(VISITOR_ROWS, 1);
+  private static final float[][] OWN_REPLY = rowButtons(OWN_ROWS, 2);
+  private static final float[][] OWN_REPORT = rowButtons(OWN_ROWS, 3);
   private static final float[][] FRAME_CARDS = cards(3, FRAME_GAP);
   private static final float[][] FRAME_BUTTONS = each(FRAME_CARDS.length, i -> new float[] {
       FRAME_CARDS[i][0] + 4.0F, FRAME_CARDS[i][1] + FRAME_CARDS[i][3] - 17.0F, FRAME_CARDS[i][2] - 8.0F, 14.0F
@@ -113,7 +117,8 @@ public final class GuiSlots {
   }
 
   /**
-   * Left edges of the badges in their box. All gaps are the same, whatever the width of the badges is.
+   * Left edges of the badges in their box. All gaps are the same, whatever the width of the badges is. A full row fills the
+   * box, and fewer badges stand on the left with the same gaps.
    *
    * @param arrows true if there are more badges than fit, so both sides need room for an arrow
    */
@@ -123,7 +128,7 @@ public final class GuiSlots {
     for (BadgeCatalog.Badge badge : badges) {
       free -= badge.width();
     }
-    float gap = free / (badges.size() + 1);
+    float gap = Math.min(BADGE_GAP, free / (badges.size() + 1));
     float[] places = new float[badges.size()];
     float x = left + gap;
     for (int i = 0; i < places.length; i++) {
@@ -153,6 +158,16 @@ public final class GuiSlots {
   /** Left of the delete button: pins a comment on your own profile, and changes your comment on others. */
   public static float[] secondButton(boolean ownProfile, int row) {
     return (ownProfile ? OWN_PIN : VISITOR_CHANGE)[row];
+  }
+
+  /** Only on your own profile. */
+  public static float[] replyButton(int row) {
+    return OWN_REPLY[row];
+  }
+
+  /** Next to the other buttons on your own profile. On others, nothing else stands next to a comment that is not yours. */
+  public static float[] reportButton(boolean ownProfile, int row) {
+    return (ownProfile ? OWN_REPORT : VISITOR_DELETE)[row];
   }
 
   /** The picker opens below the bio, or above the comment bar. It is as high as its rows need. */

@@ -27,6 +27,7 @@ import javax.imageio.ImageIO;
 import net.crossprofiles.core.client.CommentDate;
 import net.crossprofiles.core.command.CommandSuggestions;
 import net.crossprofiles.core.command.ProfileAction;
+import net.crossprofiles.core.shared.Audience;
 import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.BioSanitizer;
 import net.crossprofiles.core.shared.Birthday;
@@ -570,10 +571,25 @@ public final class ProfilesUnitTests {
       }
       check(inside(WindowSlots.pictureButton(own), WindowSlots.settings(own)), "the wide button stays in the settings, too");
     }
-    noOverlap("settings", new float[][] {WindowSlots.settingButton(true, 5)}, WindowSlots.pictureButton(true), WindowSlots.deleteDataButton());
+    noOverlap("settings", new float[][] {WindowSlots.settingButton(true, 7)}, WindowSlots.pictureButton(true), WindowSlots.deleteDataButton());
     check(inside(WindowSlots.deleteDataButton(), WindowSlots.settings(true)), "the button that deletes your data stays in the settings");
     noOverlap("question about the server", new float[][] {WindowSlots.CONNECT_MORE}, WindowSlots.CONNECT_NO, WindowSlots.CONNECT_YES);
     check(inside(WindowSlots.CONNECT_YES, WindowSlots.CONNECT) && inside(WindowSlots.CONNECT_MORE, WindowSlots.CONNECT), "the answers stay in the question about the server");
+    noOverlap("name plate", new float[][] {WindowSlots.TOP_BUTTON, WindowSlots.CODE_BUTTON, WindowSlots.WISHES_BUTTON, WindowSlots.FRIENDS_BUTTON}, WindowSlots.gear(true), GuiSlots.OWN_TITLE);
+    noOverlap("name plate of others", new float[][] {WindowSlots.PROTECT_BUTTON, WindowSlots.GIVE}, WindowSlots.gear(false));
+    for (int row = 0; row < GuiSlots.commentsPerPage(true); row++) {
+      noOverlap("buttons of a comment", new float[][] {GuiSlots.replyButton(row), GuiSlots.reportButton(true, row)}, GuiSlots.deleteButton(true, row), GuiSlots.secondButton(true, row));
+    }
+    for (int i = 0; i < WindowSlots.REASONS; i++) {
+      check(inside(WindowSlots.reportReason(i), WindowSlots.REPORT), "every reason stays in the window");
+    }
+    noOverlap("reasons", new float[][] {WindowSlots.reportReason(WindowSlots.REASONS - 1)}, WindowSlots.REPORT_CANCEL);
+    for (int i = 0; i < WindowSlots.TOP_PLACES; i++) {
+      check(inside(WindowSlots.topRow(i), WindowSlots.TOP), "every place stays in the ranking");
+      noOverlap("ranking", new float[][] {WindowSlots.topRow(i)}, WindowSlots.TOP_OWN, WindowSlots.topTab(0));
+    }
+    check(inside(WindowSlots.REPLY_SAVE, WindowSlots.REPLY) && inside(WindowSlots.PROTECT_BLOCK, WindowSlots.PROTECT), "the buttons stay in their windows");
+    check(Audience.of("friends") == Audience.FRIENDS && Audience.of(null) == Audience.ALL && Audience.NOBODY.next() == Audience.ALL, "who may write comments");
     check(inside(WindowSlots.DELETE_YES, WindowSlots.DELETE) && inside(WindowSlots.DELETE_NO, WindowSlots.DELETE), "both answers stay in the question about your data");
   }
 
@@ -683,7 +699,8 @@ public final class ProfilesUnitTests {
         float right = arrows ? GuiSlots.BADGES_RIGHT[0] : GuiSlots.BADGES[0] + GuiSlots.BADGES[2];
         float first = places[0] - left;
         float last = right - places[count - 1] - row.get(count - 1).width();
-        check(first > 0.6F && Math.abs(first - last) < 0.7F, count + " badges leave the same room on both sides");
+        check(first > 0.6F && first < 5.0F && last > 0.6F, count + " badges start on the left");
+        check(count < BadgeCatalog.VISIBLE || !arrows || Math.abs(first - last) < 0.7F, "a full row leaves the same room on both sides");
         for (int i = 1; i < count; i++) {
           check(places[i] - places[i - 1] - row.get(i - 1).width() > 0.6F, "badges do not touch each other");
         }
@@ -734,7 +751,7 @@ public final class ProfilesUnitTests {
     for (CommentOrder order : CommentOrder.values()) {
       texture(folder, order.icon(), 24, 24);
     }
-    for (String icon : List.of("pin", "gear", "friends", "edit", "lock", "coin", "gift", "wish", "wish_off")) {
+    for (String icon : List.of("pin", "gear", "friends", "edit", "lock", "coin", "gift", "wish", "wish_off", "reply", "report", "shield")) {
       texture(folder, "icon_" + icon + ".png", 24, 24);
     }
     texture(folder, "icon_coins.png", 42, 42);

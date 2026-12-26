@@ -165,6 +165,7 @@ final class SiteStyle {
       .lead, .note { position: relative; display: flex; align-items: center; gap: 22px; width: fit-content; max-width: 1000px; margin: 0 0 40px; padding: 14px 24px 16px; background-image: var(--panel); color: #fff6e2;
         box-shadow: inset 0 6px 0 rgb(0 0 0 / .3), inset 0 -2px 0 rgb(255 255 255 / .08); font: 400 1.55rem/1.28 var(--pixel); letter-spacing: .015em; text-shadow: 0 2px 0 rgb(0 0 0 / .65); }
       .lead b, .note b { color: #ffd95e; font-weight: 400; }
+      .lead a, .note a { color: #9cd8ff; }
       .mark { flex: none; width: 72px; height: 72px; background-position: 0 0; background-size: auto 72px; image-rendering: pixelated; filter: drop-shadow(0 4px 0 rgb(0 0 0 / .4)); }
       .lead:hover .mark { animation: mark .9s infinite; animation-timing-function: steps(var(--pictures), jump-none); }
       @keyframes mark { to { background-position: 100% 0; } }

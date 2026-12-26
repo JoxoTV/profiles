@@ -23,7 +23,9 @@ import net.crossprofiles.core.shared.Presence;
 import net.crossprofiles.core.shared.Present;
 import net.crossprofiles.core.shared.ProfileModels.Comment;
 import net.crossprofiles.core.shared.ProfileModels.Gift;
+import net.crossprofiles.core.shared.ProfileModels.Place;
 import net.crossprofiles.core.shared.ProfileModels.Profile;
+import net.crossprofiles.core.shared.ProfileModels.Ranking;
 import net.crossprofiles.core.shared.RankCatalog;
 import net.crossprofiles.core.shared.ShopItem;
 import net.crossprofiles.core.ui.CommentOrder;
@@ -154,8 +156,8 @@ public final class ProfilePreview {
 
   /** The places with the longest texts, to see whether they fit in every language. */
   private void language(File out, String language) throws IOException {
-    for (int i = 0; i < 9; i++) {
-      boolean own = i != 1;
+    for (int i = 0; i < 11; i++) {
+      boolean own = i != 1 && i != 10;
       ProfileView.Scene scene = scene(i % 2 == 0 ? "fireworks" : "ocean", own, "VIP");
       scene.version = "1.9.0";
       scene.profile.status = "busy";
@@ -176,6 +178,8 @@ public final class ProfilePreview {
           scene.newcomer = false;
         }
         case 7 -> scene.edit.window = ProfileEditState.Window.DELETE;
+        case 9 -> scene.edit.window = ProfileEditState.Window.TOP;
+        case 10 -> scene.edit.startReport(null);
         case 8 -> {
           scene.edit.window = ProfileEditState.Window.SETTINGS;
           scene.connected = true;
@@ -357,6 +361,7 @@ public final class ProfilePreview {
     row.profile.badges = List.of("og", "favorite1", "flame");
     row.edit.tab = ProfileEditState.Tab.DECORATIONS;
     this.save(row, new File(out, "badges_few.png"));
+    this.others(out);
     ProfileView.Scene stranger = scene("default_gray", false, "MEMBER");
     stranger.together = true;
     stranger.profile.absent = true;
@@ -376,6 +381,55 @@ public final class ProfilePreview {
       shop.profile.wishes = List.of("frames/stone", "decorations/autumn");
       this.save(shop, new File(out, "present_wish_" + tab.name().toLowerCase(Locale.ROOT) + ".png"));
     }
+  }
+
+  /** Answers, reports, blocked players, and the ranking. */
+  private void others(File out) throws IOException {
+    ProfileView.Scene own = scene("mossy_forest", true, "OWNER");
+    own.together = true;
+    own.profile.comments.get(3).reply = "Danke dir :) Bis morgen auf dem Server!";
+    own.profile.comments.get(1).reply = "Gern! Und danach holen wir uns noch die Elytra, versprochen. Ich bringe die Raketen mit!";
+    float[] row = GuiSlots.commentRow(true, 0);
+    own.mouseX = row[0] + 280;
+    own.mouseY = row[1] + 10;
+    this.save(own, new File(out, "others_reply.png"));
+    own.mouseX = -1;
+    own.edit.startReply(own.profile.comments.get(0));
+    own.edit.replyDraft = "Deins auch!";
+    this.save(own, new File(out, "others_reply_window.png"));
+    own.edit.closeWindow();
+    own.edit.window = ProfileEditState.Window.TOP;
+    own.ranking = new Ranking();
+    String[] names = {"JoxoTV", "Luna", "kleiner_Dino", "Notch_Fan99", "DonSpero", "Ein_Langer_Name16", "Mia", "Max", "Ella"};
+    for (int i = 0; i < names.length; i++) {
+      Place place = new Place();
+      place.uuid = "0";
+      place.username = names[i];
+      place.value = 12_840 / (i + 1);
+      own.ranking.rep.add(place);
+    }
+    own.ranking.own = new int[] {1, 14, 0};
+    this.save(own, new File(out, "others_top.png"));
+    ProfileView.Scene other = scene("ocean", false, "VIP");
+    other.together = true;
+    other.profile.since = 1798142870706L;
+    other.profile.lastSeen = System.currentTimeMillis() - 7_300_000L;
+    other.profile.visitors = 37;
+    other.mouseX = GuiSlots.PORTRAIT[0] + 20;
+    other.mouseY = GuiSlots.PORTRAIT[1] + 20;
+    this.save(other, new File(out, "others_times.png"));
+    float[] line = GuiSlots.commentRow(false, 1);
+    other.mouseX = line[0] + 200;
+    other.mouseY = line[1] + 10;
+    this.save(other, new File(out, "others_hover.png"));
+    other.mouseX = -1;
+    other.edit.window = ProfileEditState.Window.PROTECT;
+    this.save(other, new File(out, "others_protect.png"));
+    other.edit.startReport(null);
+    this.save(other, new File(out, "others_report.png"));
+    other.edit.closeWindow();
+    other.profile.blocked = true;
+    this.save(other, new File(out, "others_blocked.png"));
   }
 
   private static ProfileView.Scene scene(String frame, boolean own, String rank) {

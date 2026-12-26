@@ -1,18 +1,63 @@
 Copyright (c) 2026 JoxoTV. All rights reserved.
 
-You may read this source code to see how Profiles works, and LabyMod may review and build it for the LabyMod Addon Store.
+"Profiles" means the code, the pictures, the texts, and the name and logo in this repository.
 
-Without written permission from JoxoTV, you may not copy, change, publish, or sell the code, the pictures, or the texts,
-and you may not use them in another project.
+YOU MAY
+- install and use Profiles in Minecraft, for free,
+- read the code to see how Profiles works,
+- show Profiles in screenshots, videos, and streams, also if you earn money with them,
+- send ideas and changes to this repository.
 
-The font "Jersey 10" is not part of this. It has its own license in tools/site/src/main/resources/font/LICENSE.txt.
+YOU MAY NOT, without written permission from JoxoTV
+- copy, change, publish, or sell Profiles or parts of it,
+- use its code, pictures, or texts in another project,
+- offer Profiles for download anywhere else,
+- use its name or its logo as if your project belonged to Profiles.
+
+LabyMod may review, build, and offer Profiles in the LabyMod Addon Store.
+
+CHANGES FROM YOU
+If you send a change, you say that it is your own work, and JoxoTV may use, change, and publish it as a part of Profiles.
+
+NO WARRANTY
+Profiles is free and comes as it is. As far as the law allows, JoxoTV is not liable for damage that comes from using it.
+
+THINGS FROM OTHERS
+- The font "Jersey 10" has its own license in tools/site/src/main/resources/font/LICENSE.txt.
+- Minecraft belongs to Mojang and Microsoft, and LabyMod belongs to LabyMedia. Profiles is not a part of them.
+
+Do you want to ask for permission? Open a ticket on Discord: https://discord.gg/pgUGFPa7KV
 
 ---
 
 Copyright (c) 2026 JoxoTV. Alle Rechte vorbehalten.
 
-Du darfst diesen Quelltext lesen, um zu sehen, wie Profiles funktioniert. LabyMod darf ihn für den LabyMod Addon Store
-prüfen und bauen.
+"Profiles" steht für den Code, die Bilder, die Texte sowie den Namen und das Logo in diesem Projekt.
 
-Ohne schriftliche Erlaubnis von JoxoTV darfst du den Code, die Bilder und die Texte nicht kopieren, verändern,
-veröffentlichen oder verkaufen und nicht in einem anderen Projekt benutzen.
+DU DARFST
+- Profiles kostenlos in Minecraft installieren und benutzen,
+- den Code lesen, um zu sehen, wie Profiles funktioniert,
+- Profiles in Screenshots, Videos und Streams zeigen, auch wenn du damit Geld verdienst,
+- Ideen und Änderungen für dieses Projekt schicken.
+
+DU DARFST NICHT, ohne schriftliche Erlaubnis von JoxoTV
+- Profiles oder Teile davon kopieren, verändern, veröffentlichen oder verkaufen,
+- Code, Bilder oder Texte in einem anderen Projekt benutzen,
+- Profiles woanders zum Download anbieten,
+- den Namen oder das Logo so benutzen, als würde dein Projekt zu Profiles gehören.
+
+LabyMod darf Profiles prüfen, bauen und im LabyMod Addon Store anbieten.
+
+ÄNDERUNGEN VON DIR
+Schickst du eine Änderung, sagst du damit, dass sie von dir selbst ist. JoxoTV darf sie als Teil von Profiles benutzen,
+verändern und veröffentlichen.
+
+KEINE GARANTIE
+Profiles ist kostenlos, und du bekommst es so, wie es ist. Soweit das Gesetz es erlaubt, haftet JoxoTV nicht für Schäden,
+die beim Benutzen entstehen.
+
+SACHEN VON ANDEREN
+- Die Schrift "Jersey 10" hat ihre eigene Lizenz in tools/site/src/main/resources/font/LICENSE.txt.
+- Minecraft gehört Mojang und Microsoft, und LabyMod gehört LabyMedia. Profiles ist kein Teil davon.
+
+Willst du um Erlaubnis fragen? Öffne ein Ticket auf Discord: https://discord.gg/pgUGFPa7KV

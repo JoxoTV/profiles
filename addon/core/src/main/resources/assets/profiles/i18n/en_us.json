@@ -292,7 +292,33 @@
       "connectText": "Everybody sees your profile, and you can send each other comments and presents. For this, our server stores your profile, all comments, and your playtime. Everything is sent encrypted.",
       "connectCoins": "Your coins start anew there.",
       "connectMore": "What is stored?",
-      "absentInvite": "Tell this player about Profiles!"
+      "absentInvite": "Tell this player about Profiles!",
+      "commentsFrom": "Comments from",
+      "showTimes": "Show times",
+      "ranking": "Ranking",
+      "topBadges": "Badges",
+      "topOwn": "Your place: %s",
+      "topNone": "Nobody is here yet.",
+      "reply": "Answer",
+      "replyChange": "Change your answer",
+      "replyTo": "Answer to %s",
+      "report": "Report",
+      "reportTitle": "What is wrong here?",
+      "reported": "Thank you, the team will look at it.",
+      "protect": "Report and block",
+      "reportProfile": "Report profile",
+      "block": "Block player",
+      "unblock": "Unblock",
+      "blockDone": "%s is blocked.",
+      "unblockDone": "%s is not blocked anymore.",
+      "blockedInfo": "You have blocked this player.",
+      "commentsClosed": "You cannot comment here.",
+      "since": "Here since %s",
+      "lastSeen": "Last online: %s",
+      "visitors": "Visitors: %s",
+      "agoNow": "just now",
+      "agoMinutes": "%s min. ago",
+      "agoHours": "%s hours ago"
     },
     "frame": {
       "default": "Standard Gray",
@@ -525,7 +551,7 @@
       "empty_comment": "Comment cannot be empty.",
       "forbidden": "You cannot do that with this comment.",
       "rate_limited": "Please wait a moment.",
-      "offline": "The server is not available right now. You see the profile from this computer.",
+      "offline": "The server is not available right now. Please try again later.",
       "invalid_coin_cost": "Invalid coin tier.",
       "invalid_coins": "Invalid coin amount.",
       "invalid_rank": "Unknown rank.",
@@ -541,7 +567,9 @@
       "receiver_owns": "The player already has this.",
       "too_many_gifts": "You have given enough for today. Come back tomorrow!",
       "too_many_wishes": "You cannot have more than %s wishes.",
-      "muted": "You are muted right now."
+      "muted": "You are muted right now.",
+      "comments_closed": "You cannot comment here.",
+      "gift_refused": "This player takes no presents right now."
     },
     "order": {
       "newest": "Newest first",
@@ -577,12 +605,12 @@
       "title": "New in Profiles %s",
       "1": "Connect with others: everybody sees your profile",
       "2": "Presents for friends, and a wish list",
-      "3": "Gift codes: click the present at the top",
+      "3": "A ranking, answers to comments, and codes",
       "4": "New pictures: fire, star, coins, and more",
-      "5": "All badges cleaner, in one straight row",
-      "6": "\"Large\" now really makes your card bigger",
+      "5": "Badges in one row, and buttons that go down",
+      "6": "“Large” now really makes your card bigger",
       "7": "Without animations, nothing hangs in the air",
-      "8": "Gear: the connection and your data"
+      "8": "Report, block, and delete your data"
     },
     "intro": {
       "1": {
@@ -597,6 +625,17 @@
         "title": "Frames and decorations",
         "text": "Here you buy new looks. Click a picture to try it on."
       }
+    },
+    "audience": {
+      "all": "Everybody",
+      "friends": "Friends",
+      "nobody": "Nobody"
+    },
+    "reason": {
+      "insult": "Insult",
+      "spam": "Advertising",
+      "unfit": "Not suitable",
+      "other": "Something else"
     }
   }
 }

@@ -292,7 +292,33 @@
       "connectText": "Wszyscy widzą twój profil i możecie wysyłać sobie komentarze oraz prezenty. W tym celu nasz serwer zapisuje twój profil, wszystkie komentarze i czas gry. Wszystko jest przesyłane w postaci zaszyfrowanej.",
       "connectCoins": "Twoje monety zaczynają się tam od nowa.",
       "connectMore": "Co jest zapisywane?",
-      "absentInvite": "Pokaż temu graczowi Profiles!"
+      "absentInvite": "Pokaż temu graczowi Profiles!",
+      "commentsFrom": "Komentarze od",
+      "showTimes": "Pokazuj czas",
+      "ranking": "Ranking",
+      "topBadges": "Odznaki",
+      "topOwn": "Twoje miejsce: %s",
+      "topNone": "Nikogo tu jeszcze nie ma.",
+      "reply": "Odpowiedz",
+      "replyChange": "Zmień odpowiedź",
+      "replyTo": "Odpowiedź do %s",
+      "report": "Zgłoś",
+      "reportTitle": "Co tu jest nie tak?",
+      "reported": "Dziękujemy, zespół to sprawdzi.",
+      "protect": "Zgłoś i zablokuj",
+      "reportProfile": "Zgłoś profil",
+      "block": "Zablokuj gracza",
+      "unblock": "Odblokuj",
+      "blockDone": "%s: zablokowano.",
+      "unblockDone": "%s: odblokowano.",
+      "blockedInfo": "Ten gracz jest zablokowany.",
+      "commentsClosed": "Nie możesz tu komentować.",
+      "since": "Z nami od %s",
+      "lastSeen": "Ostatnio online: %s",
+      "visitors": "Odwiedzający: %s",
+      "agoNow": "przed chwilą",
+      "agoMinutes": "%s min temu",
+      "agoHours": "%s godz. temu"
     },
     "frame": {
       "default": "Standardowa szarość",
@@ -525,7 +551,7 @@
       "empty_comment": "Komentarz nie może być pusty.",
       "forbidden": "Nie możesz tego zrobić z tym komentarzem.",
       "rate_limited": "Poczekaj chwilę.",
-      "offline": "Serwer jest teraz niedostępny. Widzisz profil z tego komputera.",
+      "offline": "Serwer jest teraz niedostępny. Spróbuj później.",
       "invalid_coin_cost": "Nieprawidłowa liczba monet.",
       "invalid_coins": "Nieprawidłowa liczba monet.",
       "invalid_rank": "Nieznana ranga.",
@@ -541,7 +567,9 @@
       "receiver_owns": "Gracz już to ma.",
       "too_many_gifts": "Na dziś wystarczy prezentów. Wróć jutro!",
       "too_many_wishes": "Nie można mieć więcej niż %s życzeń.",
-      "muted": "Masz teraz wyciszenie."
+      "muted": "Masz teraz wyciszenie.",
+      "comments_closed": "Nie możesz tu komentować.",
+      "gift_refused": "Ten gracz nie przyjmuje teraz prezentów."
     },
     "order": {
       "newest": "Najnowsze",
@@ -577,12 +605,12 @@
       "title": "Nowości w Profiles %s",
       "1": "Połącz się z innymi: wszyscy widzą twój profil",
       "2": "Prezenty dla znajomych i lista życzeń",
-      "3": "Kody: kliknij prezent u góry",
+      "3": "Ranking, odpowiedzi na komentarze i kody",
       "4": "Nowe ikony: ogień, gwiazda, monety i inne",
-      "5": "Wszystkie odznaki czystsze i w jednym rzędzie",
+      "5": "Odznaki w rzędzie i przyciski, które się wciskają",
       "6": "„Duży” teraz naprawdę powiększa kartę",
       "7": "Bez animacji nic już nie wisi w powietrzu",
-      "8": "Zębatka: połączenie i twoje dane"
+      "8": "Zgłaszanie, blokowanie i usuwanie danych"
     },
     "intro": {
       "1": {
@@ -597,6 +625,17 @@
         "title": "Ramki i dekoracje",
         "text": "Tutaj kupisz nowe wyglądy. Kliknij obrazek, aby przymierzyć."
       }
+    },
+    "audience": {
+      "all": "Wszyscy",
+      "friends": "Znajomi",
+      "nobody": "Nikt"
+    },
+    "reason": {
+      "insult": "Obelga",
+      "spam": "Reklama",
+      "unfit": "Niestosowne",
+      "other": "Coś innego"
     }
   }
 }
