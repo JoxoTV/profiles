@@ -119,7 +119,9 @@ public class ModActivity extends SimpleActivity {
   @Override
   public boolean keyPressed(Key key, InputType type) {
     if (key == Key.ESCAPE) {
-      ProfileOpener.close();
+      if (!this.screen.back()) {
+        ProfileOpener.close();
+      }
       return true;
     }
     if (!this.screen.typing()) {

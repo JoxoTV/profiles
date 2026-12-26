@@ -7,6 +7,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.function.Consumer;
 import net.crossprofiles.core.shared.Moderation.Page;
+import net.crossprofiles.core.shared.Moderation.People;
 import net.crossprofiles.core.shared.Moderation.Person;
 import net.crossprofiles.core.shared.ProfileModels.ActionResult;
 import net.crossprofiles.core.ui.ModScreen;
@@ -29,6 +30,19 @@ final class ModerationClient implements ModScreen.Link {
   @Override
   public void person(String name, Consumer<Person> found, Consumer<String> problem) {
     this.read("/v1/mod/players/" + encode(name), Person.class, found, problem);
+  }
+
+  @Override
+  public void people(String name, int page, Consumer<People> found, Consumer<String> problem) {
+    this.read("/v1/mod/players?player=" + encode(name) + "&page=" + page, People.class, found, problem);
+  }
+
+  @Override
+  public void lock(String uuid, String kind, int hours, Consumer<ActionResult> done) {
+    JsonObject body = new JsonObject();
+    body.addProperty("kind", kind);
+    body.addProperty("hours", hours);
+    this.change("PUT", "/v1/mod/players/" + encode(uuid) + "/lock", body, done);
   }
 
   @Override

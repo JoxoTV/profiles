@@ -29,6 +29,17 @@ public final class Moderation {
     public String uuid = "";
     public String name = "";
     public String bio = "";
+    /** When it ends, 0 for somebody who can write, or -1 without an end. */
+    public long muted;
+    public long banned;
+    /** Whether the player belongs to the team, so nothing of this is possible. */
+    public boolean team;
+  }
+
+  public static final class People {
+    public List<Person> players = List.of();
+    public int page;
+    public int pages = 1;
   }
 
   private Moderation() {
