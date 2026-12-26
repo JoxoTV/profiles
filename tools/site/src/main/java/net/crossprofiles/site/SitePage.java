@@ -170,9 +170,8 @@ final class SitePage {
         <a href="%2$s"><img src="%4$simg/site-discord.png" alt="">Discord</a>
         <a href="%3$s"><img src="%4$simg/site-icon-github.png" alt="">GitHub</a>
         <a href="%4$sfont/LICENSE.txt"><img src="%4$simg/site-icon-font.png" alt="">Jersey 10</a>
-        <a href="%6$s"><img src="%4$simg/icon_lock.png" alt="">%7$s</a>%8$s
         </div>
-        <p>%1$s</p>
+        <div class="legal"><p>%1$s</p><p><a href="%6$s">%7$s</a>%8$s</p></div>
         </div>
         </footer>
         <script>
@@ -387,7 +386,7 @@ final class SitePage {
         </body>
         </html>
         """, this.text("legal"), ProfileLinks.DISCORD, ProfileLinks.REPOSITORY, this.root, this.text("copied"), this.home() + "privacy/", this.text("privacy"),
-        this.hasImprint ? "\n<a href=\"" + this.home() + "imprint/\">" + this.text("imprint") + "</a>" : "");
+        this.hasImprint ? " · <a href=\"" + this.home() + "imprint/\">" + this.text("imprint") + "</a>" : "");
   }
 
   // --- card to try out ---

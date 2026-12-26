@@ -11,7 +11,7 @@ Das gilt für dieses Projekt, das Addon Profiles, die Website [profiles-addon.co
 
 **Haftung:** Wir schreiben alles hier sorgfältig. Trotzdem kann einmal etwas falsch oder veraltet sein. Für andere Websites, auf die wir verlinken, sind ihre Betreiber verantwortlich.
 
-**Urheberrecht:** Der Code, die Bilder und die Texte gehören Josef Fuchs (JoxoTV). Was du damit machen darfst, steht in der [Lizenz](LICENSE).
+**Urheberrecht:** Der Code, die Bilder und die Texte gehören Josef Fuchs (JoxoTV). Was du damit machen darfst, steht in der [Lizenz](../LICENSE).
 
 **Datenschutz:** Was unser Server speichert, steht auf der Seite [Datenschutz](https://profiles-addon.com/privacy/).
 
@@ -30,6 +30,6 @@ This is for this project, the addon Profiles, the website [profiles-addon.com](h
 
 **Liability:** We write everything here with care. Still, something can be wrong or out of date. For other websites that we link to, their owners are responsible.
 
-**Copyright:** The code, the pictures, and the texts belong to Josef Fuchs (JoxoTV). The [license](LICENSE) says what you may do with them.
+**Copyright:** The code, the pictures, and the texts belong to Josef Fuchs (JoxoTV). The [license](../LICENSE) says what you may do with them.
 
 **Privacy:** The [privacy page](https://profiles-addon.com/en/privacy/) explains what our server stores.

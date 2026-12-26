@@ -355,6 +355,8 @@ final class SiteStyle {
       .soil a { display: flex; align-items: center; gap: 10px; color: #fff; font: 400 1.7rem/1 var(--pixel); text-decoration: none; }
       .soil a img { width: auto; height: 40px; image-rendering: pixelated; }
       .soil a:first-child img { image-rendering: auto; }
+      .legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 30px; }
+      .legal a { display: inline; font-size: 1.1rem; color: #d8cdbf; }
       .soil a:hover { color: #ffe07a; }
 
       @media (min-width: 1400px) {
