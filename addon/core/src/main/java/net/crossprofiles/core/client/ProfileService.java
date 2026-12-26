@@ -11,6 +11,7 @@ import net.crossprofiles.core.shared.Catalog;
 import net.crossprofiles.core.shared.DailyTask;
 import net.crossprofiles.core.shared.Platform;
 import net.crossprofiles.core.shared.Presence;
+import net.crossprofiles.core.shared.Present;
 import net.crossprofiles.core.shared.PlayerNames;
 import net.crossprofiles.core.shared.ProfileModels;
 import net.crossprofiles.core.shared.ProfileModels.ActionResult;
@@ -239,6 +240,26 @@ public final class ProfileService implements ProfileGateway {
   }
 
   @Override
+  public void setWish(Present present, boolean wished, Consumer<ActionResult> callback) {
+    this.together((gateway, done) -> gateway.setWish(present, wished, done), callback);
+  }
+
+  @Override
+  public void give(String targetId, Present present, Consumer<ActionResult> callback) {
+    this.together((gateway, done) -> gateway.give(targetId, present, done), callback);
+  }
+
+  @Override
+  public void unpack(Consumer<ActionResult> callback) {
+    this.together(ProfileGateway::unpack, callback);
+  }
+
+  @Override
+  public void redeem(String code, Consumer<ActionResult> callback) {
+    this.together((gateway, done) -> gateway.redeem(code, done), callback);
+  }
+
+  @Override
   public void setCoins(int coins, Consumer<ActionResult> callback) {
     this.perform((gateway, done) -> gateway.setCoins(coins, done), callback);
   }
@@ -281,6 +302,15 @@ public final class ProfileService implements ProfileGateway {
         callback.accept(ActionResult.failed("offline"));
       }
     });
+  }
+
+  /** Runs an action that makes no sense without the other players, so it needs the backend. */
+  private void together(Action action, Consumer<ActionResult> callback) {
+    if (!this.online) {
+      callback.accept(ActionResult.failed("offline"));
+      return;
+    }
+    action.run(this.http, result -> callback.accept(result.unreachable ? ActionResult.failed("offline") : result));
   }
 
   /** Runs the task if the backend answers. While it is offline, it is only asked again after a short pause. */

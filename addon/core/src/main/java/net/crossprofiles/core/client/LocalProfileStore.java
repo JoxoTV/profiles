@@ -32,6 +32,7 @@ import net.crossprofiles.core.shared.DailyTask;
 import net.crossprofiles.core.shared.Milestones;
 import net.crossprofiles.core.shared.Platform;
 import net.crossprofiles.core.shared.Presence;
+import net.crossprofiles.core.shared.Present;
 import net.crossprofiles.core.shared.PlayerNames;
 import net.crossprofiles.core.shared.ProfileModels;
 import net.crossprofiles.core.shared.ProfileModels.ActionResult;
@@ -470,6 +471,28 @@ public final class LocalProfileStore implements ProfileGateway {
     self.own(catalog, outcome.owned());
     self.equip(catalog, outcome.equipped());
     return ActionResult.done();
+  }
+
+  // Wishes, presents, and codes need the other players. The local store never gets them.
+
+  @Override
+  public void setWish(Present present, boolean wished, Consumer<ActionResult> callback) {
+    this.answer(callback, () -> ActionResult.failed("offline"));
+  }
+
+  @Override
+  public void give(String targetId, Present present, Consumer<ActionResult> callback) {
+    this.answer(callback, () -> ActionResult.failed("offline"));
+  }
+
+  @Override
+  public void unpack(Consumer<ActionResult> callback) {
+    this.answer(callback, () -> ActionResult.failed("offline"));
+  }
+
+  @Override
+  public void redeem(String code, Consumer<ActionResult> callback) {
+    this.answer(callback, () -> ActionResult.failed("offline"));
   }
 
   @Override

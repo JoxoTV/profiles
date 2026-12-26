@@ -36,6 +36,8 @@ final class Icons {
     icons.put("icon_rep", star(45, 2.2));
     icons.put("icon_coins", coins());
     icons.put("icon_coin", coin());
+    icons.put("icon_wish", heart("38020e", "6c0818 9c1228 cc1c38 ec3450 fc5c70 ff94a0", "ffffff"));
+    icons.put("icon_wish_off", heart("101014", "26262e 34343e 44444f 555562 6a6a78 848494", "a8a8b8"));
     icons.put("icon_lock", lock());
     icons.put("icon_edit", pencil());
     icons.put("icon_gear", gear());
@@ -138,6 +140,16 @@ final class Icons {
   }
 
   // --- shop ---
+
+  /** Heart for a wish: red when it is on the list, and gray when it is not. */
+  private static Canvas heart(String outline, String tones, String light) {
+    Canvas c = new Canvas(SIZE, SIZE);
+    Shape tip = (x, y) -> y >= 8 && y <= 21.8 && Math.abs(x - MID) <= 10.9 * Math.pow(1 - (y - 8) / 14, .66);
+    Shape heart = ellipse(6.3, 7.6, 5.6, 5.8).and(ellipse(16.7, 7.6, 5.6, 5.8)).and(tip);
+    Decoration.outlined(c, rgb(outline), layer -> smooth(layer, heart, ramp(tones), (x, y) -> 4.3 - (x - 4) * .1 - (y - 3) * .12));
+    flat(c, line(3.6, 10, 4, 7, 2).and(line(4, 7, 6.6, 4.6, 2)), new int[] {rgb(light)}, (x, y) -> 0);
+    return c;
+  }
 
   private static Canvas lock() {
     Canvas c = new Canvas(SIZE, SIZE);

@@ -42,6 +42,7 @@ import net.crossprofiles.core.shared.Milestones;
 import net.crossprofiles.core.shared.Platform;
 import net.crossprofiles.core.shared.PlayerNames;
 import net.crossprofiles.core.shared.Presence;
+import net.crossprofiles.core.shared.Present;
 import net.crossprofiles.core.shared.ProfileModels.Profile;
 import net.crossprofiles.core.shared.ProfileModels;
 import net.crossprofiles.core.shared.RankCatalog;
@@ -420,8 +421,17 @@ public final class ProfilesUnitTests {
       check(inside(WindowSlots.friendRow(i), WindowSlots.FRIENDS), "every friend sits in the window");
     }
     for (int row = 0; row <= DailyTask.PER_DAY; row++) {
-      check(inside(WindowSlots.rewardButton(row), WindowSlots.REWARDS), "the buttons stay in the window");
+      check(inside(WindowSlots.rewardButton(row), WindowSlots.rewards(row == WindowSlots.CODE_ROW)), "the buttons stay in the window");
     }
+    check(inside(WindowSlots.rewardButton(WindowSlots.CODE_ROW), WindowSlots.rewards(true)), "the row for codes has its place");
+    noOverlap("visitor plate", new float[][] {WindowSlots.GIVE}, WindowSlots.gear(false));
+    for (int i = 0; i < WindowSlots.PRESENTS_PER_PAGE; i++) {
+      check(inside(WindowSlots.presentCard(i), WindowSlots.PRESENTS), "every present sits in the window");
+      check(inside(WindowSlots.presentButton(i), WindowSlots.presentCard(i)), "every price sits on its card");
+      noOverlap("presents", new float[][] {WindowSlots.presentCard(i)}, WindowSlots.presentCard((i + 1) % WindowSlots.PRESENTS_PER_PAGE));
+    }
+    check(inside(WindowSlots.UNPACK_CLOSE, WindowSlots.UNPACK), "the button sits below the present");
+    testPresents();
     for (int step = 0; step < WindowSlots.STEPS; step++) {
       check(inside(WindowSlots.introNext(step), WindowSlots.intro(step)), "the button stays in the introduction");
       noOverlap("introduction", new float[][] {WindowSlots.intro(step)}, WindowSlots.explained(step));
@@ -565,7 +575,6 @@ public final class ProfilesUnitTests {
     goals.hours = 99L;
     goals.streak = 29;
     goals.coins = 9_999;
-    goals.gifts = 9;
     goals.visitors = 499;
     goals.done.nightMinutes = 59;
     goals.done.morningMinutes = 59;
@@ -577,7 +586,7 @@ public final class ProfilesUnitTests {
     goals.hours = 100L;
     goals.streak = 100;
     goals.coins = 10_000;
-    goals.gifts = 10;
+    goals.gifts = 12;
     goals.visitors = 500;
     goals.collected = true;
     goals.celebrated = true;
@@ -592,8 +601,9 @@ public final class ProfilesUnitTests {
       goals.done.join("mc.server" + i + ".net");
     }
     check(goals.done.visited.size() == 100 && goals.done.servers.size() == 10, "nobody stores more than the goals need");
-    check(BadgeCatalog.earned(goals).equals(List.of("collector", "famous", "unstoppable", "anniversary", "generous", "veteran", "midnight", "perfectweek", "saver",
-        "flame", "bestfriends", "explorer", "globetrotter", "busybee", "friends", "nightowl", "earlybird", "birthday")), "every goal gives its badge");
+    check(BadgeCatalog.earned(goals).equals(List.of("collector", "famous", "unstoppable", "anniversary", "veteran", "midnight", "perfectweek", "saver",
+        "flame", "bestfriends", "explorer", "globetrotter", "busybee", "friends", "nightowl", "earlybird", "birthday", "generous1", "generous2", "generous3")), "every goal gives its badge");
+    check(BadgeCatalog.shown(List.of("generous1", "generous2", "generous3", "og"), "Alex", null, 0).equals(List.of("og", "generous3")), "only the best level of presents shows");
     for (String badge : BadgeCatalog.earned(goals)) {
       check(BadgeCatalog.of(List.of(badge)).get(0).way() == BadgeCatalog.Way.EARNED, badge + " is known");
     }
@@ -955,6 +965,25 @@ public final class ProfilesUnitTests {
     check(lookup.uuidOf("Player") == null && lookup.uuidOf("") == null && requests[0] == 1, "placeholders are never requested");
     check(lookup.uuidOf("Steve") == null && requests[0] == 2, "a made-up UUID is not accepted as an answer");
     check(PlayerNames.isNobody("Niemand") && PlayerNames.isNobody(null) && !PlayerNames.isNobody("Alex"), "nobody is detected");
+  }
+
+  private static void testPresents() {
+    Profile friend = new Profile();
+    friend.ownedFrames = List.of("default_gray", "desert");
+    check(Present.of("frames/stone").item().price() == 100 && Present.of("frames/stone").key().equals("frames/stone"), "presents have a short form");
+    check(Present.of("frames/default_gray") == null && Present.of("frames/nope") == null && Present.of("stone") == null && Present.of(null) == null, "nobody gives away free or unknown things");
+    List<String> wishes = Present.cleanWishes(List.of("frames/desert", "decorations/cat", "decorations/cat", "frames/nope", "frames/snow"), friend);
+    check(wishes.equals(List.of("decorations/cat", "frames/snow")), "wishes are known, new, and stand there once");
+    LocalDate day = LocalDate.of(2026, 7, 1);
+    List<Present> offered = Present.offered(wishes, friend, day, Map.of());
+    check(offered.get(0).key().equals("frames/snow") && offered.get(1).key().equals("decorations/cat"), "wishes come first");
+    check(offered.stream().noneMatch(present -> present.owned(friend) || present.item().season() != null), "nobody gets something twice or out of season");
+    check(Present.offered(wishes, friend, LocalDate.of(2026, 12, 31), Map.of()).stream().anyMatch(present -> present.key().equals("frames/fireworks")), "a season has its presents");
+    ProfileEditState edit = new ProfileEditState();
+    edit.startCode();
+    check(edit.typingCode && edit.window == ProfileEditState.Window.LINK, "codes use the small window");
+    edit.startBirthday("");
+    check(!edit.typingCode, "a birthday is not a code");
   }
 
   private static void testMilestones() {

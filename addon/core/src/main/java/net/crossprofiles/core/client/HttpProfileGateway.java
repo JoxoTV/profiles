@@ -23,6 +23,7 @@ import net.crossprofiles.core.shared.Catalog;
 import net.crossprofiles.core.shared.DailyTask;
 import net.crossprofiles.core.shared.Platform;
 import net.crossprofiles.core.shared.Presence;
+import net.crossprofiles.core.shared.Present;
 import net.crossprofiles.core.shared.ProfileModels.ActionResult;
 import net.crossprofiles.core.shared.ProfileModels.EconomyConfig;
 import net.crossprofiles.core.shared.ProfileModels.Profile;
@@ -183,6 +184,30 @@ public final class HttpProfileGateway implements ProfileGateway {
   @Override
   public void equip(Catalog catalog, String itemId, Consumer<ActionResult> callback) {
     this.action("POST", shopPath(catalog, itemId) + "/equip", null, callback);
+  }
+
+  @Override
+  public void setWish(Present present, boolean wished, Consumer<ActionResult> callback) {
+    this.action(wished ? "PUT" : "DELETE", "/v1/me/wishes/" + present.key(), null, callback);
+  }
+
+  @Override
+  public void give(String targetId, Present present, Consumer<ActionResult> callback) {
+    JsonObject body = new JsonObject();
+    body.addProperty("item", present.key());
+    this.action("POST", "/v1/profiles/" + encode(targetId) + "/gifts", body, callback);
+  }
+
+  @Override
+  public void unpack(Consumer<ActionResult> callback) {
+    this.action("DELETE", "/v1/me/gifts", null, callback);
+  }
+
+  @Override
+  public void redeem(String code, Consumer<ActionResult> callback) {
+    JsonObject body = new JsonObject();
+    body.addProperty("code", code);
+    this.action("POST", "/v1/codes/redeem", body, callback);
   }
 
   @Override

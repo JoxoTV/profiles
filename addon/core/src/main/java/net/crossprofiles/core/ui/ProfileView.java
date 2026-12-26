@@ -18,6 +18,7 @@ import net.crossprofiles.core.shared.CommentEconomy;
 import net.crossprofiles.core.shared.EmojiCatalog;
 import net.crossprofiles.core.shared.Platform;
 import net.crossprofiles.core.shared.Presence;
+import net.crossprofiles.core.shared.Present;
 import net.crossprofiles.core.shared.ProfileModels;
 import net.crossprofiles.core.shared.ProfileModels.Comment;
 import net.crossprofiles.core.shared.ProfileModels.Profile;
@@ -70,6 +71,10 @@ public final class ProfileView {
     /** What the shops have today. */
     public final Map<Catalog, List<ShopItem>> shops = new EnumMap<>(Catalog.class);
     public LocalDate day = LocalDate.now();
+    /** Connected with the other players, so there are wishes, presents, and codes. */
+    public boolean together;
+    /** What you can give to the player whose profile is open. */
+    public List<Present> presents = List.of();
     /** Friends in LabyMod, or null while nobody knows them. */
     public List<FriendRow> friends;
     /** Version of the addon, for the news. */
@@ -143,7 +148,7 @@ public final class ProfileView {
     private Pass(Painter painter, Scene scene) {
       this.p = painter;
       this.scene = scene;
-      this.windows = new ProfileWindows(painter, scene, ProfileView.this.texts);
+      this.windows = new ProfileWindows(painter, scene, ProfileView.this.texts, ProfileView.this.numbers);
     }
 
     private void draw() {
@@ -264,6 +269,9 @@ public final class ProfileView {
       this.plateText(this.scene.own ? GuiSlots.OWN_TITLE : GuiSlots.VISITOR_TITLE, title);
       this.hover(GuiSlots.CLOSE);
       this.iconButton(WindowSlots.gear(this.scene.own), this.theme.button(), "icon_gear.png", this.text("settings"));
+      if (!this.scene.own && this.scene.together) {
+        this.iconButton(WindowSlots.GIVE, this.theme.button(), "badge_generous4.png", this.text("give"));
+      }
       if (this.scene.own) {
         this.iconButton(WindowSlots.FRIENDS_BUTTON, this.theme.button(), "icon_friends.png", this.text("friends"));
         this.stat(GuiSlots.COIN, "icon_coins.png", 14, 12, 9, 0, ProfileView.this.numbers.format(this.scene.coins));
@@ -687,6 +695,7 @@ public final class ProfileView {
           this.p.rect(card[0] + 1, card[1] + 1, width, 8, 0xD0901C28);
           this.p.text(until, card[0] + 4, card[1] + 2.4F, WHITE, SMALL);
         }
+        this.wishHeart(shop, item, card);
         boolean takesOff = tried || equipped && this.edit.tried(shop) != null;
         if (this.hovered(card) && !this.hovered(button) && (takesOff || !equipped)) {
           this.p.rect(card[0] + 1, button[1] - 22, card[2] - 2, 11, 0xC8000000);
@@ -694,6 +703,18 @@ public final class ProfileView {
         }
       }
       this.drawPager(GuiSlots.pages(items.size(), perPage));
+    }
+
+    /** Heart that puts something on the list of wishes, which others see on your profile. */
+    private void wishHeart(Catalog shop, ShopItem item, float[] card) {
+      Present present = new Present(shop, item);
+      if (!this.scene.together || item.price() == 0 || present.owned(this.scene.wardrobe)) {
+        return;
+      }
+      float[] slot = WindowSlots.wish(card);
+      boolean wished = this.profile.wishes.contains(present.key());
+      this.p.texture(wished ? "icon_wish.png" : "icon_wish_off.png", slot[0] + 1.5F, slot[1] + 1.5F, 8, 8);
+      this.explain(slot, wished ? "wishRemove" : "wishAdd");
     }
 
     private String itemName(String kind, ShopItem item) {

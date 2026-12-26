@@ -1,13 +1,17 @@
 package net.crossprofiles.core.ui;
 
+import java.text.NumberFormat;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.crossprofiles.core.shared.Birthday;
+import net.crossprofiles.core.shared.Catalog;
 import net.crossprofiles.core.shared.Daily;
 import net.crossprofiles.core.shared.DailyTask;
 import net.crossprofiles.core.shared.Platform;
 import net.crossprofiles.core.shared.Presence;
+import net.crossprofiles.core.shared.Present;
+import net.crossprofiles.core.shared.ProfileModels.Gift;
 
 /** Draws the windows that open on top of the card, and the menu for the status. Like the view, it never changes state. */
 final class ProfileWindows {
@@ -17,18 +21,21 @@ final class ProfileWindows {
   private static final int SHADE = 0xB0000000;
   private static final int NEWS_LINES = 8;
   private static final int CONFETTI = 34;
+  private static final float PRESENT_SCALE = 0.55F;
   private static final int[] PAPER = {0xFFFF5C6C, 0xFFFFC83C, 0xFF4CB8FF, 0xFF5CE070, 0xFFFF7CC8, 0xFFB47CFF};
 
   private final Painter p;
   private final ProfileView.Scene scene;
   private final ProfileView.Texts texts;
+  private final NumberFormat numbers;
   private final Map<String, List<String>> wrapped = new HashMap<>();
   private ProfilePalette.Theme theme;
 
-  ProfileWindows(Painter painter, ProfileView.Scene scene, ProfileView.Texts texts) {
+  ProfileWindows(Painter painter, ProfileView.Scene scene, ProfileView.Texts texts, NumberFormat numbers) {
     this.p = painter;
     this.scene = scene;
     this.texts = texts;
+    this.numbers = numbers;
   }
 
   static int color(Presence presence) {
@@ -56,6 +63,8 @@ final class ProfileWindows {
       case NEWS -> this.news();
       case BIRTHDAY -> this.birthday();
       case INTRO -> this.intro();
+      case PRESENTS -> this.presents();
+      case UNPACK -> this.unpack();
     }
   }
 
@@ -145,7 +154,7 @@ final class ProfileWindows {
   /** The daily reward and the three tasks of today. */
   private void rewards() {
     Daily daily = this.scene.profile.daily;
-    float[] window = WindowSlots.REWARDS;
+    float[] window = WindowSlots.rewards(this.scene.together);
     this.panel(window);
     this.p.centered(this.text("rewards"), window[0], window[1] + 5, window[2], 9, GOLD, 1.0F);
     if (daily == null) {
@@ -159,11 +168,16 @@ final class ProfileWindows {
       String name = this.texts.get("profiles.task." + task.key(), task.goal()) + "  " + daily.done(task) + "/" + task.goal();
       this.reward(i + 1, name, task.coins(), daily.open(task), daily.paid(task));
     }
+    if (this.scene.together) {
+      float[] button = WindowSlots.rewardButton(WindowSlots.CODE_ROW);
+      this.p.left(this.text("codeQuestion"), window[0] + 8, button[1], button[3], WHITE, 1.0F);
+      this.button(button, this.theme.button(), this.text("codeEnter"));
+    }
   }
 
   private void reward(int row, String name, int coins, boolean open, boolean paid) {
     float[] button = WindowSlots.rewardButton(row);
-    float left = WindowSlots.REWARDS[0] + 8;
+    float left = WindowSlots.rewards(false)[0] + 8;
     this.p.left(name, left, button[1], button[3], paid ? this.theme.mutedText() : WHITE, this.p.fitText(name, button[0] - left - 4, 1.0F));
     if (paid) {
       this.p.centered(this.text("claimed"), button, this.theme.mutedText(), 1.0F);
@@ -179,11 +193,12 @@ final class ProfileWindows {
     Platform platform = this.scene.edit.link;
     float[] window = WindowSlots.LINK;
     this.panel(window);
-    this.p.texture(platform == null ? "badge_birthday.png" : platform.icon(), window[0] + 8, window[1] + 8, 9, 9);
-    String title = platform == null ? this.text("birthdayQuestion") : this.texts.get("profiles.ui.linkTitle", this.texts.get("profiles.link." + platform.key()));
+    boolean code = this.scene.edit.typingCode;
+    this.p.texture(code ? "badge_generous4.png" : platform == null ? "badge_birthday.png" : platform.icon(), window[0] + 8, window[1] + 8, 9, 9);
+    String title = code ? this.text("codeTitle") : platform == null ? this.text("birthdayQuestion") : this.texts.get("profiles.ui.linkTitle", this.texts.get("profiles.link." + platform.key()));
     this.p.left(title, window[0] + 22, window[1] + 7, 11, WHITE, this.p.fitText(title, window[2] - 28, 1.0F));
     this.input(WindowSlots.LINK_FIELD, this.scene.edit.linkDraft, true, "");
-    this.button(WindowSlots.LINK_SAVE, ProfilePalette.SUCCESS, this.text("save"));
+    this.button(WindowSlots.LINK_SAVE, ProfilePalette.SUCCESS, this.text(code ? "redeem" : "save"));
   }
 
   /** What is new since the last version that the player has seen. */
@@ -206,6 +221,110 @@ final class ProfileWindows {
     this.shade();
     float[] window = WindowSlots.BIRTHDAY;
     this.panel(window);
+    this.confetti(window);
+    this.p.texture("badge_birthday.png", window[0] + window[2] / 2 - 16, window[1] + 8, 32, 32);
+    this.p.centered(this.text("birthdayTitle"), window[0], window[1] + 44, window[2], 9, GOLD, 1.0F);
+    List<String> lines = this.wrap(this.text("birthdayText"), window[2] - 24);
+    for (int i = 0; i < lines.size(); i++) {
+      this.p.centered(lines.get(i), window[0], window[1] + 58 + i * 10, window[2], 8, WHITE, 1.0F);
+    }
+    this.button(WindowSlots.BIRTHDAY_CLOSE, ProfilePalette.SUCCESS, this.text("thanks"));
+  }
+
+  // --- presents ---
+
+  /** Everything that you can buy for the player whose profile is open. A heart marks their wishes. */
+  private void presents() {
+    this.shade();
+    float[] window = WindowSlots.PRESENTS;
+    this.panel(window);
+    String title = this.texts.get("profiles.ui.presentsFor", this.scene.username);
+    this.p.left(title, window[0] + 8, window[1] + 5, 11, GOLD, this.p.fitText(title, WindowSlots.PRESENTS_PREV[0] - window[0] - 14, 1.0F));
+    List<Present> presents = this.scene.presents;
+    if (presents.isEmpty()) {
+      this.p.centered(this.text("presentsNone"), window[0] + 8, window[1] + 78, window[2] - 16, 20, WHITE, 1.0F);
+      return;
+    }
+    int start = this.scene.edit.presentPage * WindowSlots.PRESENTS_PER_PAGE;
+    int shown = Math.min(WindowSlots.PRESENTS_PER_PAGE, presents.size() - start);
+    for (int i = 0; i < shown; i++) {
+      boolean wished = this.scene.profile.wishes.contains(presents.get(start + i).key());
+      this.p.card(WindowSlots.presentCard(i), wished ? GOLD : this.theme.cardRim(), 0xFF101018);
+    }
+    for (int i = 0; i < shown; i++) {
+      this.picture(presents.get(start + i), WindowSlots.presentCard(i));
+    }
+    for (int i = 0; i < shown; i++) {
+      Present present = presents.get(start + i);
+      float[] card = WindowSlots.presentCard(i);
+      if (this.scene.profile.wishes.contains(present.key())) {
+        this.p.texture("icon_wish.png", card[0] + card[2] - 11, card[1] + 3, 8, 8);
+      }
+      String name = this.name(present);
+      this.p.centered(name, card[0] + 2, card[1] + 47, card[2] - 4, 9, WHITE, this.p.fitText(name, card[2] - 6, 1.0F));
+      float[] button = WindowSlots.presentButton(i);
+      boolean affordable = this.scene.coins >= present.item().price();
+      this.p.button(button, affordable ? ProfilePalette.BUY : this.theme.button(), affordable && this.hovered(button));
+      this.p.texture("icon_coin.png", button[0] + button[2] - 13, button[1] + 2, 8, 8);
+      this.p.centered(this.numbers.format(present.item().price()), button[0], button[1], button[2] - 13, button[3] - 1, affordable ? WHITE : 0xFFFF8A78, 1.0F);
+    }
+    int pages = GuiSlots.pages(presents.size(), WindowSlots.PRESENTS_PER_PAGE);
+    if (pages > 1) {
+      this.button(WindowSlots.PRESENTS_PREV, this.theme.button(), "<");
+      this.p.centered(this.scene.edit.presentPage + 1 + "/" + pages, WindowSlots.PRESENTS_PAGE, WHITE, 1.0F);
+      this.button(WindowSlots.PRESENTS_NEXT, this.theme.button(), ">");
+    }
+    Present giving = this.scene.edit.giving;
+    if (giving != null) {
+      this.p.rect(window[0], window[1], window[2], window[3], SHADE);
+      float[] card = GuiSlots.QUESTION;
+      this.p.card(card, GOLD, this.theme.cardFill());
+      this.p.centered(this.name(giving), card[0] + 4, card[1] + 6, card[2] - 8, 9, GOLD, 1.0F);
+      String question = this.texts.get("profiles.ui.askGive", this.numbers.format(giving.item().price()), this.scene.username);
+      this.p.centered(question, card[0] + 4, card[1] + 19, card[2] - 8, 9, WHITE, this.p.fitText(question, card[2] - 12, 1.0F));
+      this.button(GuiSlots.QUESTION_YES, ProfilePalette.BUY, this.text("give"));
+      this.button(GuiSlots.QUESTION_NO, this.theme.button(), this.text("cancel"));
+    }
+  }
+
+  private String name(Present present) {
+    return this.texts.get("profiles." + (present.catalog() == Catalog.FRAMES ? "frame." : "decoration.") + present.item().id());
+  }
+
+  /** The frame as a small card, or the decoration on the head of the player. */
+  private void picture(Present present, float[] card) {
+    float middle = card[0] + card[2] / 2;
+    if (present.catalog() == Catalog.FRAMES) {
+      this.p.texture(ShopArt.frameThumbnail(present.item().id()), middle - GuiSlots.THUMB_W / 2, card[1] + 2, GuiSlots.THUMB_W, GuiSlots.THUMB_H);
+      return;
+    }
+    float size = ShopArt.DECORATION_SIZE * PRESENT_SCALE;
+    float head = 48 * PRESENT_SCALE;
+    float top = card[1] + 3 - ShopArt.DECORATION_MARGIN * PRESENT_SCALE;
+    this.p.head(this.scene.profile.uuid, this.scene.username, this.scene.own, middle - head / 2, top + (size - head) / 2, head);
+    this.p.sprite(ShopArt.decoration(present.item().id()), ShopArt.decorationPicture(this.scene.time), ShopArt.DECORATION_PICTURES, ShopArt.DECORATION_SIZE,
+        middle - size / 2, top, size);
+  }
+
+  /** The first present that waits for the player. */
+  private void unpack() {
+    Gift gift = this.scene.profile.gifts.isEmpty() ? null : this.scene.profile.gifts.get(0);
+    Present present = gift == null ? null : Present.of(gift.item);
+    if (present == null) {
+      return;
+    }
+    this.shade();
+    float[] window = WindowSlots.UNPACK;
+    this.panel(window);
+    this.confetti(window);
+    this.picture(present, new float[] {window[0], window[1] + 5, window[2], 50});
+    this.p.centered(this.name(present), window[0], window[1] + 57, window[2], 9, GOLD, 1.0F);
+    String from = this.texts.get("profiles.ui.presentFrom", gift.from);
+    this.p.centered(from, window[0] + 6, window[1] + 71, window[2] - 12, 9, WHITE, this.p.fitText(from, window[2] - 16, 1.0F));
+    this.button(WindowSlots.UNPACK_CLOSE, ProfilePalette.SUCCESS, this.text("thanks"));
+  }
+
+  private void confetti(float[] window) {
     for (int i = 0; i < CONFETTI; i++) {
       // Every piece has its own place and its own speed.
       long round = 2600L + i * 137L % 1500L;
@@ -214,13 +333,6 @@ final class ProfileWindows {
       boolean flat = (int) (fall * 14.0F + i) % 2 == 0;
       this.p.rect(x, window[1] + 3 + fall * (window[3] - 9), flat ? 3 : 1, flat ? 1 : 3, PAPER[i % PAPER.length]);
     }
-    this.p.texture("badge_birthday.png", window[0] + window[2] / 2 - 16, window[1] + 8, 32, 32);
-    this.p.centered(this.text("birthdayTitle"), window[0], window[1] + 44, window[2], 9, GOLD, 1.0F);
-    List<String> lines = this.wrap(this.text("birthdayText"), window[2] - 24);
-    for (int i = 0; i < lines.size(); i++) {
-      this.p.centered(lines.get(i), window[0], window[1] + 58 + i * 10, window[2], 8, WHITE, 1.0F);
-    }
-    this.button(WindowSlots.BIRTHDAY_CLOSE, ProfilePalette.SUCCESS, this.text("thanks"));
   }
 
   private List<String> wrap(String text, float width) {

@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import javax.imageio.ImageIO;
 import net.crossprofiles.core.shared.BadgeCatalog;
@@ -19,7 +20,9 @@ import net.crossprofiles.core.shared.Daily;
 import net.crossprofiles.core.shared.DailyTask;
 import net.crossprofiles.core.shared.Platform;
 import net.crossprofiles.core.shared.Presence;
+import net.crossprofiles.core.shared.Present;
 import net.crossprofiles.core.shared.ProfileModels.Comment;
+import net.crossprofiles.core.shared.ProfileModels.Gift;
 import net.crossprofiles.core.shared.ProfileModels.Profile;
 import net.crossprofiles.core.shared.RankCatalog;
 import net.crossprofiles.core.shared.ShopItem;
@@ -135,6 +138,7 @@ public final class ProfilePreview {
     preview.shopping(out);
     preview.windows(out);
     preview.friends(out);
+    preview.presents(out);
     for (boolean own : new boolean[] {true, false}) {
       ProfileView.Scene settings = scene(own ? "ocean" : "nether", own, "LEGEND");
       settings.edit.window = ProfileEditState.Window.SETTINGS;
@@ -282,6 +286,48 @@ public final class ProfilePreview {
     shop.mouseX = 160;
     shop.mouseY = 150;
     this.save(shop, new File(out, "state_question.png"));
+  }
+
+  private void presents(File out) throws IOException {
+    ProfileView.Scene present = scene("cherry_blossom", false, "VIP");
+    present.together = true;
+    present.coins = 5_000;
+    present.time = 330L;
+    present.profile.wishes = List.of("decorations/cat", "frames/snow", "decorations/dragon");
+    present.presents = Present.offered(present.profile.wishes, present.profile, present.day, Map.of());
+    this.save(present, new File(out, "present_visitor.png"));
+    present.edit.window = ProfileEditState.Window.PRESENTS;
+    this.save(present, new File(out, "present_list.png"));
+    present.edit.presentPage = 2;
+    this.save(present, new File(out, "present_page3.png"));
+    present.edit.giving = present.presents.get(1);
+    this.save(present, new File(out, "present_question.png"));
+    for (String item : List.of("decorations/cat", "frames/snow")) {
+      ProfileView.Scene unpack = scene("honey_oak", true, "OWNER");
+      Gift gift = new Gift();
+      gift.from = "kleiner_Dino";
+      gift.item = item;
+      unpack.profile.gifts = List.of(gift);
+      unpack.time = 900L;
+      unpack.edit.window = ProfileEditState.Window.UNPACK;
+      this.save(unpack, new File(out, "present_unpack_" + item.substring(item.indexOf('/') + 1) + ".png"));
+    }
+    ProfileView.Scene code = scene("starry_sky", true, "OWNER");
+    code.together = true;
+    code.profile.daily = new Daily();
+    code.profile.daily.begin(code.day);
+    code.edit.window = ProfileEditState.Window.REWARDS;
+    this.save(code, new File(out, "present_rewards.png"));
+    code.edit.startCode();
+    code.edit.linkDraft = "SILVESTER26";
+    this.save(code, new File(out, "present_code.png"));
+    for (ProfileEditState.Tab tab : List.of(ProfileEditState.Tab.FRAMES, ProfileEditState.Tab.DECORATIONS)) {
+      ProfileView.Scene shop = scene("mossy_forest", true, "OWNER");
+      shop.together = true;
+      shop.edit.tab = tab;
+      shop.profile.wishes = List.of("frames/stone", "decorations/autumn");
+      this.save(shop, new File(out, "present_wish_" + tab.name().toLowerCase(Locale.ROOT) + ".png"));
+    }
   }
 
   private static ProfileView.Scene scene(String frame, boolean own, String rank) {

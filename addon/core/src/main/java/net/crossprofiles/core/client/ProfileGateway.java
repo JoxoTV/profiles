@@ -5,6 +5,7 @@ import net.crossprofiles.core.shared.Catalog;
 import net.crossprofiles.core.shared.DailyTask;
 import net.crossprofiles.core.shared.Platform;
 import net.crossprofiles.core.shared.Presence;
+import net.crossprofiles.core.shared.Present;
 import net.crossprofiles.core.shared.ProfileModels.ActionResult;
 
 /**
@@ -49,6 +50,18 @@ public interface ProfileGateway {
   void buy(Catalog catalog, String itemId, Consumer<ActionResult> callback);
 
   void equip(Catalog catalog, String itemId, Consumer<ActionResult> callback);
+
+  /** Puts something on your list of wishes, or takes it off. */
+  void setWish(Present present, boolean wished, Consumer<ActionResult> callback);
+
+  /** Buys something for another player. */
+  void give(String targetId, Present present, Consumer<ActionResult> callback);
+
+  /** You have looked at the presents that waited for you. */
+  void unpack(Consumer<ActionResult> callback);
+
+  /** Exchanges a code for coins or for something from a shop. */
+  void redeem(String code, Consumer<ActionResult> callback);
 
   void setCoins(int coins, Consumer<ActionResult> callback);
 

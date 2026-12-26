@@ -10,7 +10,7 @@ import static net.crossprofiles.art.Shape.polygon;
 import static net.crossprofiles.art.Shape.roundBox;
 import static net.crossprofiles.art.Shape.smooth;
 
-/** Badges for goals that take a while: long streaks, many profiles, servers, hours, tasks, coins, presents, and visitors. */
+/** Badges for goals that take a while: long streaks, many profiles, servers, hours, tasks, coins, visitors, and presents. */
 final class GoalAwards {
 
   private static final int SIZE = 24;
@@ -31,40 +31,6 @@ final class GoalAwards {
     Decoration.outlined(c, rgb(outline), layer -> smooth(layer, shape, tones, tone));
   }
 
-  /** Blue fire of the souls for a very long streak. */
-  static Canvas soulFlame() {
-    Canvas c = new Canvas(SIZE, SIZE);
-    Shape tongue = (x, y) -> y >= 1 && y <= 15 && Math.abs(x - MID - Math.sin((15 - y) / 4.5) * 2.2) <= 7.4 * Math.pow((y - 1) / 14, .95) + .4;
-    Shape fire = tongue.and(ellipse(MID, 15.4, 8, 6.9)).and(cone(4.8, 7, 15, 2.2)).and(cone(18.6, 9, 16, 1.8));
-    part(c, "021a30", fire, ramp("084878 0c74a8 14a0cc 30c8e4 6ce4f4 b0f8ff"), (x, y) -> 4.6 - y / 7.0 + (11 - x) * .08);
-    fill(c, cone(11.8, 8, 16, 5).and(ellipse(11.7, 16.8, 5, 4.8)), ramp("58d8f0 8cecfc b4f8ff d8feff"), (x, y) -> y / 8.0);
-    fill(c, cone(11.8, 13, 18, 2.6).and(ellipse(11.8, 18.4, 2.7, 2.9)), ramp("e0fcff f4ffff ffffff"), (x, y) -> (y - 12) / 3.4);
-    c.px(17, 4, rgb("6ce4f4"));
-    c.px(6, 3, rgb("30c8e4"));
-    c.px(20, 6, rgb("b0f8ff"));
-    c.px(3, 9, rgb("6ce4f4"));
-    return c;
-  }
-
-  /** Golden compass whose red needle points to the next profile. */
-  static Canvas compass() {
-    Canvas c = new Canvas(SIZE, SIZE);
-    part(c, "341602", roundBox(10, 0.6, 13, 3, 1), GOLD, (x, y) -> 5 - (x - 10));
-    part(c, "341602", ellipse(MID, 13, 10, 9.6), GOLD, (x, y) -> 5 - (x - MID + y - 13) * .16);
-    clean(c, "6e3808", ellipse(MID, 13, 7, 6.8), ramp("b8c8d8 d8e4ec eef6fa ffffff"), (x, y) -> 2.8 - (x - MID + y - 13) * .1);
-    for (int[] t : new int[][] {{11, 7}, {12, 7}, {11, 19}, {12, 19}, {5, 13}, {18, 13}}) {
-      c.px(t[0], t[1], rgb("4c5870"));
-    }
-    Shape red = polygon(16.4, 7.8, 13.6, 14.4, 10.2, 11.2), gray = polygon(6.8, 18.4, 13.4, 14.6, 10, 11.4);
-    clean(c, "38020e", red, ramp("a41424 dc2c3c ff6c74"), (x, y) -> 1.6);
-    clean(c, "1c2030", gray, ramp("4c5468 8490a8 bcc8dc"), (x, y) -> 1.2);
-    c.rect(11, 12, 2, 2, GOLD[6]);
-    c.px(12, 13, GOLD[2]);
-    c.px(5, 8, WHITE);
-    c.px(6, 7, WHITE);
-    return c;
-  }
-
   /** Globe on a golden stand. */
   static Canvas globe() {
     Canvas c = new Canvas(SIZE, SIZE);
@@ -78,24 +44,6 @@ final class GoalAwards {
     smooth(c, (x, y) -> land.contains(x, y) && inside.contains(x, y), ramp("146c28 1f9434 38c04c 74e468 b0f890"), (x, y) -> 2.8 - (x - 10 + y - 10) * .12);
     c.rect(5, 4, 2, 1, WHITE);
     c.px(4, 5, WHITE);
-    return c;
-  }
-
-  /** Hourglass with running sand. */
-  static Canvas hourglass() {
-    Canvas c = new Canvas(SIZE, SIZE);
-    Shape glass = (x, y) -> { double d = Math.abs(y - MID); return d <= 8 && Math.abs(x - MID) <= 1.2 + Math.pow(d / 8, 1.25) * 5.6; };
-    clean(c, "0a1c24", glass, ramp("6c98ac a4ccdc d4f0f8 f4fcff"), (x, y) -> 2.6 - (x - 6) * .12);
-    Shape sand = (x, y) -> glass.contains(x - 1, y) && glass.contains(x + 1, y) && (y > 7 && y < MID || y > 16.6 - (3.4 - Math.abs(x - MID)) * .55);
-    smooth(c, sand, ramp("b06c14 dc9428 f8bc48 ffdc80"), (x, y) -> 2.6 - (x - 8) * .16);
-    for (int y = 12; y < 17; y++) c.px(y % 2 == 0 ? 11 : 12, y, rgb("ffdc80"));
-    part(c, "341602", roundBox(3, 1, 20, 3.4, 1), GOLD, (x, y) -> 5.6 - (x - 4) * .2);
-    part(c, "341602", roundBox(3, 19.6, 20, 22, 1), GOLD, (x, y) -> 5 - (x - 4) * .2);
-    for (int x : new int[] {4, 19}) {
-      Decoration.outlined(c, rgb("341602"), l -> l.rect(x - (x > 10 ? 1 : 0), 5, 2, 13, GOLD[4]));
-      c.rect(x - (x > 10 ? 1 : 0), 5, 1, 13, GOLD[6]);
-    }
-    c.rect(8, 5, 1, 3, WHITE);
     return c;
   }
 
@@ -164,55 +112,104 @@ final class GoalAwards {
     return c;
   }
 
-  /** Clock shortly before twelve, with fireworks around it. */
-  static Canvas midnight() {
+  /** Blue fire of the souls with a golden crown, for a very long streak. */
+  static Canvas soulFlame() {
     Canvas c = new Canvas(SIZE, SIZE);
-    int[][] corner = {{3, 4}, {20, 4}, {3, 20}, {20, 20}};
-    int[][] tones = {Burst.PINK, Burst.GREEN, Burst.BLUE, Burst.RED};
-    for (int i = 0; i < 4; i++) {
-      int x = corner[i][0], y = corner[i][1];
-      int[] t = tones[i];
-      for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
-        c.px(x + d[0] * 2, y + d[1] * 2, t[2]);
-        c.px(x + d[0] * 3, y + d[1] * 3, t[3]);
-      }
-      for (int[] d : new int[][] {{1, 1}, {-1, 1}, {1, -1}, {-1, -1}}) {
-        c.px(x + d[0], y + d[1], t[2]);
-        c.px(x + d[0] * 2, y + d[1] * 2, t[3]);
-      }
-      c.px(x, y, WHITE);
+    Shape tongue = (x, y) -> y >= 1 && y <= 15 && Math.abs(x - MID - Math.sin((15 - y) / 4.5) * 2.2) <= 7.4 * Math.pow((y - 1) / 14, .95) + .4;
+    Shape fire = tongue.and(ellipse(MID, 15, 8.4, 7.2)).and(cone(4.4, 6, 15, 2.4)).and(cone(19, 8, 16, 2));
+    clean(c, "02122c", fire, ramp("0a3c84 0c5cb4 1484dc 34b4f4 7cdcfc c4f8ff"), (x, y) -> 4.9 - y / 6.4 + (11 - x) * .09);
+    smooth(c, cone(11.8, 7, 16, 5.2).and(ellipse(11.7, 16.4, 5.2, 5)), ramp("34b4f4 6cd4fc a4ecff d4faff"), (x, y) -> (y - 5) / 4.4);
+    smooth(c, cone(11.8, 12, 18, 3).and(ellipse(11.8, 17.6, 3, 3.2)), ramp("d4faff f4ffff ffffff"), (x, y) -> (y - 11) / 3.0);
+    for (int[] spark : new int[][] {{17, 3, 1}, {5, 2, 1}, {20, 5, 0}, {2, 7, 0}, {21, 10, 1}}) {
+      c.px(spark[0], spark[1], rgb(spark[2] == 1 ? "c4f8ff" : "34b4f4"));
     }
-    part(c, "24103c", ellipse(MID, MID, 9.4, 9.4), GOLD, (x, y) -> 5.2 - (x - MID + y - MID) * .16);
-    clean(c, "6e3808", ellipse(MID, MID, 6.8, 6.8), ramp("c8c0dc e4def0 f6f2fc ffffff"), (x, y) -> 2.8 - (x - MID + y - MID) * .1);
-    int dark = rgb("241c44");
-    c.rect(11, 5, 2, 1, dark);
-    c.rect(11, 18, 2, 1, dark);
-    c.rect(5, 11, 1, 2, dark);
-    c.rect(18, 11, 1, 2, dark);
-    for (int[] t : new int[][] {{15, 6}, {17, 8}, {17, 15}, {15, 17}, {8, 17}, {6, 15}, {6, 8}}) {
-      c.px(t[0], t[1], rgb("9088b0"));
-    }
-    c.rect(11, 8, 2, 5, dark);
-    for (int[] t : new int[][] {{11, 11}, {10, 10}, {10, 9}, {9, 8}, {9, 7}, {8, 6}}) {
-      c.px(t[0], t[1], rgb("dc2c3c"));
-    }
-    c.rect(11, 11, 2, 2, GOLD[4]);
-    c.px(11, 11, GOLD[7]);
     return c;
   }
 
-  /** Page of a calendar with a green check mark. */
+  /** Golden compass whose red needle points to the next profile. */
+  static Canvas compass() {
+    Canvas c = new Canvas(SIZE, SIZE);
+    clean(c, "341602", ellipse(MID, 2.4, 2.4, 2.2).without(ellipse(MID, 2.2, .9, .8)), GOLD, (x, y) -> 5);
+    clean(c, "341602", ellipse(MID, 13.4, 9.8, 9.4), GOLD, (x, y) -> 5 - (x - MID + y - 13) * .17);
+    clean(c, "6e3808", ellipse(MID, 13.4, 7, 6.8), ramp("0c2c5c 14447c 1c5c9c 3480c0"), (x, y) -> 2.4 - (x - MID + y - 13) * .1);
+    for (int[] mark : new int[][] {{11, 7}, {12, 7}, {11, 19}, {12, 19}, {5, 13}, {18, 13}}) {
+      c.px(mark[0], mark[1], rgb("a8dcff"));
+    }
+    clean(c, "04142c", polygon(17.4, 7, 13.8, 15, 9.8, 11), ramp("b01828 f03848 ff9098"), (x, y) -> x + y < 24.5 ? 2 : 1);
+    clean(c, "04142c", polygon(6, 19.6, 13.6, 15.2, 9.6, 11.2), ramp("98a8c0 dce8f4 ffffff"), (x, y) -> x + y < 24.5 ? 2 : 1);
+    c.rect(11, 12, 2, 2, GOLD[6]);
+    c.px(12, 13, GOLD[2]);
+    c.px(4, 9, WHITE);
+    c.px(5, 7, WHITE);
+    c.px(6, 6, WHITE);
+    return c;
+  }
+
+  /** Golden medal with the number 100 on a red ribbon with a white stripe. */
+  static Canvas medal() {
+    Canvas c = new Canvas(SIZE, SIZE);
+    Shape ribbon = polygon(5.4, -.6, 17.6, -.6, 17.6, 5, 13.6, 9, 9.4, 9, 5.4, 5);
+    clean(c, "38020e", ribbon, ramp("8c1024 c81c34 ec4050 ff8088"), (x, y) -> 2.8 - (x - 6) * .12);
+    c.rect(10, 0, 3, 8, rgb("fff4ec"));
+    c.rect(12, 0, 1, 8, rgb("d8c0bc"));
+    clean(c, "341602", ellipse(MID, 14.6, 8.7, 8.4), GOLD, (x, y) -> 5.4 - (x - MID + y - 14) * .18);
+    clean(c, "98560e", ellipse(MID, 14.6, 6.8, 6.5), GOLD, (x, y) -> 4.4 - (x - MID + y - 14) * .07);
+    int dark = rgb("5c2c04");
+    c.rect(6, 12, 2, 6, dark);
+    c.px(5, 13, dark);
+    for (int left : new int[] {9, 14}) {
+      c.rect(left, 12, 4, 6, dark);
+      c.rect(left + 1, 13, 2, 4, GOLD[5]);
+    }
+    c.px(6, 10, WHITE);
+    c.px(7, 9, WHITE);
+    Decoration.sparkle(c, 20, 8, 2, WHITE, rgb("fff2b0"));
+    return c;
+  }
+
+  /** Three colorful bursts, like in the night of the new year. */
+  static Canvas firework() {
+    Canvas c = new Canvas(SIZE, SIZE);
+    Decoration.outlined(c, rgb("1c0c34"), layer -> {
+      burst(layer, 12, 9, 9, Burst.PINK, Burst.GOLD);
+      burst(layer, 5, 18, 5, Burst.BLUE, Burst.BLUE);
+      burst(layer, 18, 19, 4, Burst.GREEN, Burst.GREEN);
+    });
+    return c;
+  }
+
+  /** Rays around a bright middle. Every second one is shorter and has the other colors. */
+  private static void burst(Canvas c, int cx, int cy, int radius, int[] tones, int[] others) {
+    int rays = radius > 6 ? 16 : 8;
+    for (int ray = 0; ray < rays; ray++) {
+      double angle = Math.TAU * ray / rays;
+      boolean shorter = ray % 2 == 1;
+      double end = shorter && rays > 8 ? radius * .68 : radius;
+      int[] ramp = shorter ? others : tones;
+      for (double far = 1.5; far <= end; far += .5) {
+        double part = far / end;
+        c.px((int) Math.round(cx + Math.cos(angle) * far), (int) Math.round(cy + Math.sin(angle) * far), ramp[part > .84 ? 3 : part > .5 ? 2 : 1]);
+      }
+    }
+    int core = radius > 6 ? 3 : 1;
+    fill(c, ellipse(cx, cy, core * .8, core * .8), ramp("ffe890 ffffff"), (x, y) -> 1.4);
+  }
+
+  /** Page of a calendar with a big seven and a green check mark. */
   static Canvas calendar() {
     Canvas c = new Canvas(SIZE, SIZE);
-    clean(c, "20242c", roundBox(2, 4, 21, 22, 1.6), ramp("a8b4c4 ccd4e0 eaf0f6 ffffff"), (x, y) -> 3.6 - (y - 6) * .08 - (x - 3) * .03);
-    part(c, "38020e", roundBox(2, 3, 21, 8, 1.6), ramp("8c1020 c02030 e84048 ff8080"), (x, y) -> 2.8 - (y - 3) * .32);
-    for (int x : new int[] {6, 15}) {
-      Decoration.outlined(c, rgb("20242c"), l -> l.rect(x, 1, 2, 4, rgb("c4ccdc")));
+    clean(c, "20242c", roundBox(1.6, 4, 20.4, 22, 1.6), ramp("a8b4c8 ccd6e4 eef3f8 ffffff"), (x, y) -> 3.7 - (y - 6) * .05);
+    clean(c, "38020e", roundBox(1.6, 3, 20.4, 8, 1.6), ramp("8c1020 c42434 f04c54 ff9090"), (x, y) -> 2.9 - (y - 3) * .3);
+    for (int x : new int[] {5, 14}) {
+      Decoration.outlined(c, rgb("20242c"), layer -> layer.rect(x, 1, 2, 4, rgb("b4bed0")));
       c.rect(x, 1, 1, 4, WHITE);
     }
-    for (int y = 11; y <= 20; y += 3) for (int x = 4; x <= 19; x += 3) c.rect(x, y, 2, 1, rgb("b4c0d0"));
-    Shape check = line(6.6, 14.6, 10.4, 18.4, 3.2).and(line(10.4, 18.4, 18, 10.4, 3.2));
-    part(c, "0a3414", check, ramp("14782c 24a840 48d460 9cf8a0"), (x, y) -> 2.6 - (y - 12) * .12);
+    int ink = rgb("2c3a5c");
+    c.rect(6, 11, 8, 2, ink);
+    c.rect(12, 13, 2, 2, ink);
+    c.rect(10, 15, 2, 2, ink);
+    c.rect(9, 17, 2, 3, ink);
+    part(c, "0a3414", line(14.6, 18, 17, 20.4, 2.8).and(line(17, 20.4, 21.6, 15, 2.8)), ramp("1c9034 38cc54 94f8a0"), (x, y) -> 1.7);
     return c;
   }
 
@@ -221,52 +218,126 @@ final class GoalAwards {
     return ellipse(x - 3.4 * k, y - .4 * k, 3.7 * k, 3.7 * k).and(ellipse(x + 3.4 * k, y - .4 * k, 3.7 * k, 3.7 * k)).and(tip);
   }
 
-  /** Two hearts that belong together. */
-  static Canvas halves() {
+  /** A pink and a blue heart that hold together with a golden ring. */
+  static Canvas hearts() {
     Canvas c = new Canvas(SIZE, SIZE);
-    part(c, "04143a", heart(15.6, 6, .96), ramp("0c3c84 1860b8 2c88e4 50aefa 8cd2ff c4ecff"), (x, y) -> 4.4 - (x - 11) * .12 - (y - 2) * .16);
-    c.rect(18, 3, 2, 1, WHITE);
-    c.px(20, 4, rgb("c4ecff"));
-    part(c, "38020e", heart(8.6, 11.6, 1.12), ramp("6c0818 9c1228 cc1c38 ec3450 fc5c70 ff94a0"), (x, y) -> 4.5 - (x - 2) * .13 - (y - 7) * .14);
-    fill(c, line(2.6, 12, 3, 9.6, 1.8).and(line(3, 9.6, 4.8, 8.4, 1.5)), ramp("ffd4da ffffff"), (x, y) -> 1.6);
-    Decoration.sparkle(c, 20, 18, 2, WHITE, rgb("ffd4da"));
+    clean(c, "04143a", heart(15.8, 6, .98), ramp("0c3c84 1864c0 3494ec 64bcfc a8deff e4f8ff"), (x, y) -> 4.5 - (x - 11) * .13 - (y - 2) * .17);
+    c.rect(12, 3, 2, 1, WHITE);
+    clean(c, "3c0420", heart(8.4, 11.4, 1.1), ramp("8c0c40 c81c5c f04484 ff7cac ffb4d0 ffe4ee"), (x, y) -> 4.5 - (x - 2) * .14 - (y - 7) * .15);
+    c.rect(3, 9, 2, 1, WHITE);
+    c.rect(2, 10, 1, 2, WHITE);
+    Decoration.sparkle(c, 20, 18, 2, WHITE, rgb("ffd4e4"));
+    Decoration.sparkle(c, 3, 3, 1, WHITE, rgb("d4ecff"));
     return c;
   }
 
-  /** Violet present with a golden bow. */
-  static Canvas gift() {
-    Canvas c = new Canvas(SIZE, SIZE);
-    int[] violet = ramp("341064 541c98 7c34cc a45cf0 cc98ff");
-    part(c, "1c0438", roundBox(3, 11, 20, 22, .6), violet, (x, y) -> 3.2 - (y - 11) * .14 - (x - 4) * .06);
-    part(c, "1c0438", roundBox(1.6, 7.6, 21.4, 11.4, .8), violet, (x, y) -> 4 - (y - 8) * .3 - (x - 4) * .04);
-    part(c, "341602", (x, y) -> Math.abs(x - MID) <= 2 && y >= 7.6 && y <= 22, GOLD, (x, y) -> 5 - (x - 10) * .5 - (y > 11 ? .8 : 0));
-    Shape loops = ellipse(7.4, 4.6, 4, 2.8).without(ellipse(7, 4.6, 1.8, 1)).and(ellipse(15.6, 4.6, 4, 2.8).without(ellipse(16, 4.6, 1.8, 1)));
-    part(c, "341602", loops, GOLD, (x, y) -> 5.4 - (y - 2) * .5);
-    part(c, "341602", roundBox(10, 4, 13, 7.4, 1), GOLD, (x, y) -> 6 - (y - 4) * .5);
-    c.rect(4, 13, 1, 4, rgb("e4c4ff"));
-    c.px(4, 18, rgb("e4c4ff"));
-    return c;
-  }
-
-  /** Star with sunglasses. */
+  /** Smiling star with sunglasses. */
   static Canvas celebrity() {
     Canvas c = new Canvas(SIZE, SIZE);
-    part(c, "341602", Shape.star(MID, 12.8, 11.9, 6.2), GOLD, (x, y) -> 5.4 - (x - MID + y - 10) * .13);
-    int black = rgb("16161c");
-    c.rect(5, 10, 14, 1, black);
-    c.rect(5, 11, 6, 3, black);
-    c.rect(13, 11, 6, 3, black);
-    c.rect(6, 14, 4, 1, black);
-    c.rect(14, 14, 4, 1, black);
-    for (int x : new int[] {6, 14}) {
-      c.px(x, 11, rgb("8cd2ff"));
-      c.px(x + 1, 11, rgb("50aefa"));
-      c.px(x, 12, rgb("50aefa"));
+    clean(c, "341602", Shape.star(MID, 12.9, 12.2, 6.8), GOLD, (x, y) -> 5.6 - (x - MID + y - 10) * .13);
+    int black = rgb("14141c");
+    c.rect(4, 9, 16, 2, black);
+    for (int left : new int[] {5, 13}) {
+      c.rect(left, 10, 6, 4, black);
+      c.rect(left + 1, 14, 4, 1, black);
+      c.rect(left + 1, 10, 2, 1, rgb("a8e4ff"));
+      c.rect(left + 1, 11, 1, 1, rgb("4c9cec"));
+      c.px(left + 4, 12, rgb("38406c"));
     }
-    c.rect(10, 16, 4, 1, rgb("6e3808"));
-    c.px(14, 15, rgb("6e3808"));
+    int mouth = rgb("6e3808");
+    c.rect(10, 17, 4, 1, mouth);
+    c.px(9, 16, mouth);
+    c.px(14, 16, mouth);
     Decoration.sparkle(c, 21, 3, 2, WHITE, rgb("fff2b0"));
-    Decoration.sparkle(c, 2, 4, 1, WHITE, rgb("fff2b0"));
+    Decoration.sparkle(c, 2, 3, 1, WHITE, rgb("fff2b0"));
+    return c;
+  }
+
+  // --- presents ---
+
+  /** Every level of presents is bigger and finer than the one before: a parcel, three boxes, and one full of stars. */
+  static Canvas present(int level) {
+    return switch (level) {
+      case 1 -> parcel();
+      case 2 -> box(3, 9, "06280e", "0c4c1c 187c30 30ac4c 68d87c b4f8bc", "7c8898 b8c4d0 e8f0f8 ffffff", 0);
+      case 3 -> box(2, 8, "04143a", "0c2c74 1850b0 2c80e4 60b0fc b4deff", "8c1024 d42840 ff6070 ffb0b4", 1);
+      case 4 -> box(1, 7, "3c1c02", "98560e d08820 f8bc38 ffe070 fff8c8", "5c0c84 9c2ccc d068f8 f0b8ff", 2);
+      default -> galaxy();
+    };
+  }
+
+  /** Small brown parcel with a string around it. */
+  private static Canvas parcel() {
+    Canvas c = new Canvas(SIZE, SIZE);
+    clean(c, "2c1808", roundBox(3, 9, 20, 21, .8), ramp("7c4c24 a87040 cc9860 e8bc88 f8dcb0"), (x, y) -> 3.3 - (y - 9) * .12 - (x - 4) * .05);
+    int string = rgb("f8f0e0");
+    int shade = rgb("a89078");
+    c.rect(11, 9, 1, 12, string);
+    c.rect(12, 9, 1, 12, shade);
+    c.rect(3, 14, 18, 1, string);
+    c.rect(3, 15, 18, 1, shade);
+    clean(c, "2c1808", ellipse(8.4, 6.6, 3, 1.9).without(ellipse(8.2, 6.6, 1.4, .6)).and(ellipse(15, 6.6, 3, 1.9).without(ellipse(15.2, 6.6, 1.4, .6))), ramp("a89078 f8f0e0 ffffff"), (x, y) -> 1.6);
+    c.rect(11, 7, 2, 2, string);
+    clean(c, "38020e", heart(6.8, 11.6, .3), ramp("e83048"), (x, y) -> 0);
+    return c;
+  }
+
+  /**
+   * Box with a lid and a ribbon.
+   *
+   * @param left left edge of the lid
+   * @param top upper edge of the lid
+   * @param stars number of sparkles around it
+   */
+  private static Canvas box(int left, int top, String outline, String paper, String ribbon, int stars) {
+    Canvas c = new Canvas(SIZE, SIZE);
+    int right = 23 - left;
+    int[] tones = ramp(paper);
+    int[] band = ramp(ribbon);
+    clean(c, outline, roundBox(left + 1, top + 4, right - 1, 22, .6), tones, (x, y) -> 2.7 - (y - top - 4) * .1 - (x - 4) * .05);
+    clean(c, outline, roundBox(left, top, right, top + 4, .8), tones, (x, y) -> 3.7 - (y - top) * .3 - (x - 4) * .03);
+    for (int[] dot : new int[][] {{left + 3, top + 7}, {right - 4, top + 7}, {left + 5, top + 11}, {right - 6, top + 11}}) {
+      c.px(dot[0], dot[1], tones[4]);
+    }
+    clean(c, outline, (x, y) -> Math.abs(x - MID) <= 1.6 && y >= top && y <= 22, band, (x, y) -> x < MID ? 2.6 : 1.4);
+    int bow = top - 3;
+    Shape loops = ellipse(7.6, bow, 4.2, 2.9).without(ellipse(7.2, bow, 1.8, 1)).and(ellipse(15.4, bow, 4.2, 2.9).without(ellipse(15.8, bow, 1.8, 1)));
+    clean(c, outline, loops, band, (x, y) -> 2.9 - (y - bow + 2) * .35);
+    clean(c, outline, roundBox(10, bow - 1, 13, bow + 2, 1), band, (x, y) -> 3 - (y - bow) * .5);
+    if (stars > 0) {
+      Decoration.sparkle(c, 21, 4, 2, WHITE, rgb("fff2b0"));
+    }
+    if (stars > 1) {
+      Decoration.sparkle(c, 2, 3, 2, WHITE, rgb("fff2b0"));
+      Decoration.sparkle(c, 20, 15, 1, WHITE, WHITE);
+    }
+    return c;
+  }
+
+  /** Open box from the night sky. Light and colorful stars rise out of it. */
+  private static Canvas galaxy() {
+    Canvas c = new Canvas(SIZE, SIZE);
+    int[] light = ramp("ffb040 ffd860 fff4a8 ffffff");
+    for (int ray : new int[] {-2, -1, 0, 1, 2}) {
+      for (int y = 1 + Math.abs(ray) * 2; y < 12; y++) {
+        double x = MID + ray * (12.6 - y) * .5;
+        c.rect((int) Math.round(x), y, ray == 0 ? 2 : 1, 1, light[y > 9 ? 3 : y > 6 ? 2 : y > 3 ? 1 : 0]);
+      }
+    }
+    clean(c, "ffd860", ellipse(MID, 11, 7.6, 2.4), ramp("fff4a8 ffffff"), (x, y) -> 1.4);
+    int[] night = ramp("140c44 28187c 4830b4 7c58e4 b094ff");
+    clean(c, "0c0628", roundBox(2.4, 12, 20.6, 22, .6), night, (x, y) -> 2.4 - (y - 12) * .1 + Math.sin(x * .7 + y * .5) * .8);
+    // Its lid leans against the side.
+    clean(c, "0c0628", roundBox(1, 10.6, 22, 13, .6).without(roundBox(5, 0, 18, 11.4, 0)), night, (x, y) -> 3.4);
+    clean(c, "341602", (x, y) -> Math.abs(x - MID) <= 1.6 && y >= 13 && y <= 22, GOLD, (x, y) -> x < MID ? 6 : 4);
+    for (int[] star : new int[][] {{5, 15}, {7, 18}, {4, 20}, {8, 21}, {16, 15}, {18, 18}, {15, 20}}) {
+      c.px(star[0], star[1], WHITE);
+    }
+    Decoration.sparkle(c, 6, 18, 2, WHITE, rgb("b094ff"));
+    Decoration.sparkle(c, 17, 17, 2, WHITE, rgb("b094ff"));
+    clean(c, "3c0420", Shape.star(4.6, 5.4, 4.2, 2), ramp("e03888 ff80b8 ffd0e4"), (x, y) -> 1.9 - (x + y - 11) * .2);
+    clean(c, "04143a", Shape.star(18.6, 5.2, 4.4, 2.1), ramp("1c74d8 58b8fc c0ecff"), (x, y) -> 1.9 - (x + y - 22) * .2);
+    clean(c, "341602", Shape.star(MID, 4.4, 4.6, 2.2), GOLD, (x, y) -> 5.6);
     return c;
   }
 }

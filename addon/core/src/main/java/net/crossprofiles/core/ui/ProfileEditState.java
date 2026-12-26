@@ -9,6 +9,7 @@ import net.crossprofiles.core.shared.CommentEconomy;
 import net.crossprofiles.core.shared.EmojiCatalog;
 import net.crossprofiles.core.shared.Platform;
 import net.crossprofiles.core.shared.Presence;
+import net.crossprofiles.core.shared.Present;
 import net.crossprofiles.core.shared.ShopItem;
 
 /**
@@ -52,7 +53,11 @@ public final class ProfileEditState {
     LINK,
     NEWS,
     BIRTHDAY,
-    INTRO
+    INTRO,
+    /** What you can give to the player whose profile is open. */
+    PRESENTS,
+    /** Something that another player has given to you. */
+    UNPACK
   }
 
   /** Longest allowed texts. */
@@ -84,6 +89,11 @@ public final class ProfileEditState {
   public int introStep;
   /** Open page of the list of friends. */
   public int friendPage;
+  public int presentPage;
+  /** Present that waits for a yes or a no, or null. */
+  public Present giving;
+  /** The open field is for a code instead of a name. */
+  public boolean typingCode;
   /** The platform whose name somebody types in the open window. */
   public Platform link;
   public String linkDraft = "";
@@ -197,6 +207,7 @@ public final class ProfileEditState {
     this.stopEditing();
     this.window = Window.LINK;
     this.link = platform;
+    this.typingCode = false;
     this.linkDraft = current;
     this.focused = Focus.LINK;
   }
@@ -206,8 +217,15 @@ public final class ProfileEditState {
     this.startLink(null, current);
   }
 
+  /** And so do codes. */
+  public void startCode() {
+    this.startLink(null, "");
+    this.typingCode = true;
+  }
+
   public void closeWindow() {
     this.window = null;
+    this.giving = null;
     this.stopEditing();
   }
 

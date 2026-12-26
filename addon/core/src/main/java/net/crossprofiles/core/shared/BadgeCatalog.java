@@ -71,7 +71,6 @@ public final class BadgeCatalog {
   public static final int BUSY_TASKS = 50;
   public static final int SAVED_COINS = 10_000;
   public static final int PERFECT_DAYS = 7;
-  public static final int GIFTS = 10;
   public static final int VISITORS = 500;
 
   private static final String CHATTERBOX = "chatterbox";
@@ -95,6 +94,8 @@ public final class BadgeCatalog {
   private static final String GENEROUS = "generous";
   private static final String FAMOUS = "famous";
   private static final String BUG_HUNTER = "bughunter";
+  /** Given presents for the parcel, the three boxes, and the one full of stars. A new level replaces the old one. */
+  private static final int[] GENEROUS_LEVELS = {1, 5, 10, 20, 50};
   /** Found bugs for the gray, the green, the golden, and the rainbow level. A new level replaces the old one. */
   private static final int[] BUG_HUNTER_LEVELS = {1, 5, 10, 20};
 
@@ -110,9 +111,8 @@ public final class BadgeCatalog {
       square(UNSTOPPABLE, Rarity.LEGENDARY, Way.EARNED, "Unstoppable", "Unaufhaltsam"),
       square(ANNIVERSARY, Rarity.LEGENDARY, Way.EARNED, "Anniversary", "Jubiläum"),
       square(FAVORITE, Rarity.EPIC, Way.EARNED, "Favorite", "Publikumsliebling"),
-      square(GENEROUS, Rarity.EPIC, Way.EARNED, "Generous", "Großzügig"),
       square(VETERAN, Rarity.EPIC, Way.EARNED, "Veteran", "Urgestein"),
-      square(MIDNIGHT, Rarity.EPIC, Way.EARNED, "Midnight", "Mitternacht"),
+      square(MIDNIGHT, Rarity.EPIC, Way.EARNED, "New-Year", "Silvester"),
       square(PERFECT_WEEK, Rarity.EPIC, Way.EARNED, "Perfect-Week", "Perfekte-Woche"),
       square(SAVER, Rarity.EPIC, Way.EARNED, "Piggy-Bank", "Sparschwein"),
       square(FLAME, Rarity.RARE, Way.EARNED, "Flame", "Dauerbrenner"),
@@ -125,6 +125,11 @@ public final class BadgeCatalog {
       square(NIGHT_OWL, Rarity.UNCOMMON, Way.EARNED, "Night-Owl", "Nachteule"),
       square(EARLY_BIRD, Rarity.UNCOMMON, Way.EARNED, "Early-Bird", "Frühaufsteher"),
       square(BIRTHDAY, Rarity.RARE, Way.EARNED, "Birthday", "Geburtstag"),
+      square(GENEROUS + 1, Rarity.COMMON, Way.EARNED, "Little-Present", "Kleines-Geschenk"),
+      square(GENEROUS + 2, Rarity.UNCOMMON, Way.EARNED, "Gift-Giver", "Schenker"),
+      square(GENEROUS + 3, Rarity.RARE, Way.EARNED, "Generous", "Großzügig"),
+      square(GENEROUS + 4, Rarity.EPIC, Way.EARNED, "Heart-of-Gold", "Goldherz"),
+      square(GENEROUS + 5, Rarity.MYTHIC, Way.EARNED, "Gift-Legend", "Geschenke-Legende"),
       square(BUG_HUNTER + 1, Rarity.COMMON, Way.FOLLOWS),
       square(BUG_HUNTER + 2, Rarity.UNCOMMON, Way.FOLLOWS),
       square(BUG_HUNTER + 3, Rarity.EPIC, Way.FOLLOWS),
@@ -246,7 +251,6 @@ public final class BadgeCatalog {
     addIf(earned, UNSTOPPABLE, goals.streak >= UNSTOPPABLE_DAYS);
     addIf(earned, ANNIVERSARY, goals.days >= ANNIVERSARY_DAYS);
     addIf(earned, FAVORITE, goals.rep >= FAVORITE_REP);
-    addIf(earned, GENEROUS, goals.gifts >= GIFTS);
     addIf(earned, VETERAN, goals.hours >= VETERAN_HOURS);
     addIf(earned, MIDNIGHT, goals.done.newYear);
     addIf(earned, PERFECT_WEEK, goals.done.perfectDays >= PERFECT_DAYS);
@@ -261,6 +265,9 @@ public final class BadgeCatalog {
     addIf(earned, NIGHT_OWL, goals.done.nightMinutes >= NIGHT_MINUTES);
     addIf(earned, EARLY_BIRD, goals.done.morningMinutes >= MORNING_MINUTES);
     addIf(earned, BIRTHDAY, goals.celebrated);
+    for (int level = 1; level <= GENEROUS_LEVELS.length; level++) {
+      addIf(earned, GENEROUS + level, goals.gifts >= GENEROUS_LEVELS[level - 1]);
+    }
     return earned;
   }
 
@@ -315,6 +322,13 @@ public final class BadgeCatalog {
       }
       if (badge.id.equals(OG) && kept != null) {
         addCustom(shown, kept);
+      }
+    }
+    for (int level = GENEROUS_LEVELS.length; level > 1 && !founder; level--) {
+      if (shown.contains(GENEROUS + level)) {
+        for (int lower = 1; lower < level; lower++) {
+          shown.remove(GENEROUS + lower);
+        }
       }
     }
     return shown;

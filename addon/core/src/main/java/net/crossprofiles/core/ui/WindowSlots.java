@@ -39,11 +39,27 @@ public final class WindowSlots {
   public static final float[] LINK_FIELD = {119, 108, 116, 18};
   public static final float[] LINK_SAVE = {239, 108, 52, 18};
 
-  public static final float[] REWARDS = {137, 52, 252, 101};
-  /** The daily reward and the tasks below it. */
-  private static final float[][] REWARD_BUTTONS = GuiSlots.each(DailyTask.PER_DAY + 1, i -> new float[] {
+  private static final float[] REWARDS = {137, 52, 252, 101};
+  /** Together with the other players, there is one more row for codes. */
+  private static final float[] REWARDS_WITH_CODE = {137, 52, 252, 121};
+  /** The daily reward, the tasks, and the codes. */
+  private static final float[][] REWARD_BUTTONS = GuiSlots.each(DailyTask.PER_DAY + 2, i -> new float[] {
       REWARDS[0] + REWARDS[2] - 74, REWARDS[1] + 19 + i * 20, 68, 15
   });
+  public static final int CODE_ROW = DailyTask.PER_DAY + 1;
+
+  /** Opens the presents on the profile of another player, next to the gear. */
+  public static final float[] GIVE = {327, 33, 15, 14};
+  public static final float[] PRESENTS = {58, 46, 322, 178};
+  public static final int PRESENTS_PER_PAGE = 8;
+  private static final float[][] PRESENT_CARDS = GuiSlots.each(PRESENTS_PER_PAGE, i -> new float[] {62.5F + i % 4 * 79, 67 + i / 4 * 77, 76, 74});
+  private static final float[][] PRESENT_BUTTONS = GuiSlots.each(PRESENTS_PER_PAGE, i -> new float[] {PRESENT_CARDS[i][0] + 3, PRESENT_CARDS[i][1] + 57, 70, 14});
+  public static final float[] PRESENTS_PREV = {320, 50, 14, 13};
+  public static final float[] PRESENTS_PAGE = {334, 50, 26, 13};
+  public static final float[] PRESENTS_NEXT = {360, 50, 14, 13};
+  /** A present from another player. */
+  public static final float[] UNPACK = {103, 62, 232, 118};
+  public static final float[] UNPACK_CLOSE = {169, 158, 100, 16};
 
   /** Congratulations with a cake. */
   public static final float[] BIRTHDAY = {103, 62, 232, 114};
@@ -93,6 +109,24 @@ public final class WindowSlots {
 
   public static float[] friendRow(int indexOnPage) {
     return FRIEND_ROWS[indexOnPage];
+  }
+
+  /** @param together true while the player is connected with the others */
+  public static float[] rewards(boolean together) {
+    return together ? REWARDS_WITH_CODE : REWARDS;
+  }
+
+  public static float[] presentCard(int indexOnPage) {
+    return PRESENT_CARDS[indexOnPage];
+  }
+
+  public static float[] presentButton(int indexOnPage) {
+    return PRESENT_BUTTONS[indexOnPage];
+  }
+
+  /** Heart in the upper right corner of a card in the shop. */
+  public static float[] wish(float[] card) {
+    return new float[] {card[0] + card[2] - 12, card[1] + 1, 11, 11};
   }
 
   public static float[] rewardButton(int row) {

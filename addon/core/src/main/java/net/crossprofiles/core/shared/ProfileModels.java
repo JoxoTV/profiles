@@ -79,6 +79,10 @@ public final class ProfileModels {
     public int commentCount;
     public List<Comment> comments = new ArrayList<>();
     public long playtimeSeconds;
+    /** Short forms of the things that this player would like to have, see {@link Present}. */
+    public List<String> wishes = new ArrayList<>();
+    /** Presents that nobody has unpacked yet. Only set on your own profile. */
+    public List<Gift> gifts = new ArrayList<>();
     /** The player who looks at the profile. */
     public Viewer viewer;
   }
@@ -88,6 +92,13 @@ public final class ProfileModels {
     public String username;
     public int coins;
     public String rank = RankCatalog.MEMBER;
+  }
+
+  /** A present from another player. */
+  public static final class Gift {
+    public String from;
+    /** Short form of the thing, see {@link Present}. */
+    public String item;
   }
 
   public static final class FavoritePerson {
@@ -136,6 +147,8 @@ public final class ProfileModels {
     public String error;
     /** Coins that the player got from the action. */
     public int earned;
+    /** Short form of a thing that the player got from the action, see {@link Present}. */
+    public String item;
     /** True on the birthday of the player. */
     public boolean birthday;
     /** Bugs that a player has found in total, if the action changed them. */

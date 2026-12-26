@@ -22,6 +22,7 @@ import net.crossprofiles.core.shared.DailyTask;
 import net.crossprofiles.core.shared.Platform;
 import net.crossprofiles.core.shared.PlayerNames;
 import net.crossprofiles.core.shared.Presence;
+import net.crossprofiles.core.shared.Present;
 import net.crossprofiles.core.shared.ProfileModels;
 import net.crossprofiles.core.shared.ProfileModels.ActionResult;
 import net.crossprofiles.core.shared.ProfileModels.Comment;
@@ -201,6 +202,7 @@ public class ProfileActivity extends SimpleActivity {
     }
     scene.coins = this.viewerCoins();
     scene.wardrobe = this.ownWardrobe();
+    scene.together = this.addon.profiles().online();
     scene.animations = this.addon.configuration().animations().get();
     scene.sounds = this.addon.configuration().sounds().get();
     ProfilesLanguage language = this.addon.configuration().language().get();
@@ -471,6 +473,12 @@ public class ProfileActivity extends SimpleActivity {
   }
 
   private boolean handleVisitorClick() {
+    if (this.scene.together && this.clicked(WindowSlots.GIVE)) {
+      this.edit.stopEditing();
+      this.edit.presentPage = 0;
+      this.edit.window = ProfileEditState.Window.PRESENTS;
+      return true;
+    }
     if (this.handleEmojiClick(true)) {
       return true;
     }
@@ -509,6 +517,11 @@ public class ProfileActivity extends SimpleActivity {
       }
       ShopItem item = items.get(start + i);
       boolean wears = item.id().equals(worn);
+      Present present = new Present(shop, item);
+      if (this.scene.together && item.price() > 0 && !present.owned(this.ownWardrobe()) && this.clicked(WindowSlots.wish(GuiSlots.shopCard(shop, i)))) {
+        this.wish(present);
+        return true;
+      }
       if (this.hovering(GuiSlots.shopButton(shop, i))) {
         if (!wears) {
           this.clickSound();
@@ -525,8 +538,67 @@ public class ProfileActivity extends SimpleActivity {
     return false;
   }
 
+  private void wish(Present present) {
+    boolean wished = this.profile.wishes.contains(present.key());
+    if (!wished && this.profile.wishes.size() >= Present.MAX_WISHES) {
+      this.showError("profiles.error.too_many_wishes", Present.MAX_WISHES);
+      return;
+    }
+    this.addon.profiles().setWish(present, !wished, this.whileOpen(result -> this.finish(result, wished ? "profiles.ui.wishRemoved" : "profiles.ui.wishAdded")));
+  }
+
+  private void handlePresentClick() {
+    if (this.edit.giving != null) {
+      Present present = this.edit.giving;
+      if (this.clicked(GuiSlots.QUESTION_YES)) {
+        this.edit.giving = null;
+        this.addon.profiles().give(this.profile.uuid, present, this.whileOpen(result -> {
+          if (result.ok) {
+            this.sounds.dressed(true);
+          }
+          this.finish(result, "profiles.ui.given", this.shownUsername());
+        }));
+      } else if (this.clicked(GuiSlots.QUESTION_NO)) {
+        this.edit.giving = null;
+      }
+      return;
+    }
+    if (!this.hovering(WindowSlots.PRESENTS)) {
+      this.edit.closeWindow();
+      return;
+    }
+    List<Present> presents = this.scene.presents;
+    int pages = GuiSlots.pages(presents.size(), WindowSlots.PRESENTS_PER_PAGE);
+    int start = this.edit.presentPage * WindowSlots.PRESENTS_PER_PAGE;
+    if (pages > 1 && this.clicked(WindowSlots.PRESENTS_PREV)) {
+      this.edit.presentPage = Math.max(0, this.edit.presentPage - 1);
+    } else if (pages > 1 && this.clicked(WindowSlots.PRESENTS_NEXT)) {
+      this.edit.presentPage = Math.min(pages - 1, this.edit.presentPage + 1);
+    }
+    for (int i = 0; i < WindowSlots.PRESENTS_PER_PAGE && start + i < presents.size(); i++) {
+      if (this.clicked(WindowSlots.presentButton(i))) {
+        Present present = presents.get(start + i);
+        int missing = present.item().price() - this.viewerCoins();
+        if (missing > 0) {
+          this.showError("profiles.error.missing_coins", missing);
+        } else {
+          this.edit.giving = present;
+        }
+        return;
+      }
+    }
+  }
+
   private void handleWindowClick() {
     switch (this.edit.window) {
+      case PRESENTS -> this.handlePresentClick();
+      case UNPACK -> {
+        if (this.clicked(WindowSlots.UNPACK_CLOSE)) {
+          this.profile.gifts = List.of();
+          this.edit.closeWindow();
+          this.addon.profiles().unpack(this.whileOpen(result -> this.refreshLive()));
+        }
+      }
       case SETTINGS -> this.handleSettingsClick();
       case FRIENDS -> this.handleFriendClick();
       case REWARDS -> this.handleRewardClick();
@@ -580,8 +652,12 @@ public class ProfileActivity extends SimpleActivity {
 
   private void handleRewardClick() {
     Daily daily = this.profile.daily;
-    if (daily == null || !this.hovering(WindowSlots.REWARDS)) {
+    if (daily == null || !this.hovering(WindowSlots.rewards(this.scene.together))) {
       this.edit.closeWindow();
+      return;
+    }
+    if (this.scene.together && this.clicked(WindowSlots.rewardButton(WindowSlots.CODE_ROW))) {
+      this.edit.startCode();
       return;
     }
     Consumer<ActionResult> done = this.whileOpen(result -> {
@@ -650,7 +726,27 @@ public class ProfileActivity extends SimpleActivity {
     }));
   }
 
+  private void redeem() {
+    this.addon.profiles().redeem(this.edit.linkDraft.trim(), this.whileOpen(result -> {
+      Present present = Present.of(result.item);
+      if (result.ok) {
+        this.edit.closeWindow();
+        this.sounds.dressed(true);
+      }
+      if (present == null) {
+        this.finish(result, "profiles.ui.earned", result.earned);
+      } else {
+        String kind = present.catalog() == Catalog.FRAMES ? "frame." : "decoration.";
+        this.finish(result, "profiles.ui.codeItem", this.addon.texts().get("profiles." + kind + present.item().id()));
+      }
+    }));
+  }
+
   private void saveLink() {
+    if (this.edit.typingCode) {
+      this.redeem();
+      return;
+    }
     Consumer<ActionResult> done = this.whileOpen(result -> {
       if (result.ok) {
         this.edit.closeWindow();
@@ -965,7 +1061,12 @@ public class ProfileActivity extends SimpleActivity {
     for (Catalog shop : Catalog.values()) {
       this.shops.put(shop, shop.forSale(this.ownWardrobe().owned(shop), LocalDate.now(), this.addon.profiles().economy().seasons));
     }
+    this.scene.presents = this.isOwnProfile() ? List.of() : Present.offered(loaded.wishes, loaded, LocalDate.now(), this.addon.profiles().economy().seasons);
     this.celebrate();
+    if (this.edit.window == null && this.isOwnProfile() && !loaded.gifts.isEmpty()) {
+      this.edit.window = ProfileEditState.Window.UNPACK;
+      this.sounds.dressed(true);
+    }
     if (!this.isOwnProfile() && Presence.of(loaded.status) == Presence.OFFLINE) {
       // LabyMod knows more about friends than the profile does.
       loaded.status = FriendList.presenceOf(ProfileModels.parseUuid(loaded.uuid)).key();

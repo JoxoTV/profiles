@@ -44,14 +44,16 @@ final class Awards {
     all.put("unstoppable", GoalAwards.soulFlame());
     all.put("explorer", GoalAwards.compass());
     all.put("globetrotter", GoalAwards.globe());
-    all.put("veteran", GoalAwards.hourglass());
+    all.put("veteran", GoalAwards.medal());
     all.put("earlybird", GoalAwards.rooster());
     all.put("busybee", GoalAwards.bee());
     all.put("saver", GoalAwards.pig());
-    all.put("midnight", GoalAwards.midnight());
+    all.put("midnight", GoalAwards.firework());
     all.put("perfectweek", GoalAwards.calendar());
-    all.put("bestfriends", GoalAwards.halves());
-    all.put("generous", GoalAwards.gift());
+    all.put("bestfriends", GoalAwards.hearts());
+    for (int level = 1; level <= 5; level++) {
+      all.put("generous" + level, GoalAwards.present(level));
+    }
     all.put("famous", GoalAwards.celebrity());
     all.put("bughunter1", beetle("14161a", "565c66 8a919c b8bec8", "767c87", "767c87", "767c87", "767c87", "767c87", "767c87"));
     all.put("bughunter2", beetle("0a200e", "1f6c30 38a048 7cd880", "3cb048", "3cb048", "3cb048", "3cb048", "3cb048", "3cb048"));
