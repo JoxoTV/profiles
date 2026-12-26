@@ -274,6 +274,10 @@ public final class ProfileView {
       }
       if (this.scene.own) {
         this.iconButton(WindowSlots.FRIENDS_BUTTON, this.theme.button(), "icon_friends.png", this.text("friends"));
+        if (this.scene.together) {
+          this.iconButton(WindowSlots.WISHES_BUTTON, this.theme.button(), "icon_wish.png", this.text("wishes"));
+          this.iconButton(WindowSlots.CODE_BUTTON, this.theme.button(), "badge_generous4.png", this.text("codeEnter"));
+        }
         this.stat(GuiSlots.COIN, "icon_coins.png", 14, 12, 9, 0, ProfileView.this.numbers.format(this.scene.coins));
         this.hover(GuiSlots.COIN);
         this.explain(GuiSlots.COIN, "rewards");
@@ -396,27 +400,44 @@ public final class ProfileView {
 
     /** The open picker belongs to the bio on your own profile, and to the comment on others. */
     private boolean overEmojis() {
-      int count = this.edit.emojis.size();
-      return count > 0 && this.hovered(GuiSlots.emojiPicker(!this.scene.own, count));
+      int rows = this.edit.visibleEmojiRows();
+      return rows > 0 && this.hovered(GuiSlots.emojiPicker(!this.scene.own, rows));
     }
 
     /** All emojis, or the ones that fit to the typed name. The last line shows the name of the emoji under the mouse. */
     private void drawEmojiPicker() {
-      List<EmojiCatalog.Emoji> emojis = this.edit.emojis;
-      if (emojis.isEmpty()) {
+      int rows = this.edit.visibleEmojiRows();
+      if (rows == 0) {
         return;
       }
-      float[] picker = GuiSlots.emojiPicker(!this.scene.own, emojis.size());
+      boolean comment = !this.scene.own;
+      float[] picker = GuiSlots.emojiPicker(comment, rows);
       this.p.card(picker, this.theme.cardRim(), this.theme.cardFill());
       String hint = this.text("emojiHint");
-      for (int i = 0; i < emojis.size(); i++) {
-        EmojiCatalog.Emoji emoji = emojis.get(i);
-        float[] cell = GuiSlots.emojiCell(!this.scene.own, emojis.size(), i);
-        if (this.hovered(cell)) {
-          this.p.rect(cell[0], cell[1], cell[2], cell[3], this.theme.button().base());
-          hint = ":" + emoji.name() + ":";
+      for (int row = 0; row < rows; row++) {
+        String title = this.edit.emojiRows.get(this.edit.emojiScroll + row).title();
+        if (title != null) {
+          float[] first = GuiSlots.emojiCell(comment, rows, row, 0);
+          this.p.left(this.text(title), first[0] + 2, first[1] + 3, 11, GOLD, 1.0F);
+          this.p.rect(first[0] + 2, first[1] + 14, picker[2] - 10, 1, this.theme.divider());
+          continue;
         }
-        this.p.sprite(emoji.file(), emoji.picture(this.scene.time), emoji.pictures(), EmojiCatalog.Emoji.SIZE, cell[0] + 0.5F, cell[1] + 0.5F, 16);
+        for (int column = 0; column < GuiSlots.EMOJIS_PER_ROW && this.edit.emojiAt(row, column) >= 0; column++) {
+          EmojiCatalog.Emoji emoji = this.edit.emojis.get(this.edit.emojiAt(row, column));
+          float[] cell = GuiSlots.emojiCell(comment, rows, row, column);
+          if (this.hovered(cell)) {
+            this.p.rect(cell[0], cell[1], cell[2], cell[3], this.theme.button().base());
+            hint = ":" + emoji.name() + ":";
+          }
+          this.p.sprite(emoji.file(), emoji.picture(this.scene.time), emoji.pictures(), EmojiCatalog.Emoji.SIZE, cell[0] + 0.5F, cell[1] + 0.5F, 16);
+        }
+      }
+      int all = this.edit.emojiRows.size();
+      if (all > rows) {
+        // Bar that shows how far the list goes on.
+        float track = picker[3] - 16;
+        this.p.rect(picker[0] + picker[2] - 4, picker[1] + 2, 2, track, 0x50FFFFFF);
+        this.p.rect(picker[0] + picker[2] - 4, picker[1] + 2 + track * this.edit.emojiScroll / all, 2, track * rows / all, GOLD);
       }
       this.p.centered(hint, picker[0] + 3, picker[1] + picker[3] - 12, picker[2] - 6, 11, this.theme.mutedText(), 1.0F);
     }
@@ -791,7 +812,7 @@ public final class ProfileView {
     // --- shared parts ---
 
     private void plateText(float[] slot, String label) {
-      this.p.centered(label, slot[0] + 6, slot[1], slot[2] - 12, slot[3] - 2, WHITE, 1.0F);
+      this.p.centered(label, slot[0] + 6, slot[1], slot[2] - 12, slot[3] - 2, WHITE, this.p.fitText(label, slot[2] - 10, 1.0F));
     }
 
     private void button(float[] slot, ProfilePalette.Tones tones, String label) {

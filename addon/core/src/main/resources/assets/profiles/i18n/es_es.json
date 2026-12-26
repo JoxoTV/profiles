@@ -265,11 +265,17 @@
       "wishRemove": "Quitar de tus deseos",
       "wishAdded": "Está en tus deseos.",
       "wishRemoved": "Ya no está en tus deseos.",
-      "codeQuestion": "¿Tienes un código?",
-      "codeEnter": "Canjear",
+      "codeEnter": "Canjear un código",
       "codeTitle": "Escribe tu código",
       "redeem": "Listo",
-      "codeItem": "¡Has recibido %s!"
+      "codeItem": "¡Has recibido %s!",
+      "emojisMoving": "Animados",
+      "emojisStill": "Sin animación",
+      "wishes": "Deseos",
+      "wishesTitle": "Tus deseos (%s/%s)",
+      "wishesNone": "¡Ya lo tienes todo!",
+      "wishOn": "Desear",
+      "wishOff": "Quitar"
     },
     "frame": {
       "default": "Gris estándar",
@@ -311,10 +317,6 @@
         "name": "Beta tester",
         "info": "Ayudó durante la beta"
       },
-      "favorite": {
-        "name": "Favorito del público",
-        "info": "1.000 de reputación"
-      },
       "flame": {
         "name": "En llamas",
         "info": "30 días seguidos"
@@ -355,10 +357,6 @@
         "name": "Trotamundos",
         "info": "Jugó en 10 servidores"
       },
-      "veteran": {
-        "name": "Veterano",
-        "info": "Jugó 100 horas"
-      },
       "earlybird": {
         "name": "Madrugador",
         "info": "Jugó 1 hora de madrugada"
@@ -386,6 +384,46 @@
       "famous": {
         "name": "Famoso",
         "info": "500 personas vieron el perfil"
+      },
+      "favorite1": {
+        "name": "Simpático",
+        "info": "Consiguió 100 de reputación"
+      },
+      "favorite2": {
+        "name": "Popular",
+        "info": "Consiguió 500 de reputación"
+      },
+      "favorite3": {
+        "name": "Favorito del público",
+        "info": "Consiguió 1.000 de reputación"
+      },
+      "favorite4": {
+        "name": "Rey de corazones",
+        "info": "Consiguió 5.000 de reputación"
+      },
+      "favorite5": {
+        "name": "Leyenda de corazones",
+        "info": "Consiguió 10.000 de reputación"
+      },
+      "veteran1": {
+        "name": "Veterano de cobre",
+        "info": "Jugó 10 horas"
+      },
+      "veteran2": {
+        "name": "Veterano de hierro",
+        "info": "Jugó 50 horas"
+      },
+      "veteran3": {
+        "name": "Veterano de oro",
+        "info": "Jugó 100 horas"
+      },
+      "veteran4": {
+        "name": "Veterano de diamante",
+        "info": "Jugó 250 horas"
+      },
+      "veteran5": {
+        "name": "Veterano de netherita",
+        "info": "Jugó 500 horas"
       },
       "generous1": {
         "name": "Regalito",
@@ -523,8 +561,8 @@
     "news": {
       "title": "Novedades de Profiles %s",
       "1": "Seis marcos y nueve decoraciones nuevas",
-      "2": "Cinco insignias nuevas y tu lista de amigos",
-      "3": "Emojis, fijar y ordenar en los comentarios",
+      "2": "29 insignias nuevas, muchas con niveles, y lista de amigos",
+      "3": "100 emojis, fijar y ordenar comentarios",
       "4": "Un estado con tu texto y enlaces a tus páginas",
       "5": "Haz clic en tus monedas: recompensa y tareas",
       "6": "Pruébatelo todo antes de comprar",

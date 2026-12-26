@@ -329,10 +329,15 @@ public class ProfileActivity extends SimpleActivity {
     return true;
   }
 
-  /** The mouse wheel scrolls a long bio and the badges, and turns the pages of the comments and of the frame shop. */
+  /** The mouse wheel scrolls the emojis, a long bio, and the badges, and turns the pages of the comments and of the frame shop. */
   @Override
   public boolean mouseScrolled(MutableMouse mouse, double delta) {
     if (this.edit.asking != null || this.edit.window != null) {
+      return true;
+    }
+    int emojiRows = this.edit.visibleEmojiRows();
+    if (delta != 0.0D && emojiRows > 0 && this.hovering(GuiSlots.emojiPicker(!this.isOwnProfile(), emojiRows))) {
+      this.edit.scrollEmojis(delta > 0.0D ? -1 : 1);
       return true;
     }
     if (delta != 0.0D && this.hovering(GuiSlots.BADGES)) {
@@ -411,14 +416,17 @@ public class ProfileActivity extends SimpleActivity {
       this.edit.toggleEmojis();
       return true;
     }
-    int count = this.edit.emojis.size();
-    if (count == 0 || !this.hovering(GuiSlots.emojiPicker(comment, count))) {
+    int rows = this.edit.visibleEmojiRows();
+    if (rows == 0 || !this.hovering(GuiSlots.emojiPicker(comment, rows))) {
       return false;
     }
-    for (int i = 0; i < count; i++) {
-      if (this.clicked(GuiSlots.emojiCell(comment, count, i))) {
-        this.edit.pickEmoji(i, this.limits());
-        break;
+    for (int row = 0; row < rows; row++) {
+      for (int column = 0; column < GuiSlots.EMOJIS_PER_ROW; column++) {
+        int index = this.edit.emojiAt(row, column);
+        if (index >= 0 && this.clicked(GuiSlots.emojiCell(comment, rows, row, column))) {
+          this.edit.pickEmoji(index, this.limits());
+          return true;
+        }
       }
     }
     return true;
@@ -434,6 +442,14 @@ public class ProfileActivity extends SimpleActivity {
       this.edit.friendPage = 0;
       this.scene.friends = FriendList.known() ? FriendList.all() : null;
       this.edit.window = ProfileEditState.Window.FRIENDS;
+      return true;
+    }
+    if (this.scene.together && this.clicked(WindowSlots.CODE_BUTTON)) {
+      this.edit.startCode();
+      return true;
+    }
+    if (this.scene.together && this.clicked(WindowSlots.WISHES_BUTTON)) {
+      this.openPresents();
       return true;
     }
     if (this.clicked(GuiSlots.COIN)) {
@@ -474,9 +490,7 @@ public class ProfileActivity extends SimpleActivity {
 
   private boolean handleVisitorClick() {
     if (this.scene.together && this.clicked(WindowSlots.GIVE)) {
-      this.edit.stopEditing();
-      this.edit.presentPage = 0;
-      this.edit.window = ProfileEditState.Window.PRESENTS;
+      this.openPresents();
       return true;
     }
     if (this.handleEmojiClick(true)) {
@@ -538,6 +552,12 @@ public class ProfileActivity extends SimpleActivity {
     return false;
   }
 
+  private void openPresents() {
+    this.edit.stopEditing();
+    this.edit.presentPage = 0;
+    this.edit.window = ProfileEditState.Window.PRESENTS;
+  }
+
   private void wish(Present present) {
     boolean wished = this.profile.wishes.contains(present.key());
     if (!wished && this.profile.wishes.size() >= Present.MAX_WISHES) {
@@ -578,6 +598,10 @@ public class ProfileActivity extends SimpleActivity {
     for (int i = 0; i < WindowSlots.PRESENTS_PER_PAGE && start + i < presents.size(); i++) {
       if (this.clicked(WindowSlots.presentButton(i))) {
         Present present = presents.get(start + i);
+        if (this.isOwnProfile()) {
+          this.wish(present);
+          return;
+        }
         int missing = present.item().price() - this.viewerCoins();
         if (missing > 0) {
           this.showError("profiles.error.missing_coins", missing);
@@ -652,12 +676,8 @@ public class ProfileActivity extends SimpleActivity {
 
   private void handleRewardClick() {
     Daily daily = this.profile.daily;
-    if (daily == null || !this.hovering(WindowSlots.rewards(this.scene.together))) {
+    if (daily == null || !this.hovering(WindowSlots.REWARDS)) {
       this.edit.closeWindow();
-      return;
-    }
-    if (this.scene.together && this.clicked(WindowSlots.rewardButton(WindowSlots.CODE_ROW))) {
-      this.edit.startCode();
       return;
     }
     Consumer<ActionResult> done = this.whileOpen(result -> {
@@ -1061,7 +1081,8 @@ public class ProfileActivity extends SimpleActivity {
     for (Catalog shop : Catalog.values()) {
       this.shops.put(shop, shop.forSale(this.ownWardrobe().owned(shop), LocalDate.now(), this.addon.profiles().economy().seasons));
     }
-    this.scene.presents = this.isOwnProfile() ? List.of() : Present.offered(loaded.wishes, loaded, LocalDate.now(), this.addon.profiles().economy().seasons);
+    // Your own list keeps its order, so nothing jumps away below the mouse.
+    this.scene.presents = Present.offered(this.isOwnProfile() ? List.of() : loaded.wishes, loaded, LocalDate.now(), this.addon.profiles().economy().seasons);
     this.celebrate();
     if (this.edit.window == null && this.isOwnProfile() && !loaded.gifts.isEmpty()) {
       this.edit.window = ProfileEditState.Window.UNPACK;

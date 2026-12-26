@@ -53,18 +53,6 @@ final class PlayerAwards {
     return c;
   }
 
-  /** Full red heart with a bright streak of light along its left side. */
-  static Canvas heart() {
-    Canvas c = new Canvas(SIZE, SIZE);
-    Shape tip = (x, y) -> y >= 8 && y <= 21.8 && Math.abs(x - MID) <= 10.9 * Math.pow(1 - (y - 8) / 14, .66);
-    Shape heart = ellipse(6.3, 7.6, 5.6, 5.8).and(ellipse(16.7, 7.6, 5.6, 5.8)).and(tip);
-    part(c, "38020e", heart, ramp("6c0818 9c1228 cc1c38 ec3450 fc5c70 ff94a0"), (x, y) -> 4.3 - (x - 4) * .1 - (y - 3) * .12);
-    Shape streak = line(3.4, 10.4, 3.8, 7, 1.9).and(line(3.8, 7, 6.6, 4.4, 1.9));
-    fill(c, streak, ramp("ffd4da ffffff"), (x, y) -> 1.6);
-    c.rect(4, 13, 2, 2, rgb("ffd4da"));
-    return c;
-  }
-
   /** Black clapperboard with white stripes and a button that starts the video. */
   static Canvas clapperboard() {
     Canvas c = new Canvas(SIZE, SIZE);

@@ -18,7 +18,7 @@
 Dschungel, Herbstlaub, Katze, Heiligenschein, Wasserring, Schneefall, Korallenriff, Japan-Hut, Pharao, Sternwolken, Gewitter, Feuerring, Terrarium, Italien-Anzug und Drache. Jede ist in Pixel-Art gezeichnet, und jede bewegt sich. Dazu kommen die Nikolausmütze zu Weihnachten, Raketen und Partyhut an Silvester und die Hasenohren zu Ostern. Probier alles an, bevor du es kaufst.
 
 **💬 Erzähl von dir**
-- Schreib eine Beschreibung mit 50 Emojis, die es nur in Profiles gibt. Tipp zum Beispiel `:happy:`, `:fire:` oder `:crown:`, 31 davon bewegen sich
+- Schreib eine Beschreibung mit 100 Emojis, die es nur in Profiles gibt. Tipp zum Beispiel `:happy:`, `:fire:` oder `:crown:`, 53 davon bewegen sich
 - Zeig allen deine Lieblingsperson
 - Schreib in deinen Status, was du gerade machst
 - Trag deine Namen bei Discord, YouTube, Twitch und TikTok ein

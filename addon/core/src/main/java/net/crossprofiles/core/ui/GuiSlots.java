@@ -3,7 +3,6 @@ package net.crossprofiles.core.ui;
 import java.util.function.IntFunction;
 import net.crossprofiles.core.shared.Catalog;
 import net.crossprofiles.core.shared.CommentEconomy;
-import net.crossprofiles.core.shared.EmojiCatalog;
 
 /**
  * Shared canvas coordinates {x, y, width, height} for every frame texture.
@@ -26,8 +25,8 @@ public final class GuiSlots {
   public static final float[] VISITOR_HEADER = {49, 30, 314, 21};
   /** Place for the name in the visitor header. Its middle is the middle of the whole card. */
   public static final float[] VISITOR_TITLE = {75, 30, 288, 21};
-  /** Place for the name on your own profile, left of the two buttons. */
-  public static final float[] OWN_TITLE = {49, 30, 204, 21};
+  /** Place for the name on your own profile, left of the buttons. */
+  public static final float[] OWN_TITLE = {49, 30, 170, 21};
   public static final float[] COIN = {293, 30, 70, 21};
   public static final float[] CLOSE = {367, 30, 22, 21};
   public static final float[] PORTRAIT = {49, 55, 64, 64};
@@ -46,7 +45,9 @@ public final class GuiSlots {
   public static final float[] BIO_EDIT = {229, 135, 58, 12};
   /** Opens the emojis while the bio is being edited. */
   public static final float[] EMOJI_BUTTON = {211, 135, 15, 12};
-  private static final int EMOJIS_PER_ROW = 10;
+  public static final int EMOJIS_PER_ROW = 10;
+  /** Rows of the picker that fit on the card. The mouse wheel shows the others. */
+  public static final int EMOJI_ROWS = 5;
   private static final float EMOJI_CELL = 17.0F;
   public static final float[] FAVORITE_EDIT = {314, 135, 58, 12};
   public static final float[] FAVORITE_FIELD = {304, 105, 78, 16};
@@ -95,7 +96,6 @@ public final class GuiSlots {
       TIER_POPUP[0], TIER_POPUP[1] + i * (TIER_POPUP[3] / CommentEconomy.TIERS.length), TIER_POPUP[2], TIER_POPUP[3] / CommentEconomy.TIERS.length
   });
 
-  private static final int EMOJI_ROWS = (EmojiCatalog.all().size() - 1) / EMOJIS_PER_ROW + 1;
   /** Pickers with one row, two rows, and so on. Below the emojis, there is a line for the name. */
   private static final float[][] BIO_PICKERS = each(EMOJI_ROWS, i -> new float[] {
       BIO[0], BIO[1] + BIO[3] + 1.0F, BIO[2], (i + 1) * EMOJI_CELL + 14.0F
@@ -132,14 +132,14 @@ public final class GuiSlots {
     return (ownProfile ? OWN_PIN : VISITOR_CHANGE)[row];
   }
 
-  /** The picker opens below the bio, or above the comment bar. It is as high as the number of emojis needs. */
-  public static float[] emojiPicker(boolean comment, int emojis) {
-    return (comment ? COMMENT_PICKERS : BIO_PICKERS)[(emojis - 1) / EMOJIS_PER_ROW];
+  /** The picker opens below the bio, or above the comment bar. It is as high as its rows need. */
+  public static float[] emojiPicker(boolean comment, int rows) {
+    return (comment ? COMMENT_PICKERS : BIO_PICKERS)[rows - 1];
   }
 
-  /** Place of one emoji in a picker with this many emojis. */
-  public static float[] emojiCell(boolean comment, int emojis, int index) {
-    return (comment ? COMMENT_EMOJIS : BIO_EMOJIS)[(emojis - 1) / EMOJIS_PER_ROW][index];
+  /** Place of one emoji in a picker with this many visible rows. */
+  public static float[] emojiCell(boolean comment, int rows, int row, int column) {
+    return (comment ? COMMENT_EMOJIS : BIO_EMOJIS)[rows - 1][row * EMOJIS_PER_ROW + column];
   }
 
   public static int itemsPerPage(Catalog shop) {
@@ -190,7 +190,7 @@ public final class GuiSlots {
     for (int rows = 0; rows < pickers.length; rows++) {
       float[] picker = pickers[rows];
       cells[rows] = each((rows + 1) * EMOJIS_PER_ROW, i -> new float[] {
-          picker[0] + 3.0F + i % EMOJIS_PER_ROW * EMOJI_CELL, picker[1] + 2.0F + i / EMOJIS_PER_ROW * EMOJI_CELL, EMOJI_CELL, EMOJI_CELL
+          picker[0] + 1.5F + i % EMOJIS_PER_ROW * EMOJI_CELL, picker[1] + 2.0F + i / EMOJIS_PER_ROW * EMOJI_CELL, EMOJI_CELL, EMOJI_CELL
       });
     }
     return cells;

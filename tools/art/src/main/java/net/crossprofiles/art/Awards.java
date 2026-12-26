@@ -33,7 +33,6 @@ final class Awards {
     all.put("designer", PlayerAwards.palette());
     all.put("creator", PlayerAwards.clapperboard());
     all.put("beta", PlayerAwards.flask());
-    all.put("favorite", PlayerAwards.heart());
     all.put("flame", PlayerAwards.flame());
     all.put("chatterbox", PlayerAwards.chatterbox());
     all.put("collector", PlayerAwards.chest());
@@ -44,7 +43,6 @@ final class Awards {
     all.put("unstoppable", GoalAwards.soulFlame());
     all.put("explorer", GoalAwards.compass());
     all.put("globetrotter", GoalAwards.globe());
-    all.put("veteran", GoalAwards.medal());
     all.put("earlybird", GoalAwards.rooster());
     all.put("busybee", GoalAwards.bee());
     all.put("saver", GoalAwards.pig());
@@ -52,6 +50,8 @@ final class Awards {
     all.put("perfectweek", GoalAwards.calendar());
     all.put("bestfriends", GoalAwards.hearts());
     for (int level = 1; level <= 5; level++) {
+      all.put("favorite" + level, GoalAwards.reputation(level));
+      all.put("veteran" + level, GoalAwards.medal(level));
       all.put("generous" + level, GoalAwards.present(level));
     }
     all.put("famous", GoalAwards.celebrity());

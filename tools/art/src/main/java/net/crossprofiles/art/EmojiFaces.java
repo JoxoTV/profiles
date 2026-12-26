@@ -31,61 +31,61 @@ import static net.crossprofiles.art.Shape.roundBox;
 final class EmojiFaces {
 
   /** Colors of a head from the shadow to the light. */
-  private record Skin(String outline, int[] tones) {
+  record Skin(String outline, int[] tones) {
   }
 
-  private static final Skin YELLOW = new Skin("d07a0c", ramp("f0920c fba81c ffbc28 ffcc34 ffd944 ffe55c fff08a fff8c0"));
-  private static final Skin ANGRY = new Skin("a01418", ramp("f8a030 f88430 f46430 ee4430 e42c30 e83838 f05c50 f88c78"));
-  private static final Skin SICK = new Skin("4c8020", ramp("5c9c24 70b430 88c83c 9cd84c b0e45c c4ee78 daf6a0 eefccc"));
-  private static final Skin DEVIL = new Skin("5c2ca0", ramp("6c34b8 7c40cc 8c50dc 9c60e8 ac74f0 c090f8 d8b4ff ecd8ff"));
-  private static final Skin COLD = new Skin("2c78c8", ramp("3c90e0 50a4ec 68b8f4 84ccfa 9cdafe b8e8ff d4f4ff effcff"));
-  private static final Skin GHOST = new Skin("8c94c0", ramp("a4acd4 b8c0e4 ccd4f0 dce2f8 eaeefc f4f6ff fafbff ffffff"));
-  private static final Skin FUR = new Skin("b86010", ramp("d87818 ea8c24 f8a034 ffb248 ffc260 ffd280 ffe2a8 fff2d0"));
-  private static final int DARK = rgb("4c2408");
-  private static final int[] MOUTH = ramp("8c2818 741c14 5c1410");
-  private static final int[] TONGUE = ramp("d83048 ec4860 fa6478 ff8494");
-  private static final int[] TEETH = ramp("d8dce8 f0f2f8 ffffff");
+  static final Skin YELLOW = new Skin("d07a0c", ramp("f0920c fba81c ffbc28 ffcc34 ffd944 ffe55c fff08a fff8c0"));
+  static final Skin ANGRY = new Skin("a01418", ramp("f8a030 f88430 f46430 ee4430 e42c30 e83838 f05c50 f88c78"));
+  static final Skin SICK = new Skin("4c8020", ramp("5c9c24 70b430 88c83c 9cd84c b0e45c c4ee78 daf6a0 eefccc"));
+  static final Skin DEVIL = new Skin("5c2ca0", ramp("6c34b8 7c40cc 8c50dc 9c60e8 ac74f0 c090f8 d8b4ff ecd8ff"));
+  static final Skin COLD = new Skin("2c78c8", ramp("3c90e0 50a4ec 68b8f4 84ccfa 9cdafe b8e8ff d4f4ff effcff"));
+  static final Skin GHOST = new Skin("8c94c0", ramp("a4acd4 b8c0e4 ccd4f0 dce2f8 eaeefc f4f6ff fafbff ffffff"));
+  static final Skin FUR = new Skin("b86010", ramp("d87818 ea8c24 f8a034 ffb248 ffc260 ffd280 ffe2a8 fff2d0"));
+  static final int DARK = rgb("4c2408");
+  static final int[] MOUTH = ramp("8c2818 741c14 5c1410");
+  static final int[] TONGUE = ramp("d83048 ec4860 fa6478 ff8494");
+  static final int[] TEETH = ramp("d8dce8 f0f2f8 ffffff");
 
   private EmojiFaces() {
   }
 
   // --- parts ---
 
-  private static void head(EmojiCanvas c, Skin skin) {
+  static void head(EmojiCanvas c, Skin skin) {
     head(c, skin, MID, 21.6);
   }
 
   /** Ball with light from above and a reflection on the forehead. */
-  private static void head(EmojiCanvas c, Skin skin, double cy, double radius) {
+  static void head(EmojiCanvas c, Skin skin, double cy, double radius) {
     part(c, skin.outline, ellipse(MID, cy, radius, radius), skin.tones, (x, y) -> 5.7 - Math.hypot(x - MID, (y - cy + radius * .55) * .95) * 3.9 / radius);
     Shape shine = ellipse(MID, cy - radius * .66, radius * .58, radius * .24);
     c.tint(WHITE, (x, y) -> shine.contains(x, y) ? .34 * (1 - (y - cy + radius * .9) / (radius * .5)) : 0);
   }
 
-  private static void cheeks(EmojiCanvas c, double strength) {
+  static void cheeks(EmojiCanvas c, double strength) {
     glow(c, 8, 28, 5, 3.4, "ff5c48", strength);
     glow(c, 39, 28, 5, 3.4, "ff5c48", strength);
   }
 
-  private static final String[] OPEN = {".#.", "###", "###", "###", ".#."};
-  private static final String[] LAUGHING = {".###.", "##.##", "#...#"};
-  private static final String[] SLEEPING = {"#...#", "##.##", ".###."};
+  static final String[] OPEN = {".#.", "###", "###", "###", ".#."};
+  static final String[] LAUGHING = {".###.", "##.##", "#...#"};
+  static final String[] SLEEPING = {"#...#", "##.##", ".###."};
 
-  private static void eyes(EmojiCanvas c, int y) {
+  static void eyes(EmojiCanvas c, int y) {
     pair(c, 6, y, DARK, OPEN);
   }
 
   /** Laughing eyes bow up, and sleeping eyes bow down. */
-  private static void closedEyes(EmojiCanvas c, int y, boolean laughing) {
+  static void closedEyes(EmojiCanvas c, int y, boolean laughing) {
     pair(c, 5, y, DARK, laughing ? LAUGHING : SLEEPING);
   }
 
-  private static Shape openMouth(double top, double half, double depth) {
+  static Shape openMouth(double top, double half, double depth) {
     return (x, y) -> y >= top && y <= top + depth && Math.abs(x - MID) <= half * Math.sqrt(1 - Math.pow((y - top) / (depth + .6), 2));
   }
 
   /** Laughing mouth with teeth and a tongue. */
-  private static void laugh(EmojiCanvas c, double top, double half, double depth) {
+  static void laugh(EmojiCanvas c, double top, double half, double depth) {
     Shape mouth = openMouth(top, half, depth);
     outlined(c, "8c4410", layer -> {
       fill(layer, mouth, MOUTH, (x, y) -> (y - top) / depth * 2);
@@ -94,15 +94,15 @@ final class EmojiFaces {
     });
   }
 
-  private static void smile(EmojiCanvas c, int y, int color) {
+  static void smile(EmojiCanvas c, int y, int color) {
     pair(c, 6, y, color, "#.....", "##....", ".##...", "..####");
   }
 
-  private static void frown(EmojiCanvas c, int y, int color) {
+  static void frown(EmojiCanvas c, int y, int color) {
     pair(c, 7, y, color, "..###", ".##..", "##...", "#....");
   }
 
-  private static void tear(EmojiCanvas c, Shape shape, double x, double y) {
+  static void tear(EmojiCanvas c, Shape shape, double x, double y) {
     outlined(c, "2c78d0", layer -> fill(layer, shape, WATER, (px, py) -> 3.4 - Math.hypot(px - x, py - y + 3) * .16));
   }
 
@@ -191,7 +191,7 @@ final class EmojiFaces {
 
   // --- in love ---
 
-  private static void redHeart(EmojiCanvas c, double x, double y, double size) {
+  static void redHeart(EmojiCanvas c, double x, double y, double size) {
     outlined(c, "a81428", layer -> fill(layer, heart(x, y, size), RED, (px, py) -> 4.2 - (py - y) * 1.6 / size - (px - x) * .8 / size));
     glow(c, x - size * .46, y - size * .42, size * .34, size * .26, "ffffff", .75);
   }

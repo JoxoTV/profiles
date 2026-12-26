@@ -94,6 +94,13 @@ final class EmojiCanvas {
     }
   }
 
+  /** Cuts a hole into everything that is already there. */
+  void clear(Shape shape) {
+    for (int i = 0; i < this.colors.length; i++) {
+      this.filled[i] &= !covers(shape, middle(i % PIXELS), middle(i / PIXELS));
+    }
+  }
+
   EmojiCanvas upsideDown() {
     EmojiCanvas turned = new EmojiCanvas();
     for (int i = 0; i < this.colors.length; i++) {

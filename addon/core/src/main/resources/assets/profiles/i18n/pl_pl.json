@@ -265,11 +265,17 @@
       "wishRemove": "Usuń z życzeń",
       "wishAdded": "Jest na liście życzeń.",
       "wishRemoved": "Nie ma już na liście życzeń.",
-      "codeQuestion": "Masz kod?",
-      "codeEnter": "Wpisz",
+      "codeEnter": "Wpisz kod",
       "codeTitle": "Wpisz swój kod",
       "redeem": "OK",
-      "codeItem": "Dostajesz: %s!"
+      "codeItem": "Dostajesz: %s!",
+      "emojisMoving": "Animowane",
+      "emojisStill": "Bez animacji",
+      "wishes": "Lista życzeń",
+      "wishesTitle": "Twoje życzenia (%s/%s)",
+      "wishesNone": "Masz już wszystko!",
+      "wishOn": "Życzę",
+      "wishOff": "Usuń"
     },
     "frame": {
       "default": "Standardowa szarość",
@@ -311,10 +317,6 @@
         "name": "Beta tester",
         "info": "Pomoc przy tworzeniu w becie"
       },
-      "favorite": {
-        "name": "Ulubieniec tłumu",
-        "info": "Zebrano 1000 reputacji"
-      },
       "flame": {
         "name": "W ogniu",
         "info": "30 dni z rzędu"
@@ -355,10 +357,6 @@
         "name": "Obieżyświat",
         "info": "Gra na 10 serwerach"
       },
-      "veteran": {
-        "name": "Weteran",
-        "info": "100 godzin gry"
-      },
       "earlybird": {
         "name": "Ranny ptaszek",
         "info": "Godzina gry wcześnie rano"
@@ -386,6 +384,46 @@
       "famous": {
         "name": "Sława",
         "info": "500 osób na profilu"
+      },
+      "favorite1": {
+        "name": "Sympatia",
+        "info": "Zebrane 100 reputacji"
+      },
+      "favorite2": {
+        "name": "Popularność",
+        "info": "Zebrane 500 reputacji"
+      },
+      "favorite3": {
+        "name": "Ulubieniec tłumu",
+        "info": "Zebrane 1000 reputacji"
+      },
+      "favorite4": {
+        "name": "Król serc",
+        "info": "Zebrane 5000 reputacji"
+      },
+      "favorite5": {
+        "name": "Legenda serc",
+        "info": "Zebrane 10 000 reputacji"
+      },
+      "veteran1": {
+        "name": "Weteran: Miedź",
+        "info": "10 godzin gry"
+      },
+      "veteran2": {
+        "name": "Weteran: Żelazo",
+        "info": "50 godzin gry"
+      },
+      "veteran3": {
+        "name": "Weteran: Złoto",
+        "info": "100 godzin gry"
+      },
+      "veteran4": {
+        "name": "Weteran: Diament",
+        "info": "250 godzin gry"
+      },
+      "veteran5": {
+        "name": "Weteran: Netheryt",
+        "info": "500 godzin gry"
       },
       "generous1": {
         "name": "Mały prezent",
@@ -523,8 +561,8 @@
     "news": {
       "title": "Nowości w Profiles %s",
       "1": "Sześć nowych ramek i dziewięć dekoracji",
-      "2": "Pięć nowych odznak i lista znajomych",
-      "3": "Emoji, przypinanie i sortowanie komentarzy",
+      "2": "29 nowych odznak, wiele z poziomami, i lista znajomych",
+      "3": "100 emoji, przypinanie i sortowanie komentarzy",
       "4": "Status z własnym tekstem i linki do twoich stron",
       "5": "Kliknij monety: nagroda i zadania",
       "6": "Przymierz wszystko przed zakupem",

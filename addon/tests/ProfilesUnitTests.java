@@ -191,11 +191,31 @@ public final class ProfilesUnitTests {
     edit.stopEditing();
     check(edit.emojis.isEmpty(), "the picker closes with the editor");
 
-    float[] last = GuiSlots.emojiCell(false, EmojiCatalog.all().size(), EmojiCatalog.all().size() - 1);
-    float[] picker = GuiSlots.emojiPicker(false, EmojiCatalog.all().size());
-    check(inside(last, picker) && last[1] + last[3] + 11 <= picker[1] + picker[3], "all emojis and the name fit into the picker");
+    edit.startBio("", 0L);
+    edit.toggleEmojis();
+    List<String> seen = new ArrayList<>();
+    int steps = 0;
+    for (int before = -1; before != edit.emojiScroll; steps++) {
+      before = edit.emojiScroll;
+      for (int row = 0; row < edit.visibleEmojiRows(); row++) {
+        for (int column = 0; column < GuiSlots.EMOJIS_PER_ROW; column++) {
+          int index = edit.emojiAt(row, column);
+          if (index >= 0 && !seen.contains(edit.emojis.get(index).name())) {
+            seen.add(edit.emojis.get(index).name());
+          }
+        }
+      }
+      edit.scrollEmojis(1);
+    }
+    check(EmojiCatalog.all().size() == 100 && seen.size() == 100 && steps > 3, "the mouse wheel reaches every emoji");
+    check(edit.emojiRows.get(0).title().equals("emojisMoving") && edit.emojiRows.stream().filter(row -> row.title() != null).count() == 2, "moving and still emojis have their headlines");
+    edit.stopEditing();
+    float[] picker = GuiSlots.emojiPicker(false, GuiSlots.EMOJI_ROWS);
+    float[] last = GuiSlots.emojiCell(false, GuiSlots.EMOJI_ROWS, GuiSlots.EMOJI_ROWS - 1, GuiSlots.EMOJIS_PER_ROW - 1);
+    check(inside(last, picker) && last[1] + last[3] + 11 <= picker[1] + picker[3], "all rows and the name fit into the picker");
+    check(last[0] + last[2] <= picker[0] + picker[2] - 4, "the bar has its place next to the emojis");
     check(picker[1] + picker[3] <= GuiSlots.list(true)[1] + GuiSlots.list(true)[3], "the picker ends inside of the profile");
-    check(GuiSlots.emojiPicker(false, 1)[3] < GuiSlots.emojiPicker(false, 11)[3] && GuiSlots.emojiPicker(false, 1) == GuiSlots.emojiPicker(false, 10), "few emojis need a small picker");
+    check(GuiSlots.emojiPicker(false, 1)[3] < GuiSlots.emojiPicker(false, 2)[3], "few emojis need a small picker");
     check(inside(GuiSlots.EMOJI_BUTTON, GuiSlots.BIO) && GuiSlots.EMOJI_BUTTON[0] + GuiSlots.EMOJI_BUTTON[2] <= GuiSlots.BIO_EDIT[0], "the button stands next to the save button");
   }
 
@@ -416,14 +436,13 @@ public final class ProfilesUnitTests {
     daily.visit("a");
     daily.visit("b");
     check(daily.done(DailyTask.VISIT) == 2, "every profile counts once a day");
-    noOverlap("name plate", new float[][] {GuiSlots.OWN_TITLE, WindowSlots.FRIENDS_BUTTON}, WindowSlots.gear(true));
+    noOverlap("name plate", new float[][] {GuiSlots.OWN_TITLE, WindowSlots.CODE_BUTTON, WindowSlots.WISHES_BUTTON, WindowSlots.FRIENDS_BUTTON}, WindowSlots.gear(true));
     for (int i = 0; i < WindowSlots.FRIENDS_PER_PAGE; i++) {
       check(inside(WindowSlots.friendRow(i), WindowSlots.FRIENDS), "every friend sits in the window");
     }
     for (int row = 0; row <= DailyTask.PER_DAY; row++) {
-      check(inside(WindowSlots.rewardButton(row), WindowSlots.rewards(row == WindowSlots.CODE_ROW)), "the buttons stay in the window");
+      check(inside(WindowSlots.rewardButton(row), WindowSlots.REWARDS), "the buttons stay in the window");
     }
-    check(inside(WindowSlots.rewardButton(WindowSlots.CODE_ROW), WindowSlots.rewards(true)), "the row for codes has its place");
     noOverlap("visitor plate", new float[][] {WindowSlots.GIVE}, WindowSlots.gear(false));
     for (int i = 0; i < WindowSlots.PRESENTS_PER_PAGE; i++) {
       check(inside(WindowSlots.presentCard(i), WindowSlots.PRESENTS), "every present sits in the window");
@@ -477,13 +496,11 @@ public final class ProfilesUnitTests {
     check(GuiSlots.SIGN_TOGGLE[0] >= GuiSlots.COMMENT_FIELD[0] + GuiSlots.COMMENT_FIELD[2], "sign toggle does not cover the input");
     noOverlap("comment bar", new float[][] {GuiSlots.COMMENT_FIELD, GuiSlots.COMMENT_EMOJI}, GuiSlots.SIGN_TOGGLE);
     check(inside(GuiSlots.COMMENT_EMOJI, GuiSlots.INPUT), "the emoji button sits in the comment bar");
-    for (int count : new int[] {1, 11, EmojiCatalog.all().size()}) {
-      float[] picker = GuiSlots.emojiPicker(true, count);
+    for (int rows = 1; rows <= GuiSlots.EMOJI_ROWS; rows++) {
+      float[] picker = GuiSlots.emojiPicker(true, rows);
       noOverlap("comment emojis", new float[][] {picker, GuiSlots.INPUT}, GuiSlots.TIER_POPUP);
       check(inside(picker, new float[] {49, 30, 340, 220}), "the emojis for a comment stay in the card");
-      for (int i = 0; i < count; i++) {
-        check(inside(GuiSlots.emojiCell(true, count, i), picker), "every emoji stays in the picker");
-      }
+      check(inside(GuiSlots.emojiCell(true, rows, rows - 1, GuiSlots.EMOJIS_PER_ROW - 1), picker), "every emoji stays in the picker");
     }
     check(inside(GuiSlots.QUESTION_YES, GuiSlots.QUESTION) && inside(GuiSlots.QUESTION_NO, GuiSlots.QUESTION), "both answers sit in the question");
     noOverlap("question", new float[][] {GuiSlots.QUESTION_YES}, GuiSlots.QUESTION_NO);
@@ -553,7 +570,9 @@ public final class ProfilesUnitTests {
       check(BadgeCatalog.canonical(own) == null, "nobody can give away " + own);
     }
     check("creator".equals(BadgeCatalog.canonical("CREATOR")) && "Creator".equals(BadgeCatalog.typedName("creator")), "players see the usual spelling");
-    check(BadgeCatalog.shown(null, "JoxoTV", null, 0).equals(ids(BadgeCatalog.all())), "the founder wears every badge to check them");
+    List<String> founder = BadgeCatalog.shown(null, "JoxoTV", null, 0);
+    check(founder.containsAll(List.of("og", "staff", "champion", "favorite5", "veteran5", "generous5", "bughunter4")), "the founder wears every badge to check them");
+    check(!founder.contains("favorite1") && !founder.contains("bughunter3"), "but only the best one of every row");
     check(BadgeCatalog.shown(List.of("beta", "flame", "staff", "og"), "Alex", null, 5).equals(List.of("og", "beta", "flame", "bughunter2")), "kept badges and the bug hunter stand in the usual order");
     check("flame".equals(BadgeCatalog.canonical("Dauerbrenner")) && "flame".equals(BadgeCatalog.canonical("flame")), "badges have an English and a German name");
     check(BadgeCatalog.typedNames(true).contains("Plaudertasche") && BadgeCatalog.typedNames(false).contains("Chatterbox"), "the names follow the language");
@@ -566,13 +585,16 @@ public final class ProfilesUnitTests {
     BadgeCatalog.Badge shownCustom = BadgeCatalog.of(List.of("king", custom)).get(0);
     check(shownCustom.custom().text().equals("Bester Builder: Nr. 1 c") && shownCustom.custom().emoji().name().equals("fire"), "an own badge has its emoji and its text");
     check(EmojiCatalog.typed("\uD83D\uDD25").name().equals("fire") && EmojiCatalog.typed("king:") != null && EmojiCatalog.typed("nope") == null, "emojis can be typed in every form");
-    check(BadgeCatalog.earned(99, 29, 999).isEmpty(), "nothing comes before the goal");
-    check(BadgeCatalog.earned(100, 30, 1000).equals(List.of("favorite", "flame", "chatterbox")), "reached goals give their badges");
+    check(BadgeCatalog.earned(99, 29, 99).isEmpty(), "nothing comes before the goal");
+    check(BadgeCatalog.earned(100, 30, 1000).equals(List.of("flame", "chatterbox", "favorite1", "favorite2", "favorite3")), "reached goals give their badges");
+    check(BadgeCatalog.shown(BadgeCatalog.earned(0, 0, 4999), "Alex", null, 0).equals(List.of("favorite3")), "a new heart replaces the old one");
+    check(BadgeCatalog.shown(BadgeCatalog.earned(0, 0, 10_000), "Alex", null, 12).equals(List.of("favorite5", "bughunter3")), "every row has its own best level");
+    check(BadgeCatalog.current("favorite").equals("favorite3") && BadgeCatalog.current("og").equals("og"), "the old heart has a new name");
     testMilestones();
     BadgeCatalog.Goals goals = new BadgeCatalog.Goals();
     goals.friends = 9;
     goals.days = 364L;
-    goals.hours = 99L;
+    goals.hours = 9L;
     goals.streak = 29;
     goals.coins = 9_999;
     goals.visitors = 499;
@@ -583,7 +605,7 @@ public final class ProfilesUnitTests {
     check(BadgeCatalog.earned(goals).isEmpty(), "the newer badges have goals, too");
     goals.friends = 10;
     goals.days = 365L;
-    goals.hours = 100L;
+    goals.hours = 249L;
     goals.streak = 100;
     goals.coins = 10_000;
     goals.gifts = 12;
@@ -601,8 +623,8 @@ public final class ProfilesUnitTests {
       goals.done.join("mc.server" + i + ".net");
     }
     check(goals.done.visited.size() == 100 && goals.done.servers.size() == 10, "nobody stores more than the goals need");
-    check(BadgeCatalog.earned(goals).equals(List.of("collector", "famous", "unstoppable", "anniversary", "veteran", "midnight", "perfectweek", "saver",
-        "flame", "bestfriends", "explorer", "globetrotter", "busybee", "friends", "nightowl", "earlybird", "birthday", "generous1", "generous2", "generous3")), "every goal gives its badge");
+    check(BadgeCatalog.earned(goals).equals(List.of("collector", "famous", "unstoppable", "anniversary", "midnight", "perfectweek", "saver",
+        "flame", "bestfriends", "explorer", "globetrotter", "busybee", "friends", "nightowl", "earlybird", "birthday", "veteran1", "veteran2", "veteran3", "generous1", "generous2", "generous3")), "every goal gives its badge");
     check(BadgeCatalog.shown(List.of("generous1", "generous2", "generous3", "og"), "Alex", null, 0).equals(List.of("og", "generous3")), "only the best level of presents shows");
     for (String badge : BadgeCatalog.earned(goals)) {
       check(BadgeCatalog.of(List.of(badge)).get(0).way() == BadgeCatalog.Way.EARNED, badge + " is known");

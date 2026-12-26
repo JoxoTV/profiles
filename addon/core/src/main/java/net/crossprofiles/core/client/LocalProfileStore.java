@@ -634,6 +634,8 @@ public final class LocalProfileStore implements ProfileGateway {
     player.copyFrom(player, player.username);
     player.badges = player.badges == null ? new ArrayList<>() : player.badges;
     player.takenBadges = player.takenBadges == null ? new ArrayList<>() : player.takenBadges;
+    player.badges.replaceAll(BadgeCatalog::current);
+    player.takenBadges.replaceAll(BadgeCatalog::current);
     boolean own = player.uuid.equals(ownId());
     if (!own && player.playtimeSeconds == 0L) {
       // Older versions gave a streak to everybody whose profile was opened once.

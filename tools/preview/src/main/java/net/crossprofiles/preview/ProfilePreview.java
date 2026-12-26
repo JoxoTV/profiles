@@ -114,6 +114,8 @@ public final class ProfilePreview {
     emojis.mouseX = 175;
     emojis.mouseY = 160;
     preview.save(emojis, new File(out, "state_emojis.png"));
+    emojis.edit.scrollEmojis(5);
+    preview.save(emojis, new File(out, "state_emojis_still.png"));
     emojis.edit.paste(" :s", new ProfileEditState.Limits(100, 100));
     preview.save(emojis, new File(out, "state_emoji_search.png"));
     ProfileView.Scene longBio = scene("cherry_blossom", false, "MEMBER");
@@ -321,6 +323,12 @@ public final class ProfilePreview {
     code.edit.startCode();
     code.edit.linkDraft = "SILVESTER26";
     this.save(code, new File(out, "present_code.png"));
+    ProfileView.Scene wishes = scene("nether", true, "OWNER");
+    wishes.together = true;
+    wishes.profile.wishes = List.of("frames/stone", "frames/snow");
+    wishes.presents = Present.offered(List.of(), wishes.profile, wishes.day, Map.of());
+    wishes.edit.window = ProfileEditState.Window.PRESENTS;
+    this.save(wishes, new File(out, "present_wishes.png"));
     for (ProfileEditState.Tab tab : List.of(ProfileEditState.Tab.FRAMES, ProfileEditState.Tab.DECORATIONS)) {
       ProfileView.Scene shop = scene("mossy_forest", true, "OWNER");
       shop.together = true;

@@ -18,7 +18,7 @@
 Jungle, Autumn, Cat, Halo, Water Ring, Snowfall, Coral Reef, Kasa Hat, Pharaoh, Star Clouds, Thunderstorm, Ring of Fire, Terrarium, Italian Suit, and Dragon. Every one is drawn in pixel art, and every one moves. There are also the Santa Hat for Christmas, Rockets and a Party Hat for New Year, and Bunny Ears for Easter. Try everything on before you buy it.
 
 **💬 Tell your story**
-- Write a description with 50 emojis that only exist in Profiles. Type `:happy:`, `:fire:`, or `:crown:`, for example. 31 of them move
+- Write a description with 100 emojis that only exist in Profiles. Type `:happy:`, `:fire:`, or `:crown:`, for example. 53 of them move
 - Show everybody your favorite person
 - Write into your status what you are doing
 - Add your names on Discord, YouTube, Twitch, and TikTok

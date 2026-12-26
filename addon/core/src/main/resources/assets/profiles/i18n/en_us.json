@@ -265,11 +265,17 @@
       "wishRemove": "Remove from your wishes",
       "wishAdded": "It is on your list of wishes.",
       "wishRemoved": "No longer on your list of wishes.",
-      "codeQuestion": "Do you have a code?",
-      "codeEnter": "Redeem",
+      "codeEnter": "Redeem a code",
       "codeTitle": "Enter your code",
       "redeem": "Go",
-      "codeItem": "You got %s!"
+      "codeItem": "You got %s!",
+      "emojisMoving": "Moving",
+      "emojisStill": "Not moving",
+      "wishes": "Wishes",
+      "wishesTitle": "Your wishes (%s/%s)",
+      "wishesNone": "You already have everything!",
+      "wishOn": "Wish",
+      "wishOff": "Remove"
     },
     "frame": {
       "default": "Standard Gray",
@@ -311,10 +317,6 @@
         "name": "Beta Tester",
         "info": "Helped to build Profiles in the beta"
       },
-      "favorite": {
-        "name": "Crowd Favorite",
-        "info": "Collected 1,000 reputation"
-      },
       "flame": {
         "name": "On Fire",
         "info": "Came back 30 days in a row"
@@ -355,10 +357,6 @@
         "name": "Globetrotter",
         "info": "Played on 10 servers"
       },
-      "veteran": {
-        "name": "Veteran",
-        "info": "Played for 100 hours"
-      },
       "earlybird": {
         "name": "Early Bird",
         "info": "Played for 1 hour in the morning"
@@ -386,6 +384,46 @@
       "famous": {
         "name": "Famous",
         "info": "500 people visited the profile"
+      },
+      "favorite1": {
+        "name": "Likeable",
+        "info": "Collected 100 reputation"
+      },
+      "favorite2": {
+        "name": "Popular",
+        "info": "Collected 500 reputation"
+      },
+      "favorite3": {
+        "name": "Crowd Favorite",
+        "info": "Collected 1,000 reputation"
+      },
+      "favorite4": {
+        "name": "King of Hearts",
+        "info": "Collected 5,000 reputation"
+      },
+      "favorite5": {
+        "name": "Legend of Hearts",
+        "info": "Collected 10,000 reputation"
+      },
+      "veteran1": {
+        "name": "Copper Veteran",
+        "info": "Played for 10 hours"
+      },
+      "veteran2": {
+        "name": "Iron Veteran",
+        "info": "Played for 50 hours"
+      },
+      "veteran3": {
+        "name": "Golden Veteran",
+        "info": "Played for 100 hours"
+      },
+      "veteran4": {
+        "name": "Diamond Veteran",
+        "info": "Played for 250 hours"
+      },
+      "veteran5": {
+        "name": "Netherite Veteran",
+        "info": "Played for 500 hours"
       },
       "generous1": {
         "name": "Little Present",
@@ -523,8 +561,8 @@
     "news": {
       "title": "New in Profiles %s",
       "1": "Six new frames and nine new decorations",
-      "2": "Five new badges and a list of your friends",
-      "3": "Emojis, pins, and sorting for comments",
+      "2": "29 new badges, many with levels, and a list of your friends",
+      "3": "100 emojis, pins, and sorting for comments",
       "4": "A status with your own text, and links to your pages",
       "5": "Click your coins: a reward and tasks",
       "6": "Try everything on before you buy it",

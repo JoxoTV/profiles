@@ -154,7 +154,7 @@ final class ProfileWindows {
   /** The daily reward and the three tasks of today. */
   private void rewards() {
     Daily daily = this.scene.profile.daily;
-    float[] window = WindowSlots.rewards(this.scene.together);
+    float[] window = WindowSlots.REWARDS;
     this.panel(window);
     this.p.centered(this.text("rewards"), window[0], window[1] + 5, window[2], 9, GOLD, 1.0F);
     if (daily == null) {
@@ -168,16 +168,11 @@ final class ProfileWindows {
       String name = this.texts.get("profiles.task." + task.key(), task.goal()) + "  " + daily.done(task) + "/" + task.goal();
       this.reward(i + 1, name, task.coins(), daily.open(task), daily.paid(task));
     }
-    if (this.scene.together) {
-      float[] button = WindowSlots.rewardButton(WindowSlots.CODE_ROW);
-      this.p.left(this.text("codeQuestion"), window[0] + 8, button[1], button[3], WHITE, 1.0F);
-      this.button(button, this.theme.button(), this.text("codeEnter"));
-    }
   }
 
   private void reward(int row, String name, int coins, boolean open, boolean paid) {
     float[] button = WindowSlots.rewardButton(row);
-    float left = WindowSlots.rewards(false)[0] + 8;
+    float left = WindowSlots.REWARDS[0] + 8;
     this.p.left(name, left, button[1], button[3], paid ? this.theme.mutedText() : WHITE, this.p.fitText(name, button[0] - left - 4, 1.0F));
     if (paid) {
       this.p.centered(this.text("claimed"), button, this.theme.mutedText(), 1.0F);
@@ -238,11 +233,13 @@ final class ProfileWindows {
     this.shade();
     float[] window = WindowSlots.PRESENTS;
     this.panel(window);
-    String title = this.texts.get("profiles.ui.presentsFor", this.scene.username);
+    boolean own = this.scene.own;
+    String title = own ? this.texts.get("profiles.ui.wishesTitle", this.scene.profile.wishes.size(), Present.MAX_WISHES)
+        : this.texts.get("profiles.ui.presentsFor", this.scene.username);
     this.p.left(title, window[0] + 8, window[1] + 5, 11, GOLD, this.p.fitText(title, WindowSlots.PRESENTS_PREV[0] - window[0] - 14, 1.0F));
     List<Present> presents = this.scene.presents;
     if (presents.isEmpty()) {
-      this.p.centered(this.text("presentsNone"), window[0] + 8, window[1] + 78, window[2] - 16, 20, WHITE, 1.0F);
+      this.p.centered(this.text(own ? "wishesNone" : "presentsNone"), window[0] + 8, window[1] + 78, window[2] - 16, 20, WHITE, 1.0F);
       return;
     }
     int start = this.scene.edit.presentPage * WindowSlots.PRESENTS_PER_PAGE;
@@ -257,12 +254,17 @@ final class ProfileWindows {
     for (int i = 0; i < shown; i++) {
       Present present = presents.get(start + i);
       float[] card = WindowSlots.presentCard(i);
-      if (this.scene.profile.wishes.contains(present.key())) {
-        this.p.texture("icon_wish.png", card[0] + card[2] - 11, card[1] + 3, 8, 8);
+      boolean wished = this.scene.profile.wishes.contains(present.key());
+      if (wished || own) {
+        this.p.texture(wished ? "icon_wish.png" : "icon_wish_off.png", card[0] + card[2] - 11, card[1] + 3, 8, 8);
       }
       String name = this.name(present);
       this.p.centered(name, card[0] + 2, card[1] + 47, card[2] - 4, 9, WHITE, this.p.fitText(name, card[2] - 6, 1.0F));
       float[] button = WindowSlots.presentButton(i);
+      if (own) {
+        this.button(button, wished ? ProfilePalette.DANGER : ProfilePalette.SUCCESS, this.text(wished ? "wishOff" : "wishOn"));
+        continue;
+      }
       boolean affordable = this.scene.coins >= present.item().price();
       this.p.button(button, affordable ? ProfilePalette.BUY : this.theme.button(), affordable && this.hovered(button));
       this.p.texture("icon_coin.png", button[0] + button[2] - 13, button[1] + 2, 8, 8);

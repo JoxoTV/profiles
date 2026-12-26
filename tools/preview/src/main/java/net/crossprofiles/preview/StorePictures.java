@@ -200,19 +200,20 @@ public final class StorePictures {
     }
   }
 
-  /** All emojis with the names that players type. */
+  /** All emojis. */
   private void emojis() throws IOException {
     BufferedImage image = background(0x141838, 0x3C4690);
     Graphics2D g = image.createGraphics();
-    this.title(g, "50 emojis for your description");
+    this.title(g, "100 emojis");
     ImageSurface surface = new ImageSurface(g, this.assets, 1);
     List<EmojiCatalog.Emoji> emojis = EmojiCatalog.all();
     for (int i = 0; i < emojis.size(); i++) {
       EmojiCatalog.Emoji emoji = emojis.get(i);
-      int x = 60 + i % 10 * 180;
-      int y = 185 + i / 10 * 172;
-      surface.sprite(emoji.file(), emoji.picture(TIME), emoji.pictures(), EmojiCatalog.Emoji.SIZE, x + 30, y, 120, 120);
-      this.centered(g, ":" + emoji.name() + ":", x + 90, y + 128, 2, GOLD);
+      int row = i / 13;
+      // The last row is shorter, so it stands in the middle.
+      int inRow = Math.min(13, emojis.size() - row * 13);
+      int x = 960 - inRow * 70 + i % 13 * 140;
+      surface.sprite(emoji.file(), emoji.picture(TIME), emoji.pictures(), EmojiCatalog.Emoji.SIZE, x + 22, 178 + row * 110, 96, 96);
     }
     this.save(image, g, "8-emojis");
   }

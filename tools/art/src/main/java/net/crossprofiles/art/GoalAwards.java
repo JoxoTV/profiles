@@ -10,6 +10,8 @@ import static net.crossprofiles.art.Shape.polygon;
 import static net.crossprofiles.art.Shape.roundBox;
 import static net.crossprofiles.art.Shape.smooth;
 
+import java.util.Map;
+
 /** Badges for goals that take a while: long streaks, many profiles, servers, hours, tasks, coins, visitors, and presents. */
 final class GoalAwards {
 
@@ -145,25 +147,95 @@ final class GoalAwards {
     return c;
   }
 
-  /** Golden medal with the number 100 on a red ribbon with a white stripe. */
-  static Canvas medal() {
+  // --- hours ---
+
+  private static final String[] HOURS = {"10", "50", "100", "250", "500"};
+  private static final Map<Character, String[]> DIGITS = Map.of(
+      '0', new String[] {"###", "#.#", "#.#", "#.#", "#.#", "###"},
+      '1', new String[] {".#", "##", ".#", ".#", ".#", ".#"},
+      '2', new String[] {"###", "..#", "..#", "###", "#..", "###"},
+      '5', new String[] {"###", "#..", "##.", "..#", "..#", "##."});
+
+  /** Medal with a number of hours. Every level is made of a better material: copper, iron, gold, diamond, and netherite. */
+  static Canvas medal(int level) {
+    int[] metal = ramp(new String[] {"5c2410 8c3c1c b8582c dc7c48 f0a070 ffc8a0 ffe4cc", "3c404c 5c6474 8890a4 b0b8c8 d0d8e4 eef2f8 ffffff",
+        "6e3808 a8680e dc9820 f8c040 ffdc68 fff09c fffde4", "084c5c 0c7c8c 18b0b8 40dcd8 84f4ec c4fffa ffffff", "14101c 281e34 3c3048 544860 706480 9488a4 c8bcd8"}[level - 1]);
+    String outline = new String[] {"2c1008", "1c202c", "341602", "04242c", "08040c"}[level - 1];
+    int[] cloth = ramp(new String[] {"2c5c1c 48902c 6cbc48 a4e07c", "14387c 2458b8 4484e8 88b8ff", "8c1024 c81c34 ec4050 ff8088", "4c148c 7428c8 a050f0 cc98ff", "a06808 dc9c18 ffc83c ffe890"}[level - 1]);
     Canvas c = new Canvas(SIZE, SIZE);
-    Shape ribbon = polygon(5.4, -.6, 17.6, -.6, 17.6, 5, 13.6, 9, 9.4, 9, 5.4, 5);
-    clean(c, "38020e", ribbon, ramp("8c1024 c81c34 ec4050 ff8088"), (x, y) -> 2.8 - (x - 6) * .12);
-    c.rect(10, 0, 3, 8, rgb("fff4ec"));
-    c.rect(12, 0, 1, 8, rgb("d8c0bc"));
-    clean(c, "341602", ellipse(MID, 14.6, 8.7, 8.4), GOLD, (x, y) -> 5.4 - (x - MID + y - 14) * .18);
-    clean(c, "98560e", ellipse(MID, 14.6, 6.8, 6.5), GOLD, (x, y) -> 4.4 - (x - MID + y - 14) * .07);
-    int dark = rgb("5c2c04");
-    c.rect(6, 12, 2, 6, dark);
-    c.px(5, 13, dark);
-    for (int left : new int[] {9, 14}) {
-      c.rect(left, 12, 4, 6, dark);
-      c.rect(left + 1, 13, 2, 4, GOLD[5]);
+    clean(c, outline, polygon(5.4, -.6, 17.6, -.6, 17.6, 5, 13.6, 9, 9.4, 9, 5.4, 5), cloth, (x, y) -> 2.8 - (x - 6) * .12);
+    c.rect(10, 0, 3, 8, level == 5 ? rgb("5c2c8c") : rgb("fff4ec"));
+    c.rect(12, 0, 1, 8, level == 5 ? rgb("3c1864") : rgb("d8c8c4"));
+    clean(c, outline, ellipse(MID, 14.6, 8.7, 8.4), metal, (x, y) -> 4.6 - (x - MID + y - 14) * .17);
+    clean(c, outline, ellipse(MID, 14.6, 6.9, 6.6), metal, (x, y) -> 3.4 - (x - MID + y - 14) * .06);
+    String hours = HOURS[level - 1];
+    int width = -1;
+    for (char digit : hours.toCharArray()) {
+      width += DIGITS.get(digit)[0].length() + 1;
     }
-    c.px(6, 10, WHITE);
-    c.px(7, 9, WHITE);
-    Decoration.sparkle(c, 20, 8, 2, WHITE, rgb("fff2b0"));
+    int left = 12 - (width + 1) / 2;
+    int ink = level == 5 ? rgb("ffd860") : rgb(outline);
+    for (char digit : hours.toCharArray()) {
+      String[] rows = DIGITS.get(digit);
+      for (int y = 0; y < rows.length; y++) {
+        for (int x = 0; x < rows[y].length(); x++) {
+          if (rows[y].charAt(x) == '#') {
+            c.px(left + x, 12 + y, ink);
+          }
+        }
+      }
+      left += rows[0].length() + 1;
+    }
+    c.px(6, 9, WHITE);
+    c.px(5, 10, WHITE);
+    if (level > 2) {
+      Decoration.sparkle(c, 20, 8, 2, WHITE, metal[5]);
+    }
+    if (level > 3) {
+      Decoration.sparkle(c, 3, 20, 2, WHITE, metal[5]);
+    }
+    return c;
+  }
+
+  // --- reputation ---
+
+  /** Every level of the heart is finer: small and pink, red, golden, a diamond with a crown, and one with wings. */
+  static Canvas reputation(int level) {
+    Canvas c = new Canvas(SIZE, SIZE);
+    int[][] tones = {ramp("a83c64 dc6890 ff98b8 ffc4d8 ffe4ee"), ramp("6c0818 9c1228 cc1c38 ec3450 fc5c70 ff94a0"), GOLD,
+        ramp("0c5c74 1890a8 34c4d4 78e8ec b4faf8 e8ffff"), ramp("5c1494 9c28d0 dc48e4 ff78c8 ffb8d8 ffecf4")};
+    String outline = new String[] {"4c1428", "38020e", "341602", "04283c", "24083c"}[level - 1];
+    double size = new double[] {1.02, 1.42, 1.42, 1.28, 1.02}[level - 1];
+    double top = new double[] {8.4, 7.4, 7.4, 10.4, 10}[level - 1];
+    if (level == 5) {
+      int[] feathers = ramp("a8b4e0 ccd8f8 eef4ff ffffff");
+      for (int side : new int[] {-1, 1}) {
+        Shape wing = line(MID + side * 5, 14, MID + side * 10.4, 5, 3.4).and(line(MID + side * 5, 15, MID + side * 10.8, 9.4, 3)).and(line(MID + side * 5, 16, MID + side * 9.6, 13.4, 2.8));
+        clean(c, "2c3468", wing, feathers, (x, y) -> 2.6 - (y - 6) * .12 + (Math.floorMod(x + y, 4) == 0 ? -1 : 0));
+      }
+    }
+    Shape heart = heart(MID, top, size);
+    double light = level == 3 ? 5.6 : 4.3;
+    clean(c, outline, heart, tones[level - 1], (x, y) -> light - (x - 4) * .11 - (y - top + 4) * .13);
+    if (level == 4) {
+      // Cut edges of the diamond.
+      for (int[] edge : new int[][] {{11, 11}, {12, 11}, {10, 12}, {13, 12}, {9, 13}, {14, 13}, {8, 12}, {15, 12}}) {
+        c.px(edge[0], edge[1] + 1, tones[3][5]);
+      }
+    }
+    fill(c, line(MID - size * 5.4, top + size, MID - size * 5, top - size * 1.2, 1.7).and(line(MID - size * 5, top - size * 1.2, MID - size * 3.4, top - size * 2.6, 1.6)),
+        ramp("ffffff"), (x, y) -> 0);
+    if (level >= 4) {
+      Shape crown = polygon(6.4, 1, 9.4, 3.4, MID, -.6, 13.6, 3.4, 16.6, 1, 15.6, 6.6, 7.4, 6.6);
+      clean(c, "341602", crown, GOLD, (x, y) -> 6.2 - y * .4);
+      c.px(9, 5, rgb("e83048"));
+      c.px(14, 5, rgb("3c98f8"));
+      c.rect(11, 5, 2, 1, rgb("48d068"));
+    }
+    if (level == 3 || level == 4) {
+      Decoration.sparkle(c, 21, level == 3 ? 3 : 5, 2, WHITE, rgb("fff2b0"));
+      Decoration.sparkle(c, 2, 19, 2, WHITE, rgb("fff2b0"));
+    }
     return c;
   }
 

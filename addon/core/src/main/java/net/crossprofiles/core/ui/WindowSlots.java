@@ -12,6 +12,9 @@ public final class WindowSlots {
   private static final float[] VISITOR_GEAR = {344, 33, 15, 14};
   /** Opens the list of friends. */
   public static final float[] FRIENDS_BUTTON = {253, 33, 15, 14};
+  /** Your own wishes and the field for codes, while the player is connected with the others. */
+  public static final float[] WISHES_BUTTON = {236, 33, 15, 14};
+  public static final float[] CODE_BUTTON = {219, 33, 15, 14};
   public static final float[] FRIENDS = {62, 52, 314, 150};
   public static final int FRIENDS_PER_PAGE = 16;
   private static final float[][] FRIEND_ROWS = GuiSlots.each(FRIENDS_PER_PAGE, i -> new float[] {68 + i % 2 * 152, 73 + i / 2 * 16, 150, 15});
@@ -39,14 +42,11 @@ public final class WindowSlots {
   public static final float[] LINK_FIELD = {119, 108, 116, 18};
   public static final float[] LINK_SAVE = {239, 108, 52, 18};
 
-  private static final float[] REWARDS = {137, 52, 252, 101};
-  /** Together with the other players, there is one more row for codes. */
-  private static final float[] REWARDS_WITH_CODE = {137, 52, 252, 121};
-  /** The daily reward, the tasks, and the codes. */
-  private static final float[][] REWARD_BUTTONS = GuiSlots.each(DailyTask.PER_DAY + 2, i -> new float[] {
+  public static final float[] REWARDS = {137, 52, 252, 101};
+  /** The daily reward and the tasks below it. */
+  private static final float[][] REWARD_BUTTONS = GuiSlots.each(DailyTask.PER_DAY + 1, i -> new float[] {
       REWARDS[0] + REWARDS[2] - 74, REWARDS[1] + 19 + i * 20, 68, 15
   });
-  public static final int CODE_ROW = DailyTask.PER_DAY + 1;
 
   /** Opens the presents on the profile of another player, next to the gear. */
   public static final float[] GIVE = {327, 33, 15, 14};
@@ -109,11 +109,6 @@ public final class WindowSlots {
 
   public static float[] friendRow(int indexOnPage) {
     return FRIEND_ROWS[indexOnPage];
-  }
-
-  /** @param together true while the player is connected with the others */
-  public static float[] rewards(boolean together) {
-    return together ? REWARDS_WITH_CODE : REWARDS;
   }
 
   public static float[] presentCard(int indexOnPage) {

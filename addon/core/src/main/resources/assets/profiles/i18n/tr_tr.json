@@ -265,11 +265,17 @@
       "wishRemove": "İstek listesinden çıkar",
       "wishAdded": "İstek listende.",
       "wishRemoved": "Artık istek listende değil.",
-      "codeQuestion": "Bir kodun var mı?",
-      "codeEnter": "Kullan",
+      "codeEnter": "Kod kullan",
       "codeTitle": "Kodunu gir",
       "redeem": "Tamam",
-      "codeItem": "%s kazandın!"
+      "codeItem": "%s kazandın!",
+      "emojisMoving": "Hareketli",
+      "emojisStill": "Hareketsiz",
+      "wishes": "İstek listesi",
+      "wishesTitle": "İstek listen (%s/%s)",
+      "wishesNone": "Zaten her şeye sahipsin!",
+      "wishOn": "İste",
+      "wishOff": "Çıkar"
     },
     "frame": {
       "default": "Standart Gri",
@@ -311,10 +317,6 @@
         "name": "Beta Testçisi",
         "info": "Beta'da geliştirmeye yardım etti"
       },
-      "favorite": {
-        "name": "Halkın Sevgilisi",
-        "info": "1.000 itibar topladı"
-      },
       "flame": {
         "name": "Ateşli",
         "info": "30 gün üst üste geldi"
@@ -355,10 +357,6 @@
         "name": "Gezgin",
         "info": "10 sunucuda oynadı"
       },
-      "veteran": {
-        "name": "Kıdemli",
-        "info": "100 saat oynadı"
-      },
       "earlybird": {
         "name": "Erkenci",
         "info": "Sabah erkenden 1 saat oynadı"
@@ -386,6 +384,46 @@
       "famous": {
         "name": "Ünlü",
         "info": "500 kişi profiline baktı"
+      },
+      "favorite1": {
+        "name": "Sevimli",
+        "info": "100 itibar topladı"
+      },
+      "favorite2": {
+        "name": "Popüler",
+        "info": "500 itibar topladı"
+      },
+      "favorite3": {
+        "name": "Halkın Sevgilisi",
+        "info": "1.000 itibar topladı"
+      },
+      "favorite4": {
+        "name": "Kalplerin Kralı",
+        "info": "5.000 itibar topladı"
+      },
+      "favorite5": {
+        "name": "Kalplerin Efsanesi",
+        "info": "10.000 itibar topladı"
+      },
+      "veteran1": {
+        "name": "Bakır Kıdemli",
+        "info": "10 saat oynadı"
+      },
+      "veteran2": {
+        "name": "Demir Kıdemli",
+        "info": "50 saat oynadı"
+      },
+      "veteran3": {
+        "name": "Altın Kıdemli",
+        "info": "100 saat oynadı"
+      },
+      "veteran4": {
+        "name": "Elmas Kıdemli",
+        "info": "250 saat oynadı"
+      },
+      "veteran5": {
+        "name": "Netherit Kıdemli",
+        "info": "500 saat oynadı"
       },
       "generous1": {
         "name": "Küçük Hediye",
@@ -523,8 +561,8 @@
     "news": {
       "title": "Profiles %s ile yeni",
       "1": "Altı yeni çerçeve ve dokuz yeni süs",
-      "2": "Beş yeni rozet ve arkadaş listesi",
-      "3": "Yorumlarda emoji, sabitleme ve sıralama",
+      "2": "Çoğu kademeli 29 yeni rozet ve arkadaş listesi",
+      "3": "100 emoji, yorumlarda sabitleme ve sıralama",
       "4": "Kendi metninle durum ve sayfalarına bağlantılar",
       "5": "Coin'lerine tıkla: ödül ve görevler",
       "6": "Satın almadan önce her şeyi dene",

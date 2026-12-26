@@ -1,6 +1,7 @@
 package net.crossprofiles.core.shared;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -111,6 +112,56 @@ public final class EmojiCatalog {
     moving("\uD83D\uDD14", "bell", "ring");
     moving("\u2744", "snow", "snowflake");
     moving("\uD83C\uDF81", "gift", "present");
+    still("\uD83D\uDE0F", "smirk", "smirking");
+    moving("\uD83D\uDE44", "eyeroll", "rolling_eyes");
+    still("\uD83D\uDE10", "neutral", "neutral_face");
+    still("\uD83E\uDD28", "sus", "raised_eyebrow", "suspicious");
+    still("\uD83E\uDDD0", "monocle", "face_with_monocle");
+    still("\uD83E\uDD13", "nerd", "nerd_face");
+    still("\uD83E\uDD2B", "shush", "shushing_face", "quiet");
+    still("\uD83D\uDE43", "upside", "upside_down");
+    still("\uD83E\uDD20", "cowboy", "cowboy_hat");
+    moving("\uD83D\uDE07", "angel", "innocent", "halo");
+    moving("\uD83E\uDD70", "inlove", "smiling_hearts");
+    still("\uD83E\uDD17", "hug", "hugs", "hugging");
+    still("\uD83E\uDEE1", "salute", "saluting_face");
+    moving("\uD83E\uDD11", "rich", "money_mouth");
+    still("\uD83E\uDD24", "drool", "drooling_face");
+    moving("\uD83E\uDD2A", "zany", "crazy");
+    still("\uD83E\uDD21", "clown", "clown_face");
+    moving("\uD83E\uDEE0", "melting", "melting_face");
+    moving("\uD83E\uDD2C", "swear", "cursing_face");
+    moving("\uD83E\uDD7A", "pleading", "please", "puppy_eyes");
+    still("\uD83D\uDE31", "scream", "shocked");
+    moving("\uD83E\uDD75", "heat", "hot_face", "sweating");
+    moving("\uD83E\uDD71", "yawn", "yawning_face", "tired");
+    moving("\uD83E\uDD72", "happytear", "smiling_tear");
+    still("\uD83D\uDC7D", "alien", "ufo");
+    still("\uD83D\uDCA9", "poop", "poo");
+    still("\uD83D\uDC36", "dog", "dog_face", "doggo");
+    still("\uD83D\uDC3C", "panda", "panda_face");
+    still("\uD83E\uDD8A", "fox", "fox_face");
+    still("\uD83D\uDC38", "frog", "frog_face");
+    still("\uD83D\uDC30", "bunny", "rabbit");
+    still("\uD83D\uDE48", "monkey", "see_no_evil");
+    moving("\uD83D\uDC4F", "clap", "applause");
+    still("\uD83D\uDE4F", "pray", "thanks", "folded_hands");
+    still("\uD83D\uDC4C", "ok", "ok_hand");
+    still("\u270C", "peace", "victory");
+    moving("\uD83D\uDCAA", "muscle", "strong", "flex");
+    moving("\uD83D\uDC40", "eyes", "look");
+    moving("\uD83D\uDC99", "blueheart", "blue_heart");
+    moving("\uD83D\uDC9A", "greenheart", "green_heart");
+    moving("\uD83D\uDC9B", "yellowheart", "yellow_heart");
+    moving("\uD83D\uDC9C", "purpleheart", "purple_heart");
+    moving("\uD83D\uDDA4", "blackheart", "black_heart");
+    moving("\u2600", "sun", "sunny");
+    moving("\uD83C\uDF19", "moon", "night", "crescent_moon");
+    still("\uD83C\uDF08", "rainbow", "pride");
+    still("\uD83C\uDF55", "pizza", "food");
+    moving("\uD83C\uDFAE", "game", "video_game", "controller", "gaming");
+    still("\u2705", "check", "yes", "done");
+    still("\u274C", "cross", "no", "x");
   }
 
   private EmojiCatalog() {
@@ -134,6 +185,13 @@ public final class EmojiCatalog {
 
   public static List<Emoji> all() {
     return List.copyOf(ALL);
+  }
+
+  /** All emojis, but the ones that move come first. */
+  public static List<Emoji> grouped() {
+    List<Emoji> grouped = new ArrayList<>(ALL);
+    grouped.sort(Comparator.comparing(emoji -> emoji.pictures == 1));
+    return List.copyOf(grouped);
   }
 
   /** The emoji that this character stands for, or null for a normal character. */

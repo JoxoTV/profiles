@@ -1,5 +1,6 @@
 package net.crossprofiles.core.ui;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -54,10 +55,19 @@ public final class ProfileEditState {
     NEWS,
     BIRTHDAY,
     INTRO,
-    /** What you can give to the player whose profile is open. */
+    /** What you can give to the player whose profile is open, or your own wishes. */
     PRESENTS,
     /** Something that another player has given to you. */
     UNPACK
+  }
+
+  /**
+   * One row of the open picker.
+   *
+   * @param title key of a headline, or null for a row with emojis
+   * @param first index of its first emoji
+   */
+  public record EmojiRow(String title, int first, int count) {
   }
 
   /** Longest allowed texts. */
@@ -112,6 +122,10 @@ public final class ProfileEditState {
   private boolean bioFollowsCaret;
   /** Emojis in the open picker. The list is empty while the picker is closed. */
   public List<EmojiCatalog.Emoji> emojis = List.of();
+  /** The same emojis in rows, with a headline above the ones that move and above the ones that stand still. */
+  public List<EmojiRow> emojiRows = List.of();
+  /** First visible row of the picker. */
+  public int emojiScroll;
   /** The button opened the picker, so it stays open after a choice. */
   private boolean emojisPinned;
   public boolean controlHeld;
@@ -343,7 +357,43 @@ public final class ProfileEditState {
       this.focused = Focus.COMMENT;
     }
     this.emojisPinned = !this.emojisPinned && this.emojis.isEmpty();
-    this.emojis = this.emojisPinned ? EmojiCatalog.all() : List.of();
+    this.showEmojis(this.emojisPinned ? EmojiCatalog.grouped() : List.of(), true);
+  }
+
+  private void showEmojis(List<EmojiCatalog.Emoji> shown, boolean headlines) {
+    if (shown.equals(this.emojis)) {
+      return;
+    }
+    this.emojis = shown;
+    this.emojiScroll = 0;
+    this.emojiRows = new ArrayList<>();
+    int index = 0;
+    while (index < shown.size()) {
+      boolean moves = shown.get(index).pictures() > 1;
+      if (headlines && (index == 0 || moves != shown.get(index - 1).pictures() > 1)) {
+        this.emojiRows.add(new EmojiRow(moves ? "emojisMoving" : "emojisStill", index, 0));
+      }
+      int count = 0;
+      while (count < GuiSlots.EMOJIS_PER_ROW && index + count < shown.size() && (!headlines || shown.get(index + count).pictures() > 1 == moves)) {
+        count++;
+      }
+      this.emojiRows.add(new EmojiRow(null, index, count));
+      index += count;
+    }
+  }
+
+  public void scrollEmojis(int step) {
+    this.emojiScroll = Math.max(0, Math.min(this.emojiScroll + step, this.emojiRows.size() - this.visibleEmojiRows()));
+  }
+
+  public int visibleEmojiRows() {
+    return Math.min(GuiSlots.EMOJI_ROWS, this.emojiRows.size());
+  }
+
+  /** Index of the emoji at a place in the open picker, or -1 if there is none. */
+  public int emojiAt(int visibleRow, int column) {
+    EmojiRow row = this.emojiRows.get(this.emojiScroll + visibleRow);
+    return row.title() == null && column < row.count() ? row.first() + column : -1;
   }
 
   /** Adds an emoji of the open picker to the text. */
@@ -364,7 +414,7 @@ public final class ProfileEditState {
   private void updateEmojis() {
     String text = this.editingBio ? this.bioDraft : this.focused == Focus.COMMENT ? this.commentDraft : null;
     String name = text == null ? null : EmojiCatalog.openName(text);
-    this.emojis = name != null ? EmojiCatalog.search(name) : this.emojisPinned ? EmojiCatalog.all() : List.of();
+    this.showEmojis(name != null ? EmojiCatalog.search(name) : this.emojisPinned ? EmojiCatalog.grouped() : List.of(), name == null);
   }
 
   // --- bio scrolling ---

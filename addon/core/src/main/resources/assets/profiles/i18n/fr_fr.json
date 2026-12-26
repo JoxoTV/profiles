@@ -265,11 +265,17 @@
       "wishRemove": "Retirer des souhaits",
       "wishAdded": "C'est dans tes souhaits.",
       "wishRemoved": "Ce n'est plus dans tes souhaits.",
-      "codeQuestion": "Tu as un code ?",
-      "codeEnter": "Utiliser",
+      "codeEnter": "Utiliser un code",
       "codeTitle": "Entre ton code",
       "redeem": "OK",
-      "codeItem": "Tu as reçu %s !"
+      "codeItem": "Tu as reçu %s !",
+      "emojisMoving": "Animés",
+      "emojisStill": "Non animés",
+      "wishes": "Souhaits",
+      "wishesTitle": "Tes souhaits (%s/%s)",
+      "wishesNone": "Tu as déjà tout !",
+      "wishOn": "Souhaiter",
+      "wishOff": "Retirer"
     },
     "frame": {
       "default": "Gris standard",
@@ -311,10 +317,6 @@
         "name": "Bêta-testeur",
         "info": "A aidé pendant la bêta"
       },
-      "favorite": {
-        "name": "Chouchou du public",
-        "info": "1 000 points de réputation"
-      },
       "flame": {
         "name": "En feu",
         "info": "30 jours d'affilée"
@@ -355,10 +357,6 @@
         "name": "Globe-trotter",
         "info": "A joué sur 10 serveurs"
       },
-      "veteran": {
-        "name": "Vétéran",
-        "info": "A joué 100 heures"
-      },
       "earlybird": {
         "name": "Lève-tôt",
         "info": "A joué 1 heure tôt le matin"
@@ -386,6 +384,46 @@
       "famous": {
         "name": "Célèbre",
         "info": "500 personnes ont vu le profil"
+      },
+      "favorite1": {
+        "name": "Sympathique",
+        "info": "A gagné 100 de réputation"
+      },
+      "favorite2": {
+        "name": "Populaire",
+        "info": "A gagné 500 de réputation"
+      },
+      "favorite3": {
+        "name": "Chouchou du public",
+        "info": "A gagné 1 000 de réputation"
+      },
+      "favorite4": {
+        "name": "Roi des cœurs",
+        "info": "A gagné 5 000 de réputation"
+      },
+      "favorite5": {
+        "name": "Légende des cœurs",
+        "info": "A gagné 10 000 de réputation"
+      },
+      "veteran1": {
+        "name": "Vétéran en cuivre",
+        "info": "A joué 10 heures"
+      },
+      "veteran2": {
+        "name": "Vétéran en fer",
+        "info": "A joué 50 heures"
+      },
+      "veteran3": {
+        "name": "Vétéran en or",
+        "info": "A joué 100 heures"
+      },
+      "veteran4": {
+        "name": "Vétéran en diamant",
+        "info": "A joué 250 heures"
+      },
+      "veteran5": {
+        "name": "Vétéran en netherite",
+        "info": "A joué 500 heures"
       },
       "generous1": {
         "name": "Petit cadeau",
@@ -523,8 +561,8 @@
     "news": {
       "title": "Nouveau dans Profiles %s",
       "1": "Six nouveaux cadres et neuf nouvelles décos",
-      "2": "Cinq nouveaux badges et ta liste d'amis",
-      "3": "Emojis, épingles et tri des commentaires",
+      "2": "29 nouveaux badges, souvent à niveaux, et une liste d'amis",
+      "3": "100 emojis, épinglage et tri des commentaires",
       "4": "Un statut avec ton texte et des liens vers tes pages",
       "5": "Clique sur tes pièces : récompense et missions",
       "6": "Essaie tout avant d'acheter",

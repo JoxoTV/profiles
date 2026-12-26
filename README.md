@@ -42,7 +42,7 @@ Press `P` and your profile card opens. Write something about yourself, choose yo
   </tr>
   <tr>
     <td align="center" width="50%"><img src="store/pictures/6-ranks.png" alt="Ranks and badges" /><br />Ranks and badges</td>
-    <td align="center" width="50%"><img src="store/pictures/8-emojis.png" alt="All emojis" /><br />All 50 emojis</td>
+    <td align="center" width="50%"><img src="store/pictures/8-emojis.png" alt="All emojis" /><br />All 100 emojis</td>
   </tr>
   <tr>
     <td align="center" width="50%"><img src="store/pictures/13-rewards.png" alt="Daily reward and tasks" /><br />A reward and three tasks every day</td>
@@ -181,7 +181,7 @@ Your rank stands next to your streak and your reputation. Everybody starts as Me
 
 ## Badges
 
-Badges are small awards in the box below your head. Point at one to see its name, its rarity, and the day you got it. Five fit side by side, and the arrows or the mouse wheel show the rest.
+Badges are small awards in the box below your head. Point at one to see its name, its rarity, and the day you got it. Five fit side by side, and the arrows or the mouse wheel show the rest. Hearts, medals, presents, and beetles have levels: a new level replaces the old one.
 
 | | Badge | Rarity | What you have to do | When you get it |
 | :---: | --- | --- | --- | --- |
@@ -196,8 +196,6 @@ Badges are small awards in the box below your head. Point at one to see its name
 | <img src="assets/badges/famous.png" alt="Famous" width="32" /> | **Famous** | Legendary | 500 people visit your profile | Soon, as soon as profiles are shared online |
 | <img src="assets/badges/unstoppable.png" alt="Unstoppable" width="32" /> | **Unstoppable** | Legendary | Come back 100 days in a row | When your streak reaches 100, and it stays forever |
 | <img src="assets/badges/anniversary.png" alt="Anniversary" width="32" /> | **Anniversary** | Legendary | Use Profiles for a whole year | 365 days after your first day, and it stays forever |
-| <img src="assets/badges/favorite.png" alt="Crowd Favorite" width="32" /> | **Crowd Favorite** | Epic | Collect 1,000 reputation | At once, and it stays forever |
-| <img src="assets/badges/veteran.png" alt="Veteran" width="32" /> | **Veteran** | Epic | Play on servers for 100 hours in total | At once, and it stays forever |
 | <img src="assets/badges/midnight.png" alt="New Year's Eve" width="32" /> | **New Year's Eve** | Epic | Be on a server on New Year's Eve at midnight, in your own time zone | In the first minutes of the new year, and it stays forever |
 | <img src="assets/badges/perfectweek.png" alt="Perfect Week" width="32" /> | **Perfect Week** | Epic | Finish all three tasks and pick up their coins, 7 days in a row | On the 7th day, and it stays forever |
 | <img src="assets/badges/saver.png" alt="Piggy Bank" width="32" /> | **Piggy Bank** | Epic | Have 10,000 coins at once | At once, and it stays forever, even if you spend them |
@@ -211,6 +209,16 @@ Badges are small awards in the box below your head. Point at one to see its name
 | <img src="assets/badges/nightowl.png" alt="Night Owl" width="32" /> | **Night Owl** | Uncommon | Play on a server between midnight and 5 a.m. for 1 hour in total | At once, and it stays forever |
 | <img src="assets/badges/earlybird.png" alt="Early Bird" width="32" /> | **Early Bird** | Uncommon | Play on a server between 5 and 8 a.m. for 1 hour in total | At once, and it stays forever |
 | <img src="assets/badges/birthday.png" alt="Birthday" width="32" /> | **Birthday** | Rare | Enter your birthday behind the gear or with `/profile birthday` | On your next birthday, and it stays forever. Nobody else sees the date, and we never ask for the year |
+| <img src="assets/badges/favorite1.png" alt="Likeable" width="32" /> | **Likeable** | Common | Collect 100 reputation | At once, and it stays forever |
+| <img src="assets/badges/favorite2.png" alt="Popular" width="32" /> | **Popular** | Rare | Collect 500 reputation | Instead of the heart before |
+| <img src="assets/badges/favorite3.png" alt="Crowd Favorite" width="32" /> | **Crowd Favorite** | Epic | Collect 1,000 reputation | Instead of the heart before |
+| <img src="assets/badges/favorite4.png" alt="King of Hearts" width="32" /> | **King of Hearts** | Legendary | Collect 5,000 reputation | Instead of the heart before |
+| <img src="assets/badges/favorite5.png" alt="Legend of Hearts" width="32" /> | **Legend of Hearts** | Mythic | Collect 10,000 reputation | Instead of the heart before |
+| <img src="assets/badges/veteran1.png" alt="Copper Veteran" width="32" /> | **Copper Veteran** | Common | Play on servers for 10 hours in total | At once, and it stays forever |
+| <img src="assets/badges/veteran2.png" alt="Iron Veteran" width="32" /> | **Iron Veteran** | Rare | Play on servers for 50 hours in total | Instead of the medal before |
+| <img src="assets/badges/veteran3.png" alt="Golden Veteran" width="32" /> | **Golden Veteran** | Epic | Play on servers for 100 hours in total | Instead of the medal before |
+| <img src="assets/badges/veteran4.png" alt="Diamond Veteran" width="32" /> | **Diamond Veteran** | Legendary | Play on servers for 250 hours in total | Instead of the medal before |
+| <img src="assets/badges/veteran5.png" alt="Netherite Veteran" width="32" /> | **Netherite Veteran** | Mythic | Play on servers for 500 hours in total | Instead of the medal before |
 | <img src="assets/badges/generous1.png" alt="Little Present" width="32" /> | **Little Present** | Common | Give 1 present to other players | Soon, as soon as profiles are shared online |
 | <img src="assets/badges/generous2.png" alt="Gift Giver" width="32" /> | **Gift Giver** | Uncommon | Give 5 presents to other players | Instead of the level before |
 | <img src="assets/badges/generous3.png" alt="Generous" width="32" /> | **Generous** | Rare | Give 10 presents to other players | Instead of the level before |
@@ -229,7 +237,7 @@ Badges are small awards in the box below your head. Point at one to see its name
 
 ## Emojis
 
-Put emojis into your description and your comments. Click the button with the face next to **Save**, or type a name between two colons, for example `:happy:`. Every emoji only counts as one character.
+Put emojis into your description and your comments. Click the button with the face next to **Save** and scroll through all 100 of them, or type a name between two colons, for example `:happy:`. Every emoji only counts as one character.
 
 <table>
   <tr>
@@ -258,6 +266,42 @@ Put emojis into your description and your comments. Click the button with the fa
   </tr>
   <tr>
     <td align="center" width="16%"><img src="assets/emojis/100.gif" alt="100" width="48" height="48" /><br /><code>:100:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/smirk.gif" alt="smirk" width="48" height="48" /><br /><code>:smirk:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/neutral.gif" alt="neutral" width="48" height="48" /><br /><code>:neutral:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/sus.gif" alt="sus" width="48" height="48" /><br /><code>:sus:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/monocle.gif" alt="monocle" width="48" height="48" /><br /><code>:monocle:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/nerd.gif" alt="nerd" width="48" height="48" /><br /><code>:nerd:</code></td>
+  </tr>
+  <tr>
+    <td align="center" width="16%"><img src="assets/emojis/shush.gif" alt="shush" width="48" height="48" /><br /><code>:shush:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/upside.gif" alt="upside" width="48" height="48" /><br /><code>:upside:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/cowboy.gif" alt="cowboy" width="48" height="48" /><br /><code>:cowboy:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/hug.gif" alt="hug" width="48" height="48" /><br /><code>:hug:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/salute.gif" alt="salute" width="48" height="48" /><br /><code>:salute:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/drool.gif" alt="drool" width="48" height="48" /><br /><code>:drool:</code></td>
+  </tr>
+  <tr>
+    <td align="center" width="16%"><img src="assets/emojis/clown.gif" alt="clown" width="48" height="48" /><br /><code>:clown:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/scream.gif" alt="scream" width="48" height="48" /><br /><code>:scream:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/alien.gif" alt="alien" width="48" height="48" /><br /><code>:alien:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/poop.gif" alt="poop" width="48" height="48" /><br /><code>:poop:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/dog.gif" alt="dog" width="48" height="48" /><br /><code>:dog:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/panda.gif" alt="panda" width="48" height="48" /><br /><code>:panda:</code></td>
+  </tr>
+  <tr>
+    <td align="center" width="16%"><img src="assets/emojis/fox.gif" alt="fox" width="48" height="48" /><br /><code>:fox:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/frog.gif" alt="frog" width="48" height="48" /><br /><code>:frog:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/bunny.gif" alt="bunny" width="48" height="48" /><br /><code>:bunny:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/monkey.gif" alt="monkey" width="48" height="48" /><br /><code>:monkey:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/pray.gif" alt="pray" width="48" height="48" /><br /><code>:pray:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/ok.gif" alt="ok" width="48" height="48" /><br /><code>:ok:</code></td>
+  </tr>
+  <tr>
+    <td align="center" width="16%"><img src="assets/emojis/peace.gif" alt="peace" width="48" height="48" /><br /><code>:peace:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/rainbow.gif" alt="rainbow" width="48" height="48" /><br /><code>:rainbow:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/pizza.gif" alt="pizza" width="48" height="48" /><br /><code>:pizza:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/check.gif" alt="check" width="48" height="48" /><br /><code>:check:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/cross.gif" alt="cross" width="48" height="48" /><br /><code>:cross:</code></td>
   </tr>
 </table>
 
@@ -308,6 +352,34 @@ These emojis move, in the game and here.
   </tr>
   <tr>
     <td align="center" width="16%"><img src="assets/emojis/gift.gif" alt="gift" width="48" height="48" /><br /><code>:gift:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/eyeroll.gif" alt="eyeroll" width="48" height="48" /><br /><code>:eyeroll:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/angel.gif" alt="angel" width="48" height="48" /><br /><code>:angel:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/inlove.gif" alt="inlove" width="48" height="48" /><br /><code>:inlove:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/rich.gif" alt="rich" width="48" height="48" /><br /><code>:rich:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/zany.gif" alt="zany" width="48" height="48" /><br /><code>:zany:</code></td>
+  </tr>
+  <tr>
+    <td align="center" width="16%"><img src="assets/emojis/melting.gif" alt="melting" width="48" height="48" /><br /><code>:melting:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/swear.gif" alt="swear" width="48" height="48" /><br /><code>:swear:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/pleading.gif" alt="pleading" width="48" height="48" /><br /><code>:pleading:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/heat.gif" alt="heat" width="48" height="48" /><br /><code>:heat:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/yawn.gif" alt="yawn" width="48" height="48" /><br /><code>:yawn:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/happytear.gif" alt="happytear" width="48" height="48" /><br /><code>:happytear:</code></td>
+  </tr>
+  <tr>
+    <td align="center" width="16%"><img src="assets/emojis/clap.gif" alt="clap" width="48" height="48" /><br /><code>:clap:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/muscle.gif" alt="muscle" width="48" height="48" /><br /><code>:muscle:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/eyes.gif" alt="eyes" width="48" height="48" /><br /><code>:eyes:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/blueheart.gif" alt="blueheart" width="48" height="48" /><br /><code>:blueheart:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/greenheart.gif" alt="greenheart" width="48" height="48" /><br /><code>:greenheart:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/yellowheart.gif" alt="yellowheart" width="48" height="48" /><br /><code>:yellowheart:</code></td>
+  </tr>
+  <tr>
+    <td align="center" width="16%"><img src="assets/emojis/purpleheart.gif" alt="purpleheart" width="48" height="48" /><br /><code>:purpleheart:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/blackheart.gif" alt="blackheart" width="48" height="48" /><br /><code>:blackheart:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/sun.gif" alt="sun" width="48" height="48" /><br /><code>:sun:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/moon.gif" alt="moon" width="48" height="48" /><br /><code>:moon:</code></td>
+    <td align="center" width="16%"><img src="assets/emojis/game.gif" alt="game" width="48" height="48" /><br /><code>:game:</code></td>
   </tr>
 </table>
 

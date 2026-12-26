@@ -59,14 +59,12 @@ public final class BadgeCatalog {
   /** Goals of the badges that players earn. */
   public static final int CHATTERBOX_COMMENTS = 100;
   public static final int FLAME_DAYS = 30;
-  public static final int FAVORITE_REP = 1000;
   public static final int FRIENDS = 10;
   public static final int NIGHT_MINUTES = 60;
   public static final int ANNIVERSARY_DAYS = 365;
   public static final int UNSTOPPABLE_DAYS = 100;
   public static final int EXPLORED_PROFILES = 100;
   public static final int SERVERS = 10;
-  public static final int VETERAN_HOURS = 100;
   public static final int MORNING_MINUTES = 60;
   public static final int BUSY_TASKS = 50;
   public static final int SAVED_COINS = 10_000;
@@ -94,9 +92,15 @@ public final class BadgeCatalog {
   private static final String GENEROUS = "generous";
   private static final String FAMOUS = "famous";
   private static final String BUG_HUNTER = "bughunter";
-  /** Given presents for the parcel, the three boxes, and the one full of stars. A new level replaces the old one. */
+  /** Badges with levels. A new level replaces the old one, so nobody wears two of the same row. */
+  private static final List<String> ROWS = List.of("favorite", "veteran", "generous", "bughunter");
+  /** Reputation for the hearts. */
+  private static final int[] FAVORITE_LEVELS = {100, 500, 1000, 5000, 10_000};
+  /** Hours for the medals of copper, iron, gold, diamond, and netherite. */
+  private static final int[] VETERAN_LEVELS = {10, 50, 100, 250, 500};
+  /** Given presents for the parcel, the three boxes, and the one full of stars. */
   private static final int[] GENEROUS_LEVELS = {1, 5, 10, 20, 50};
-  /** Found bugs for the gray, the green, the golden, and the rainbow level. A new level replaces the old one. */
+  /** Found bugs for the gray, the green, the golden, and the rainbow level. */
   private static final int[] BUG_HUNTER_LEVELS = {1, 5, 10, 20};
 
   private static final List<Badge> ALL = List.of(
@@ -110,8 +114,6 @@ public final class BadgeCatalog {
       square(FAMOUS, Rarity.LEGENDARY, Way.EARNED, "Famous", "Berühmt"),
       square(UNSTOPPABLE, Rarity.LEGENDARY, Way.EARNED, "Unstoppable", "Unaufhaltsam"),
       square(ANNIVERSARY, Rarity.LEGENDARY, Way.EARNED, "Anniversary", "Jubiläum"),
-      square(FAVORITE, Rarity.EPIC, Way.EARNED, "Favorite", "Publikumsliebling"),
-      square(VETERAN, Rarity.EPIC, Way.EARNED, "Veteran", "Urgestein"),
       square(MIDNIGHT, Rarity.EPIC, Way.EARNED, "New-Year", "Silvester"),
       square(PERFECT_WEEK, Rarity.EPIC, Way.EARNED, "Perfect-Week", "Perfekte-Woche"),
       square(SAVER, Rarity.EPIC, Way.EARNED, "Piggy-Bank", "Sparschwein"),
@@ -125,6 +127,16 @@ public final class BadgeCatalog {
       square(NIGHT_OWL, Rarity.UNCOMMON, Way.EARNED, "Night-Owl", "Nachteule"),
       square(EARLY_BIRD, Rarity.UNCOMMON, Way.EARNED, "Early-Bird", "Frühaufsteher"),
       square(BIRTHDAY, Rarity.RARE, Way.EARNED, "Birthday", "Geburtstag"),
+      square(FAVORITE + 1, Rarity.COMMON, Way.EARNED, "Likeable", "Sympathisch"),
+      square(FAVORITE + 2, Rarity.RARE, Way.EARNED, "Popular", "Beliebt"),
+      square(FAVORITE + 3, Rarity.EPIC, Way.EARNED, "Favorite", "Publikumsliebling"),
+      square(FAVORITE + 4, Rarity.LEGENDARY, Way.EARNED, "King-of-Hearts", "Herzkönig"),
+      square(FAVORITE + 5, Rarity.MYTHIC, Way.EARNED, "Legend-of-Hearts", "Herzlegende"),
+      square(VETERAN + 1, Rarity.COMMON, Way.EARNED, "Copper-Veteran", "Urgestein-Kupfer"),
+      square(VETERAN + 2, Rarity.RARE, Way.EARNED, "Iron-Veteran", "Urgestein-Eisen"),
+      square(VETERAN + 3, Rarity.EPIC, Way.EARNED, "Golden-Veteran", "Urgestein-Gold"),
+      square(VETERAN + 4, Rarity.LEGENDARY, Way.EARNED, "Diamond-Veteran", "Urgestein-Diamant"),
+      square(VETERAN + 5, Rarity.MYTHIC, Way.EARNED, "Netherite-Veteran", "Urgestein-Netherit"),
       square(GENEROUS + 1, Rarity.COMMON, Way.EARNED, "Little-Present", "Kleines-Geschenk"),
       square(GENEROUS + 2, Rarity.UNCOMMON, Way.EARNED, "Gift-Giver", "Schenker"),
       square(GENEROUS + 3, Rarity.RARE, Way.EARNED, "Generous", "Großzügig"),
@@ -250,8 +262,6 @@ public final class BadgeCatalog {
     addIf(earned, FAMOUS, goals.visitors >= VISITORS);
     addIf(earned, UNSTOPPABLE, goals.streak >= UNSTOPPABLE_DAYS);
     addIf(earned, ANNIVERSARY, goals.days >= ANNIVERSARY_DAYS);
-    addIf(earned, FAVORITE, goals.rep >= FAVORITE_REP);
-    addIf(earned, VETERAN, goals.hours >= VETERAN_HOURS);
     addIf(earned, MIDNIGHT, goals.done.newYear);
     addIf(earned, PERFECT_WEEK, goals.done.perfectDays >= PERFECT_DAYS);
     addIf(earned, SAVER, goals.coins >= SAVED_COINS);
@@ -265,10 +275,21 @@ public final class BadgeCatalog {
     addIf(earned, NIGHT_OWL, goals.done.nightMinutes >= NIGHT_MINUTES);
     addIf(earned, EARLY_BIRD, goals.done.morningMinutes >= MORNING_MINUTES);
     addIf(earned, BIRTHDAY, goals.celebrated);
-    for (int level = 1; level <= GENEROUS_LEVELS.length; level++) {
-      addIf(earned, GENEROUS + level, goals.gifts >= GENEROUS_LEVELS[level - 1]);
-    }
+    addLevels(earned, FAVORITE, FAVORITE_LEVELS, goals.rep);
+    addLevels(earned, VETERAN, VETERAN_LEVELS, goals.hours);
+    addLevels(earned, GENEROUS, GENEROUS_LEVELS, goals.gifts);
     return earned;
+  }
+
+  private static void addLevels(List<String> earned, String row, int[] goals, long reached) {
+    for (int level = 1; level <= goals.length; level++) {
+      addIf(earned, row + level, reached >= goals[level - 1]);
+    }
+  }
+
+  /** Early versions knew only one heart for reputation. */
+  public static String current(String id) {
+    return FAVORITE.equals(id) ? FAVORITE + 3 : id;
   }
 
   private static void addIf(List<String> earned, String badge, boolean reached) {
@@ -324,12 +345,13 @@ public final class BadgeCatalog {
         addCustom(shown, kept);
       }
     }
-    for (int level = GENEROUS_LEVELS.length; level > 1 && !founder; level--) {
-      if (shown.contains(GENEROUS + level)) {
-        for (int lower = 1; lower < level; lower++) {
-          shown.remove(GENEROUS + lower);
-        }
+    for (String row : ROWS) {
+      String best = "";
+      for (String id : shown) {
+        best = id.startsWith(row) && id.compareTo(best) > 0 ? id : best;
       }
+      String highest = best;
+      shown.removeIf(id -> id.startsWith(row) && !id.equals(highest));
     }
     return shown;
   }

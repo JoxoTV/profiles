@@ -265,11 +265,17 @@
       "wishRemove": "Von der Wunschliste nehmen",
       "wishAdded": "Steht auf deiner Wunschliste.",
       "wishRemoved": "Nicht mehr auf der Wunschliste.",
-      "codeQuestion": "Hast du einen Code?",
-      "codeEnter": "Einlösen",
+      "codeEnter": "Code einlösen",
       "codeTitle": "Gib deinen Code ein",
       "redeem": "Los",
-      "codeItem": "Du hast %s bekommen!"
+      "codeItem": "Du hast %s bekommen!",
+      "emojisMoving": "Animiert",
+      "emojisStill": "Nicht animiert",
+      "wishes": "Wunschliste",
+      "wishesTitle": "Deine Wunschliste (%s/%s)",
+      "wishesNone": "Du hast schon alles!",
+      "wishOn": "Wünschen",
+      "wishOff": "Entfernen"
     },
     "frame": {
       "default": "Standard Grau",
@@ -311,10 +317,6 @@
         "name": "Beta-Tester",
         "info": "Hat in der Beta beim Entwickeln geholfen"
       },
-      "favorite": {
-        "name": "Publikumsliebling",
-        "info": "1.000 Reputation gesammelt"
-      },
       "flame": {
         "name": "Dauerbrenner",
         "info": "30 Tage am Stück dabei"
@@ -355,10 +357,6 @@
         "name": "Weltenbummler",
         "info": "Auf 10 Servern gespielt"
       },
-      "veteran": {
-        "name": "Urgestein",
-        "info": "100 Stunden gespielt"
-      },
       "earlybird": {
         "name": "Frühaufsteher",
         "info": "1 Stunde früh am Morgen gespielt"
@@ -386,6 +384,46 @@
       "famous": {
         "name": "Berühmt",
         "info": "500 Leute waren auf dem Profil"
+      },
+      "favorite1": {
+        "name": "Sympathisch",
+        "info": "100 Reputation gesammelt"
+      },
+      "favorite2": {
+        "name": "Beliebt",
+        "info": "500 Reputation gesammelt"
+      },
+      "favorite3": {
+        "name": "Publikumsliebling",
+        "info": "1.000 Reputation gesammelt"
+      },
+      "favorite4": {
+        "name": "Herzkönig",
+        "info": "5.000 Reputation gesammelt"
+      },
+      "favorite5": {
+        "name": "Herzlegende",
+        "info": "10.000 Reputation gesammelt"
+      },
+      "veteran1": {
+        "name": "Urgestein Kupfer",
+        "info": "10 Stunden gespielt"
+      },
+      "veteran2": {
+        "name": "Urgestein Eisen",
+        "info": "50 Stunden gespielt"
+      },
+      "veteran3": {
+        "name": "Urgestein Gold",
+        "info": "100 Stunden gespielt"
+      },
+      "veteran4": {
+        "name": "Urgestein Diamant",
+        "info": "250 Stunden gespielt"
+      },
+      "veteran5": {
+        "name": "Urgestein Netherit",
+        "info": "500 Stunden gespielt"
       },
       "generous1": {
         "name": "Kleines Geschenk",
@@ -523,8 +561,8 @@
     "news": {
       "title": "Neu in Profiles %s",
       "1": "Sechs neue Frames und neun neue Dekos",
-      "2": "Fünf neue Badges und eine Freundesliste",
-      "3": "Emojis, Anpinnen und Sortieren bei Kommentaren",
+      "2": "29 neue Badges, viele mit Stufen, und eine Freundesliste",
+      "3": "100 Emojis, Anpinnen und Sortieren bei Kommentaren",
       "4": "Status mit eigenem Text und Links zu deinen Seiten",
       "5": "Klick auf deine Coins: Belohnung und Aufgaben",
       "6": "Alles anprobieren, bevor du es kaufst",
