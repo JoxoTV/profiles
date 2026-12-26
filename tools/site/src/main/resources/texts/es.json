@@ -162,5 +162,6 @@
   "imprint.rights": "Derechos de autor",
   "imprint.rightsInfo": "El código, las imágenes y los textos de Profiles son de *JoxoTV*. No puedes copiarlos ni reutilizarlos sin permiso. Por supuesto, puedes mostrar *capturas y vídeos* del juego.",
   "imprint.scope": "¿Para qué vale esto?",
-  "imprint.scopeInfo": "Para esta web, el addon *Profiles*, el proyecto en *GitHub* y nuestro servidor de *Discord*."
+  "imprint.scopeInfo": "Para esta web, el addon *Profiles*, el proyecto en *GitHub* y nuestro servidor de *Discord*.",
+  "command.tutorial": "Te enseña el tutorial otra vez"
 }

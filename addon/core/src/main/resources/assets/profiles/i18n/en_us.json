@@ -113,7 +113,8 @@
         "web": "web",
         "discord": "discord",
         "apply": "apply",
-        "birthday": "birthday"
+        "birthday": "birthday",
+        "tutorial": "tutorial"
       },
       "help": {
         "title": "This is what you can do with /profile:",
@@ -136,7 +137,8 @@
         "web": "opens our website with all frames, decorations, and badges",
         "discord": "invites you to our Discord",
         "apply": "shows how you can join the team",
-        "birthday": "gives you a badge on your birthday"
+        "birthday": "gives you a badge on your birthday",
+        "tutorial": "shows you the tutorial once more"
       },
       "bugUsage": "Use /profile bug <Name> [amount]. Without an amount, one bug is added.",
       "bugsCounted": "%s has now found %s bugs.",
@@ -155,7 +157,8 @@
       "birthdayUsage": "Use /profile birthday <day.month>, for example /profile birthday 24.12.",
       "birthdaySet": "Got it! You get your birthday badge on %s",
       "birthdayLocked": "You can only change your birthday once a year.",
-      "birthdayWish": "Happy birthday, %s! Open your profile, a cake is waiting for you."
+      "birthdayWish": "Happy birthday, %s! Open your profile, a cake is waiting for you.",
+      "tutorial": "The tutorial starts."
     },
     "interaction": {
       "viewProfile": "View Profile"

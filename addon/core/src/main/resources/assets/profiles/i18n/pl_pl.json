@@ -113,7 +113,8 @@
         "web": "web",
         "discord": "discord",
         "apply": "apply",
-        "birthday": "birthday"
+        "birthday": "birthday",
+        "tutorial": "tutorial"
       },
       "help": {
         "title": "To możesz zrobić z /profile:",
@@ -136,7 +137,8 @@
         "web": "otwiera naszą stronę ze wszystkimi ramkami, dekoracjami i odznakami",
         "discord": "zaprasza cię na nasz Discord",
         "apply": "pokazuje, jak dołączyć do zespołu",
-        "birthday": "daje ci odznakę w dniu urodzin"
+        "birthday": "daje ci odznakę w dniu urodzin",
+        "tutorial": "pokazuje samouczek jeszcze raz"
       },
       "bugUsage": "Use /profile bug <Name> [amount]. Without an amount, one bug is added.",
       "bugsCounted": "%s has now found %s bugs.",
@@ -155,7 +157,8 @@
       "birthdayUsage": "Użyj /profile birthday <dzień.miesiąc>, na przykład /profile birthday 24.12.",
       "birthdaySet": "Jasne! Odznakę urodzinową dostaniesz %s",
       "birthdayLocked": "Urodziny możesz zmienić tylko raz w roku.",
-      "birthdayWish": "Wszystkiego najlepszego, %s! Otwórz swój profil, czeka tam tort."
+      "birthdayWish": "Wszystkiego najlepszego, %s! Otwórz swój profil, czeka tam tort.",
+      "tutorial": "Samouczek się zaczyna."
     },
     "interaction": {
       "viewProfile": "Zobacz profil"

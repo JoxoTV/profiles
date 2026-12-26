@@ -18,6 +18,7 @@ public enum ProfileAction {
   DISCORD("discord", "dc", "support", "ticket"),
   APPLY("apply", "bewerben", "bewerbung", "bewerbungen", "bewirb", "application", "join"),
   GITHUB("github"),
+  TUTORIAL("tutorial", "intro", "einführung", "anleitung", "samouczek", "tutoriel"),
   VERSION("version"),
   COINS("coins");
 

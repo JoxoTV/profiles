@@ -607,6 +607,7 @@ final class SitePage {
     this.command(" " + this.site.get("word.birthday") + " <" + this.site.get("word.date") + ">", "birthday");
     this.command(" bug", "bug");
     this.command(" github", "github");
+    this.command(" tutorial", "tutorial");
     this.command(" version", "version");
     this.command(" " + this.site.get("word.help"), "help");
     this.add("</ul>\n</section>\n");

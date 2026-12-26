@@ -162,5 +162,6 @@
   "imprint.rights": "Telif hakkı",
   "imprint.rightsInfo": "Profiles’ın kodu, resimleri ve metinleri *JoxoTV*’ye aittir. İzinsiz kopyalayamaz veya kullanamazsın. Oyundan *ekran görüntüleri ve videolar* elbette gösterebilirsin.",
   "imprint.scope": "Bu ne için geçerli?",
-  "imprint.scopeInfo": "Bu web sitesi, *Profiles* eklentisi, *GitHub*’daki proje ve *Discord* sunucumuz için."
+  "imprint.scopeInfo": "Bu web sitesi, *Profiles* eklentisi, *GitHub*’daki proje ve *Discord* sunucumuz için.",
+  "command.tutorial": "Eğitimi bir kez daha gösterir"
 }

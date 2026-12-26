@@ -76,6 +76,10 @@ public class ProfileCommand extends Command {
       case DISCORD -> this.openPage("discordPage", ProfileLinks.DISCORD);
       case APPLY -> this.openPage("applyPage", this.website("apply"));
       case GITHUB -> this.openPage("githubPage", ProfileLinks.REPOSITORY);
+      case TUTORIAL -> {
+        ProfileOpener.openIntroduction(this.addon);
+        this.reply("tutorial", NamedTextColor.GRAY);
+      }
       case VERSION -> this.reply("version", NamedTextColor.GREEN, this.addon.addonInfo().getVersion());
     }
     return true;

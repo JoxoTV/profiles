@@ -14,6 +14,11 @@ public final class ProfileOpener {
     open(addon, "", SessionIdentity.name());
   }
 
+  public static void openIntroduction(CrossProfilesAddon addon) {
+    Laby.labyAPI().minecraft().executeNextTick(() ->
+        Laby.labyAPI().minecraft().minecraftWindow().displayScreen(new ProfileActivity(addon, "", SessionIdentity.name()).replayIntroduction()));
+  }
+
   /** @param idOrName UUID or name of the player, or an empty text for your own profile */
   public static void open(CrossProfilesAddon addon, String idOrName, String displayName) {
     // The chat closes its own screen after a command, so the profile has to wait for the next tick.

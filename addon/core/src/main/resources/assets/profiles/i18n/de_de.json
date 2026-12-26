@@ -113,7 +113,8 @@
         "web": "web",
         "discord": "discord",
         "apply": "bewerben",
-        "birthday": "geburtstag"
+        "birthday": "geburtstag",
+        "tutorial": "tutorial"
       },
       "help": {
         "title": "Das kannst du mit /profile machen:",
@@ -136,7 +137,8 @@
         "web": "öffnet unsere Website mit allen Frames, Dekos und Badges",
         "discord": "lädt dich auf unseren Discord ein",
         "apply": "zeigt, wie du ins Team kommst",
-        "birthday": "gibt dir an deinem Geburtstag ein Badge"
+        "birthday": "gibt dir an deinem Geburtstag ein Badge",
+        "tutorial": "zeigt dir das Tutorial noch einmal"
       },
       "bugUsage": "Nutze /profile bug <Name> [Anzahl]. Ohne Anzahl zählt ein Fehler dazu.",
       "bugsCounted": "%s hat jetzt %s Fehler gefunden.",
@@ -155,7 +157,8 @@
       "birthdayUsage": "Nutze /profile geburtstag <Tag.Monat>, zum Beispiel /profile geburtstag 24.12.",
       "birthdaySet": "Alles klar! Am %s bekommst du dein Geburtstags-Badge.",
       "birthdayLocked": "Deinen Geburtstag kannst du nur einmal im Jahr ändern.",
-      "birthdayWish": "Alles Gute zum Geburtstag, %s! Öffne dein Profil, da wartet ein Kuchen auf dich."
+      "birthdayWish": "Alles Gute zum Geburtstag, %s! Öffne dein Profil, da wartet ein Kuchen auf dich.",
+      "tutorial": "Das Tutorial startet."
     },
     "interaction": {
       "viewProfile": "Profil ansehen"

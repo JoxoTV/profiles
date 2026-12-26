@@ -113,7 +113,8 @@
         "web": "web",
         "discord": "discord",
         "apply": "apply",
-        "birthday": "birthday"
+        "birthday": "birthday",
+        "tutorial": "tutorial"
       },
       "help": {
         "title": "/profile ile şunları yapabilirsin:",
@@ -136,7 +137,8 @@
         "web": "tüm çerçeveler, süsler ve rozetlerle web sitemizi açar",
         "discord": "seni Discord'umuza davet eder",
         "apply": "ekibe nasıl katılacağını gösterir",
-        "birthday": "doğum gününde sana bir rozet verir"
+        "birthday": "doğum gününde sana bir rozet verir",
+        "tutorial": "eğitimi bir kez daha gösterir"
       },
       "bugUsage": "Use /profile bug <Name> [amount]. Without an amount, one bug is added.",
       "bugsCounted": "%s has now found %s bugs.",
@@ -155,7 +157,8 @@
       "birthdayUsage": "Kullanım: /profile birthday <gün.ay>, örneğin /profile birthday 24.12.",
       "birthdaySet": "Tamam! Doğum günü rozetini şu gün alacaksın: %s",
       "birthdayLocked": "Doğum gününü yılda yalnızca bir kez değiştirebilirsin.",
-      "birthdayWish": "Doğum günün kutlu olsun, %s! Profilini aç, seni bir pasta bekliyor."
+      "birthdayWish": "Doğum günün kutlu olsun, %s! Profilini aç, seni bir pasta bekliyor.",
+      "tutorial": "Eğitim başlıyor."
     },
     "interaction": {
       "viewProfile": "Profili gör"

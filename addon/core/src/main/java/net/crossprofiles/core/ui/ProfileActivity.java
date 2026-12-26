@@ -91,6 +91,7 @@ public class ProfileActivity extends SimpleActivity {
   private float layoutScale;
   private CardSize layoutSize;
   /** Counts down until the card is drawn without any hints on it, so it can be saved as a picture. */
+  private boolean replaying;
   private float[] pressedSlot;
   private long pressedUntil;
   private int pictureIn;
@@ -109,6 +110,14 @@ public class ProfileActivity extends SimpleActivity {
     this.scene.version = addon.addonInfo().getVersion();
     this.showLocalProfile();
     this.welcome();
+  }
+
+  /** Shows the introduction and the question about the other players once more, as if everything was new. */
+  public ProfileActivity replayIntroduction() {
+    this.replaying = true;
+    this.edit.introStep = 0;
+    this.edit.window = ProfileEditState.Window.INTRO;
+    return this;
   }
 
   /** New players get a short introduction, and everybody else sees the news of an update once. */
@@ -132,7 +141,8 @@ public class ProfileActivity extends SimpleActivity {
 
   /** Nothing goes to the server before the player has answered this once. */
   private void askToConnect() {
-    if (this.edit.window == null && !this.addon.configuration().askedOnline().get()) {
+    if (this.edit.window == null && (this.replaying || !this.addon.configuration().askedOnline().get())) {
+      this.replaying = false;
       this.edit.window = ProfileEditState.Window.CONNECT;
     }
   }
@@ -694,7 +704,10 @@ public class ProfileActivity extends SimpleActivity {
       case NEWS -> {
         if (this.clicked(WindowSlots.NEWS_CLOSE) || !this.hovering(WindowSlots.NEWS)) {
           this.edit.closeWindow();
-          this.askToConnect();
+          if (!this.addon.configuration().askedOnline().get()) {
+            // The introduction ends with the question that these players do not know yet.
+            this.edit.window = ProfileEditState.Window.INTRO;
+          }
         }
       }
       case BIRTHDAY -> {
