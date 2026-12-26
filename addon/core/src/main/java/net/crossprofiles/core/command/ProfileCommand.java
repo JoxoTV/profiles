@@ -72,7 +72,7 @@ public class ProfileCommand extends Command {
       case BIRTHDAY -> this.setBirthday(arguments);
       case EMOJIS -> this.openPage("emojisPage", this.website("emojis"));
       case TEAM -> this.openPage("teamPage", this.website("team"));
-      case WEB -> this.openPage("webPage", ProfileLinks.website(this.german()));
+      case WEB -> this.openPage("webPage", ProfileLinks.website(this.text("language")));
       case DISCORD -> this.openPage("discordPage", ProfileLinks.DISCORD);
       case APPLY -> this.openPage("applyPage", this.website("apply"));
       case GITHUB -> this.openPage("githubPage", ProfileLinks.REPOSITORY);
@@ -281,12 +281,12 @@ public class ProfileCommand extends Command {
 
   /** A section of the website in the language of the player. */
   private String website(String section) {
-    return ProfileLinks.website(this.german()) + "#" + section;
+    return ProfileLinks.website(this.text("language")) + "#" + section;
   }
 
   /** True if the texts of the addon are German right now. */
   private boolean german() {
-    return this.text("words.language").equals("sprache");
+    return this.text("language").equals("de");
   }
 
   private void report(ActionResult result, String successKey, String... values) {

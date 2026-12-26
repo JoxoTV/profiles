@@ -11,7 +11,11 @@
         "entries": {
           "auto": "Automatisch",
           "german": "Deutsch",
-          "english": "Englisch"
+          "english": "Englisch",
+          "turkish": "Türkisch",
+          "polish": "Polnisch",
+          "french": "Französisch",
+          "spanish": "Spanisch"
         }
       },
       "openProfileKey": {
@@ -68,13 +72,14 @@
       }
     },
     "commands": {
+      "language": "de",
       "profile": {
         "description": "Öffnet ein serverübergreifendes Spielerprofil"
       },
       "disabled": "Profiles ist deaktiviert.",
       "openingSelf": "Dein Profil wird geöffnet...",
       "openingOther": "Profil von %s wird geöffnet...",
-      "languageUsage": "Nutze /profile sprache <deutsch|english|auto>.",
+      "languageUsage": "Nutze /profile sprache <deutsch|english|türkçe|polski|français|español|auto>.",
       "languageSet": "Profiles ist jetzt auf Deutsch.",
       "coinsUsage": "Nutze /profile coins <Anzahl>.",
       "coinsSet": "Coins gesetzt: %s.",
@@ -112,7 +117,7 @@
         "click": "Klick, um den Befehl in den Chat zu schreiben",
         "own": "öffnet dein Profil",
         "other": "öffnet das Profil von jemand anderem",
-        "language": "wechselt zwischen Deutsch und Englisch",
+        "language": "wechselt die Sprache",
         "rank": "zeigt alle Ränge",
         "badge": "zeigt alle Abzeichen und wie du sie bekommst",
         "rankGive": "gibt einem Spieler einen Rang",
@@ -145,8 +150,9 @@
       "discordPage": "Komm auf unseren Discord:",
       "applyPage": "Hier kannst du dich bewerben:",
       "birthdayUsage": "Nutze /profile geburtstag <Tag.Monat>, zum Beispiel /profile geburtstag 24.12.",
-      "birthdaySet": "Alles klar! Am %s trägst du das Geburtstags-Badge.",
-      "birthdayLocked": "Deinen Geburtstag kannst du nur einmal im Jahr ändern."
+      "birthdaySet": "Alles klar! Am %s bekommst du dein Geburtstags-Badge.",
+      "birthdayLocked": "Deinen Geburtstag kannst du nur einmal im Jahr ändern.",
+      "birthdayWish": "Alles Gute zum Geburtstag, %s! Öffne dein Profil, da wartet ein Kuchen auf dich."
     },
     "interaction": {
       "viewProfile": "Profil ansehen"
@@ -241,7 +247,13 @@
       "until": "bis %s",
       "friends": "Freunde",
       "friendsUnknown": "Verbinde dich mit dem LabyMod-Chat, dann siehst du hier deine Freunde.",
-      "friendsNone": "Du hast in LabyMod noch keine Freunde."
+      "friendsNone": "Du hast in LabyMod noch keine Freunde.",
+      "birthday": "Geburtstag",
+      "enter": "Eintragen",
+      "birthdayQuestion": "Dein Geburtstag (Tag.Monat.)",
+      "birthdayTitle": "Alles Gute zum Geburtstag!",
+      "birthdayText": "Dein Kuchen steht bereit: Das Geburtstags-Badge gehört jetzt für immer dir.",
+      "thanks": "Danke!"
     },
     "frame": {
       "default": "Standard Grau",
@@ -313,7 +325,7 @@
       },
       "birthday": {
         "name": "Geburtstag",
-        "info": "Hat heute Geburtstag"
+        "info": "Hat mit Profiles Geburtstag gefeiert"
       },
       "bughunter1": {
         "name": "Bug Hunter Grau",
@@ -387,7 +399,8 @@
       "invalid_link": "Das ist kein gültiger Name.",
       "nothing_to_claim": "Hier gibt es gerade nichts abzuholen.",
       "season_over": "Das gibt es gerade nicht zu kaufen.",
-      "birthday_locked": "Deinen Geburtstag kannst du nur einmal im Jahr ändern."
+      "birthday_locked": "Deinen Geburtstag kannst du nur einmal im Jahr ändern.",
+      "invalid_birthday": "Schreib den Tag so: 24.12."
     },
     "order": {
       "newest": "Neueste zuerst",
@@ -428,7 +441,7 @@
       "5": "Klick auf deine Coins: Belohnung und Aufgaben",
       "6": "Alles anprobieren, bevor du es kaufst",
       "7": "Zahnrad: Animationen, Sounds, Größe und Bild",
-      "8": "Besondere Dekos zu Weihnachten, Silvester und Ostern"
+      "8": "Extras zu Weihnachten, Silvester und Ostern"
     },
     "intro": {
       "1": {

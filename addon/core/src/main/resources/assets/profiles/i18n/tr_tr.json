@@ -1,0 +1,461 @@
+{
+  "profiles": {
+    "settings": {
+      "name": "Profiles",
+      "enabled": {
+        "name": "Etkin"
+      },
+      "language": {
+        "name": "Dil",
+        "description": "Profilin ve komutların dili. Otomatik, LabyMod'un dilini kullanır.",
+        "entries": {
+          "auto": "Otomatik",
+          "german": "Almanca",
+          "english": "İngilizce",
+          "turkish": "Türkçe",
+          "polish": "Lehçe",
+          "french": "Fransızca",
+          "spanish": "İspanyolca"
+        }
+      },
+      "openProfileKey": {
+        "name": "Profili aç / kapat",
+        "description": "P veya /profile profilini açar. P (yazı yazmıyorsan) veya ESC kapatır. /profile <İsim> veya orta tık başka bir oyuncunun profilini açar."
+      },
+      "showBulletPoint": {
+        "name": "Oyuncu menüsü (fare tekerleği)",
+        "description": "Bir oyuncuya orta tıkladığında menüde \"Profili gör\" seçeneğini gösterir."
+      },
+      "animations": {
+        "name": "Animasyonlar",
+        "description": "Süsler, emojiler ve rozetler hareket eder."
+      },
+      "sounds": {
+        "name": "Sesler",
+        "description": "Tıklama, satın alma ve takma sesleri."
+      },
+      "cardSize": {
+        "name": "Kartın boyutu",
+        "description": "Profil kartının ekranda ne kadar büyük olduğu.",
+        "entries": {
+          "small": "Küçük",
+          "normal": "Normal",
+          "large": "Büyük"
+        }
+      },
+      "advanced": {
+        "name": "Gelişmiş",
+        "description": "Sunucu sahipleri için adres ve anahtar. Oyuncuların burada bir şey değiştirmesi gerekmez.",
+        "backendUrl": {
+          "name": "Backend adresi",
+          "description": "Profil API'sinin adresi, örneğin http://localhost:3000"
+        },
+        "apiToken": {
+          "name": "API anahtarı",
+          "description": "İsteğe bağlı. Yalnızca backend ortak bir anahtar istiyorsa gerekir."
+        },
+        "offlinePreview": {
+          "name": "Yerel verileri kullan",
+          "description": "Backend'e ulaşılamıyorsa bilgisayarındaki profil verileri kullanılır."
+        }
+      },
+      "header": {
+        "controls": {
+          "name": "Kontroller"
+        },
+        "card": {
+          "name": "Profil kartı"
+        },
+        "advanced": {
+          "name": "Gelişmiş"
+        }
+      }
+    },
+    "commands": {
+      "language": "tr",
+      "profile": {
+        "description": "Her sunucuda geçerli oyuncu profilini açar"
+      },
+      "disabled": "Profiles kapalı.",
+      "openingSelf": "Profilin açılıyor...",
+      "openingOther": "%s adlı oyuncunun profili açılıyor...",
+      "languageUsage": "Kullanım: /profile language <türkçe|english|deutsch|polski|français|español|auto>.",
+      "languageSet": "Profiles artık Türkçe.",
+      "coinsUsage": "Use /profile coins <amount>.",
+      "coinsSet": "Coins set to %s.",
+      "coinsForbidden": "Only JoxoTV can set coins.",
+      "rankUsage": "Use /profile rank <Name> <FOUNDER|MOD|TEAM|LEGEND|VIP+|VIP|MEMBER>.",
+      "rankSet": "%s now has the rank %s.",
+      "rankForbidden": "Only JoxoTV can assign ranks.",
+      "badgeUsage": "Use /profile badge <Name> <Badge>, or with your own text: /profile badge <Name> :fire: Best builder. To take it away, add remove at the end.",
+      "badgeGiven": "%s now has the badge %s.",
+      "badgeRemoved": "%s no longer has the badge %s.",
+      "badgeExpired": "This badge is no longer available.",
+      "badgeForbidden": "Only JoxoTV can give out badges.",
+      "failed": "Olmadı. İsmi kontrol et ve tekrar dene.",
+      "words": {
+        "help": "help",
+        "language": "language",
+        "rank": "rank",
+        "badge": "badge",
+        "coins": "coins",
+        "remove": "remove",
+        "name": "İsim",
+        "emojis": "emojis",
+        "team": "team",
+        "github": "github",
+        "version": "version",
+        "report": "report",
+        "bug": "bug",
+        "web": "web",
+        "discord": "discord",
+        "apply": "apply",
+        "birthday": "birthday"
+      },
+      "help": {
+        "title": "/profile ile şunları yapabilirsin:",
+        "click": "Komutu sohbete yazmak için tıkla",
+        "own": "profilini açar",
+        "other": "başka birinin profilini açar",
+        "language": "dili değiştirir",
+        "rank": "tüm rütbeleri gösterir",
+        "badge": "tüm rozetleri ve nasıl alındıklarını gösterir",
+        "rankGive": "gives a player a rank",
+        "badgeGive": "gives a player a badge",
+        "emojis": "tüm emojileri adlarıyla gösterir",
+        "team": "ekipte kimlerin olduğunu gösterir",
+        "github": "GitHub sayfasını açar",
+        "version": "hangi sürümü kullandığını gösterir",
+        "coins": "sets your coins",
+        "report": "bir oyuncuyu bildirir, örneğin hakaret yüzünden",
+        "bug": "seni Discord'umuza götürür, orada bir hata bildirebilirsin",
+        "bugGive": "counts a found bug, which gives the Bug Hunter badge",
+        "web": "tüm çerçeveler, süsler ve rozetlerle web sitemizi açar",
+        "discord": "seni Discord'umuza davet eder",
+        "apply": "ekibe nasıl katılacağını gösterir",
+        "birthday": "doğum gününde sana bir rozet verir"
+      },
+      "bugUsage": "Use /profile bug <Name> [amount]. Without an amount, one bug is added.",
+      "bugsCounted": "%s has now found %s bugs.",
+      "reportPage": "Bir oyuncuyu veya hatayı burada bir ticket ile bildir:",
+      "reportPlayer": "Discord'umuzda bir ticket aç, \"Report a player\" seçeneğini seç ve şu ismi yaz: %s",
+      "bugPage": "Yardımın için teşekkürler! Bunun için Discord'umuzda bir ticket aç:",
+      "ranksPage": "Tüm rütbeler:",
+      "badgesPage": "Tüm rozetler:",
+      "emojisPage": "Tüm emojiler:",
+      "teamPage": "Ekibimiz:",
+      "githubPage": "GitHub'da Profiles:",
+      "version": "Profiles %s ile oynuyorsun.",
+      "webPage": "Web sitemiz:",
+      "discordPage": "Discord'umuza katıl:",
+      "applyPage": "Ekibe buradan başvurabilirsin:",
+      "birthdayUsage": "Kullanım: /profile birthday <gün.ay>, örneğin /profile birthday 24.12.",
+      "birthdaySet": "Tamam! Doğum günü rozetini şu gün alacaksın: %s",
+      "birthdayLocked": "Doğum gününü yılda yalnızca bir kez değiştirebilirsin.",
+      "birthdayWish": "Doğum günün kutlu olsun, %s! Profilini aç, seni bir pasta bekliyor."
+    },
+    "interaction": {
+      "viewProfile": "Profili gör"
+    },
+    "ui": {
+      "title": "%s PROFİLİ",
+      "close": "X",
+      "delete": "x",
+      "nobody": "Kimse",
+      "loading": "Profil yükleniyor...",
+      "loadError": "Bu profil yüklenemedi.",
+      "actionFailed": "Olmadı. Lütfen tekrar dene.",
+      "coins": "%s coin",
+      "streak": "SERİ",
+      "rep": "REP",
+      "bioPlaceholder": "Kısa bir açıklama yaz...",
+      "bioTitle": "Açıklama",
+      "emojiHint": "Bir emojiye tıkla veya :happy: yaz",
+      "emptyBio": "",
+      "favorite": "Favori Kişi",
+      "favoritePlaceholder": "Oyuncu adı",
+      "save": "Kaydet",
+      "edit": "Düzenle",
+      "repMinus": "-",
+      "repPlus": "+",
+      "giveRep": "+Rep",
+      "giveRepCost": "+%s REP (%sc)",
+      "commentsTab": "Yorumlar (+%s)",
+      "framesTab": "Çerçeveler",
+      "decorationsTab": "Süsler",
+      "noComments": "Henüz yorum yok.",
+      "commentPlaceholder": "Bir yorum yaz...",
+      "selfComment": "Kendi profiline yorum yapamazsın.",
+      "sendComment": "Gönder",
+      "sendTier": "Gönder · %sc (+%s Rep)",
+      "sendTierLine": "%sc · +%s Rep",
+      "commentRep": "+%s Rep",
+      "commentTier": "%s coin (+%s Rep)",
+      "rankUpdated": "Rütbe ayarlandı: %s",
+      "free": "Ücretsiz",
+      "price": "%s coin",
+      "buy": "Satın al",
+      "equip": "Kullan",
+      "equipped": "Kullanılıyor",
+      "saved": "Kaydedildi.",
+      "bioSaved": "Açıklama kaydedildi.",
+      "bioRefused": "Hakaret yasak. Açıklaman kilitlendi.",
+      "bioLocked": "Bu açıklama kilitlendi.",
+      "repGiven": "+%s Rep verildi.",
+      "commentSent": "Yorum gönderildi.",
+      "commentDeleted": "Yorum silindi.",
+      "frameBought": "Çerçeve satın alındı.",
+      "frameEquipped": "Çerçeve takıldı.",
+      "decorationBought": "Süs satın alındı.",
+      "decorationEquipped": "Süs takıldı.",
+      "badgeSince": "tarih:",
+      "bugsFound": "şu ana kadar %s",
+      "edited": "düzenlendi",
+      "commentChanged": "Yorum değiştirildi.",
+      "commentPinned": "Yorum sabitlendi.",
+      "commentUnpinned": "Yorum artık sabit değil.",
+      "noPositive": "Olumlu yorum yok.",
+      "deleteComment": "Sil",
+      "changeComment": "Düzenle",
+      "pin": "Sabitle",
+      "unpin": "Sabitlemeyi kaldır",
+      "cancel": "İptal",
+      "tryOn": "Dene",
+      "takeOff": "Çıkar",
+      "trying": "Sadece deniyorsun. Çıkarmak için resme tekrar tıkla.",
+      "askBuy": "Gerçekten %s coin karşılığında alınsın mı?",
+      "settings": "Ayarlar",
+      "animations": "Animasyonlar",
+      "sounds": "Sesler",
+      "size": "Boyut",
+      "on": "Açık",
+      "off": "Kapalı",
+      "savePicture": "Profili resim olarak kaydet",
+      "pictureSaved": "Ekran görüntülerine kaydedildi.",
+      "statusText": "Şu an ne yapıyorsun?",
+      "ok": "OK",
+      "statusSaved": "Durum kaydedildi.",
+      "linkTitle": "%s üzerindeki adın",
+      "linkCopied": "%s kopyalandı.",
+      "rewards": "Coin kazan",
+      "daily": "Günlük ödül (seri %s)",
+      "claimed": "Alındı",
+      "earned": "+%s coin!",
+      "understood": "Anladım",
+      "next": "İleri",
+      "start": "Hadi başla",
+      "until": "son gün %s",
+      "friends": "Arkadaşlar",
+      "friendsUnknown": "Arkadaşlarını burada görmek için LabyMod sohbetine bağlan.",
+      "friendsNone": "LabyMod'da henüz arkadaşın yok.",
+      "birthday": "Doğum günü",
+      "enter": "Gir",
+      "birthdayQuestion": "Doğum günün (gün.ay.)",
+      "birthdayTitle": "Doğum günün kutlu olsun!",
+      "birthdayText": "Pastan hazır: Doğum günü rozeti artık sonsuza dek senin.",
+      "thanks": "Teşekkürler!"
+    },
+    "frame": {
+      "default": "Standart Gri",
+      "default_gray": "Standart Gri",
+      "stone": "Taş",
+      "mossy_forest": "Orman ve Yosun",
+      "honey_oak": "Bal ve Çiçekler",
+      "starry_sky": "Yıldızlı Gökyüzü",
+      "cherry_blossom": "Kiraz Çiçeği",
+      "desert": "Çöl",
+      "snow": "Kar",
+      "ocean": "Su Altı",
+      "nether": "Nether",
+      "the_end": "End",
+      "fireworks": "Havai Fişek"
+    },
+    "badge": {
+      "og": {
+        "name": "OG",
+        "info": "Baştan beri burada"
+      },
+      "staff": {
+        "name": "Profiles Ekibi",
+        "info": "Profiles ekibinin bir parçası"
+      },
+      "champion": {
+        "name": "Şampiyon",
+        "info": "JoxoTV'nin bir etkinliğini kazandı"
+      },
+      "designer": {
+        "name": "Tasarımcı",
+        "info": "Eklentiye bir fikir kattı"
+      },
+      "creator": {
+        "name": "Creator",
+        "info": "Profiles'ı videolarda ve yayınlarda gösteriyor"
+      },
+      "beta": {
+        "name": "Beta Testçisi",
+        "info": "Beta'da geliştirmeye yardım etti"
+      },
+      "favorite": {
+        "name": "Halkın Sevgilisi",
+        "info": "1.000 itibar topladı"
+      },
+      "flame": {
+        "name": "Ateşli",
+        "info": "30 gün üst üste geldi"
+      },
+      "chatterbox": {
+        "name": "Geveze",
+        "info": "100 profile yorum yaptı"
+      },
+      "collector": {
+        "name": "Koleksiyoncu",
+        "info": "Dükkândaki her şeyi aldı"
+      },
+      "anniversary": {
+        "name": "Yıl Dönümü",
+        "info": "Bir yıldır burada"
+      },
+      "friends": {
+        "name": "Arkadaş Çevresi",
+        "info": "LabyMod'da 10 arkadaşı var"
+      },
+      "nightowl": {
+        "name": "Gece Kuşu",
+        "info": "Gece 1 saat oynadı"
+      },
+      "birthday": {
+        "name": "Doğum Günü",
+        "info": "Doğum gününü Profiles ile kutladı"
+      },
+      "bughunter1": {
+        "name": "Gri Böcek Avcısı",
+        "info": "1 hata bul"
+      },
+      "bughunter2": {
+        "name": "Yeşil Böcek Avcısı",
+        "info": "5 hata bul"
+      },
+      "bughunter3": {
+        "name": "Altın Böcek Avcısı",
+        "info": "10 hata bul"
+      },
+      "bughunter4": {
+        "name": "Gökkuşağı Böcek Avcısı",
+        "info": "20 hata bul"
+      },
+      "custom": {
+        "info": "JoxoTV tarafından bizzat verildi"
+      }
+    },
+    "rarity": {
+      "common": "Yaygın",
+      "uncommon": "Sıra dışı",
+      "rare": "Nadir",
+      "epic": "Destansı",
+      "legendary": "Efsanevi",
+      "mythic": "Mitik",
+      "unique": "Eşsiz"
+    },
+    "decoration": {
+      "none": "Süs yok",
+      "leaves": "Cangıl",
+      "autumn": "Sonbahar",
+      "water": "Su Halkası",
+      "kasa": "Kasa Şapkası",
+      "clouds": "Yıldızlı Bulutlar",
+      "terrarium": "Teraryum",
+      "suit": "İtalyan Takımı",
+      "cat": "Kedi",
+      "snowfall": "Kar Yağışı",
+      "reef": "Mercan Resifi",
+      "pharaoh": "Firavun",
+      "storm": "Fırtına",
+      "fire": "Ateş Halkası",
+      "dragon": "Ejderha",
+      "halo": "Hale",
+      "rockets": "Roketler",
+      "santa": "Noel Şapkası",
+      "party": "Parti Şapkası",
+      "bunny": "Tavşan Kulakları"
+    },
+    "error": {
+      "self_rep": "Kendine itibar veremezsin.",
+      "self_comment": "Kendi profiline yorum yapamazsın.",
+      "already_commented": "Buraya zaten yorum yaptın.",
+      "insufficient_coins": "Yeterli coin yok.",
+      "missing_coins": "%s coin daha lazım.",
+      "already_owned": "Buna zaten sahipsin.",
+      "not_owned": "Buna henüz sahip değilsin.",
+      "not_found": "Profil bulunamadı.",
+      "empty_comment": "Yorum boş olamaz.",
+      "forbidden": "Bu yorumda bunu yapamazsın.",
+      "rate_limited": "Lütfen biraz bekle.",
+      "offline": "Backend'e ulaşılamıyor.",
+      "invalid_coin_cost": "Geçersiz coin miktarı.",
+      "invalid_coins": "Geçersiz coin miktarı.",
+      "invalid_rank": "Bilinmeyen rütbe.",
+      "unknown_frame": "Dükkânda böyle bir şey yok.",
+      "insult": "Hakaret yasak.",
+      "invalid_link": "Bu geçerli bir isim değil.",
+      "nothing_to_claim": "Şu an alınacak bir şey yok.",
+      "season_over": "Bunu şu an satın alamazsın.",
+      "birthday_locked": "Doğum gününü yılda yalnızca bir kez değiştirebilirsin.",
+      "invalid_birthday": "Günü şöyle yaz: 24.12."
+    },
+    "order": {
+      "newest": "Önce en yeniler",
+      "best": "En çok rep",
+      "positive": "Sadece olumlu"
+    },
+    "size": {
+      "small": "Küçük",
+      "normal": "Normal",
+      "large": "Büyük"
+    },
+    "status": {
+      "online": "Çevrimiçi",
+      "away": "Uzakta",
+      "busy": "Meşgul",
+      "offline": "Çevrimdışı"
+    },
+    "link": {
+      "discord": "Discord",
+      "youtube": "YouTube",
+      "twitch": "Twitch",
+      "tiktok": "TikTok"
+    },
+    "task": {
+      "visit": "%s profil ziyaret et",
+      "comment": "%s yorum yaz",
+      "play": "%s dakika oyna",
+      "bio": "Açıklamanı değiştir",
+      "try_on": "%s şey dene",
+      "marathon": "%s dakika oyna"
+    },
+    "news": {
+      "title": "Profiles %s ile yeni",
+      "1": "Altı yeni çerçeve ve dokuz yeni süs",
+      "2": "Beş yeni rozet ve arkadaş listesi",
+      "3": "Yorumlarda emoji, sabitleme ve sıralama",
+      "4": "Kendi metninle durum ve sayfalarına bağlantılar",
+      "5": "Coin'lerine tıkla: ödül ve görevler",
+      "6": "Satın almadan önce her şeyi dene",
+      "7": "Dişli: animasyon, ses, boyut ve resim",
+      "8": "Noel, yılbaşı ve Paskalya için özel şeyler"
+    },
+    "intro": {
+      "1": {
+        "title": "Bu senin kartın",
+        "text": "Kendin hakkında bir şey yaz ve favori kişini seç. Herkes görebilir."
+      },
+      "2": {
+        "title": "Coin",
+        "text": "Oynadıkça coin kazanırsın. Ödülünü ve görevlerini görmek için üstüne tıkla."
+      },
+      "3": {
+        "title": "Çerçeveler ve süsler",
+        "text": "Buradan yeni görünümler alırsın. Denemek için bir resme tıkla."
+      }
+    }
+  }
+}

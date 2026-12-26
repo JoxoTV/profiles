@@ -11,11 +11,11 @@
 - **Snow:** a roof full of snow, icicles, and a snowman
 - **Underwater:** colorful corals, seaweed, and little fish
 - **Nether:** a huge red fungus, lava, fire, and ghasts
-- **Fireworks:** rockets burst all around your card
+- **Fireworks:** rockets burst all around your card. It is only there from December 30 to January 1
 - **The End:** chorus plants, crystals, and the dragon egg
 
 **✨ 19 animated decorations for your head**
-Jungle, Autumn, Cat, Halo, Water Ring, Snowfall, Coral Reef, Kasa Hat, Pharaoh, Star Clouds, Thunderstorm, Ring of Fire, Rockets, Terrarium, Italian Suit, and Dragon. Every one is drawn in pixel art, and every one moves. For Christmas, New Year, and Easter, there are a Santa Hat, a Party Hat, and Bunny Ears. Try everything on before you buy it.
+Jungle, Autumn, Cat, Halo, Water Ring, Snowfall, Coral Reef, Kasa Hat, Pharaoh, Star Clouds, Thunderstorm, Ring of Fire, Terrarium, Italian Suit, and Dragon. Every one is drawn in pixel art, and every one moves. There are also the Santa Hat for Christmas, Rockets and a Party Hat for New Year, and Bunny Ears for Easter. Try everything on before you buy it.
 
 **💬 Tell your story**
 - Write a description with 50 emojis that only exist in Profiles. Type `:happy:`, `:fire:`, or `:crown:`, for example. 31 of them move
@@ -39,7 +39,8 @@ Jungle, Autumn, Cat, Halo, Water Ring, Snowfall, Coral Reef, Kasa Hat, Pharaoh, 
 - **Crowd Favorite:** for 1,000 reputation
 - **Collector:** for every frame and decoration that is there all year
 - **Anniversary:** for a whole year with Profiles
-- **Circle of Friends, Night Owl, and Birthday:** for 10 friends, for an hour at night, and for your special day
+- **Circle of Friends and Night Owl:** for 10 friends, and for an hour at night
+- **Birthday:** on your birthday, you get a message and a cake that stays forever
 - **Champion, Creator, Designer, and Beta Tester:** for special people, given by JoxoTV
 
 **👋 Meet others**
@@ -49,14 +50,14 @@ Open a profile with `/profile <name>` or a middle click on the player. Leave a c
 - `/profile` opens your profile
 - `/profile <name>` opens the profile of somebody else
 - `/profile help` shows every command
-- `/profile language` switches between English and German
-- `/profile birthday 24.12.` gives you a badge on that day
+- `/profile language` switches the language
+- `/profile birthday 24.12.` enters your birthday
 - `/profile rank`, `badge`, `emojis`, and `team` show you everything on our website
 - `/profile apply` shows how you can join the team
 - `/profile bug` and `/profile discord` take you to our Discord
 
 **ℹ️ Good to know**
-- Profiles speaks English and German
+- Profiles speaks English, German, Turkish, Polish, French, and Spanish
 - There is no public Profiles server yet. Until then, your profile, your coins, and your comments stay on your own computer, and other players do not see them
 
 **🔗 More about Profiles**

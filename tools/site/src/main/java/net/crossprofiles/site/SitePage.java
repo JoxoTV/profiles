@@ -25,22 +25,23 @@ final class SitePage {
   private static final String CARD_SIZES = "(min-width: 1400px) and (min-height: 820px) 908px, (min-width: 901px) 690px, 100vw";
 
   private final SiteTexts site;
+  private final List<SiteTexts> languages;
   private final Map<String, String> addon;
   private final List<Team.Member> team;
   private final String root;
-  private final boolean german;
   private final StringBuilder html = new StringBuilder();
 
   /**
+   * @param languages all languages for the menu
    * @param addon texts of the addon in the same language
-   * @param root way from this page to the main folder
    */
-  SitePage(SiteTexts site, Map<String, String> addon, List<Team.Member> team, String root) {
+  SitePage(SiteTexts site, List<SiteTexts> languages, Map<String, String> addon, List<Team.Member> team) {
     this.site = site;
+    this.languages = languages;
     this.addon = addon;
     this.team = team;
-    this.root = root;
-    this.german = site.language().equals("de");
+    // Way from this page to the main folder.
+    this.root = site.folder().isEmpty() ? "" : "../";
   }
 
   String html() {
@@ -76,9 +77,11 @@ final class SitePage {
         <meta property="og:image" content="%simg/thumbnail.png">
         <link rel="icon" href="%simg/logo.png">
         <link rel="stylesheet" href="%sstyle.css">
-        </head>
-        <body>
         """, this.site.language(), this.text("title"), this.text("intro"), this.text("title"), this.text("intro"), ProfileLinks.WEBSITE, this.root, this.root);
+    for (SiteTexts other : this.languages) {
+      this.add("<link rel=\"alternate\" hreflang=\"%s\" href=\"%s\">\n", other.language(), ProfileLinks.website(other.language()));
+    }
+    this.add("</head>\n<body>\n");
     this.add("<div class=\"sky\" aria-hidden=\"true\">\n<b class=\"sun\"></b><b class=\"land far\"></b><b class=\"land middle\"></b><b class=\"land near\"></b>\n");
     for (int i = 0; i < CLOUDS; i++) {
       this.add("<i class=\"cloud\"></i>");
@@ -98,9 +101,12 @@ final class SitePage {
   /** Menu with all languages. The one of this page is marked. */
   private void languages() {
     String flag = "<img src=\"" + this.root + "img/site-flag-%s.png\" alt=\"\">";
-    this.add("<details class=\"language\">\n<summary>" + flag + "<span>%s</span></summary>\n<div>\n", this.site.language(), this.german ? "Deutsch" : "English");
-    this.add("<a href=\"%s\" lang=\"de\"%s>" + flag + "Deutsch</a>\n", this.german ? "./" : "../", this.german ? " aria-current=\"page\"" : "", "de");
-    this.add("<a href=\"%s\" lang=\"en\"%s>" + flag + "English</a>\n</div>\n</details>\n", this.german ? "en/" : "./", this.german ? "" : " aria-current=\"page\"", "en");
+    this.add("<details class=\"language\">\n<summary>" + flag + "<span>%s</span></summary>\n<div>\n", this.site.language(), this.site.name());
+    for (SiteTexts other : this.languages) {
+      String address = other == this.site ? "./" : other.folder().isEmpty() ? this.root : this.root + other.folder();
+      this.add("<a href=\"%s\" lang=\"%s\"%s>" + flag + "%s</a>\n", address, other.language(), other == this.site ? " aria-current=\"page\"" : "", other.language(), other.name());
+    }
+    this.add("</div>\n</details>\n");
   }
 
   private void foot() {
@@ -384,7 +390,8 @@ final class SitePage {
     }
     this.add("</summary>\n<div class=\"picks %ss\">\n<div class=\"row\" data-kind=\"%s\">\n", kind, kind);
     for (ShopItem item : catalog.items()) {
-      this.add("<label for=\"%s-%s\">%s<span>%s</span></label>\n", kind, file(item.id()), this.picture(item, catalog), this.label(item, catalog));
+      String season = item.season() == null ? "" : "<small>" + this.text("season." + item.season().key()) + "</small>";
+      this.add("<label for=\"%s-%s\">%s<span>%s%s</span></label>\n", kind, file(item.id()), this.picture(item, catalog), this.label(item, catalog), season);
     }
     this.add("</div>\n</div>\n</details>\n");
   }

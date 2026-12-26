@@ -19,12 +19,12 @@ public final class WindowSlots {
   public static final float[] FRIENDS_PAGE = {330, 56, 26, 13};
   public static final float[] FRIENDS_NEXT = {356, 56, 14, 13};
 
-  private static final float[] SETTINGS = {121, 52, 168, 75};
+  private static final float[] SETTINGS = {121, 52, 168, 92};
   private static final float[] VISITOR_SETTINGS = {195, 52, 168, 75};
-  /** Rows of the settings: animations, sounds, size, and the button that saves a picture. */
-  public static final int SETTING_ROWS = 4;
-  private static final float[][] SETTING_BUTTONS = settingButtons(SETTINGS);
-  private static final float[][] VISITOR_SETTING_BUTTONS = settingButtons(VISITOR_SETTINGS);
+  /** Rows of the settings: animations, sounds, size, your birthday, and the button that saves a picture. */
+  private static final int SETTING_ROWS = 5;
+  private static final float[][] SETTING_BUTTONS = settingButtons(SETTINGS, SETTING_ROWS);
+  private static final float[][] VISITOR_SETTING_BUTTONS = settingButtons(VISITOR_SETTINGS, SETTING_ROWS - 1);
 
   /** Dot and text below the head. */
   public static final float[] STATUS = {49, 118, 64, 8};
@@ -44,6 +44,10 @@ public final class WindowSlots {
   private static final float[][] REWARD_BUTTONS = GuiSlots.each(DailyTask.PER_DAY + 1, i -> new float[] {
       REWARDS[0] + REWARDS[2] - 74, REWARDS[1] + 19 + i * 20, 68, 15
   });
+
+  /** Congratulations with a cake. */
+  public static final float[] BIRTHDAY = {103, 62, 232, 114};
+  public static final float[] BIRTHDAY_CLOSE = {169, 154, 100, 16};
 
   public static final float[] NEWS = {62, 58, 314, 146};
   public static final float[] NEWS_CLOSE = {169, 182, 100, 16};
@@ -67,9 +71,14 @@ public final class WindowSlots {
     return ownProfile ? SETTINGS : VISITOR_SETTINGS;
   }
 
-  /** Button at the right end of a row. The one in the last row is as wide as the row. */
+  /** Button at the right end of a row. */
   public static float[] settingButton(boolean ownProfile, int row) {
     return (ownProfile ? SETTING_BUTTONS : VISITOR_SETTING_BUTTONS)[row];
+  }
+
+  /** The button in the last row is as wide as the row. */
+  public static float[] pictureButton(boolean ownProfile) {
+    return settingButton(ownProfile, ownProfile ? SETTING_ROWS - 1 : SETTING_ROWS - 2);
   }
 
   /** Everything that somebody can choose. Nobody can say that they are offline. */
@@ -103,8 +112,8 @@ public final class WindowSlots {
     return INTRO_NEXT[step];
   }
 
-  private static float[][] settingButtons(float[] panel) {
-    return GuiSlots.each(SETTING_ROWS, i -> i == SETTING_ROWS - 1
+  private static float[][] settingButtons(float[] panel, int rows) {
+    return GuiSlots.each(rows, i -> i == rows - 1
         ? new float[] {panel[0] + 6.0F, panel[1] + 6.0F + i * 17.0F, panel[2] - 12.0F, 14.0F}
         : new float[] {panel[0] + panel[2] - 60.0F, panel[1] + 5.0F + i * 17.0F, 54.0F, 14.0F});
   }

@@ -41,6 +41,7 @@ final class SiteStyle {
 
   static final String CSS = """
       @font-face { font-family: "Jersey 10"; src: url("font/jersey-10-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+      @font-face { font-family: "Jersey 10"; src: url("font/jersey-10-latin-ext-400-normal.woff2") format("woff2"); font-display: swap; unicode-range: U+0100-0130, U+0132-0151, U+0154-024F, U+1E00-1EFF; }
       .mini { font-weight: 400; }
       :root {
         --ink: #2a2119; --quiet: #4d4439; --plate: #fffefa;
@@ -226,6 +227,7 @@ final class SiteStyle {
       .row { display: flex; gap: 16px; overflow-x: auto; padding: 12px 12px 20px; scrollbar-width: thin; scrollbar-color: var(--accent) var(--sky); overscroll-behavior: contain; }
       .row label { flex: 0 0 152px; }
       .picks label { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 10px 4px 12px; text-align: center; cursor: pointer; font-size: 1.45rem; line-height: 1; }
+      .picks small { display: block; margin-top: 5px; font-size: 1.05rem; color: var(--accent); }
       .picks label > img { height: 60px; width: auto; image-rendering: pixelated; margin-bottom: 4px; }
       .mini { position: relative; display: block; flex: none; width: 76px; height: 76px; margin-bottom: 2px; }
       .mini img { position: absolute; left: 14px; top: 14px; width: 48px; height: 48px; image-rendering: pixelated; }

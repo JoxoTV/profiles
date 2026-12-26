@@ -154,13 +154,13 @@ public final class StorePictures {
     BufferedImage image = background(0x10241C, 0x2F5A3C);
     Graphics2D g = image.createGraphics();
     this.title(g, "Animated decorations");
-    List<ShopItem> items = Catalog.DECORATIONS.items().stream().filter(item -> item.price() > 0 && item.season() == null).toList();
+    List<ShopItem> items = Catalog.DECORATIONS.items().stream().filter(item -> item.price() > 0).toList();
     int size = ShopArt.DECORATION_SIZE * 3;
     for (int i = 0; i < items.size(); i++) {
-      // Six in a row. The last ones stand in the middle.
-      int left = 6 - Math.min(6, items.size() - i / 6 * 6);
-      int x = 71 + i % 6 * 310 + left * 155;
-      int y = 160 + i / 6 * 300;
+      // Seven in a row. The last ones stand in the middle.
+      int left = 7 - Math.min(7, items.size() - i / 7 * 7);
+      int x = 54 + i % 7 * 264 + left * 132;
+      int y = 160 + i / 7 * 300;
       this.head(new ImageSurface(g, this.assets, 1), items.get(i).id(), x, y, 3);
       this.centered(g, this.texts.get("profiles.decoration." + items.get(i).id()), x + size / 2, y + size + 14, 3, WHITE);
     }

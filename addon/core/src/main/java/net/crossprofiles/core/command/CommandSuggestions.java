@@ -12,7 +12,7 @@ import net.crossprofiles.core.shared.RankCatalog;
  */
 public final class CommandSuggestions {
 
-  private static final List<String> LANGUAGES = List.of("deutsch", "english", "auto");
+  private static final List<String> LANGUAGES = List.of("deutsch", "english", "türkçe", "polski", "français", "español", "auto");
   private static final List<String> BUGS = List.of("1", "5", "-1");
   private static final List<String> COINS = List.of("1000", "10000", "100000");
 

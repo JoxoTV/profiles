@@ -12,10 +12,10 @@ import java.util.stream.Stream;
 import java.util.zip.CRC32;
 import net.crossprofiles.preview.Translations;
 
-/** Writes the website: a German page, an English page, and all pictures. */
+/** Writes the website: one page for every language, and all pictures. */
 public final class SiteGenerator {
 
-  private static final String[] FONTS = {"jersey-10-latin-400-normal.woff2", "LICENSE.txt"};
+  private static final String[] FONTS = {"jersey-10-latin-400-normal.woff2", "jersey-10-latin-ext-400-normal.woff2", "LICENSE.txt"};
 
   private SiteGenerator() {
   }
@@ -28,7 +28,6 @@ public final class SiteGenerator {
     Path addon = Path.of(args[0]);
     Path readme = Path.of(args[1]);
     Path out = Path.of(args[5]);
-    Files.createDirectories(out.resolve("en"));
     Path img = Files.createDirectories(out.resolve("img"));
     copyPictures(readme, img, "");
     for (String folder : List.of("badges", "decorations", "emojis", "frames", "ranks")) {
@@ -52,8 +51,12 @@ public final class SiteGenerator {
     }
     String version = version(out.resolve("img"));
     Files.writeString(out.resolve("style.css"), fresh(SiteStyle.CSS, version));
-    Files.writeString(out.resolve("index.html"), fresh(new SitePage(SiteTexts.GERMAN, Translations.load(addon, "de_de"), team, "").html(), version));
-    Files.writeString(out.resolve("en/index.html"), fresh(new SitePage(SiteTexts.ENGLISH, Translations.load(addon, "en_us"), team, "../").html(), version));
+    List<SiteTexts> languages = SiteTexts.all();
+    for (SiteTexts texts : languages) {
+      Path folder = Files.createDirectories(out.resolve(texts.folder()));
+      SitePage page = new SitePage(texts, languages, Translations.load(addon, texts.addon()), team);
+      Files.writeString(folder.resolve("index.html"), fresh(page.html(), version));
+    }
     System.out.println("wrote " + out.toAbsolutePath());
   }
 

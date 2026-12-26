@@ -3,6 +3,7 @@ package net.crossprofiles.core.ui;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import net.crossprofiles.core.shared.Birthday;
 import net.crossprofiles.core.shared.Daily;
 import net.crossprofiles.core.shared.DailyTask;
 import net.crossprofiles.core.shared.Platform;
@@ -15,6 +16,8 @@ final class ProfileWindows {
   private static final int GOLD = 0xFFFFE07A;
   private static final int SHADE = 0xB0000000;
   private static final int NEWS_LINES = 8;
+  private static final int CONFETTI = 34;
+  private static final int[] PAPER = {0xFFFF5C6C, 0xFFFFC83C, 0xFF4CB8FF, 0xFF5CE070, 0xFFFF7CC8, 0xFFB47CFF};
 
   private final Painter p;
   private final ProfileView.Scene scene;
@@ -51,6 +54,7 @@ final class ProfileWindows {
       case REWARDS -> this.rewards();
       case LINK -> this.link();
       case NEWS -> this.news();
+      case BIRTHDAY -> this.birthday();
       case INTRO -> this.intro();
     }
   }
@@ -92,7 +96,11 @@ final class ProfileWindows {
     this.setting(0, "animations", this.text(this.scene.animations ? "on" : "off"), this.scene.animations);
     this.setting(1, "sounds", this.text(this.scene.sounds ? "on" : "off"), this.scene.sounds);
     this.setting(2, "size", this.texts.get("profiles.size." + this.scene.size.key()), false);
-    this.button(WindowSlots.settingButton(this.scene.own, 3), this.theme.button(), this.text("savePicture"));
+    if (this.scene.own) {
+      String birthday = Birthday.typed(this.scene.profile.birthday);
+      this.setting(3, "birthday", birthday.isEmpty() ? this.text("enter") : birthday, false);
+    }
+    this.button(WindowSlots.pictureButton(this.scene.own), this.theme.button(), this.text("savePicture"));
   }
 
   private void setting(int row, String name, String value, boolean on) {
@@ -165,12 +173,14 @@ final class ProfileWindows {
     this.p.centered("+" + coins, button[0], button[1], button[2] - 14, button[3] - 1, open ? WHITE : 0xFFB8B8C0, 1.0F);
   }
 
+  /** One field for your name on a platform, or for your birthday. */
   private void link() {
     Platform platform = this.scene.edit.link;
     float[] window = WindowSlots.LINK;
     this.panel(window);
-    this.p.texture(platform.icon(), window[0] + 8, window[1] + 8, 9, 9);
-    this.p.left(this.texts.get("profiles.ui.linkTitle", this.texts.get("profiles.link." + platform.key())), window[0] + 22, window[1] + 7, 11, WHITE, 1.0F);
+    this.p.texture(platform == null ? "badge_birthday.png" : platform.icon(), window[0] + 8, window[1] + 8, 9, 9);
+    String title = platform == null ? this.text("birthdayQuestion") : this.texts.get("profiles.ui.linkTitle", this.texts.get("profiles.link." + platform.key()));
+    this.p.left(title, window[0] + 22, window[1] + 7, 11, WHITE, this.p.fitText(title, window[2] - 28, 1.0F));
     this.input(WindowSlots.LINK_FIELD, this.scene.edit.linkDraft, true, "");
     this.button(WindowSlots.LINK_SAVE, ProfilePalette.SUCCESS, this.text("save"));
   }
@@ -188,6 +198,32 @@ final class ProfileWindows {
       this.p.left(line, window[0] + 23, y, 8, WHITE, this.p.fitText(line, window[2] - 31, 1.0F));
     }
     this.button(WindowSlots.NEWS_CLOSE, ProfilePalette.SUCCESS, this.text("understood"));
+  }
+
+  /** A cake between falling paper, on the birthday of the player. */
+  private void birthday() {
+    this.shade();
+    float[] window = WindowSlots.BIRTHDAY;
+    this.panel(window);
+    for (int i = 0; i < CONFETTI; i++) {
+      // Every piece has its own place and its own speed.
+      long round = 2600L + i * 137L % 1500L;
+      float fall = this.scene.animations ? (this.scene.time + i * 431L) % round / (float) round : i * 0.37F % 1.0F;
+      float x = window[0] + 4 + i * 47 % (int) (window[2] - 10) + (float) Math.sin(fall * 12.0F + i) * 3.0F;
+      boolean flat = (int) (fall * 14.0F + i) % 2 == 0;
+      this.p.rect(x, window[1] + 3 + fall * (window[3] - 9), flat ? 3 : 1, flat ? 1 : 3, PAPER[i % PAPER.length]);
+    }
+    this.p.texture("badge_birthday.png", window[0] + window[2] / 2 - 16, window[1] + 8, 32, 32);
+    this.p.centered(this.text("birthdayTitle"), window[0], window[1] + 44, window[2], 9, GOLD, 1.0F);
+    List<String> lines = this.wrap(this.text("birthdayText"), window[2] - 24);
+    for (int i = 0; i < lines.size(); i++) {
+      this.p.centered(lines.get(i), window[0], window[1] + 58 + i * 10, window[2], 8, WHITE, 1.0F);
+    }
+    this.button(WindowSlots.BIRTHDAY_CLOSE, ProfilePalette.SUCCESS, this.text("thanks"));
+  }
+
+  private List<String> wrap(String text, float width) {
+    return this.wrapped.computeIfAbsent(text, whole -> TextWrap.wrap(whole, width, part -> this.p.textWidth(part, 1.0F)));
   }
 
   /** Three short steps for new players. The part of the card that a step explains gets a golden frame. */
@@ -209,8 +245,7 @@ final class ProfileWindows {
     float[] window = WindowSlots.intro(step);
     this.panel(window);
     this.p.text(this.texts.get("profiles.intro." + (step + 1) + ".title"), window[0] + 8, window[1] + 7, GOLD, 1.0F);
-    List<String> lines = this.wrapped.computeIfAbsent(this.texts.get("profiles.intro." + (step + 1) + ".text"),
-        text -> TextWrap.wrap(text, window[2] - 16, part -> this.p.textWidth(part, 1.0F)));
+    List<String> lines = this.wrap(this.texts.get("profiles.intro." + (step + 1) + ".text"), window[2] - 16);
     for (int i = 0; i < lines.size(); i++) {
       this.p.text(lines.get(i), window[0] + 8, window[1] + 19 + i * 10, WHITE, 1.0F);
     }

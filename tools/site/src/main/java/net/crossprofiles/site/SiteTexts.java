@@ -1,234 +1,51 @@
 package net.crossprofiles.site;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
-/** Texts of the website that the addon does not have itself. */
-record SiteTexts(String language, Map<String, String> texts) {
+/**
+ * Texts of the website that the addon does not have itself. Every language has a file in resources/texts.
+ *
+ * @param language two letters, for example de
+ * @param name name of the language in the language itself
+ * @param addon name of its translation file in the addon
+ */
+record SiteTexts(String language, String name, String addon, Map<String, String> texts) {
 
-  static final SiteTexts GERMAN = new SiteTexts("de", Map.ofEntries(
-      Map.entry("title", "Profiles: dein Profil in Minecraft"),
-      Map.entry("headline", "Dein Profil in Minecraft"),
-      Map.entry("coinsTitle", "Coins"),
-      Map.entry("coinsInfo", "Du startest mit 500 Coins und bekommst alle 10 Minuten auf einem Server 10 dazu. Noch mehr gibt es jeden Tag für deine Belohnung und drei Aufgaben. Coins gibt es nie für echtes Geld."),
-      Map.entry("badges", "Badges"),
-      Map.entry("badgesInfo", "*Kleine Auszeichnungen* unter deinem Kopf. Manche *verdienst du selbst*, andere vergibt *JoxoTV*."),
-      Map.entry("badge.og", "Benutz Profiles bis zum 1. März 2027."),
-      Map.entry("badge.staff", "Sei Founder, Mod oder im Team."),
-      Map.entry("badge.champion", "Gewinne ein Event von JoxoTV."),
-      Map.entry("badge.designer", "Deine Idee für einen Frame oder eine Deko kommt ins Addon."),
-      Map.entry("badge.creator", "Zeig Profiles in Videos oder Streams."),
-      Map.entry("badge.beta", "Hilf in der Beta beim Entwickeln."),
-      Map.entry("badge.favorite", "Sammle 1.000 Reputation."),
-      Map.entry("badge.flame", "Komm 30 Tage am Stück wieder."),
-      Map.entry("badge.chatterbox", "Kommentiere 100 verschiedene Profile."),
-      Map.entry("badge.collector", "Kauf alle Frames und Dekos, die es das ganze Jahr gibt."),
-      Map.entry("badge.anniversary", "Sei seit einem ganzen Jahr dabei."),
-      Map.entry("badge.friends", "Hab 10 Freunde in LabyMod."),
-      Map.entry("badge.nightowl", "Spiel insgesamt 1 Stunde zwischen 0 und 5 Uhr auf einem Server."),
-      Map.entry("badge.birthday", "Trag mit /profile geburtstag deinen Geburtstag ein. An diesem Tag trägst du es."),
-      Map.entry("badge.bughunter1", "Finde 1 Fehler."),
-      Map.entry("badge.bughunter2", "Finde 5 Fehler."),
-      Map.entry("badge.bughunter3", "Finde 10 Fehler."),
-      Map.entry("badge.bughunter4", "Finde 20 Fehler."),
-      Map.entry("ranks", "Ränge"),
-      Map.entry("emojis", "Emojis"),
-      Map.entry("emojisInfo", "Tipp den Namen in deine *Beschreibung*. Ein *Klick* kopiert ihn."),
-      Map.entry("copied", "Kopiert"),
-      Map.entry("commands", "Befehle"),
-      Map.entry("commandsInfo", "Tipp sie in Minecraft in den *Chat*. Ein *Klick* kopiert den Befehl."),
-      Map.entry("command.own", "Öffnet dein Profil"),
-      Map.entry("command.other", "Öffnet das Profil von jemand anderem"),
-      Map.entry("command.language", "Wechselt zwischen Deutsch und Englisch"),
-      Map.entry("command.birthday", "Gibt dir an deinem Geburtstag ein Badge"),
-      Map.entry("command.bug", "Bringt dich zu unserem Discord, wo du einen Fehler melden kannst"),
-      Map.entry("command.help", "Zeigt alle Befehle im Chat"),
-      Map.entry("word.name", "Name"),
-      Map.entry("word.language", "sprache"),
-      Map.entry("word.date", "Tag.Monat"),
-      Map.entry("word.birthday", "geburtstag"),
-      Map.entry("word.help", "hilfe"),
-      Map.entry("help", "Fehler gefunden?"),
-      Map.entry("helpInfo", "Öffne ein Ticket auf unserem Discord, und dein Bug-Hunter-Badge steigt."),
-      Map.entry("report", "Auf Discord melden"),
-      Map.entry("soon", "Bald im LabyMod Addon Store"),
-      Map.entry("joinDiscord", "Discord beitreten"),
-      Map.entry("none", "Ohne Deko"),
-      Map.entry("team", "Team"),
-      Map.entry("teamInfo", "Diese Leute kümmern sich um Profiles."),
-      Map.entry("apply", "Bewerben"),
-      Map.entry("job.Team", "Du hilfst bei allem mit, vom Testen bis zu den Events."),
-      Map.entry("job.Designer", "Du denkst dir Frames, Dekos und Badges aus."),
-      Map.entry("job.Mod", "Du kümmerst dich um die Spieler und den Chat."),
-      Map.entry("command.web", "Öffnet diese Website"),
-      Map.entry("command.discord", "Lädt dich auf unseren Discord ein"),
-      Map.entry("command.apply", "Zeigt, wie du ins Team kommst"),
-      Map.entry("word.apply", "bewerben"),
-      Map.entry("install", "So bekommst du Profiles"),
-      Map.entry("installShort", "Installieren"),
-      Map.entry("install1", "Öffne in LabyMod die Addons."),
-      Map.entry("install2", "Such nach „Profiles“ und installier es."),
-      Map.entry("install3", "Drück P. Fertig!"),
-      Map.entry("installInfo", "Profiles kommt in den *LabyMod Addon Store*. Sobald es dort ist, geht es so:"),
-      Map.entry("discordTitle", "Komm auf unseren Discord"),
-      Map.entry("discordInfo", "Dort erfährst du zuerst, was es Neues gibt, und bekommst Hilfe vom Team."),
-      Map.entry("frameMenu", "Frame"),
-      Map.entry("decoMenu", "Deko"),
-      Map.entry("freePlace", "Noch frei"),
-      Map.entry("ranksInfo", "Dein Rang steht *oben auf deiner Karte*. Manche Ränge gehören zum *Team*, andere bekommen nur *ganz besondere Leute*."),
-      Map.entry("rank.OWNER", "Hat Profiles erfunden und entscheidet, was ins Addon kommt. Diesen Rang gibt es nur einmal."),
-      Map.entry("rank.MOD", "Kümmert sich um die Spieler, hilft in Tickets und achtet auf die Regeln."),
-      Map.entry("rank.TEAM", "Testet neue Versionen, plant Events und sammelt Ideen."),
-      Map.entry("rank.DESIGNER", "Entwirft Frames, Dekos und Badges, die später jeder im Spiel sehen kann."),
-      Map.entry("rank.LEGEND", "Der seltenste Rang, den man bekommen kann. Wie, bleibt ein Geheimnis."),
-      Map.entry("rank.VIP+", "Noch seltener als VIP. Wofür es ihn gibt, bleibt ein Geheimnis."),
-      Map.entry("rank.VIP", "Etwas Besonderes, von JoxoTV persönlich vergeben. Mehr wird nicht verraten."),
-      Map.entry("rank.MEMBER", "Hier fangen alle an. Du bekommst ihn mit deinem ersten Profil."),
-      Map.entry("applyInfo", "*Hast du Lust mitzuhelfen?* Such dir aus, was zu dir passt, und bewirb dich mit einem *Ticket* auf unserem Discord."),
-      Map.entry("applyDiscord", "Auf Discord bewerben"),
-      Map.entry("applyNote", "Dein Ticket sehen *nur du und das Team*. Schreib uns, was du gut kannst und warum du mitmachen möchtest."),
-      Map.entry("intro", "Drück P, und deine Profilkarte geht auf, bis zum letzten Blatt in Pixel-Art gezeichnet. Ein Addon für LabyMod 4."),
-      Map.entry("about", "Was ist das?"),
-      Map.entry("aboutInfo", "Schreib etwas über dich, wähl deine *Lieblingsperson* und mach die Karte zu deiner. Beim Spielen verdienst du *Coins* für neue *Frames* und animierte *Dekos*. Besuch andere Spieler, hinterlass einen *Kommentar* und sammle *Ränge* und *Badges*."),
-      Map.entry("about.card", "Deine eigene Karte"),
-      Map.entry("about.cardInfo", "Mit deinem Kopf, deinem Rang, deinen Badges, deinem Status und deiner Lieblingsperson."),
-      Map.entry("about.shop", "Der Shop"),
-      Map.entry("about.shopInfo", "Zwölf Frames und neunzehn Dekos, die sich bewegen. Manche gibt es nur zu Weihnachten, Silvester oder Ostern."),
-      Map.entry("about.visit", "Besuch andere"),
-      Map.entry("about.visitInfo", "Öffne das Profil von jemand anderem, schreib einen Kommentar mit Emojis und gib Reputation."),
-      Map.entry("about.write", "Erzähl von dir"),
-      Map.entry("about.writeInfo", "Mit 50 Emojis, die es nur in Profiles gibt, und mit Links zu Discord, YouTube, Twitch und TikTok."),
-      Map.entry("about.rewards", "Jeden Tag etwas Neues"),
-      Map.entry("about.rewardsInfo", "Hol dir deine Belohnung ab und erledige drei Aufgaben für extra Coins."),
-      Map.entry("about.friends", "Deine Freunde"),
-      Map.entry("about.friendsInfo", "Sieh, welche Freunde aus LabyMod gerade da sind. Ein Klick öffnet ihr Profil."),
-      Map.entry("moving", "Emojis mit Animation"),
-      Map.entry("word.rank", "rang"),
-      Map.entry("word.badge", "abzeichen"),
-      Map.entry("command.ranks", "Zeigt alle Ränge"),
-      Map.entry("command.badges", "Zeigt alle Badges und wie du sie bekommst"),
-      Map.entry("command.emojis", "Zeigt alle Emojis mit ihren Namen"),
-      Map.entry("command.team", "Zeigt, wer zum Team gehört"),
-      Map.entry("command.github", "Öffnet die GitHub-Seite"),
-      Map.entry("command.version", "Zeigt, welche Version du hast"),
-      Map.entry("word.report", "melden"),
-      Map.entry("command.report", "Meldet einen Spieler mit einem Ticket auf unserem Discord"),
-      Map.entry("legal", "Profiles ist ein Projekt von JoxoTV. Es gehört nicht zu Mojang, Microsoft oder LabyMod.")
-  ));
+  private static final Pattern PAIR = Pattern.compile("\"((?:[^\"\\\\]|\\\\.)*)\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"");
 
-  static final SiteTexts ENGLISH = new SiteTexts("en", Map.ofEntries(
-      Map.entry("title", "Profiles: your profile in Minecraft"),
-      Map.entry("headline", "Your profile in Minecraft"),
-      Map.entry("coinsTitle", "Coins"),
-      Map.entry("coinsInfo", "You start with 500 coins and get 10 more every 10 minutes on a server. A daily reward and three tasks bring you even more. Coins are never sold for real money."),
-      Map.entry("badges", "Badges"),
-      Map.entry("badgesInfo", "*Small awards* below your head. You *earn* some of them yourself, and *JoxoTV* gives the others."),
-      Map.entry("badge.og", "Use Profiles by March 1, 2027."),
-      Map.entry("badge.staff", "Be a Founder, Mod, or Team member."),
-      Map.entry("badge.champion", "Win an event by JoxoTV."),
-      Map.entry("badge.designer", "Your idea for a frame or a decoration becomes part of the addon."),
-      Map.entry("badge.creator", "Show Profiles in videos or streams."),
-      Map.entry("badge.beta", "Help to build Profiles in the beta."),
-      Map.entry("badge.favorite", "Collect 1,000 reputation."),
-      Map.entry("badge.flame", "Come back 30 days in a row."),
-      Map.entry("badge.chatterbox", "Comment on 100 different profiles."),
-      Map.entry("badge.collector", "Buy every frame and decoration that is there all year."),
-      Map.entry("badge.anniversary", "Be here for a whole year."),
-      Map.entry("badge.friends", "Have 10 friends in LabyMod."),
-      Map.entry("badge.nightowl", "Play on a server between midnight and 5 a.m. for 1 hour in total."),
-      Map.entry("badge.birthday", "Enter your birthday with /profile birthday. You wear it on that day."),
-      Map.entry("badge.bughunter1", "Find 1 bug."),
-      Map.entry("badge.bughunter2", "Find 5 bugs."),
-      Map.entry("badge.bughunter3", "Find 10 bugs."),
-      Map.entry("badge.bughunter4", "Find 20 bugs."),
-      Map.entry("ranks", "Ranks"),
-      Map.entry("emojis", "Emojis"),
-      Map.entry("emojisInfo", "Type the name into your *description*. A *click* copies it."),
-      Map.entry("copied", "Copied"),
-      Map.entry("commands", "Commands"),
-      Map.entry("commandsInfo", "Type them into the *chat* in Minecraft. A *click* copies the command."),
-      Map.entry("command.own", "Opens your profile"),
-      Map.entry("command.other", "Opens the profile of somebody else"),
-      Map.entry("command.language", "Switches between English and German"),
-      Map.entry("command.birthday", "Gives you a badge on your birthday"),
-      Map.entry("command.bug", "Takes you to our Discord, where you can report a bug"),
-      Map.entry("command.help", "Shows every command in the chat"),
-      Map.entry("word.name", "name"),
-      Map.entry("word.language", "language"),
-      Map.entry("word.date", "day.month"),
-      Map.entry("word.birthday", "birthday"),
-      Map.entry("word.help", "help"),
-      Map.entry("help", "Found a bug?"),
-      Map.entry("helpInfo", "Open a ticket on our Discord, and your Bug Hunter badge rises."),
-      Map.entry("report", "Report on Discord"),
-      Map.entry("soon", "Coming to the LabyMod Addon Store"),
-      Map.entry("joinDiscord", "Join the Discord"),
-      Map.entry("none", "No decoration"),
-      Map.entry("team", "Team"),
-      Map.entry("teamInfo", "These people take care of Profiles."),
-      Map.entry("apply", "Apply"),
-      Map.entry("job.Team", "You help with everything, from tests to events."),
-      Map.entry("job.Designer", "You come up with frames, decorations, and badges."),
-      Map.entry("job.Mod", "You look after the players and the chat."),
-      Map.entry("command.web", "Opens this website"),
-      Map.entry("command.discord", "Invites you to our Discord"),
-      Map.entry("command.apply", "Shows how you can join the team"),
-      Map.entry("word.apply", "apply"),
-      Map.entry("install", "How to get Profiles"),
-      Map.entry("installShort", "Install"),
-      Map.entry("install1", "Open the addons in LabyMod."),
-      Map.entry("install2", "Search for “Profiles” and install it."),
-      Map.entry("install3", "Press P. Done!"),
-      Map.entry("installInfo", "Profiles is coming to the *LabyMod Addon Store*. As soon as it is there, this is how it works:"),
-      Map.entry("discordTitle", "Come to our Discord"),
-      Map.entry("discordInfo", "You hear about everything new there first, and the team helps you."),
-      Map.entry("frameMenu", "Frame"),
-      Map.entry("decoMenu", "Decoration"),
-      Map.entry("freePlace", "Still free"),
-      Map.entry("ranksInfo", "Your rank stands *at the top of your card*. Some ranks belong to the *team*, and only *very special people* get the others."),
-      Map.entry("rank.OWNER", "Invented Profiles and decides what becomes part of the addon. There is only one."),
-      Map.entry("rank.MOD", "Looks after the players, helps in tickets, and watches over the rules."),
-      Map.entry("rank.TEAM", "Tests new versions, plans events, and collects ideas."),
-      Map.entry("rank.DESIGNER", "Designs frames, decorations, and badges that everybody can see in the game later."),
-      Map.entry("rank.LEGEND", "The rarest rank that you can get. How? That stays a secret."),
-      Map.entry("rank.VIP+", "Even rarer than VIP. What it is for stays a secret."),
-      Map.entry("rank.VIP", "Something special that JoxoTV gives out in person. We will not tell you more."),
-      Map.entry("rank.MEMBER", "Everybody starts here. You get it with your first profile."),
-      Map.entry("applyInfo", "*Do you want to help?* Choose what fits you, and apply with a *ticket* on our Discord."),
-      Map.entry("applyDiscord", "Apply on Discord"),
-      Map.entry("applyNote", "*Only you and the team* can see your ticket. Tell us what you are good at, and why you would like to join."),
-      Map.entry("intro", "Press P, and your profile card opens, drawn in pixel art down to the last leaf. An addon for LabyMod 4."),
-      Map.entry("about", "What is it?"),
-      Map.entry("aboutInfo", "Write something about yourself, choose your *favorite person*, and make the card your own. While you play, you earn *coins* for new *frames* and animated *decorations*. Visit other players, leave a *comment*, and collect *ranks* and *badges*."),
-      Map.entry("about.card", "Your own card"),
-      Map.entry("about.cardInfo", "With your head, your rank, your badges, your status, and your favorite person."),
-      Map.entry("about.shop", "The shop"),
-      Map.entry("about.shopInfo", "Twelve frames, and nineteen decorations that move. Some are only there for Christmas, New Year, or Easter."),
-      Map.entry("about.visit", "Visit others"),
-      Map.entry("about.visitInfo", "Open the profile of somebody else, write a comment with emojis, and give reputation."),
-      Map.entry("about.write", "Tell your story"),
-      Map.entry("about.writeInfo", "With 50 emojis that only exist in Profiles, and with links to Discord, YouTube, Twitch, and TikTok."),
-      Map.entry("about.rewards", "Something new every day"),
-      Map.entry("about.rewardsInfo", "Pick up your reward, and finish three tasks for extra coins."),
-      Map.entry("about.friends", "Your friends"),
-      Map.entry("about.friendsInfo", "See which of your LabyMod friends are there right now. A click opens their profile."),
-      Map.entry("moving", "Animated emojis"),
-      Map.entry("word.rank", "rank"),
-      Map.entry("word.badge", "badge"),
-      Map.entry("command.ranks", "Shows all ranks"),
-      Map.entry("command.badges", "Shows all badges and how you get them"),
-      Map.entry("command.emojis", "Shows all emojis with their names"),
-      Map.entry("command.team", "Shows who is in the team"),
-      Map.entry("command.github", "Opens the GitHub page"),
-      Map.entry("command.version", "Shows which version you have"),
-      Map.entry("word.report", "report"),
-      Map.entry("command.report", "Reports a player with a ticket on our Discord"),
-      Map.entry("legal", "Profiles is a project by JoxoTV. It does not belong to Mojang, Microsoft, or LabyMod.")
-  ));
+  /** All languages in the order of the menu. German has the main address of the website. */
+  static List<SiteTexts> all() throws IOException {
+    return List.of(load("de", "Deutsch", "de_de"), load("en", "English", "en_us"), load("tr", "Türkçe", "tr_tr"),
+        load("pl", "Polski", "pl_pl"), load("fr", "Français", "fr_fr"), load("es", "Español", "es_es"));
+  }
+
+  private static SiteTexts load(String language, String name, String addon) throws IOException {
+    Map<String, String> texts = new HashMap<>();
+    try (InputStream file = SiteTexts.class.getResourceAsStream("/texts/" + language + ".json")) {
+      Matcher pair = PAIR.matcher(new String(file.readAllBytes(), StandardCharsets.UTF_8));
+      while (pair.find()) {
+        texts.put(pair.group(1), pair.group(2).replace("\\\"", "\""));
+      }
+    }
+    return new SiteTexts(language, name, addon, texts);
+  }
+
+  /** Folder of this language below the main address, or an empty text for the first one. */
+  String folder() {
+    return this.language.equals("de") ? "" : this.language + "/";
+  }
 
   String get(String key) {
     String text = this.texts.get(key);
     if (text == null) {
-      throw new IllegalArgumentException("missing text " + key);
+      throw new IllegalArgumentException("missing text " + key + " in " + this.name);
     }
     return text;
   }

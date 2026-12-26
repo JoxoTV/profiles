@@ -71,7 +71,6 @@ public final class BadgeCatalog {
   private static final String ANNIVERSARY = "anniversary";
   private static final String FRIENDLY = "friends";
   private static final String NIGHT_OWL = "nightowl";
-  /** Only shows up on the birthday of a player. */
   private static final String BIRTHDAY = "birthday";
   private static final String BUG_HUNTER = "bughunter";
   /** Found bugs for the gray, the green, the golden, and the rainbow level. A new level replaces the old one. */
@@ -91,7 +90,7 @@ public final class BadgeCatalog {
       square(CHATTERBOX, Rarity.UNCOMMON, Way.EARNED, "Chatterbox", "Plaudertasche"),
       square(FRIENDLY, Rarity.UNCOMMON, Way.EARNED, "Friends", "Freundeskreis"),
       square(NIGHT_OWL, Rarity.UNCOMMON, Way.EARNED, "Night-Owl", "Nachteule"),
-      square(BIRTHDAY, Rarity.RARE, Way.FOLLOWS),
+      square(BIRTHDAY, Rarity.RARE, Way.EARNED, "Birthday", "Geburtstag"),
       square(BUG_HUNTER + 1, Rarity.COMMON, Way.FOLLOWS),
       square(BUG_HUNTER + 2, Rarity.UNCOMMON, Way.FOLLOWS),
       square(BUG_HUNTER + 3, Rarity.EPIC, Way.FOLLOWS),
@@ -182,12 +181,13 @@ public final class BadgeCatalog {
    * @param nightMinutes minutes on a server between midnight and five o'clock
    * @param days days since the player used Profiles for the first time
    * @param collected true if they own everything that is always in the shops
+   * @param celebrated true if they have had a birthday since they entered it
    */
-  public record Goals(int commentedProfiles, int streak, int rep, int friends, int nightMinutes, long days, boolean collected) {
+  public record Goals(int commentedProfiles, int streak, int rep, int friends, int nightMinutes, long days, boolean collected, boolean celebrated) {
   }
 
   public static List<String> earned(int commentedProfiles, int streak, int rep) {
-    return earned(new Goals(commentedProfiles, streak, rep, 0, 0, 0L, false));
+    return earned(new Goals(commentedProfiles, streak, rep, 0, 0, 0L, false, false));
   }
 
   /** The badges that a player has earned. Who has reached a goal once keeps the badge. */
@@ -200,6 +200,7 @@ public final class BadgeCatalog {
     addIf(earned, CHATTERBOX, goals.commentedProfiles >= CHATTERBOX_COMMENTS);
     addIf(earned, FRIENDLY, goals.friends >= FRIENDS);
     addIf(earned, NIGHT_OWL, goals.nightMinutes >= NIGHT_MINUTES);
+    addIf(earned, BIRTHDAY, goals.celebrated);
     return earned;
   }
 
@@ -242,21 +243,12 @@ public final class BadgeCatalog {
    * @param kept stored badges that the player was given or has earned
    */
   public static List<String> shown(List<String> kept, String username, String rank, int bugs) {
-    return shown(kept, username, rank, bugs, false);
-  }
-
-  /** @param birthday true on the birthday of the player */
-  public static List<String> shown(List<String> kept, String username, String rank, int bugs, boolean birthday) {
     // JoxoTV wears every badge to check how they look.
     boolean founder = RankCatalog.isFounderAccount(username);
     String bugHunter = bugHunter(bugs);
     List<String> shown = new ArrayList<>();
     for (Badge badge : ALL) {
-      boolean follows = switch (badge.id) {
-        case STAFF -> RankCatalog.isStaff(rank, username);
-        case BIRTHDAY -> birthday;
-        default -> badge.id.equals(bugHunter);
-      };
+      boolean follows = badge.id.equals(STAFF) ? RankCatalog.isStaff(rank, username) : badge.id.equals(bugHunter);
       boolean has = badge.way == Way.FOLLOWS ? follows : kept != null && kept.contains(badge.id);
       if (founder || has) {
         shown.add(badge.id);

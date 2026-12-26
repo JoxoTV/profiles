@@ -70,51 +70,22 @@ final class ImageSurface implements Surface {
 
   private void glyphs(String text, float x, float y, int color, float scale) {
     for (char ch : text.toCharArray()) {
-      int code = base(ch);
-      for (int py = 0; py < 8; py++) {
-        for (int px = 0; px < 8; px++) {
-          if (this.lit(code, px, py)) {
-            this.rect(x + px * scale, y + py * scale, scale, scale, color);
+      if (ch != ' ') {
+        Assets.Glyph glyph = this.assets.glyph(ch);
+        for (int py = 0; py < glyph.height(); py++) {
+          for (int px = 0; px < glyph.width(); px++) {
+            if (glyph.lit(px, py)) {
+              this.rect(x + px * scale, y + (py + 7 - glyph.ascent()) * scale, scale, scale, color);
+            }
           }
         }
-      }
-      if ("äöüÄÖÜ".indexOf(ch) >= 0) {
-        float top = Character.isUpperCase(ch) ? -2 : 0;
-        this.rect(x + scale, y + top * scale, scale, scale, color);
-        this.rect(x + 3 * scale, y + top * scale, scale, scale, color);
-      }
-      if (ch == '·') {
-        this.rect(x, y + 3 * scale, scale, scale, color);
       }
       x += this.advance(ch) * scale;
     }
   }
 
-  private static int base(char ch) {
-    int umlaut = "äöüÄÖÜß".indexOf(ch);
-    return umlaut >= 0 ? "aouAOUB".charAt(umlaut) : ch < 128 ? ch : ' ';
-  }
-
-  private boolean lit(int code, int px, int py) {
-    return (this.assets.font.getRGB(code % 16 * 8 + px, code / 16 * 8 + py) >>> 24) > 0;
-  }
-
   private int advance(char ch) {
-    if (ch == ' ') {
-      return 4;
-    }
-    if (ch == '·') {
-      return 2;
-    }
-    int width = 0;
-    for (int px = 0; px < 8; px++) {
-      for (int py = 0; py < 8; py++) {
-        if (this.lit(base(ch), px, py)) {
-          width = px + 1;
-        }
-      }
-    }
-    return width + 1;
+    return ch == ' ' ? 4 : this.assets.glyph(ch).advance();
   }
 
   @Override

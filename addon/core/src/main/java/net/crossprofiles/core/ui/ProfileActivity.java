@@ -12,6 +12,7 @@ import net.crossprofiles.core.client.FriendList;
 import net.crossprofiles.core.client.SessionIdentity;
 import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.BioSanitizer;
+import net.crossprofiles.core.shared.Birthday;
 import net.crossprofiles.core.shared.Catalog;
 import net.crossprofiles.core.shared.CommentEconomy;
 import net.crossprofiles.core.shared.CommentText;
@@ -114,6 +115,17 @@ public class ProfileActivity extends SimpleActivity {
       this.edit.window = known ? ProfileEditState.Window.NEWS : ProfileEditState.Window.INTRO;
       this.addon.configuration().seenVersion().set(this.scene.version);
       this.addon.saveConfiguration();
+    }
+  }
+
+  /** The cake waits for the player once on their birthday. */
+  private void celebrate() {
+    String today = LocalDate.now().toString();
+    if (this.edit.window == null && Birthday.isToday(this.profile.birthday, LocalDate.now()) && !this.addon.configuration().celebratedOn().get().equals(today)) {
+      this.edit.window = ProfileEditState.Window.BIRTHDAY;
+      this.addon.configuration().celebratedOn().set(today);
+      this.addon.saveConfiguration();
+      this.sounds.dressed(true);
     }
   }
 
@@ -527,6 +539,11 @@ public class ProfileActivity extends SimpleActivity {
           this.edit.closeWindow();
         }
       }
+      case BIRTHDAY -> {
+        if (this.clicked(WindowSlots.BIRTHDAY_CLOSE) || !this.hovering(WindowSlots.BIRTHDAY)) {
+          this.edit.closeWindow();
+        }
+      }
       case INTRO -> {
         if (this.clicked(WindowSlots.introNext(this.edit.introStep)) && ++this.edit.introStep == WindowSlots.STEPS) {
           this.edit.introStep = 0;
@@ -631,12 +648,22 @@ public class ProfileActivity extends SimpleActivity {
   }
 
   private void saveLink() {
-    this.addon.profiles().setLink(this.edit.link, this.edit.linkDraft, this.whileOpen(result -> {
+    Consumer<ActionResult> done = this.whileOpen(result -> {
       if (result.ok) {
         this.edit.closeWindow();
       }
       this.finish(result, "profiles.ui.saved");
-    }));
+    });
+    if (this.edit.link != null) {
+      this.addon.profiles().setLink(this.edit.link, this.edit.linkDraft, done);
+      return;
+    }
+    String birthday = Birthday.parse(this.edit.linkDraft);
+    if (birthday == null) {
+      done.accept(ActionResult.failed("invalid_birthday"));
+    } else {
+      this.addon.profiles().setBirthday(birthday, done);
+    }
   }
 
   /** A click next to the open settings closes them. */
@@ -650,7 +677,9 @@ public class ProfileActivity extends SimpleActivity {
       this.clickSound();
     } else if (this.clicked(WindowSlots.settingButton(own, 2))) {
       settings.cardSize().set(settings.cardSize().get().next());
-    } else if (this.clicked(WindowSlots.settingButton(own, 3))) {
+    } else if (own && this.clicked(WindowSlots.settingButton(own, 3))) {
+      this.edit.startBirthday(Birthday.typed(this.profile.birthday));
+    } else if (this.clicked(WindowSlots.pictureButton(own))) {
       this.edit.closeWindow();
       this.pictureIn = 3;
     } else if (!this.hovering(WindowSlots.settings(own))) {
@@ -931,6 +960,7 @@ public class ProfileActivity extends SimpleActivity {
     for (Catalog shop : Catalog.values()) {
       this.shops.put(shop, shop.forSale(this.ownWardrobe().owned(shop), LocalDate.now(), this.addon.profiles().economy().seasons));
     }
+    this.celebrate();
     if (!this.isOwnProfile() && Presence.of(loaded.status) == Presence.OFFLINE) {
       // LabyMod knows more about friends than the profile does.
       loaded.status = FriendList.presenceOf(ProfileModels.parseUuid(loaded.uuid)).key();

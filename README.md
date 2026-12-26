@@ -14,7 +14,7 @@
   <img alt="Version" src="https://img.shields.io/github/v/release/JoxoTV/profiles?style=flat-square&label=version&color=F0B63C" />
   <img alt="Build" src="https://img.shields.io/github/actions/workflow/status/JoxoTV/profiles/build.yml?branch=main&style=flat-square&label=build" />
   <img alt="Made with Java" src="https://img.shields.io/badge/made%20with-Java-D9573F?style=flat-square" />
-  <img alt="Languages" src="https://img.shields.io/badge/languages-English%20%7C%20Deutsch-5058A4?style=flat-square" />
+  <img alt="Languages" src="https://img.shields.io/badge/languages-6-5058A4?style=flat-square" />
 </p>
 
 <p align="center">
@@ -59,6 +59,7 @@ Press `P` and your profile card opens. Write something about yourself, choose yo
 | **Friends** | The button next to the gear shows your friends from LabyMod. A click opens their profile |
 | **Comments** | Write with emojis, change your own comment for free, and pin the best one at the top. You can sort them, too |
 | **Try on** | Click a frame or a decoration to wear it before you buy it |
+| **Birthday** | Enter it behind the gear. On that day, you get a message and a cake that you keep forever |
 | **Settings** | The gear switches animations and sounds, changes the size, and saves your card as a picture |
 
 ## Commands
@@ -69,7 +70,7 @@ Suggestions appear while you type, with all players and options.
 | --- | --- |
 | `P` or `/profile` | Opens your profile |
 | `/profile <name>` or a middle click | Opens the profile of another player |
-| `/profile language <deutsch\|english\|auto>` | Switches the language |
+| `/profile language <name>` | Switches the language, for example to `english`, `deutsch`, `türkçe`, `polski`, `français`, or `español` |
 | `/profile birthday <day.month>` | Gives you a badge on your birthday, for example `/profile birthday 24.12.` |
 | `/profile report <name>` | Reports a player with a ticket on our Discord |
 | `/profile bug` | Takes you to our Discord, where you can report a bug |
@@ -118,11 +119,11 @@ A frame changes the look of your whole card. Buy it once in the **Frames** tab, 
   </tr>
   <tr>
     <td align="center" width="50%"><img src="assets/frames/nether.png" alt="Nether" /><br /><b>Nether</b><br />7,500 coins</td>
-    <td align="center" width="50%"><img src="assets/frames/fireworks.png" alt="Fireworks" /><br /><b>Fireworks</b><br />8,000 coins</td>
+    <td align="center" width="50%"><img src="assets/frames/mossy-forest.png" alt="Forest &amp; Moss" /><br /><b>Forest &amp; Moss</b><br />10,000 coins</td>
   </tr>
   <tr>
-    <td align="center" width="50%"><img src="assets/frames/mossy-forest.png" alt="Forest &amp; Moss" /><br /><b>Forest &amp; Moss</b><br />10,000 coins</td>
     <td align="center" width="50%"><img src="assets/frames/the-end.png" alt="The End" /><br /><b>The End</b><br />10,000 coins</td>
+    <td align="center" width="50%"><img src="assets/frames/fireworks.png" alt="Fireworks" /><br /><b>Fireworks</b><br />8,000 coins, only from December 30 to January 1</td>
   </tr>
 </table>
 
@@ -148,19 +149,19 @@ Decorations move around the head on your card. Buy them in the **Deco** tab.
 | <img src="assets/decorations/clouds.png" alt="Star Clouds" width="76" /> | **Star Clouds** | Stars twinkle, a shooting star passes | 5,000 coins |
 | <img src="assets/decorations/storm.png" alt="Thunderstorm" width="76" /> | **Thunderstorm** | It rains, and lightning strikes | 6,000 coins |
 | <img src="assets/decorations/fire.png" alt="Ring of Fire" width="76" /> | **Ring of Fire** | Flames lick up, sparks fly | 6,500 coins |
-| <img src="assets/decorations/rockets.png" alt="Rockets" width="76" /> | **Rockets** | They fly up around your head and burst in many colors | 7,000 coins |
 | <img src="assets/decorations/terrarium.png" alt="Terrarium" width="76" /> | **Terrarium** | Fireflies fly over the water | 7,500 coins |
 | <img src="assets/decorations/suit.png" alt="Italian Suit" width="76" /> | **Italian Suit** | The flat cap greets, the tie swings | 10,000 coins |
-| <img src="assets/decorations/dragon.png" alt="Dragon" width="76" /> | **Dragon** | It beats its wings and sneezes fire | 10,000 coins |
+| <img src="assets/decorations/dragon.png" alt="Dragon" width="76" /> | **Dragon** | It holds on to your head, beats its wings, and snorts fire | 10,000 coins |
 
 **Only for a short time**
 
-These come back every year. Who buys them can wear them forever.
+These come back every year, like the frame **Fireworks**. Who buys them can wear them forever.
 
 | | Decoration | What moves | When | Price |
 | :---: | --- | --- | --- | --- |
 | <img src="assets/decorations/santa.png" alt="Santa Hat" width="76" /> | **Santa Hat** | The bobble swings, a little snow falls | December 1 to 26 | 2,500 coins |
-| <img src="assets/decorations/party.png" alt="Party Hat" width="76" /> | **Party Hat** | Streamers turn, confetti falls | December 27 to January 6 | 2,500 coins |
+| <img src="assets/decorations/rockets.png" alt="Rockets" width="76" /> | **Rockets** | They fly up around your head and burst in many colors | December 30 to January 1 | 7,000 coins |
+| <img src="assets/decorations/party.png" alt="Party Hat" width="76" /> | **Party Hat** | Streamers turn, confetti falls | December 30 to January 1 | 2,500 coins |
 | <img src="assets/decorations/bunny.png" alt="Bunny Ears" width="76" /> | **Bunny Ears** | The ears twitch over painted eggs | Two weeks before Easter to Easter Monday | 2,500 coins |
 
 ## Ranks
@@ -198,7 +199,7 @@ Badges are small awards in the box below your head. Point at one to see its name
 | <img src="assets/badges/chatterbox.png" alt="Chatterbox" width="32" /> | **Chatterbox** | Uncommon | Write a comment on 100 different profiles | With the 100th comment, and it stays forever |
 | <img src="assets/badges/friends.png" alt="Circle of Friends" width="32" /> | **Circle of Friends** | Uncommon | Have 10 friends in LabyMod | With your 10th friend, and it stays forever |
 | <img src="assets/badges/nightowl.png" alt="Night Owl" width="32" /> | **Night Owl** | Uncommon | Play on a server between midnight and 5 a.m. for 1 hour in total | At once, and it stays forever |
-| <img src="assets/badges/birthday.png" alt="Birthday" width="32" /> | **Birthday** | Rare | Enter your birthday with `/profile birthday` | Every year on this day. Nobody sees the date, and we never ask for the year |
+| <img src="assets/badges/birthday.png" alt="Birthday" width="32" /> | **Birthday** | Rare | Enter your birthday behind the gear or with `/profile birthday` | On your next birthday, and it stays forever. Nobody else sees the date, and we never ask for the year |
 | <img src="assets/badges/bughunter1.png" alt="Gray Bug Hunter" width="32" /> | **Gray Bug Hunter** | Common | Find 1 bug | With your 1st bug |
 | <img src="assets/badges/bughunter2.png" alt="Green Bug Hunter" width="32" /> | **Green Bug Hunter** | Uncommon | Find 5 bugs | With your 5th bug, instead of the gray one |
 | <img src="assets/badges/bughunter3.png" alt="Golden Bug Hunter" width="32" /> | **Golden Bug Hunter** | Epic | Find 10 bugs | With your 10th bug, instead of the green one |
@@ -309,7 +310,7 @@ Profiles is coming to the **LabyMod Addon Store**. As soon as it is there:
 
 ## Good to know
 
-- Profiles speaks **English and German**, in the game and in every command.
+- Profiles speaks **English, German, Turkish, Polish, French, and Spanish**, in the game and on the website.
 - The whole project is written in **Java**, even the code that draws every picture.
 - Everybody can read the code, but nobody may copy, change, or share it. The [license](LICENSE) has the details.
 
@@ -335,7 +336,7 @@ Try on every frame and decoration on our website, and meet us on Discord. You he
 
 <table>
   <tr>
-    <td align="center" width="50%"><a href="https://joxotv.github.io/profiles/en/"><img src="assets/page-website.png" alt="The website of Profiles" /></a><br /><a href="https://joxotv.github.io/profiles/en/"><b>Website</b></a><br />Also in <a href="https://joxotv.github.io/profiles/">German</a></td>
+    <td align="center" width="50%"><a href="https://joxotv.github.io/profiles/en/"><img src="assets/page-website.png" alt="The website of Profiles" /></a><br /><a href="https://joxotv.github.io/profiles/en/"><b>Website</b></a><br />In six languages</td>
     <td align="center" width="50%"><a href="https://discord.gg/pgUGFPa7KV"><img src="assets/page-discord.png" alt="A chat with players" /></a><br /><a href="https://discord.gg/pgUGFPa7KV"><b>Discord</b></a><br />News, help, and events</td>
   </tr>
 </table>

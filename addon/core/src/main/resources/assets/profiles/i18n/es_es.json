@@ -1,0 +1,461 @@
+{
+  "profiles": {
+    "settings": {
+      "name": "Profiles",
+      "enabled": {
+        "name": "Activado"
+      },
+      "language": {
+        "name": "Idioma",
+        "description": "Idioma del perfil y de los comandos. Automático usa el de LabyMod.",
+        "entries": {
+          "auto": "Automático",
+          "german": "Alemán",
+          "english": "Inglés",
+          "turkish": "Turco",
+          "polish": "Polaco",
+          "french": "Francés",
+          "spanish": "Español"
+        }
+      },
+      "openProfileKey": {
+        "name": "Abrir / cerrar el perfil",
+        "description": "P o /profile abre tu perfil. P (si no estás escribiendo) o ESC lo cierra. /profile <Nombre> o un clic central abre el perfil de otro jugador."
+      },
+      "showBulletPoint": {
+        "name": "Menú del jugador (rueda del ratón)",
+        "description": "Muestra «Ver perfil» en el menú cuando haces clic con la rueda en un jugador."
+      },
+      "animations": {
+        "name": "Animaciones",
+        "description": "Las decoraciones, los emojis y las insignias se mueven."
+      },
+      "sounds": {
+        "name": "Sonidos",
+        "description": "Sonidos al hacer clic, comprar y equipar."
+      },
+      "cardSize": {
+        "name": "Tamaño de la tarjeta",
+        "description": "Lo grande que es la tarjeta de perfil en la pantalla.",
+        "entries": {
+          "small": "Pequeña",
+          "normal": "Normal",
+          "large": "Grande"
+        }
+      },
+      "advanced": {
+        "name": "Avanzado",
+        "description": "Dirección y token para dueños de servidores. Los jugadores no tienen que cambiar nada aquí.",
+        "backendUrl": {
+          "name": "Dirección del backend",
+          "description": "Dirección de la API de perfiles, por ejemplo http://localhost:3000"
+        },
+        "apiToken": {
+          "name": "Token de la API",
+          "description": "Opcional. Solo hace falta si el backend pide un token común."
+        },
+        "offlinePreview": {
+          "name": "Usar datos locales",
+          "description": "Si el backend no responde, se usan los datos de perfil de tu ordenador."
+        }
+      },
+      "header": {
+        "controls": {
+          "name": "Controles"
+        },
+        "card": {
+          "name": "Tarjeta de perfil"
+        },
+        "advanced": {
+          "name": "Avanzado"
+        }
+      }
+    },
+    "commands": {
+      "language": "es",
+      "profile": {
+        "description": "Abre el perfil de un jugador, válido en todos los servidores"
+      },
+      "disabled": "Profiles está desactivado.",
+      "openingSelf": "Abriendo tu perfil...",
+      "openingOther": "Abriendo el perfil de %s...",
+      "languageUsage": "Usa /profile language <español|english|deutsch|türkçe|polski|français|auto>.",
+      "languageSet": "Profiles ahora está en español.",
+      "coinsUsage": "Use /profile coins <amount>.",
+      "coinsSet": "Coins set to %s.",
+      "coinsForbidden": "Only JoxoTV can set coins.",
+      "rankUsage": "Use /profile rank <Name> <FOUNDER|MOD|TEAM|LEGEND|VIP+|VIP|MEMBER>.",
+      "rankSet": "%s now has the rank %s.",
+      "rankForbidden": "Only JoxoTV can assign ranks.",
+      "badgeUsage": "Use /profile badge <Name> <Badge>, or with your own text: /profile badge <Name> :fire: Best builder. To take it away, add remove at the end.",
+      "badgeGiven": "%s now has the badge %s.",
+      "badgeRemoved": "%s no longer has the badge %s.",
+      "badgeExpired": "This badge is no longer available.",
+      "badgeForbidden": "Only JoxoTV can give out badges.",
+      "failed": "No ha funcionado. Revisa el nombre e inténtalo de nuevo.",
+      "words": {
+        "help": "help",
+        "language": "language",
+        "rank": "rank",
+        "badge": "badge",
+        "coins": "coins",
+        "remove": "remove",
+        "name": "Nombre",
+        "emojis": "emojis",
+        "team": "team",
+        "github": "github",
+        "version": "version",
+        "report": "report",
+        "bug": "bug",
+        "web": "web",
+        "discord": "discord",
+        "apply": "apply",
+        "birthday": "birthday"
+      },
+      "help": {
+        "title": "Esto es lo que puedes hacer con /profile:",
+        "click": "Haz clic para poner el comando en el chat",
+        "own": "abre tu perfil",
+        "other": "abre el perfil de otra persona",
+        "language": "cambia el idioma",
+        "rank": "muestra todos los rangos",
+        "badge": "muestra todas las insignias y cómo conseguirlas",
+        "rankGive": "gives a player a rank",
+        "badgeGive": "gives a player a badge",
+        "emojis": "muestra todos los emojis con sus nombres",
+        "team": "muestra quién está en el equipo",
+        "github": "abre la página de GitHub",
+        "version": "muestra qué versión tienes",
+        "coins": "sets your coins",
+        "report": "denuncia a un jugador, por ejemplo por un insulto",
+        "bug": "te lleva a nuestro Discord, donde puedes avisar de un error",
+        "bugGive": "counts a found bug, which gives the Bug Hunter badge",
+        "web": "abre nuestra web con todos los marcos, decoraciones e insignias",
+        "discord": "te invita a nuestro Discord",
+        "apply": "muestra cómo entrar en el equipo",
+        "birthday": "te da una insignia el día de tu cumpleaños"
+      },
+      "bugUsage": "Use /profile bug <Name> [amount]. Without an amount, one bug is added.",
+      "bugsCounted": "%s has now found %s bugs.",
+      "reportPage": "Denuncia aquí a un jugador o un error con un ticket:",
+      "reportPlayer": "Abre un ticket en nuestro Discord, elige «Report a player» y escribe %s:",
+      "bugPage": "¡Gracias por ayudar! Abre un ticket en nuestro Discord:",
+      "ranksPage": "Todos los rangos:",
+      "badgesPage": "Todas las insignias:",
+      "emojisPage": "Todos los emojis:",
+      "teamPage": "Nuestro equipo:",
+      "githubPage": "Profiles en GitHub:",
+      "version": "Juegas con Profiles %s.",
+      "webPage": "Nuestra web:",
+      "discordPage": "Únete a nuestro Discord:",
+      "applyPage": "Aquí puedes apuntarte al equipo:",
+      "birthdayUsage": "Usa /profile birthday <día.mes>, por ejemplo /profile birthday 24.12.",
+      "birthdaySet": "¡Listo! Recibirás tu insignia de cumpleaños el %s",
+      "birthdayLocked": "Solo puedes cambiar tu cumpleaños una vez al año.",
+      "birthdayWish": "¡Feliz cumpleaños, %s! Abre tu perfil, te espera una tarta."
+    },
+    "interaction": {
+      "viewProfile": "Ver perfil"
+    },
+    "ui": {
+      "title": "PERFIL DE %s",
+      "close": "X",
+      "delete": "x",
+      "nobody": "Nadie",
+      "loading": "Cargando perfil...",
+      "loadError": "No se pudo cargar este perfil.",
+      "actionFailed": "No ha funcionado. Inténtalo de nuevo.",
+      "coins": "%s monedas",
+      "streak": "RACHA",
+      "rep": "REP",
+      "bioPlaceholder": "Escribe una breve descripción...",
+      "bioTitle": "Descripción",
+      "emojiHint": "Haz clic en un emoji o escribe :happy:",
+      "emptyBio": "",
+      "favorite": "Persona favorita",
+      "favoritePlaceholder": "Nombre",
+      "save": "Guardar",
+      "edit": "Editar",
+      "repMinus": "-",
+      "repPlus": "+",
+      "giveRep": "+Rep",
+      "giveRepCost": "+%s REP (%sc)",
+      "commentsTab": "Comentarios (+%s)",
+      "framesTab": "Marcos",
+      "decorationsTab": "Deco",
+      "noComments": "Todavía no hay comentarios.",
+      "commentPlaceholder": "Escribe un comentario...",
+      "selfComment": "No puedes comentar en tu propio perfil.",
+      "sendComment": "Enviar",
+      "sendTier": "Enviar · %sc (+%s Rep)",
+      "sendTierLine": "%sc · +%s Rep",
+      "commentRep": "+%s Rep",
+      "commentTier": "%s monedas (+%s Rep)",
+      "rankUpdated": "Rango asignado: %s",
+      "free": "Gratis",
+      "price": "%s monedas",
+      "buy": "Comprar",
+      "equip": "Equipar",
+      "equipped": "Equipado",
+      "saved": "Guardado.",
+      "bioSaved": "Descripción guardada.",
+      "bioRefused": "Los insultos están prohibidos. Tu descripción ha sido bloqueada.",
+      "bioLocked": "Esta descripción ha sido bloqueada.",
+      "repGiven": "+%s Rep dada.",
+      "commentSent": "Comentario enviado.",
+      "commentDeleted": "Comentario borrado.",
+      "frameBought": "Marco comprado.",
+      "frameEquipped": "Marco equipado.",
+      "decorationBought": "Decoración comprada.",
+      "decorationEquipped": "Decoración equipada.",
+      "badgeSince": "desde el",
+      "bugsFound": "%s hasta ahora",
+      "edited": "editado",
+      "commentChanged": "Comentario cambiado.",
+      "commentPinned": "Comentario fijado.",
+      "commentUnpinned": "El comentario ya no está fijado.",
+      "noPositive": "No hay comentarios positivos.",
+      "deleteComment": "Borrar",
+      "changeComment": "Editar",
+      "pin": "Fijar",
+      "unpin": "Dejar de fijar",
+      "cancel": "Cancelar",
+      "tryOn": "Probar",
+      "takeOff": "Quitar",
+      "trying": "Solo te lo pruebas. Haz clic otra vez en la imagen para quitarlo.",
+      "askBuy": "¿Seguro que lo compras por %s monedas?",
+      "settings": "Ajustes",
+      "animations": "Animaciones",
+      "sounds": "Sonidos",
+      "size": "Tamaño",
+      "on": "Sí",
+      "off": "No",
+      "savePicture": "Guardar el perfil como imagen",
+      "pictureSaved": "Guardado en tus capturas de pantalla.",
+      "statusText": "¿Qué estás haciendo?",
+      "ok": "OK",
+      "statusSaved": "Estado guardado.",
+      "linkTitle": "Tu nombre en %s",
+      "linkCopied": "%s copiado.",
+      "rewards": "Gana monedas",
+      "daily": "Recompensa diaria (racha %s)",
+      "claimed": "Recogido",
+      "earned": "¡+%s monedas!",
+      "understood": "Entendido",
+      "next": "Siguiente",
+      "start": "¡Vamos!",
+      "until": "hasta el %s",
+      "friends": "Amigos",
+      "friendsUnknown": "Conéctate al chat de LabyMod para ver aquí a tus amigos.",
+      "friendsNone": "Todavía no tienes amigos en LabyMod.",
+      "birthday": "Cumpleaños",
+      "enter": "Añadir",
+      "birthdayQuestion": "Tu cumpleaños (día.mes.)",
+      "birthdayTitle": "¡Feliz cumpleaños!",
+      "birthdayText": "Tu tarta está lista: la insignia de cumpleaños ya es tuya para siempre.",
+      "thanks": "¡Gracias!"
+    },
+    "frame": {
+      "default": "Gris estándar",
+      "default_gray": "Gris estándar",
+      "stone": "Piedra",
+      "mossy_forest": "Bosque y musgo",
+      "honey_oak": "Miel y flores",
+      "starry_sky": "Cielo estrellado",
+      "cherry_blossom": "Flor de cerezo",
+      "desert": "Desierto",
+      "snow": "Nieve",
+      "ocean": "Bajo el agua",
+      "nether": "Nether",
+      "the_end": "El End",
+      "fireworks": "Fuegos artificiales"
+    },
+    "badge": {
+      "og": {
+        "name": "OG",
+        "info": "Aquí desde el principio"
+      },
+      "staff": {
+        "name": "Equipo de Profiles",
+        "info": "Forma parte del equipo de Profiles"
+      },
+      "champion": {
+        "name": "Campeón",
+        "info": "Ganó un evento de JoxoTV"
+      },
+      "designer": {
+        "name": "Designer",
+        "info": "Aportó una idea al addon"
+      },
+      "creator": {
+        "name": "Creator",
+        "info": "Muestra Profiles en vídeos y directos"
+      },
+      "beta": {
+        "name": "Beta tester",
+        "info": "Ayudó durante la beta"
+      },
+      "favorite": {
+        "name": "Favorito del público",
+        "info": "1.000 de reputación"
+      },
+      "flame": {
+        "name": "En llamas",
+        "info": "30 días seguidos"
+      },
+      "chatterbox": {
+        "name": "Parlanchín",
+        "info": "Comentó en 100 perfiles"
+      },
+      "collector": {
+        "name": "Coleccionista",
+        "info": "Compró toda la tienda"
+      },
+      "anniversary": {
+        "name": "Aniversario",
+        "info": "Un año entero aquí"
+      },
+      "friends": {
+        "name": "Círculo de amigos",
+        "info": "Tiene 10 amigos en LabyMod"
+      },
+      "nightowl": {
+        "name": "Ave nocturna",
+        "info": "Jugó 1 hora de noche"
+      },
+      "birthday": {
+        "name": "Cumpleaños",
+        "info": "Celebró su cumpleaños con Profiles"
+      },
+      "bughunter1": {
+        "name": "Cazabugs gris",
+        "info": "Encuentra 1 error"
+      },
+      "bughunter2": {
+        "name": "Cazabugs verde",
+        "info": "Encuentra 5 errores"
+      },
+      "bughunter3": {
+        "name": "Cazabugs dorado",
+        "info": "Encuentra 10 errores"
+      },
+      "bughunter4": {
+        "name": "Cazabugs arcoíris",
+        "info": "Encuentra 20 errores"
+      },
+      "custom": {
+        "info": "Entregada en persona por JoxoTV"
+      }
+    },
+    "rarity": {
+      "common": "Común",
+      "uncommon": "Poco común",
+      "rare": "Rara",
+      "epic": "Épica",
+      "legendary": "Legendaria",
+      "mythic": "Mítica",
+      "unique": "Única"
+    },
+    "decoration": {
+      "none": "Sin decoración",
+      "leaves": "Jungla",
+      "autumn": "Otoño",
+      "water": "Anillo de agua",
+      "kasa": "Sombrero kasa",
+      "clouds": "Nubes de estrellas",
+      "terrarium": "Terrario",
+      "suit": "Traje italiano",
+      "cat": "Gato",
+      "snowfall": "Nevada",
+      "reef": "Arrecife de coral",
+      "pharaoh": "Faraón",
+      "storm": "Tormenta",
+      "fire": "Anillo de fuego",
+      "dragon": "Dragón",
+      "halo": "Aureola",
+      "rockets": "Cohetes",
+      "santa": "Gorro de Navidad",
+      "party": "Gorro de fiesta",
+      "bunny": "Orejas de conejo"
+    },
+    "error": {
+      "self_rep": "No puedes darte reputación a ti mismo.",
+      "self_comment": "No puedes comentar en tu propio perfil.",
+      "already_commented": "Ya has comentado aquí.",
+      "insufficient_coins": "No tienes suficientes monedas.",
+      "missing_coins": "Te faltan %s monedas.",
+      "already_owned": "Ya lo tienes.",
+      "not_owned": "Todavía no lo tienes.",
+      "not_found": "Perfil no encontrado.",
+      "empty_comment": "El comentario no puede estar vacío.",
+      "forbidden": "No puedes hacer eso con este comentario.",
+      "rate_limited": "Espera un momento.",
+      "offline": "El backend no responde.",
+      "invalid_coin_cost": "Cantidad de monedas no válida.",
+      "invalid_coins": "Cantidad de monedas no válida.",
+      "invalid_rank": "Rango desconocido.",
+      "unknown_frame": "La tienda no tiene esto.",
+      "insult": "Los insultos están prohibidos.",
+      "invalid_link": "Este nombre no es válido.",
+      "nothing_to_claim": "Ahora no hay nada que recoger.",
+      "season_over": "Ahora no puedes comprar esto.",
+      "birthday_locked": "Solo puedes cambiar tu cumpleaños una vez al año.",
+      "invalid_birthday": "Escribe el día así: 24.12."
+    },
+    "order": {
+      "newest": "Más recientes",
+      "best": "Más rep",
+      "positive": "Solo positivos"
+    },
+    "size": {
+      "small": "Pequeña",
+      "normal": "Normal",
+      "large": "Grande"
+    },
+    "status": {
+      "online": "En línea",
+      "away": "Ausente",
+      "busy": "Ocupado",
+      "offline": "Offline"
+    },
+    "link": {
+      "discord": "Discord",
+      "youtube": "YouTube",
+      "twitch": "Twitch",
+      "tiktok": "TikTok"
+    },
+    "task": {
+      "visit": "Visita %s perfiles",
+      "comment": "Escribe %s comentario",
+      "play": "Juega %s minutos",
+      "bio": "Cambia tu descripción",
+      "try_on": "Prueba %s cosas",
+      "marathon": "Juega %s minutos"
+    },
+    "news": {
+      "title": "Novedades de Profiles %s",
+      "1": "Seis marcos y nueve decoraciones nuevas",
+      "2": "Cinco insignias nuevas y tu lista de amigos",
+      "3": "Emojis, fijar y ordenar en los comentarios",
+      "4": "Un estado con tu texto y enlaces a tus páginas",
+      "5": "Haz clic en tus monedas: recompensa y tareas",
+      "6": "Pruébatelo todo antes de comprar",
+      "7": "Engranaje: animaciones, sonidos, tamaño e imagen",
+      "8": "Extras para Navidad, Nochevieja y Pascua"
+    },
+    "intro": {
+      "1": {
+        "title": "Esta es tu tarjeta",
+        "text": "Escribe algo sobre ti y elige a tu persona favorita. Todos pueden verlo."
+      },
+      "2": {
+        "title": "Monedas",
+        "text": "Ganas monedas jugando. Haz clic en ellas para ver tu recompensa y tus tareas."
+      },
+      "3": {
+        "title": "Marcos y decoraciones",
+        "text": "Aquí compras nuevos estilos. Haz clic en una imagen para probártela."
+      }
+    }
+  }
+}

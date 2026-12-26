@@ -64,6 +64,8 @@ public final class ProfileModels {
     public String statusText = "";
     /** Only set on your own profile. */
     public Daily daily;
+    /** Month and day, for example 12-24. Only set on your own profile, so nobody else gets to know it. */
+    public String birthday;
     /** Only set on your own profile. */
     public Integer coins;
     public int rep;
@@ -134,6 +136,8 @@ public final class ProfileModels {
     public String error;
     /** Coins that the player got from the action. */
     public int earned;
+    /** True on the birthday of the player. */
+    public boolean birthday;
     /** Bugs that a player has found in total, if the action changed them. */
     public int bugs;
     /** The changed profile, if the action changed your own one. */

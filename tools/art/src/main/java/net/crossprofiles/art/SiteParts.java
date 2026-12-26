@@ -138,6 +138,10 @@ final class SiteParts {
     all.put("key", keycap());
     all.put("flag-de", flag("202020 dc2c2c ffcc28", "de").image());
     all.put("flag-en", flag("24408c d42c3c ffffff", "en").image());
+    all.put("flag-tr", flag("e0242c ffffff", "tr").image());
+    all.put("flag-pl", flag("ffffff dc2440", "pl").image());
+    all.put("flag-fr", flag("2444a4 ffffff ec3440", "fr").image());
+    all.put("flag-es", flag("c4202c ffc42c", "es").image());
     return all;
   }
 
@@ -377,14 +381,22 @@ final class SiteParts {
     for (int x = 0; x < 20; x++) {
       int wave = (int) Math.round(Math.sin(x / 3.4));
       for (int y = 0; y < 12; y++) {
-        int color;
-        if (language.equals("de")) {
-          color = tones[y / 4];
-        } else {
-          double slant = Math.abs(Math.abs(x - 9.5) * .6 - Math.abs(y - 5.5));
-          boolean cross = x > 7 && x < 12 || y > 3 && y < 8;
-          color = x > 8 && x < 11 || y > 4 && y < 7 ? tones[1] : cross || slant < 1.2 ? tones[2] : tones[0];
-        }
+        int color = switch (language) {
+          case "de" -> tones[y / 4];
+          case "pl" -> tones[y / 6];
+          case "fr" -> tones[Math.min(2, x / 7)];
+          case "es" -> tones[y < 3 || y > 8 ? 0 : 1];
+          case "tr" -> {
+            boolean moon = Math.hypot(x - 7, y - 5.5) < 3.7 && Math.hypot(x - 8.4, y - 5.5) >= 2.9;
+            boolean star = x == 12 && y > 3 && y < 8 || y > 4 && y < 7 && x > 10 && x < 14;
+            yield tones[moon || star ? 1 : 0];
+          }
+          default -> {
+            double slant = Math.abs(Math.abs(x - 9.5) * .6 - Math.abs(y - 5.5));
+            boolean cross = x > 7 && x < 12 || y > 3 && y < 8;
+            yield x > 8 && x < 11 || y > 4 && y < 7 ? tones[1] : cross || slant < 1.2 ? tones[2] : tones[0];
+          }
+        };
         c.px(1 + x, 2 + y + wave, Palette.mix(color, Math.cos(x / 3.4) > 0 ? 0xffffff : 0, .12));
       }
     }
@@ -430,23 +442,29 @@ final class SiteParts {
     }
   }
 
-  /** The Discord logo in fine pixels, with light from above, a reflection, and shining eyes. */
-  private static Canvas discord() {
+  /** Only the outline of the logo, with holes for the eyes. */
+  static Canvas discordShape() {
     String[] rows = DISCORD.strip().split("\n");
     int half = rows[0].length();
-    int width = half * 2;
-    Canvas shape = new Canvas(width, rows.length);
+    Canvas shape = new Canvas(half * 2, rows.length);
     for (int y = 0; y < rows.length; y++) {
       for (int x = 0; x < half; x++) {
         if (rows[y].charAt(x) == '#') {
           shape.px(x, y, 0);
-          shape.px(width - 1 - x, y, 0);
+          shape.px(shape.width - 1 - x, y, 0);
         }
       }
     }
+    return shape;
+  }
+
+  /** The Discord logo in fine pixels, with light from above, a reflection, and shining eyes. */
+  private static Canvas discord() {
+    Canvas shape = discordShape();
+    int width = shape.width;
     int[] tones = ramp("3038a0 434cc4 5058dc 5865f2 6c78fa 8893ff b0b8ff dce0ff");
     int[] eye = ramp("aab2ec dfe3ff ffffff");
-    Canvas c = new Canvas(width + 4, rows.length + 6);
+    Canvas c = new Canvas(width + 4, shape.height + 6);
     // A dark edge, and a shadow below it.
     for (int[] way : new int[][] {{-1, 0}, {1, 0}, {0, -1}, {0, 1}, {0, 2}, {0, 3}, {1, 2}, {-1, 2}}) {
       c.over(recolored(shape, rgb("1e2470")), 2 + way[0], 2 + way[1]);

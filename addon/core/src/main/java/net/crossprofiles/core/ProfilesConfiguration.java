@@ -41,6 +41,9 @@ public class ProfilesConfiguration extends AddonConfig {
 
   /** The last version whose news the player has seen. It has no field in the settings. */
   private final ConfigProperty<String> seenVersion = new ConfigProperty<>("");
+  /** The last birthdays on which the player got the message in the chat and the window with the cake. */
+  private final ConfigProperty<String> wishedOn = new ConfigProperty<>("");
+  private final ConfigProperty<String> celebratedOn = new ConfigProperty<>("");
 
   @SettingSection("advanced")
   private final ProfilesAdvancedConfiguration advanced = new ProfilesAdvancedConfiguration();
@@ -82,6 +85,14 @@ public class ProfilesConfiguration extends AddonConfig {
 
   public ConfigProperty<String> seenVersion() {
     return this.seenVersion;
+  }
+
+  public ConfigProperty<String> wishedOn() {
+    return this.wishedOn;
+  }
+
+  public ConfigProperty<String> celebratedOn() {
+    return this.celebratedOn;
   }
 
   public ProfilesAdvancedConfiguration advanced() {

@@ -21,7 +21,7 @@ public enum Catalog {
       new ShopItem("starry_sky", 5000),
       new ShopItem("ocean", 5000),
       new ShopItem("nether", 7500),
-      new ShopItem("fireworks", 8000),
+      new ShopItem("fireworks", 8000, Season.NEW_YEAR),
       new ShopItem("mossy_forest", 10000),
       new ShopItem("the_end", 10000)
   ),
@@ -43,7 +43,7 @@ public enum Catalog {
       new ShopItem("clouds", 5000),
       new ShopItem("storm", 6000),
       new ShopItem("fire", 6500),
-      new ShopItem("rockets", 7000),
+      new ShopItem("rockets", 7000, Season.NEW_YEAR),
       new ShopItem("terrarium", 7500),
       new ShopItem("suit", 10000),
       new ShopItem("dragon", 10000)

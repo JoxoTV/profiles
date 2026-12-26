@@ -132,7 +132,11 @@ public final class LocalProfileStore implements ProfileGateway {
       self.uncreditedSeconds += credited;
       self.coins += self.uncreditedSeconds / this.economy.playtimeIntervalSeconds * this.economy.coinsPerInterval;
       self.uncreditedSeconds %= this.economy.playtimeIntervalSeconds;
-      return ActionResult.done();
+      // Badges come by themselves, also when nobody opens the card.
+      this.normalize(self);
+      ActionResult result = ActionResult.done();
+      result.birthday = Birthday.isToday(self.birthday, LocalDate.now());
+      return result;
     });
   }
 
@@ -630,7 +634,7 @@ public final class LocalProfileStore implements ProfileGateway {
   private BadgeCatalog.Goals goals(StoredPlayer player, boolean own) {
     int comments = this.commentedProfiles(player);
     if (!own) {
-      return new BadgeCatalog.Goals(comments, player.streak, player.rep, 0, 0, 0L, false);
+      return new BadgeCatalog.Goals(comments, player.streak, player.rep, 0, 0, 0L, false, false);
     }
     long now = System.currentTimeMillis();
     if (player.firstSeenAt == 0L) {
@@ -645,7 +649,8 @@ public final class LocalProfileStore implements ProfileGateway {
       collected &= catalog.complete(player.owned(catalog));
     }
     long days = (now - player.firstSeenAt) / 86_400_000L;
-    return new BadgeCatalog.Goals(comments, player.streak, player.rep, FriendList.count(), player.nightMinutes, days, collected);
+    boolean celebrated = Birthday.celebrated(player.birthday, player.birthdayChangedOn, LocalDate.now());
+    return new BadgeCatalog.Goals(comments, player.streak, player.rep, FriendList.count(), player.nightMinutes, days, collected, celebrated);
   }
 
   private static String ownId() {
@@ -678,6 +683,7 @@ public final class LocalProfileStore implements ProfileGateway {
       // Without a server, nobody knows whether the others are there.
       profile.status = Presence.shown(Presence.of(self.presence), this.idle).key();
       profile.daily = self.daily;
+      profile.birthday = self.birthday;
     }
     profile.coins = player == self ? self.coins : null;
     profile.rep = player.rep;
@@ -784,7 +790,7 @@ public final class LocalProfileStore implements ProfileGateway {
     private int uncreditedSeconds;
 
     private List<String> shownBadges() {
-      return BadgeCatalog.shown(this.badges, this.username, this.rank, this.bugs, Birthday.isToday(this.birthday, LocalDate.now()));
+      return BadgeCatalog.shown(this.badges, this.username, this.rank, this.bugs);
     }
 
     /** Early versions gave everybody the forest frame. Somebody who never played cannot have bought it. */

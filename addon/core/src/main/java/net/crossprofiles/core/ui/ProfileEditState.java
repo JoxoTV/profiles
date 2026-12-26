@@ -51,6 +51,7 @@ public final class ProfileEditState {
     REWARDS,
     LINK,
     NEWS,
+    BIRTHDAY,
     INTRO
   }
 
@@ -198,6 +199,11 @@ public final class ProfileEditState {
     this.link = platform;
     this.linkDraft = current;
     this.focused = Focus.LINK;
+  }
+
+  /** Your birthday uses the same window as the names on the platforms. */
+  public void startBirthday(String current) {
+    this.startLink(null, current);
   }
 
   public void closeWindow() {

@@ -13,10 +13,25 @@ final class SantaDecoration extends Decoration {
   @Override
   Canvas draw(int frame) {
     Canvas c = new Canvas(SIZE, SIZE);
-    double swing = sway(frame, 3);
-    outlined(c, EDGE, layer -> hat(layer, swing));
-    outlined(c, EDGE, layer -> fluff(layer, 12, 15, 64, 17));
-    outlined(c, EDGE, layer -> Shape.fill(layer, Shape.ellipse(68 + swing, 35, 5, 5), FUR, (x, y) -> 2.6 - (x - 68 - swing + y - 35) * .2));
+    double swing = sway(frame, 2.6);
+    Canvas cloth = new Canvas(SIZE, SIZE);
+    cap(cloth);
+    tip(cloth, swing, 0);
+    outlined(c, EDGE, layer -> layer.over(cloth));
+    Canvas fur = new Canvas(SIZE, SIZE);
+    outlined(fur, EDGE, layer -> fluff(layer, 13, 15, 60, 17));
+    c.over(fur);
+    // The tip falls over the fur, so it is in front of it. Above the fur, there is no seam between the tip and the cap.
+    outlined(c, EDGE, layer -> tip(layer, swing, 40));
+    for (int y = 0; y < SIZE; y++) {
+      for (int x = 0; x < SIZE; x++) {
+        if (fur.filled(x, y)) {
+          cloth.clear(x, y);
+        }
+      }
+    }
+    c.over(cloth);
+    outlined(c, EDGE, layer -> Shape.fill(layer, Shape.ellipse(67.4 + swing, 37, 5.2, 5.2), FUR, (x, y) -> 2.5 - (x - 67 - swing + y - 37) * .18));
     for (int i = 0; i < 8; i++) {
       double fall = ((double) frame / FRAMES + i * .37) % 1;
       int x = i % 2 == 0 ? 2 + i * 2 : 58 + i * 2;
@@ -28,27 +43,34 @@ final class SantaDecoration extends Decoration {
     return c;
   }
 
-  /** The hat rises from the left side, bends over at the top, and falls down on the right. */
-  private static void hat(Canvas c, double swing) {
-    for (int i = 0; i <= 160; i++) {
-      double t = i / 160.0;
-      double x = t < .5 ? 36 + t * 2 * 10 : 46 + (t - .5) * 2 * (22 + swing);
-      double y = t < .5 ? 13 - t * 2 * 5 : 8 + Math.pow((t - .5) * 2, 1.8) * 25;
-      double half = t < .5 ? 23 - t * 2 * 13 : 10 - (t - .5) * 2 * 6.5;
-      for (double dy = -half; dy <= half; dy += .5) {
-        double reach = Math.sqrt(Math.max(0, half * half - dy * dy));
-        for (double dx = -reach; dx <= reach; dx += .5) {
-          double py = y + dy * (t < .5 ? .5 : .8);
-          if (py > 1 && (t > .5 || py < 16)) {
-            c.px(x + dx, py, Scenery.tone(RED, 2.4 - (dx * .5 + dy) * 1.6 / half));
+  /** The part that sits on the head. */
+  private static void cap(Canvas c) {
+    Shape cap = (x, y) -> y >= 1.5 && y <= 16 && Math.abs(x - 38 - (16 - y) * .3) <= 23 * Math.sqrt(1 - Math.pow((16 - y) / 15.5, 2));
+    Shape.fill(c, cap, RED, (x, y) -> 3 - (x - 32) * .05 - (y - 6) * .1);
+  }
+
+  /**
+   * The tip bends at the top of the cap, runs over the fur, and hangs down beside the face.
+   *
+   * @param from where it starts, between 0 at the cap and 120 at the bobble
+   */
+  private static void tip(Canvas c, double swing, int from) {
+    double[][] way = {{40, 9}, {56, -3}, {67, 12}, {67.4 + swing, 34}};
+    for (int i = from; i <= 120; i++) {
+      double t = i / 120.0;
+      double u = 1 - t;
+      double x = u * u * u * way[0][0] + 3 * u * u * t * way[1][0] + 3 * u * t * t * way[2][0] + t * t * t * way[3][0];
+      double y = u * u * u * way[0][1] + 3 * u * u * t * way[1][1] + 3 * u * t * t * way[2][1] + t * t * t * way[3][1];
+      double half = 7.2 - t * 4.4;
+      for (double across = -half; across <= half; across += .5) {
+        double reach = Math.sqrt(half * half - across * across);
+        for (double down = -reach; down <= reach; down += .5) {
+          if (y + down > 1) {
+            double light = 2.7 - (across * 1.4 + down * .5) / half - (Math.floorMod(i, 26) < 3 && across > 0 ? .9 : 0);
+            c.px(x + across, y + down, Scenery.tone(RED, light));
           }
         }
       }
-    }
-    // Folds in the cloth.
-    for (int i = 0; i < 9; i++) {
-      c.px(47 + i, 8 + i * i / 9, RED[1]);
-      c.px(34 + i, 5 + i / 4, RED[4]);
     }
   }
 

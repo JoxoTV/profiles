@@ -42,14 +42,18 @@ public final class ProfilePreview {
   private final Assets assets;
   private final Map<String, String> texts;
 
-  private ProfilePreview(Assets assets) throws IOException {
+  private ProfilePreview(Assets assets, String language) throws IOException {
     this.assets = assets;
-    this.texts = assets.texts("de_de");
+    this.texts = assets.texts(language);
   }
 
   public static void main(String[] args) throws IOException {
-    ProfilePreview preview = new ProfilePreview(new Assets(Path.of(args[0]), Path.of(args[1])));
+    Assets assets = new Assets(Path.of(args[0]), Path.of(args[1]));
+    ProfilePreview preview = new ProfilePreview(assets, "de_de");
     File out = Files.createDirectories(Path.of(args[2])).toFile();
+    for (String language : List.of("en_us", "tr_tr", "pl_pl", "fr_fr", "es_es")) {
+      new ProfilePreview(assets, language).language(out, language);
+    }
     int rank = 0;
     for (ShopItem frame : Catalog.FRAMES.items()) {
       preview.save(scene(frame.id(), false, RankCatalog.ALL.get(++rank % RankCatalog.ALL.size())), new File(out, frame.id() + "_visitor.png"));
@@ -141,6 +145,32 @@ public final class ProfilePreview {
     }
   }
 
+  /** The places with the longest texts, to see whether they fit in every language. */
+  private void language(File out, String language) throws IOException {
+    for (int i = 0; i < 6; i++) {
+      boolean own = i != 1;
+      ProfileView.Scene scene = scene(i % 2 == 0 ? "fireworks" : "ocean", own, "VIP");
+      scene.version = "1.9.0";
+      scene.profile.status = "busy";
+      scene.profile.daily = new Daily();
+      scene.profile.daily.begin(LocalDate.of(2026, 12, 27));
+      scene.profile.daily.add(DailyTask.PLAY, 34);
+      switch (i) {
+        case 0 -> scene.edit.statusOpen = true;
+        case 1 -> scene.edit.window = ProfileEditState.Window.SETTINGS;
+        case 2 -> scene.edit.window = ProfileEditState.Window.REWARDS;
+        case 3 -> scene.edit.window = ProfileEditState.Window.NEWS;
+        case 4 -> scene.edit.window = ProfileEditState.Window.BIRTHDAY;
+        default -> {
+          scene.edit.openTab(ProfileEditState.Tab.DECORATIONS);
+          scene.edit.showPage(1, 9);
+          scene.edit.asking = scene.shops.get(Catalog.DECORATIONS).get(6);
+        }
+      }
+      this.save(scene, new File(out, "language_" + language.substring(0, 2) + "_" + i + ".png"));
+    }
+  }
+
   private void friends(File out) throws IOException {
     ProfileView.Scene scene = scene("nether", true, "VIP");
     scene.edit.window = ProfileEditState.Window.FRIENDS;
@@ -152,6 +182,16 @@ public final class ProfilePreview {
     scene.mouseX = 260;
     scene.mouseY = 80;
     this.save(scene, new File(out, "window_friends.png"));
+    ProfileView.Scene birthday = scene("cherry_blossom", true, "VIP");
+    birthday.edit.window = ProfileEditState.Window.BIRTHDAY;
+    birthday.time = 1700L;
+    this.save(birthday, new File(out, "window_birthday.png"));
+    ProfileView.Scene dragon = scene("the_end", true, "OWNER");
+    dragon.profile.equippedDecoration = "dragon";
+    dragon.profile.status = "online";
+    dragon.profile.links.put("discord", "joxotv");
+    dragon.profile.links.put("twitch", "joxotv");
+    this.save(dragon, new File(out, "state_dragon.png"));
     ProfileView.Scene shop = scene("snow", true, "VIP");
     shop.edit.openTab(ProfileEditState.Tab.DECORATIONS);
     shop.edit.showPage(1, 9);

@@ -20,7 +20,7 @@ public enum Season {
   /** First day of the season that starts in this year. */
   private LocalDate from(int year) {
     return switch (this) {
-      case NEW_YEAR -> LocalDate.of(year, Month.DECEMBER, 27);
+      case NEW_YEAR -> LocalDate.of(year, Month.DECEMBER, 30);
       case EASTER -> easterSunday(year).minusWeeks(2);
       case CHRISTMAS -> LocalDate.of(year, Month.DECEMBER, 1);
     };
@@ -29,7 +29,7 @@ public enum Season {
   /** Last day of the season that starts in this year. */
   private LocalDate to(int year) {
     return switch (this) {
-      case NEW_YEAR -> LocalDate.of(year + 1, Month.JANUARY, 6);
+      case NEW_YEAR -> LocalDate.of(year + 1, Month.JANUARY, 1);
       case EASTER -> easterSunday(year).plusDays(1);
       case CHRISTMAS -> LocalDate.of(year, Month.DECEMBER, 26);
     };

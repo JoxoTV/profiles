@@ -1,18 +1,26 @@
 package net.crossprofiles.core;
 
+import java.util.List;
 import java.util.Locale;
 
 /** Language of the profile, the badges, and the command replies. */
 public enum ProfilesLanguage {
   /** The language that LabyMod uses. */
-  AUTO(null),
-  GERMAN("de_de"),
-  ENGLISH("en_us");
+  AUTO(null, "auto"),
+  GERMAN("de_de", "deutsch", "de", "german"),
+  ENGLISH("en_us", "english", "en", "englisch"),
+  TURKISH("tr_tr", "türkçe", "tr", "turkce", "turkish", "türkisch"),
+  POLISH("pl_pl", "polski", "pl", "polish", "polnisch"),
+  FRENCH("fr_fr", "français", "fr", "francais", "french", "französisch"),
+  SPANISH("es_es", "español", "es", "espanol", "spanish", "spanisch");
 
   private final String file;
+  /** What players can type. The first word is the usual one. */
+  private final List<String> words;
 
-  ProfilesLanguage(String file) {
+  ProfilesLanguage(String file, String... words) {
     this.file = file;
+    this.words = List.of(words);
   }
 
   /** Name of the translation file, or null for LabyMod's own language. */
@@ -20,13 +28,18 @@ public enum ProfilesLanguage {
     return this.file;
   }
 
-  /** Understands de, deutsch, en, english, auto, and similar words. Returns null for anything else. */
+  /** The word for the command. */
+  public String word() {
+    return this.words.get(0);
+  }
+
+  /** Returns null for a language that Profiles does not speak. */
   public static ProfilesLanguage parse(String word) {
-    return switch (word.toLowerCase(Locale.ROOT)) {
-      case "de", "deutsch", "german" -> GERMAN;
-      case "en", "englisch", "english" -> ENGLISH;
-      case "auto" -> AUTO;
-      default -> null;
-    };
+    for (ProfilesLanguage language : values()) {
+      if (language.words.contains(word.toLowerCase(Locale.ROOT))) {
+        return language;
+      }
+    }
+    return null;
   }
 }

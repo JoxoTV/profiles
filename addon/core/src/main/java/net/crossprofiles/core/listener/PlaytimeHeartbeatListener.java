@@ -1,8 +1,13 @@
 package net.crossprofiles.core.listener;
 
+import java.time.LocalDate;
 import net.crossprofiles.core.CrossProfilesAddon;
+import net.crossprofiles.core.client.SessionIdentity;
 import net.crossprofiles.core.shared.IdleTimer;
 import net.labymod.api.Laby;
+import net.labymod.api.client.component.Component;
+import net.labymod.api.client.component.event.ClickEvent;
+import net.labymod.api.client.component.format.NamedTextColor;
 import net.labymod.api.client.entity.player.ClientPlayer;
 import net.labymod.api.event.Phase;
 import net.labymod.api.event.Subscribe;
@@ -70,7 +75,24 @@ public class PlaytimeHeartbeatListener {
     int seconds = this.pendingSeconds;
     this.pendingSeconds = 0;
     this.sending = true;
-    this.addon.profiles().heartbeat(seconds, result -> this.sending = false);
+    this.addon.profiles().heartbeat(seconds, result -> {
+      this.sending = false;
+      if (result.birthday) {
+        this.congratulate();
+      }
+    });
+  }
+
+  /** One message in the chat on the birthday of the player. */
+  private void congratulate() {
+    String today = LocalDate.now().toString();
+    if (this.addon.configuration().wishedOn().get().equals(today)) {
+      return;
+    }
+    this.addon.configuration().wishedOn().set(today);
+    this.addon.saveConfiguration();
+    this.addon.displayMessage(Component.text(this.addon.texts().get("profiles.commands.birthdayWish", SessionIdentity.name()), NamedTextColor.LIGHT_PURPLE)
+        .clickEvent(ClickEvent.runCommand("/profile")));
   }
 
   private boolean standsStill(ClientPlayer player) {

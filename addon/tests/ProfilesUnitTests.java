@@ -3,7 +3,10 @@ package net.crossprofiles.core;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -11,8 +14,10 @@ import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -35,8 +40,8 @@ import net.crossprofiles.core.shared.IdleTimer;
 import net.crossprofiles.core.shared.Platform;
 import net.crossprofiles.core.shared.PlayerNames;
 import net.crossprofiles.core.shared.Presence;
-import net.crossprofiles.core.shared.ProfileModels;
 import net.crossprofiles.core.shared.ProfileModels.Profile;
+import net.crossprofiles.core.shared.ProfileModels;
 import net.crossprofiles.core.shared.RankCatalog;
 import net.crossprofiles.core.shared.Season;
 import net.crossprofiles.core.shared.Shop;
@@ -75,6 +80,7 @@ public final class ProfilesUnitTests {
     daily();
     birthdays();
     seasons();
+    languages();
     streaks();
     guiSlotsAndPalette();
     badges();
@@ -304,6 +310,41 @@ public final class ProfilesUnitTests {
     }
   }
 
+  /** Every language has the same texts with the same number of gaps. */
+  private static void languages() {
+    String folder = System.getProperty("profiles.textures", "core/src/main/resources/assets/profiles/textures/gui") + "/../../i18n/";
+    Map<String, Integer> english = texts(folder + "en_us.json");
+    check(english.size() > 300, "the English texts can be read");
+    for (ProfilesLanguage language : ProfilesLanguage.values()) {
+      if (language.file() != null) {
+        check(texts(folder + language.file() + ".json").equals(english), language + " has all texts");
+        check(ProfilesLanguage.parse(language.word().toUpperCase(Locale.ROOT)) == language && ProfilesLanguage.parse(language.file().substring(0, 2)) == language, language + " can be typed");
+      }
+    }
+    check(ProfilesLanguage.parse("klingonisch") == null && ProfilesLanguage.parse("auto") == ProfilesLanguage.AUTO, "other words are no language");
+  }
+
+  /** The keys of a translation file, and how many gaps their texts have. */
+  private static Map<String, Integer> texts(String file) {
+    Map<String, Integer> texts = new HashMap<>();
+    List<String> path = new ArrayList<>();
+    try {
+      for (String line : Files.readAllLines(Path.of(file))) {
+        String part = line.trim();
+        if (part.startsWith("}")) {
+          path = new ArrayList<>(path.subList(0, Math.max(0, path.size() - 1)));
+        } else if (part.endsWith("{")) {
+          path.add(part);
+        } else {
+          texts.put(path + part.substring(0, part.indexOf(':')), part.split("%s", -1).length - 1);
+        }
+      }
+    } catch (IOException exception) {
+      throw new UncheckedIOException(exception);
+    }
+    return texts;
+  }
+
   private static void birthdays() {
     check("12-24".equals(Birthday.parse("24.12.")) && "12-24".equals(Birthday.parse(" 24/12 ")) && "02-29".equals(Birthday.parse("29.2")), "a birthday can be typed in different ways");
     for (String bad : new String[] {null, "", "24", "31.4.", "0.1.", "24.13.", "24.12.2010", "morgen", "-1.5"}) {
@@ -312,6 +353,9 @@ public final class ProfilesUnitTests {
     check(Birthday.isToday("12-24", LocalDate.of(2026, 12, 24)) && !Birthday.isToday("12-24", LocalDate.of(2026, 12, 25)), "the badge comes for one day");
     check(Birthday.isToday("02-29", LocalDate.of(2027, 2, 28)) && !Birthday.isToday("02-29", LocalDate.of(2028, 2, 28)), "February 29 moves in short years");
     check(!Birthday.isToday(null, LocalDate.of(2026, 12, 24)) && !Birthday.isToday("", LocalDate.of(2026, 12, 24)), "without a birthday there is no badge");
+    check(!Birthday.celebrated("12-24", "2026-12-26", LocalDate.of(2027, 12, 23)) && Birthday.celebrated("12-24", "2026-12-26", LocalDate.of(2027, 12, 24)), "the cake comes with the next birthday");
+    check(Birthday.celebrated("12-24", "2026-12-24", LocalDate.of(2026, 12, 24)) && Birthday.celebrated("12-24", "2026-12-20", LocalDate.of(2027, 1, 3)), "today counts, and who comes later still gets the cake");
+    check(!Birthday.celebrated(null, "", LocalDate.of(2026, 12, 24)) && "24.12.".equals(Birthday.typed("12-24")) && Birthday.typed(null).isEmpty(), "without a birthday there is no cake");
     check(Birthday.canChange("", LocalDate.of(2026, 12, 24)) && !Birthday.canChange("2026-12-01", LocalDate.of(2026, 12, 24)) && Birthday.canChange("2026-01-01", LocalDate.of(2026, 12, 24)), "nobody has a birthday every week");
   }
 
@@ -321,7 +365,14 @@ public final class ProfilesUnitTests {
       check(Season.EASTER.open(sunday) && sunday.plusDays(1).equals(Season.EASTER.lastDay(sunday)) && !Season.EASTER.open(sunday.plusDays(2)) && !Season.EASTER.open(sunday.minusDays(15)), "Easter " + easter[0]);
     }
     check(Season.CHRISTMAS.open(LocalDate.of(2026, 12, 1)) && !Season.CHRISTMAS.open(LocalDate.of(2026, 12, 27)), "Christmas ends after its last day");
-    check(Season.NEW_YEAR.open(LocalDate.of(2026, 12, 31)) && Season.NEW_YEAR.open(LocalDate.of(2027, 1, 6)) && !Season.NEW_YEAR.open(LocalDate.of(2027, 1, 7)), "the new year starts in the old one");
+    for (int[] day : new int[][] {{2026, 12, 29, 0}, {2026, 12, 30, 1}, {2026, 12, 31, 1}, {2027, 1, 1, 1}, {2027, 1, 2, 0}}) {
+      check(Season.NEW_YEAR.open(LocalDate.of(day[0], day[1], day[2])) == (day[3] == 1), "New Year has three days, and " + day[2] + "." + day[1] + ". is right");
+    }
+    check(LocalDate.of(2027, 1, 1).equals(Season.NEW_YEAR.lastDay(LocalDate.of(2026, 12, 30))), "New Year ends in the new year");
+    for (String id : List.of("fireworks", "rockets", "party")) {
+      Catalog catalog = id.equals("fireworks") ? Catalog.FRAMES : Catalog.DECORATIONS;
+      check(catalog.find(id).season() == Season.NEW_YEAR, id + " is only there for New Year");
+    }
     LocalDate summer = LocalDate.of(2026, 7, 1);
     check(!Season.open(Season.CHRISTMAS, summer, Map.of()) && Season.open(Season.CHRISTMAS, summer, Map.of("christmas", true)), "a season can be opened by hand");
     check(!Season.open(Season.CHRISTMAS, LocalDate.of(2026, 12, 10), Map.of("christmas", false)) && Season.open(null, summer, null), "a season can be closed by hand");
@@ -474,9 +525,10 @@ public final class ProfilesUnitTests {
     check(Painter.fitScale(427.0F, 240.0F, 2.0F, CardSize.SMALL) >= 0.55F, "a small card stays readable");
     for (boolean own : new boolean[] {true, false}) {
       check(inside(WindowSlots.gear(own), own ? GuiSlots.HEADER : GuiSlots.VISITOR_HEADER), "the gear sits on the name plate");
-      for (int row = 0; row < WindowSlots.SETTING_ROWS; row++) {
+      for (int row = 0; row < 3; row++) {
         check(inside(WindowSlots.settingButton(own, row), WindowSlots.settings(own)), "the buttons stay in the settings");
       }
+      check(inside(WindowSlots.pictureButton(own), WindowSlots.settings(own)), "the wide button stays in the settings, too");
     }
   }
 
@@ -501,10 +553,9 @@ public final class ProfilesUnitTests {
     check(EmojiCatalog.typed("\uD83D\uDD25").name().equals("fire") && EmojiCatalog.typed("king:") != null && EmojiCatalog.typed("nope") == null, "emojis can be typed in every form");
     check(BadgeCatalog.earned(99, 29, 999).isEmpty(), "nothing comes before the goal");
     check(BadgeCatalog.earned(100, 30, 1000).equals(List.of("favorite", "flame", "chatterbox")), "reached goals give their badges");
-    check(BadgeCatalog.earned(new BadgeCatalog.Goals(0, 0, 0, 9, 59, 364L, false)).isEmpty(), "the newer badges have goals, too");
-    check(BadgeCatalog.earned(new BadgeCatalog.Goals(0, 0, 0, 10, 60, 365L, true)).equals(List.of("collector", "anniversary", "friends", "nightowl")), "friends, nights, a year, and a full collection give badges");
-    check(BadgeCatalog.canonical("birthday") == null && BadgeCatalog.shown(List.of("birthday"), "Alex", null, 0).isEmpty(), "nobody can give away a birthday");
-    check(BadgeCatalog.shown(List.of(), "Alex", null, 0, true).equals(List.of("birthday")), "the birthday badge shows up on the birthday");
+    check(BadgeCatalog.earned(new BadgeCatalog.Goals(0, 0, 0, 9, 59, 364L, false, false)).isEmpty(), "the newer badges have goals, too");
+    check(BadgeCatalog.earned(new BadgeCatalog.Goals(0, 0, 0, 10, 60, 365L, true, true)).equals(List.of("collector", "anniversary", "friends", "nightowl", "birthday")), "friends, nights, a year, a full collection, and a birthday give badges");
+    check(BadgeCatalog.shown(List.of("birthday"), "Alex", null, 0).equals(List.of("birthday")), "the cake stays after the birthday");
     check(BadgeCatalog.shown(List.of(), "Joxo_TV", "MEMBER", 0).isEmpty(), "a similar name gets nothing");
     check(BadgeCatalog.shown(List.of("og", "king", "og"), "Alex", "VIP", 0).equals(List.of("og")), "unknown badges and duplicates are dropped");
     for (String rank : RankCatalog.ALL) {
@@ -587,13 +638,13 @@ public final class ProfilesUnitTests {
       check(emoji.picture(Long.MAX_VALUE) < emoji.pictures() && emoji.picture(0L) == 0, "the movement of " + emoji.name() + " repeats");
     }
     for (CommentOrder order : CommentOrder.values()) {
-      texture(folder, order.icon(), 8, 8);
+      texture(folder, order.icon(), 24, 24);
     }
-    texture(folder, "icon_pin.png", 8, 8);
-    texture(folder, "icon_gear.png", 8, 8);
-    texture(folder, "icon_friends.png", 8, 8);
+    for (String icon : List.of("pin", "gear", "friends", "edit", "lock", "coin")) {
+      texture(folder, "icon_" + icon + ".png", 24, 24);
+    }
     for (Platform platform : Platform.values()) {
-      texture(folder, platform.icon(), 9, 9);
+      texture(folder, platform.icon(), 27, 27);
     }
     for (String rank : RankCatalog.ALL) {
       texture(folder, RankCatalog.badgeFile(rank), GuiSlots.BADGE_W, GuiSlots.BADGE_H);
@@ -716,7 +767,7 @@ public final class ProfilesUnitTests {
     check(player.after(new String[] {"bug", ""}).isEmpty(), "the word alone opens the page for reports");
     check(joxo.after(new String[] {"bug", ""}).equals(players) && joxo.after(new String[] {"bugs", "Alex", ""}).contains("1"), "bugs are counted for a player");
     check(joxo.after(new String[] {"badge", "Alex", "OG", ""}).equals(List.of("weg")), "a badge can be taken away");
-    check(player.after(new String[] {"language", ""}).equals(List.of("deutsch", "english", "auto")), "both languages are shown");
+    check(player.after(new String[] {"language", ""}).equals(List.of("deutsch", "english", "türkçe", "polski", "français", "español", "auto")), "all languages are shown");
     check(player.after(new String[] {"rang", ""}).isEmpty() && player.after(new String[] {"Alex", ""}).isEmpty(), "nobody else gets help with ranks");
     for (String rank : RankCatalog.typedNames()) {
       check(RankCatalog.isRank(rank), rank + " can be typed");

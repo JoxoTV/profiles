@@ -38,6 +38,20 @@ interface Shape {
     };
   }
 
+  /** Area between straight lines. The points stand one after the other, as x and y. */
+  static Shape polygon(double... points) {
+    return (x, y) -> {
+      boolean inside = false;
+      for (int i = 0, last = points.length - 2; i < points.length; last = i, i += 2) {
+        boolean crosses = points[i + 1] > y != points[last + 1] > y;
+        if (crosses && x < (points[last] - points[i]) * (y - points[i + 1]) / (points[last + 1] - points[i + 1]) + points[i]) {
+          inside = !inside;
+        }
+      }
+      return inside;
+    };
+  }
+
   /** Starts with a tip at the top and is widest at the bottom. */
   static Shape cone(double cx, double top, double bottom, double half) {
     return (x, y) -> y >= top && y <= bottom && Math.abs(x - cx) <= half * (y - top) / (bottom - top) + .3;

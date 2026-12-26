@@ -11,11 +11,11 @@
 - **Schnee:** ein Dach voller Schnee, Eiszapfen und ein Schneemann
 - **Unterwasser:** bunte Korallen, Seegras und kleine Fische
 - **Nether:** ein riesiger roter Pilz, Lava, Feuer und Ghasts
-- **Feuerwerk:** Raketen platzen rund um die ganze Karte
+- **Feuerwerk:** Raketen platzen rund um die ganze Karte. Das gibt es nur vom 30. Dezember bis 1. Januar
 - **End:** Chorus-Pflanzen, Kristalle und das Drachenei
 
 **✨ 19 animierte Dekos für deinen Kopf**
-Dschungel, Herbstlaub, Katze, Heiligenschein, Wasserring, Schneefall, Korallenriff, Japan-Hut, Pharao, Sternwolken, Gewitter, Feuerring, Raketen, Terrarium, Italien-Anzug und Drache. Jede ist in Pixel-Art gezeichnet, und jede bewegt sich. Zu Weihnachten, Silvester und Ostern kommen Nikolausmütze, Partyhut und Hasenohren dazu. Probier alles an, bevor du es kaufst.
+Dschungel, Herbstlaub, Katze, Heiligenschein, Wasserring, Schneefall, Korallenriff, Japan-Hut, Pharao, Sternwolken, Gewitter, Feuerring, Terrarium, Italien-Anzug und Drache. Jede ist in Pixel-Art gezeichnet, und jede bewegt sich. Dazu kommen die Nikolausmütze zu Weihnachten, Raketen und Partyhut an Silvester und die Hasenohren zu Ostern. Probier alles an, bevor du es kaufst.
 
 **💬 Erzähl von dir**
 - Schreib eine Beschreibung mit 50 Emojis, die es nur in Profiles gibt. Tipp zum Beispiel `:happy:`, `:fire:` oder `:crown:`, 31 davon bewegen sich
@@ -39,7 +39,8 @@ Dschungel, Herbstlaub, Katze, Heiligenschein, Wasserring, Schneefall, Korallenri
 - **Publikumsliebling:** für 1.000 Reputation
 - **Sammler:** für alle Frames und Dekos, die es das ganze Jahr gibt
 - **Jubiläum:** für ein ganzes Jahr mit Profiles
-- **Freundeskreis, Nachteule und Geburtstag:** für 10 Freunde, für eine Stunde in der Nacht und für deinen besonderen Tag
+- **Freundeskreis und Nachteule:** für 10 Freunde und für eine Stunde in der Nacht
+- **Geburtstag:** An deinem Geburtstag bekommst du eine Nachricht und einen Kuchen, der für immer bleibt
 - **Champion, Creator, Designer und Beta-Tester:** für besondere Leute, vergeben von JoxoTV
 
 **👋 Triff andere**
@@ -49,14 +50,14 @@ Dschungel, Herbstlaub, Katze, Heiligenschein, Wasserring, Schneefall, Korallenri
 - `/profile` öffnet dein Profil
 - `/profile <Name>` öffnet das Profil von jemand anderem
 - `/profile hilfe` zeigt alle Befehle
-- `/profile sprache` wechselt zwischen Deutsch und Englisch
-- `/profile geburtstag 24.12.` gibt dir an diesem Tag ein Badge
+- `/profile sprache` wechselt die Sprache
+- `/profile geburtstag 24.12.` trägt deinen Geburtstag ein
 - `/profile rang`, `abzeichen`, `emojis` und `team` zeigen dir alles auf unserer Website
 - `/profile bewerben` zeigt, wie du ins Team kommst
 - `/profile bug` und `/profile discord` bringen dich auf unseren Discord
 
 **ℹ️ Gut zu wissen**
-- Profiles gibt es auf Deutsch und Englisch
+- Profiles gibt es auf Deutsch, Englisch, Türkisch, Polnisch, Französisch und Spanisch
 - Es gibt noch keinen öffentlichen Profiles-Server. Bis dahin liegen dein Profil, deine Coins und deine Kommentare auf deinem eigenen Computer, und andere Spieler sehen sie nicht
 
 **🔗 Mehr von Profiles**

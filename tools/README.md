@@ -64,7 +64,7 @@ The pictures end up in `tools/preview/build/images`.
 ./gradlew -p tools :site:generate
 ```
 
-This writes a German and an English page into `tools/site/build/site`. Frames, badges, prices, and emojis come from the addon, so nobody has to change them twice. All other texts are in `SiteTexts`.
+This writes a page for every language into `tools/site/build/site`. Frames, badges, prices, and emojis come from the addon, so nobody has to change them twice. All other texts are in `tools/site/src/main/resources/texts`, one file for every language.
 Every change on `main` is published on <https://joxotv.github.io/profiles>.
 
 `tools/site/team.json` says who is in the team. Add a line with a name and a rank (`FOUNDER`, `MOD`, `TEAM`, or `DESIGNER`), and the website shows this player with the face of their skin.

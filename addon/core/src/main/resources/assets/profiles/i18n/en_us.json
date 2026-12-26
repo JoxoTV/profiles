@@ -11,7 +11,11 @@
         "entries": {
           "auto": "Automatic",
           "german": "German",
-          "english": "English"
+          "english": "English",
+          "turkish": "Turkish",
+          "polish": "Polish",
+          "french": "French",
+          "spanish": "Spanish"
         }
       },
       "openProfileKey": {
@@ -68,13 +72,14 @@
       }
     },
     "commands": {
+      "language": "en",
       "profile": {
         "description": "Open a cross-server player profile"
       },
       "disabled": "Profiles is disabled.",
       "openingSelf": "Opening your profile...",
       "openingOther": "Opening profile of %s...",
-      "languageUsage": "Use /profile language <deutsch|english|auto>.",
+      "languageUsage": "Use /profile language <english|deutsch|türkçe|polski|français|español|auto>.",
       "languageSet": "Profiles is now in English.",
       "coinsUsage": "Use /profile coins <amount>.",
       "coinsSet": "Coins set to %s.",
@@ -112,7 +117,7 @@
         "click": "Click to put the command into the chat",
         "own": "opens your profile",
         "other": "opens the profile of somebody else",
-        "language": "switches between English and German",
+        "language": "switches the language",
         "rank": "shows all ranks",
         "badge": "shows all badges and how you get them",
         "rankGive": "gives a player a rank",
@@ -145,8 +150,9 @@
       "discordPage": "Join our Discord:",
       "applyPage": "Apply for the team here:",
       "birthdayUsage": "Use /profile birthday <day.month>, for example /profile birthday 24.12.",
-      "birthdaySet": "Got it! You wear the birthday badge on %s",
-      "birthdayLocked": "You can only change your birthday once a year."
+      "birthdaySet": "Got it! You get your birthday badge on %s",
+      "birthdayLocked": "You can only change your birthday once a year.",
+      "birthdayWish": "Happy birthday, %s! Open your profile, a cake is waiting for you."
     },
     "interaction": {
       "viewProfile": "View Profile"
@@ -241,7 +247,13 @@
       "until": "until %s",
       "friends": "Friends",
       "friendsUnknown": "Connect to the LabyMod chat to see your friends here.",
-      "friendsNone": "You have no friends in LabyMod yet."
+      "friendsNone": "You have no friends in LabyMod yet.",
+      "birthday": "Birthday",
+      "enter": "Enter",
+      "birthdayQuestion": "Your birthday (day.month.)",
+      "birthdayTitle": "Happy birthday!",
+      "birthdayText": "Your cake is ready: the birthday badge is yours forever now.",
+      "thanks": "Thank you!"
     },
     "frame": {
       "default": "Standard Gray",
@@ -313,7 +325,7 @@
       },
       "birthday": {
         "name": "Birthday",
-        "info": "Celebrates today"
+        "info": "Celebrated a birthday with Profiles"
       },
       "bughunter1": {
         "name": "Gray Bug Hunter",
@@ -387,7 +399,8 @@
       "invalid_link": "This is not a valid name.",
       "nothing_to_claim": "There is nothing to pick up right now.",
       "season_over": "You cannot buy this right now.",
-      "birthday_locked": "You can only change your birthday once a year."
+      "birthday_locked": "You can only change your birthday once a year.",
+      "invalid_birthday": "Write the day like this: 24.12."
     },
     "order": {
       "newest": "Newest first",
@@ -428,7 +441,7 @@
       "5": "Click your coins: a reward and tasks",
       "6": "Try everything on before you buy it",
       "7": "Gear: animations, sounds, size, and picture",
-      "8": "Special decorations for Christmas, New Year, and Easter"
+      "8": "Extras for Christmas, New Year, and Easter"
     },
     "intro": {
       "1": {
