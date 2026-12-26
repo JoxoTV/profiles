@@ -41,8 +41,12 @@ Press `P` and your profile card opens. Write something about yourself, choose yo
     <td align="center" width="50%"><img src="store/pictures/7-description.png" alt="Writing a description with emojis" /><br />A description with emojis</td>
   </tr>
   <tr>
-    <td align="center" width="50%"><img src="store/pictures/6-ranks.png" alt="Ranks and badges" /><br />Ranks and badges</td>
+    <td align="center" width="50%"><img src="store/pictures/6-ranks.png" alt="All ranks" /><br />All 8 ranks</td>
+    <td align="center" width="50%"><img src="store/pictures/16-badges.png" alt="All badges" /><br />All 42 badges</td>
+  </tr>
+  <tr>
     <td align="center" width="50%"><img src="store/pictures/8-emojis.png" alt="All emojis" /><br />All 100 emojis</td>
+    <td align="center" width="50%"><img src="store/pictures/15-fireworks.png" alt="The frame Fireworks" /><br />Fireworks for New Year</td>
   </tr>
   <tr>
     <td align="center" width="50%"><img src="store/pictures/13-rewards.png" alt="Daily reward and tasks" /><br />A reward and three tasks every day</td>
@@ -167,6 +171,10 @@ These come back every year, like the frame **Fireworks**. Who buys them can wear
 ## Ranks
 
 Your rank stands next to your streak and your reputation. Everybody starts as Member.
+
+<p align="center">
+  <img src="store/pictures/6-ranks.png" alt="All ranks with their meanings" width="800" />
+</p>
 
 | | Rarity | What it stands for | When you get it |
 | :---: | --- | --- | --- |

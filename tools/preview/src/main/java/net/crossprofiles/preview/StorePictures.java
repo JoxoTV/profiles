@@ -169,22 +169,23 @@ public final class StorePictures {
     this.save(image, g, "3-decorations");
   }
 
+  /** What the ranks mean, from the highest to the lowest one. */
+  private static final List<String> RANK_TEXTS = List.of("Invented Profiles", "Helps with everything", "Looks after the players", "Designs frames and decorations",
+      "The rarest rank, top secret", "Even rarer than VIP", "Something special", "Everybody who uses Profiles");
+
+  /** Every rank with its meaning below it. */
   private void ranks() throws IOException {
     BufferedImage image = background(0x240A14, 0x6A2230);
     Graphics2D g = image.createGraphics();
-    this.title(g, "Ranks and badges");
+    this.title(g, "All " + RankCatalog.ALL.size() + " ranks");
     ImageSurface surface = new ImageSurface(g, this.assets, 1);
     for (int i = 0; i < RankCatalog.ALL.size(); i++) {
-      float width = GuiSlots.BADGE_W * 6;
-      surface.texture(RankCatalog.badgeFile(RankCatalog.ALL.get(i)), 240 + i % 4 * 480 - width / 2, 200 + i / 4 * 125, width, GuiSlots.BADGE_H * 6);
+      int middle = i % 2 == 0 ? 520 : 1400;
+      int y = 190 + i / 2 * 215;
+      float width = GuiSlots.BADGE_W * 9;
+      surface.texture(RankCatalog.badgeFile(RankCatalog.ALL.get(i)), middle - width / 2, y, width, GuiSlots.BADGE_H * 9);
+      this.centered(g, RANK_TEXTS.get(i), middle, y + (int) GuiSlots.BADGE_H * 9 + 10, 4, 0xFFFFD8DC);
     }
-    List<BadgeCatalog.Badge> badges = BadgeCatalog.all();
-    int rows = 3;
-    int perRow = (badges.size() + rows - 1) / rows;
-    for (int row = 0; row < rows; row++) {
-      badges(surface, badges.subList(row * perRow, Math.min(badges.size(), (row + 1) * perRow)), 510 + row * 130);
-    }
-    this.centered(g, "Golden OG badge for everybody who uses Profiles by March 1, 2027", WIDTH / 2, 945, 4, GOLD);
     this.save(image, g, "6-ranks");
   }
 
@@ -208,22 +209,6 @@ public final class StorePictures {
       }
     }
     this.save(image, g, "16-badges");
-  }
-
-  /** One row of badges in the middle of the picture. */
-  private static void badges(ImageSurface surface, List<BadgeCatalog.Badge> badges, int y) {
-    // Three monitor pixels for every pixel of the badge, so all of them are equally big.
-    int scale = 9;
-    int gap = 54;
-    float width = -gap;
-    for (BadgeCatalog.Badge badge : badges) {
-      width += badge.width() * scale + gap;
-    }
-    float x = (WIDTH - width) / 2;
-    for (BadgeCatalog.Badge badge : badges) {
-      surface.texture(badge.file(), x, y + (8 - badge.height()) * scale / 2, badge.width() * scale, badge.height() * scale);
-      x += badge.width() * scale + gap;
-    }
   }
 
   /** All emojis. */
