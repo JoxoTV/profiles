@@ -12,7 +12,7 @@ final class JungleDecoration extends Decoration {
 
   @Override
   Canvas draw(int frame) {
-    Canvas c = new Canvas(SIZE, SIZE);
+    Canvas c = area();
     double a = sway(frame, 2.4);
     double b = sway(frame, 2.4, 1.5);
     double d = sway(frame, 3, 3.0);

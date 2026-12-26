@@ -137,21 +137,21 @@ Decorations move around the head on your card. Buy them in the **Deco** tab.
 
 | | Decoration | What moves | Price |
 | :---: | --- | --- | --- |
-| <img src="assets/decorations/leaves.png" alt="Jungle" width="76" /> | **Jungle** | Leaves sway, golden dust floats | 500 coins |
-| <img src="assets/decorations/autumn.png" alt="Autumn" width="76" /> | **Autumn** | Leaves fall past the acorns | 1,000 coins |
-| <img src="assets/decorations/cat.png" alt="Cat" width="76" /> | **Cat** | It lies on your head, blinks, and moves its tail | 1,500 coins |
-| <img src="assets/decorations/halo.png" alt="Halo" width="76" /> | **Halo** | A light runs around the golden ring | 2,000 coins |
-| <img src="assets/decorations/water.png" alt="Water Ring" width="76" /> | **Water Ring** | Waves run around the head, drops jump out | 2,500 coins |
-| <img src="assets/decorations/snowfall.png" alt="Snowfall" width="76" /> | **Snowfall** | Snow falls inside of a glass ball full of frost | 3,000 coins |
-| <img src="assets/decorations/reef.png" alt="Coral Reef" width="76" /> | **Coral Reef** | Fish swim over corals, bubbles rise | 3,500 coins |
-| <img src="assets/decorations/kasa.png" alt="Kasa Hat" width="76" /> | **Kasa Hat** | The bamboo hat bows, its ribbon flutters | 4,000 coins |
-| <img src="assets/decorations/pharaoh.png" alt="Pharaoh" width="76" /> | **Pharaoh** | The cobra sways, light runs over the gold | 4,500 coins |
-| <img src="assets/decorations/clouds.png" alt="Star Clouds" width="76" /> | **Star Clouds** | Stars twinkle, a shooting star passes | 5,000 coins |
-| <img src="assets/decorations/storm.png" alt="Thunderstorm" width="76" /> | **Thunderstorm** | It rains, and lightning strikes | 6,000 coins |
-| <img src="assets/decorations/fire.png" alt="Ring of Fire" width="76" /> | **Ring of Fire** | Flames lick up, sparks fly | 6,500 coins |
-| <img src="assets/decorations/terrarium.png" alt="Terrarium" width="76" /> | **Terrarium** | Fireflies fly over the water | 7,500 coins |
-| <img src="assets/decorations/suit.png" alt="Italian Suit" width="76" /> | **Italian Suit** | The flat cap greets, the tie swings | 10,000 coins |
-| <img src="assets/decorations/dragon.png" alt="Dragon" width="76" /> | **Dragon** | It holds on to your head, beats its wings, and snorts fire | 10,000 coins |
+| <img src="assets/decorations/leaves.png" alt="Jungle" width="100" /> | **Jungle** | Leaves sway, golden dust floats | 500 coins |
+| <img src="assets/decorations/autumn.png" alt="Autumn" width="100" /> | **Autumn** | Leaves fall past the acorns | 1,000 coins |
+| <img src="assets/decorations/cat.png" alt="Cat" width="100" /> | **Cat** | It lies on your head, blinks, and moves its tail | 1,500 coins |
+| <img src="assets/decorations/halo.png" alt="Halo" width="100" /> | **Halo** | A light runs around the golden ring | 2,000 coins |
+| <img src="assets/decorations/water.png" alt="Water Ring" width="100" /> | **Water Ring** | Waves run around the head, drops jump out | 2,500 coins |
+| <img src="assets/decorations/snowfall.png" alt="Snowfall" width="100" /> | **Snowfall** | Snow falls inside of a glass ball full of frost | 3,000 coins |
+| <img src="assets/decorations/reef.png" alt="Coral Reef" width="100" /> | **Coral Reef** | Fish swim over corals, bubbles rise | 3,500 coins |
+| <img src="assets/decorations/kasa.png" alt="Kasa Hat" width="100" /> | **Kasa Hat** | The bamboo hat bows, its ribbon flutters | 4,000 coins |
+| <img src="assets/decorations/pharaoh.png" alt="Pharaoh" width="100" /> | **Pharaoh** | The cobra sways, light runs over the gold | 4,500 coins |
+| <img src="assets/decorations/clouds.png" alt="Star Clouds" width="100" /> | **Star Clouds** | Stars twinkle, a shooting star passes | 5,000 coins |
+| <img src="assets/decorations/storm.png" alt="Thunderstorm" width="100" /> | **Thunderstorm** | It rains, and lightning strikes | 6,000 coins |
+| <img src="assets/decorations/fire.png" alt="Ring of Fire" width="100" /> | **Ring of Fire** | Flames lick up, sparks fly | 6,500 coins |
+| <img src="assets/decorations/terrarium.png" alt="Terrarium" width="100" /> | **Terrarium** | Fireflies fly over the water | 7,500 coins |
+| <img src="assets/decorations/suit.png" alt="Italian Suit" width="100" /> | **Italian Suit** | The flat cap greets, the tie swings | 10,000 coins |
+| <img src="assets/decorations/dragon.png" alt="Dragon" width="100" /> | **Dragon** | It holds on to your head, beats its wings, and snorts fire | 10,000 coins |
 
 **Only for a short time**
 
@@ -159,10 +159,10 @@ These come back every year, like the frame **Fireworks**. Who buys them can wear
 
 | | Decoration | What moves | When | Price |
 | :---: | --- | --- | --- | --- |
-| <img src="assets/decorations/santa.png" alt="Santa Hat" width="76" /> | **Santa Hat** | The bobble swings, a little snow falls | December 1 to 26 | 2,500 coins |
-| <img src="assets/decorations/rockets.png" alt="Rockets" width="76" /> | **Rockets** | They fly up around your head and burst in many colors | December 30 to January 1 | 7,000 coins |
-| <img src="assets/decorations/party.png" alt="Party Hat" width="76" /> | **Party Hat** | Streamers turn, confetti falls | December 30 to January 1 | 2,500 coins |
-| <img src="assets/decorations/bunny.png" alt="Bunny Ears" width="76" /> | **Bunny Ears** | The ears twitch over painted eggs | Two weeks before Easter to Easter Monday | 2,500 coins |
+| <img src="assets/decorations/santa.png" alt="Santa Hat" width="100" /> | **Santa Hat** | The bobble swings, a little snow falls | December 1 to 26 | 2,500 coins |
+| <img src="assets/decorations/rockets.png" alt="Rockets" width="100" /> | **Rockets** | They fly up around your head and burst in many colors | December 30 to January 1 | 7,000 coins |
+| <img src="assets/decorations/party.png" alt="Party Hat" width="100" /> | **Party Hat** | Streamers turn, confetti falls | December 30 to January 1 | 2,500 coins |
+| <img src="assets/decorations/bunny.png" alt="Bunny Ears" width="100" /> | **Bunny Ears** | The ears twitch over painted eggs | Two weeks before Easter to Easter Monday | 2,500 coins |
 
 ## Ranks
 

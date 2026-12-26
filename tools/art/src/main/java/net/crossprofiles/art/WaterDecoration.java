@@ -12,7 +12,7 @@ final class WaterDecoration extends Decoration {
 
   @Override
   Canvas draw(int frame) {
-    Canvas c = new Canvas(SIZE, SIZE);
+    Canvas c = area();
     outlined(c, EDGE, layer -> ring(layer, (double) frame / FRAMES * Math.TAU));
     double[][] drops = {{4, 37, 2.2, 0}, {5, 25, 3, 1.5}, {9, 15, 1.6, 3}, {57, 7, 1.7, .8}, {50, 4, 1.2, 2.4}, {44, 2, .8, 4}};
     for (double[] drop : drops) {
@@ -35,8 +35,8 @@ final class WaterDecoration extends Decoration {
   }
 
   private static void ring(Canvas c, double turn) {
-    for (int py = 0; py < SIZE; py++) {
-      for (int px = 0; px < SIZE; px++) {
+    for (int py = -MARGIN; py < SIZE + MARGIN; py++) {
+      for (int px = -MARGIN; px < SIZE + MARGIN; px++) {
         double dx = px - MID + .5;
         double dy = py - MID + .5;
         double r = Math.hypot(dx, dy);

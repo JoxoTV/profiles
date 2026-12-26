@@ -20,7 +20,7 @@ final class CloudDecoration extends Decoration {
 
   @Override
   Canvas draw(int frame) {
-    Canvas c = new Canvas(SIZE, SIZE);
+    Canvas c = area();
     int[][] stars = {{38, 6, 0}, {70, 37, 5}, {7, 36, 9}, {52, 68, 12}, {29, 4, 7}, {74, 56, 2}, {59, 70, 10}, {73, 8, 14}, {3, 6, 4}};
     for (int[] star : stars) {
       sparkle(c, star[0], star[1], Math.max(1, twinkle(frame, star[2])), WHITE, SOFT);
@@ -64,8 +64,8 @@ final class CloudDecoration extends Decoration {
       puff[0] += shift;
     }
     outlined(target, EDGE, c -> {
-      for (int y = 0; y < SIZE; y++) {
-        for (int x = 0; x < SIZE; x++) {
+      for (int y = -MARGIN; y < SIZE + MARGIN; y++) {
+        for (int x = -MARGIN; x < SIZE + MARGIN; x++) {
           if (!covers(puffs, x, y)) {
             continue;
           }
@@ -87,9 +87,6 @@ final class CloudDecoration extends Decoration {
   }
 
   private static boolean covers(double[][] puffs, int x, int y) {
-    if (x < 0 || x >= SIZE || y < 0 || y >= SIZE) {
-      return false;
-    }
     for (double[] puff : puffs) {
       double dx = x - puff[0];
       double dy = y - puff[1];

@@ -32,7 +32,7 @@ public final class GuiSlots {
   public static final float[] CLOSE = {367, 30, 22, 21};
   public static final float[] PORTRAIT = {49, 55, 64, 64};
   /** The decoration reaches 14 pixels past the head on every side. */
-  public static final float[] DECORATION = {43, 49, ShopArt.DECORATION_SIZE, ShopArt.DECORATION_SIZE};
+  public static final float[] DECORATION = {43 - ShopArt.DECORATION_MARGIN, 49 - ShopArt.DECORATION_MARGIN, ShopArt.DECORATION_SIZE, ShopArt.DECORATION_SIZE};
   /** Box for the badges below the head. It starts right after the decoration. */
   public static final float[] BADGES = {49, 126, 64, 11};
   /** Arrows in the badge box. They only show up if there are more badges than places. */
@@ -88,7 +88,7 @@ public final class GuiSlots {
       DECORATION_CARDS[i][0] + 4.0F, DECORATION_CARDS[i][1] + DECORATION_CARDS[i][3] - 14.0F, DECORATION_CARDS[i][2] - 8.0F, 12.0F
   });
   private static final float[][] DECORATION_PREVIEWS = each(DECORATION_CARDS.length, i -> new float[] {
-      DECORATION_CARDS[i][0] + (DECORATION_CARDS[i][2] - ShopArt.DECORATION_SIZE * DECO_PREVIEW_SCALE) / 2.0F, DECORATION_CARDS[i][1] + 1.0F,
+      DECORATION_CARDS[i][0] + (DECORATION_CARDS[i][2] - ShopArt.DECORATION_SIZE * DECO_PREVIEW_SCALE) / 2.0F, DECORATION_CARDS[i][1] + 1.0F - ShopArt.DECORATION_MARGIN * DECO_PREVIEW_SCALE,
       ShopArt.DECORATION_SIZE * DECO_PREVIEW_SCALE, ShopArt.DECORATION_SIZE * DECO_PREVIEW_SCALE
   });
   private static final float[][] TIER_ROWS = each(CommentEconomy.TIERS.length, i -> new float[] {

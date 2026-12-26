@@ -23,8 +23,8 @@ final class TerrariumDecoration extends Decoration {
 
   @Override
   Canvas draw(int frame) {
-    Canvas c = new Canvas(SIZE, SIZE);
-    Canvas ground = new Canvas(SIZE, SIZE);
+    Canvas c = area();
+    Canvas ground = area();
     water(ground, frame);
     stones(ground);
     c.over(ground);
@@ -115,7 +115,7 @@ final class TerrariumDecoration extends Decoration {
   }
 
   private static Canvas jar(int frame) {
-    Canvas c = new Canvas(SIZE, SIZE);
+    Canvas c = area();
     for (int y = 5; y < 75; y++) {
       double w = half(y);
       double reach = Math.max(2, Math.abs(w - half(y < 40 ? y - 1 : y + 1)) + 1.5);

@@ -12,17 +12,17 @@ final class SantaDecoration extends Decoration {
 
   @Override
   Canvas draw(int frame) {
-    Canvas c = new Canvas(SIZE, SIZE);
+    Canvas c = area();
     double swing = sway(frame, 1.8);
-    Canvas cloth = new Canvas(SIZE, SIZE);
+    Canvas cloth = area();
     cloth(cloth, swing);
     outlined(c, EDGE, layer -> layer.over(cloth));
     outlined(c, EDGE, layer -> fluff(layer, 13, 15, 60, 17));
     // The end of the hat falls over the fur, so it is in front of it.
-    Canvas front = new Canvas(SIZE, SIZE);
+    Canvas front = area();
     front.over(cloth);
-    for (int y = 0; y < SIZE; y++) {
-      for (int x = 0; x < SIZE; x++) {
+    for (int y = -MARGIN; y < SIZE + MARGIN; y++) {
+      for (int x = -MARGIN; x < SIZE + MARGIN; x++) {
         if (x < 53 + Math.max(0, y - 12) * .55) {
           front.clear(x, y);
         }
@@ -30,8 +30,8 @@ final class SantaDecoration extends Decoration {
     }
     outlined(c, EDGE, layer -> layer.over(front));
     // No seam above the fur, where both parts are the same cloth.
-    for (int y = 11; y < SIZE; y++) {
-      for (int x = 0; x < SIZE; x++) {
+    for (int y = 11; y < SIZE + MARGIN; y++) {
+      for (int x = -MARGIN; x < SIZE + MARGIN; x++) {
         cloth.clear(x, y);
       }
     }

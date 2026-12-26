@@ -13,7 +13,7 @@ final class HaloDecoration extends Decoration {
 
   @Override
   Canvas draw(int frame) {
-    Canvas c = new Canvas(SIZE, SIZE);
+    Canvas c = area();
     int y = 7 + round(sway(frame, 1.2));
     outlined(c, EDGE, layer -> ring(layer, y, frame));
     // Specks of light rise from the ring and go out.
@@ -34,7 +34,7 @@ final class HaloDecoration extends Decoration {
   private static void ring(Canvas c, int y, int frame) {
     double light = (double) frame / FRAMES * Math.TAU;
     for (int py = y - 8; py <= y + 8; py++) {
-      for (int px = 0; px < SIZE; px++) {
+      for (int px = -MARGIN; px < SIZE + MARGIN; px++) {
         double dx = (px + .5 - MID) / WIDE;
         double dy = (py + .5 - y) / HIGH;
         double far = Math.hypot(dx, dy);

@@ -653,21 +653,31 @@ public final class ProfileView {
       List<ShopItem> items = this.scene.shops.getOrDefault(shop, List.of());
       int perPage = GuiSlots.itemsPerPage(shop);
       int start = this.edit.page() * perPage;
-      for (int i = 0; i < perPage && start + i < items.size(); i++) {
+      int shown = Math.min(perPage, items.size() - start);
+      for (int i = 0; i < shown; i++) {
+        String id = items.get(start + i).id();
+        boolean equipped = id.equals(this.profile.equipped(shop));
+        this.p.card(GuiSlots.shopCard(shop, i), id.equals(this.edit.tried(shop)) ? WHITE : equipped ? GOLD : this.theme.cardRim(), this.theme.cardFill());
+      }
+      // The pictures come after all cards, because some decorations reach into the card next to them.
+      for (int i = 0; i < shown; i++) {
+        String id = items.get(start + i).id();
+        float[] card = GuiSlots.shopCard(shop, i);
+        if (shop == Catalog.FRAMES) {
+          float x = card[0] + (float) Math.floor((card[2] - GuiSlots.THUMB_W) / 2.0F);
+          this.p.texture(ShopArt.frameThumbnail(id), x, card[1] + 1, GuiSlots.THUMB_W, GuiSlots.THUMB_H);
+        } else {
+          this.decorationOnHead(id, GuiSlots.decorationPreview(i));
+        }
+      }
+      for (int i = 0; i < shown; i++) {
         ShopItem item = items.get(start + i);
         float[] card = GuiSlots.shopCard(shop, i);
         float[] button = GuiSlots.shopButton(shop, i);
         boolean equipped = item.id().equals(this.profile.equipped(shop));
         boolean tried = item.id().equals(this.edit.tried(shop));
-        this.p.card(card, tried ? WHITE : equipped ? GOLD : this.theme.cardRim(), this.theme.cardFill());
-        if (shop == Catalog.FRAMES) {
-          float x = card[0] + (float) Math.floor((card[2] - GuiSlots.THUMB_W) / 2.0F);
-          this.p.texture(ShopArt.frameThumbnail(item.id()), x, card[1] + 1, GuiSlots.THUMB_W, GuiSlots.THUMB_H);
-          this.p.centered(this.itemName("frame", item), card[0] + 2, card[1] + 45, card[2] - 4, 9, WHITE, 1.0F);
-        } else {
-          this.decorationOnHead(item.id(), GuiSlots.decorationPreview(i));
-          this.p.centered(this.itemName("decoration", item), card[0] + 2, button[1] - 10, card[2] - 4, 9, WHITE, 1.0F);
-        }
+        boolean frame = shop == Catalog.FRAMES;
+        this.p.centered(this.itemName(frame ? "frame" : "decoration", item), card[0] + 2, frame ? card[1] + 45 : button[1] - 10, card[2] - 4, 9, WHITE, 1.0F);
         this.shopButton(button, item.price(), equipped, shop.owns(this.scene.wardrobe.owned(shop), item.id()));
         LocalDate lastDay = item.season() == null ? null : item.season().lastDay(this.scene.day);
         if (lastDay != null) {
@@ -692,7 +702,7 @@ public final class ProfileView {
 
     /** Every card shows the decoration on your own head. */
     private void decorationOnHead(String id, float[] preview) {
-      float border = 14.0F * GuiSlots.DECO_PREVIEW_SCALE;
+      float border = (14.0F + ShopArt.DECORATION_MARGIN) * GuiSlots.DECO_PREVIEW_SCALE;
       float size = 48.0F * GuiSlots.DECO_PREVIEW_SCALE;
       this.p.head(this.profile.uuid, this.scene.username, true, preview[0] + border, preview[1] + border, size);
       this.decoration(id, preview);

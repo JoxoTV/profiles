@@ -13,7 +13,7 @@ final class BunnyDecoration extends Decoration {
 
   @Override
   Canvas draw(int frame) {
-    Canvas c = new Canvas(SIZE, SIZE);
+    Canvas c = area();
     double twitch = frame % 8 < 2 ? 2.5 : sway(frame, .8);
     outlined(c, EDGE, layer -> ear(layer, 26, 11, 20 - twitch * .5, 1));
     // The right ear hangs down after the first half.

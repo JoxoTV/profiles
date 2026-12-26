@@ -43,9 +43,9 @@ final class DragonDecoration extends Decoration {
 
   @Override
   Canvas draw(int frame) {
-    Canvas c = new Canvas(SIZE, SIZE);
+    Canvas c = area();
     double beat = sway(frame, 3.4, 0, 2);
-    Canvas behind = new Canvas(SIZE, SIZE);
+    Canvas behind = area();
     for (int side : new int[] {-1, 1}) {
       wing(behind, side, beat);
     }

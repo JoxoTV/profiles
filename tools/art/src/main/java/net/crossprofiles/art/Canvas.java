@@ -9,28 +9,42 @@ final class Canvas {
 
   final int width;
   final int height;
+  /** Room on all four sides for things that reach beyond the picture. There, the places are below zero or too high. */
+  final int margin;
   private final int[] colors;
   private final boolean[] filled;
   private final boolean[] locked;
 
   Canvas(int width, int height) {
-    this.width = width;
-    this.height = height;
-    this.colors = new int[width * height];
-    this.filled = new boolean[width * height];
-    this.locked = new boolean[width * height];
+    this(width, height, 0);
+  }
+
+  Canvas(int width, int height, int margin) {
+    this.width = width + margin * 2;
+    this.height = height + margin * 2;
+    this.margin = margin;
+    this.colors = new int[this.width * this.height];
+    this.filled = new boolean[this.colors.length];
+    this.locked = new boolean[this.colors.length];
+  }
+
+  /** Empty canvas with the same size. */
+  Canvas blank() {
+    return new Canvas(this.width - this.margin * 2, this.height - this.margin * 2, this.margin);
   }
 
   void px(int x, int y, int color) {
-    if (x < 0 || x >= this.width || y < 0 || y >= this.height || this.locked[y * this.width + x]) {
+    int column = x + this.margin;
+    int row = y + this.margin;
+    if (column < 0 || column >= this.width || row < 0 || row >= this.height || this.locked[row * this.width + column]) {
       return;
     }
-    this.colors[y * this.width + x] = color;
-    this.filled[y * this.width + x] = true;
+    this.colors[row * this.width + column] = color;
+    this.filled[row * this.width + column] = true;
   }
 
   void px(double x, double y, int color) {
-    this.px((int) x, (int) y, color);
+    this.px((int) Math.floor(x), (int) Math.floor(y), color);
   }
 
   void rect(int x, int y, int w, int h, int color) {
@@ -50,11 +64,11 @@ final class Canvas {
   }
 
   boolean filled(int x, int y) {
-    return this.filled[y * this.width + x];
+    return this.filled[(y + this.margin) * this.width + x + this.margin];
   }
 
   void clear(int x, int y) {
-    this.filled[y * this.width + x] = false;
+    this.filled[(y + this.margin) * this.width + x + this.margin] = false;
   }
 
   /** Protects an area from everything that is drawn afterwards. */

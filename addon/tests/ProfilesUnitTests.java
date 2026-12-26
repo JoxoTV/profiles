@@ -494,7 +494,9 @@ public final class ProfilesUnitTests {
       }
     }
     for (int i = 0; i < GuiSlots.itemsPerPage(Catalog.DECORATIONS); i++) {
-      float[] preview = GuiSlots.decorationPreview(i);
+      float[] whole = GuiSlots.decorationPreview(i);
+      float margin = ShopArt.DECORATION_MARGIN * GuiSlots.DECO_PREVIEW_SCALE;
+      float[] preview = {whole[0] + margin, whole[1] + margin, whole[2] - margin * 2, whole[3] - margin * 2};
       check(inside(preview, GuiSlots.shopCard(Catalog.DECORATIONS, i)), "decoration pictures stay in their card");
       check(preview[1] + preview[3] + 9 <= GuiSlots.shopButton(Catalog.DECORATIONS, i)[1], "the name fits between the decoration and the button");
     }
@@ -605,7 +607,7 @@ public final class ProfilesUnitTests {
     edit.scrollBadges(-9, 7);
     check(edit.badgeScroll == 0, "scrolling stops at the first badge");
 
-    float decorationEnd = GuiSlots.DECORATION[1] + GuiSlots.DECORATION[3];
+    float decorationEnd = GuiSlots.DECORATION[1] + GuiSlots.DECORATION[3] - ShopArt.DECORATION_MARGIN;
     check(GuiSlots.BADGES[1] >= decorationEnd, "the head decoration does not cover the badges");
     check(GuiSlots.BADGES[1] + GuiSlots.BADGES[3] <= GuiSlots.COMMENTS_TAB[1], "the badges end above the tabs");
   }

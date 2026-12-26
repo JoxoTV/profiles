@@ -24,7 +24,7 @@ final class KasaDecoration extends Decoration {
     // 0 is upright, 1 is the deepest bow. The hat stays a moment at both ends.
     double wave = Math.sin((double) frame / FRAMES * Math.TAU);
     double bow = .5 + .5 * Math.signum(wave) * Math.pow(Math.abs(wave), .8);
-    Canvas c = new Canvas(SIZE, SIZE);
+    Canvas c = area();
     outlined(c, EDGE, layer -> cord(layer, frame));
     outlined(c, EDGE, layer -> ribbon(layer, frame));
     outlined(c, EDGE, layer -> hat(layer, Math.toRadians(5 + 15 * bow), Math.toRadians(sway(frame, 2, 1.2)), 18 + bow));
@@ -33,8 +33,8 @@ final class KasaDecoration extends Decoration {
 
   /** Looks at every pixel along the line of sight and finds the point where it meets the cone. */
   private static void hat(Canvas c, double pitch, double roll, double brimY) {
-    for (int py = 0; py < SIZE; py++) {
-      for (int px = 0; px < SIZE; px++) {
+    for (int py = -MARGIN; py < SIZE + MARGIN; py++) {
+      for (int px = -MARGIN; px < SIZE + MARGIN; px++) {
         double sx = px + .5 - MID;
         double sy = py + .5 - brimY;
         double x = sx * Math.cos(roll) + sy * Math.sin(roll);
@@ -114,8 +114,8 @@ final class KasaDecoration extends Decoration {
   private static void cord(Canvas c, int frame) {
     // A soft light runs around the cord.
     double light = -(double) frame / FRAMES * 360;
-    for (int py = 16; py < SIZE; py++) {
-      for (int px = 0; px < SIZE; px++) {
+    for (int py = 16; py < SIZE + MARGIN; py++) {
+      for (int px = -MARGIN; px < SIZE + MARGIN; px++) {
         double dx = px + .5 - MID;
         double dy = py + .5 - MID;
         double r = Math.pow(Math.pow(Math.abs(dx), 4) + Math.pow(Math.abs(dy), 4), .25);

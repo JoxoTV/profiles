@@ -34,7 +34,7 @@ final class SuitDecoration extends Decoration {
 
   @Override
   Canvas draw(int frame) {
-    Canvas c = new Canvas(SIZE, SIZE);
+    Canvas c = area();
     int breath = round(sway(frame, .8));
     outlined(c, EDGE, layer -> jacket(layer, breath));
     c.rect(27, 63, 22, 13, SHIRT[1]);

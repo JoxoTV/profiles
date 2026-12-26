@@ -11,17 +11,17 @@ final class RocketDecoration extends Decoration {
   }
 
   private static final Rocket[] ROCKETS = {
-      new Rocket(7, 14, 0, 12, Burst.Kind.FLOWER, Burst.RED),
-      new Rocket(68, 15, 4, 12, Burst.Kind.RING, Burst.GREEN),
-      new Rocket(5, 40, 8, 10, Burst.Kind.STAR, Burst.GOLD),
-      new Rocket(70, 42, 12, 10, Burst.Kind.FLOWER, Burst.BLUE),
-      new Rocket(27, 7, 6, 8, Burst.Kind.RING, Burst.PINK),
-      new Rocket(49, 7, 14, 8, Burst.Kind.FLOWER, Burst.VIOLET)
+      new Rocket(4, 9, 0, 15, Burst.Kind.FLOWER, Burst.RED),
+      new Rocket(71, 10, 4, 15, Burst.Kind.RING, Burst.GREEN),
+      new Rocket(2, 40, 8, 12, Burst.Kind.STAR, Burst.GOLD),
+      new Rocket(73, 42, 12, 13, Burst.Kind.FLOWER, Burst.BLUE),
+      new Rocket(25, 1, 6, 10, Burst.Kind.RING, Burst.PINK),
+      new Rocket(50, 0, 14, 11, Burst.Kind.FLOWER, Burst.VIOLET)
   };
 
   @Override
   Canvas draw(int frame) {
-    Canvas c = new Canvas(SIZE, SIZE);
+    Canvas c = area();
     for (Rocket rocket : ROCKETS) {
       int step = Math.floorMod(frame - rocket.start, FRAMES);
       if (step >= FLIGHT) {
@@ -33,7 +33,7 @@ final class RocketDecoration extends Decoration {
       // The two in the middle only show up as a burst, or they would fly through the face.
       if (step < FLIGHT && (rocket.x < 14 || rocket.x > 61)) {
         double part = (double) step / FLIGHT;
-        int y = round(68 - (68 - rocket.top) * (1 - Math.pow(1 - part, 1.6)));
+        int y = round(62 - (62 - rocket.top) * (1 - Math.pow(1 - part, 1.6)));
         for (int i = 0; i < 9; i++) {
           // Trail of sparks that gets thinner and darker.
           int sway = (i * 7 + step * 3) % 3 - 1;

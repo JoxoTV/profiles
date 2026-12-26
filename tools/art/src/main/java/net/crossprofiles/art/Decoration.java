@@ -12,6 +12,9 @@ import java.util.function.Consumer;
 abstract class Decoration {
 
   static final int SIZE = 76;
+  /** Clear room around it, so nothing is cut off that flies away from the head. */
+  static final int MARGIN = 14;
+  static final int WIDE = SIZE + MARGIN * 2;
   static final int FRAMES = 16;
   static final double MID = SIZE / 2.0;
 
@@ -48,12 +51,16 @@ abstract class Decoration {
   abstract Canvas draw(int frame);
 
   final BufferedImage sheet() {
-    BufferedImage sheet = new BufferedImage(SIZE * FRAMES, SIZE, BufferedImage.TYPE_INT_ARGB);
+    BufferedImage sheet = new BufferedImage(WIDE * FRAMES, WIDE, BufferedImage.TYPE_INT_ARGB);
     for (int frame = 0; frame < FRAMES; frame++) {
       BufferedImage picture = this.draw(frame).image();
-      sheet.setRGB(frame * SIZE, 0, SIZE, SIZE, picture.getRGB(0, 0, SIZE, SIZE, null, 0, SIZE), 0, SIZE);
+      sheet.setRGB(frame * WIDE, 0, WIDE, WIDE, picture.getRGB(0, 0, WIDE, WIDE, null, 0, WIDE), 0, WIDE);
     }
     return sheet;
+  }
+
+  static Canvas area() {
+    return new Canvas(SIZE, SIZE, MARGIN);
   }
 
   // --- movement ---
@@ -80,7 +87,7 @@ abstract class Decoration {
 
   /** Draws one object with its own dark outline, so neighbours stay apart. */
   static void outlined(Canvas target, int color, Consumer<Canvas> object) {
-    Canvas layer = new Canvas(target.width, target.height);
+    Canvas layer = target.blank();
     object.accept(layer);
     layer.outline(color);
     target.over(layer);

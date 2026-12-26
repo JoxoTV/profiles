@@ -8,7 +8,9 @@ public final class ShopArt {
   /** Pictures side by side in the sheet of one decoration. */
   public static final int DECORATION_PICTURES = 16;
   /** Width and height of one picture. The head covers the 48 pixels in its middle. */
-  public static final int DECORATION_SIZE = 76;
+  public static final int DECORATION_SIZE = 104;
+  /** Clear room on all sides of it. Only what flies away from the head reaches into it. */
+  public static final int DECORATION_MARGIN = 14;
   private static final long PICTURE_MS = 140L;
 
   private ShopArt() {

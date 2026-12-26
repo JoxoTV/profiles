@@ -35,7 +35,7 @@ final class CatDecoration extends Decoration {
 
   @Override
   Canvas draw(int frame) {
-    Canvas c = new Canvas(SIZE, SIZE);
+    Canvas c = area();
     outlined(c, EDGE, layer -> tail(layer, frame));
     c.stamp(CAT, FUR, 17, 2);
     if (frame == 6 || frame == 7) {

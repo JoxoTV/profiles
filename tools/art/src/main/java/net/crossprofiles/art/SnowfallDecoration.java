@@ -12,7 +12,7 @@ final class SnowfallDecoration extends Decoration {
 
   @Override
   Canvas draw(int frame) {
-    Canvas c = new Canvas(SIZE, SIZE);
+    Canvas c = area();
     frost(c, frame);
     outlined(c, EDGE, layer -> rim(layer, frame));
     // Snow that falls down in the ball and comes in again at the top.
@@ -43,8 +43,8 @@ final class SnowfallDecoration extends Decoration {
   /** Thin glass with a light that runs around it. */
   private static void rim(Canvas c, int frame) {
     double light = (double) frame / FRAMES * 360;
-    for (int py = 0; py < SIZE; py++) {
-      for (int px = 0; px < SIZE; px++) {
+    for (int py = -MARGIN; py < SIZE + MARGIN; py++) {
+      for (int px = -MARGIN; px < SIZE + MARGIN; px++) {
         double dx = px + .5 - MID;
         double dy = py + .5 - MID;
         double r = Math.hypot(dx, dy);

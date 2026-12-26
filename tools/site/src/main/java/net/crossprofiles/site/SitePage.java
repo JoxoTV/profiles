@@ -20,7 +20,7 @@ final class SitePage {
   /** Leaves, petals, bees, or stars. The chosen frame decides which ones. */
   private static final int MOTES = 16;
   /** The emoji on the board of a section. It moves when somebody points at it. */
-  private static final Map<String, String> MARKS = Map.of("about", "wave", "badges", "trophy", "ranks", "crown", "emojis", "happy", "apply", "rocket", "commands", "robot", "install", "gift");
+  private static final Map<String, String> MARKS = Map.of("about", "wave", "badges", "trophy", "ranks", "crown", "apply", "rocket", "commands", "robot", "install", "gift");
   /** Width of the card, so a browser takes the picture whose pixels fit best. */
   private static final String CARD_SIZES = "(min-width: 1400px) and (min-height: 820px) 908px, (min-width: 901px) 690px, 100vw";
 
@@ -259,7 +259,7 @@ final class SitePage {
               if (entry.isIntersecting) { entry.target.classList.add('here'); seen.unobserve(entry.target); }
             });
           }, { rootMargin: '0px 0px -8%% 0px' });
-          document.querySelectorAll('h2, .lead, .note, .grid > li, .strip, .plate, .emoji, .part').forEach(function (box) { seen.observe(box); });
+          document.querySelectorAll('h2, .lead, .note, .grid > li, .strip, .plate, .emoji').forEach(function (box) { seen.observe(box); });
           var sky = document.querySelector('.sky');
           // One visit in five has fireworks.
           if (Math.random() < .2 || location.hash === '#feuerwerk') { fireworks(sky); }
@@ -423,9 +423,19 @@ final class SitePage {
 
   /** Title of a section, and below it a board with an emoji and a text. */
   private void open(String id) {
-    EmojiCatalog.Emoji mark = EmojiCatalog.all().stream().filter(emoji -> emoji.name().equals(MARKS.get(id))).findFirst().orElseThrow();
-    this.add("<section id=\"%s\">\n<h2>%s</h2>\n<p class=\"lead\"><i class=\"mark\" style=\"--pictures:%d;background-image:url(%simg/emoji_%s.png)\"></i><span>%s</span></p>\n",
-        id, this.text(id), Math.max(2, mark.pictures()), this.root, mark.name(), this.golden(id + "Info"));
+    this.add("<section id=\"%s\">\n", id);
+    this.signs(id);
+  }
+
+  /** The title on a sign, and its text on a second one that hangs below. Most of them show an emoji that moves. */
+  private void signs(String id) {
+    this.add("<h2>%s</h2>\n<p class=\"lead\">", this.text(id));
+    for (EmojiCatalog.Emoji mark : EmojiCatalog.all()) {
+      if (mark.name().equals(MARKS.get(id))) {
+        this.add("<i class=\"mark\" style=\"--pictures:%d;background-image:url(%simg/emoji_%s.png)\"></i>", Math.max(2, mark.pictures()), this.root, mark.name());
+      }
+    }
+    this.add("<span>%s</span></p>\n", this.golden(id + "Info"));
   }
 
   private void strip(String kind, String picture, String title, String info, String buttons) {
@@ -475,7 +485,7 @@ final class SitePage {
   private void emojis() {
     this.open("emojis");
     this.emojis(false);
-    this.add("<h3 class=\"part\">%s</h3>\n", this.text("moving"));
+    this.signs("moving");
     this.emojis(true);
     this.add("</section>\n");
   }

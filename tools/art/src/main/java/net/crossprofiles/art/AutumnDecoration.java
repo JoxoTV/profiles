@@ -22,7 +22,7 @@ final class AutumnDecoration extends Decoration {
 
   @Override
   Canvas draw(int frame) {
-    Canvas c = new Canvas(SIZE, SIZE);
+    Canvas c = area();
     double a = sway(frame, 4);
     double b = sway(frame, 4, 1.8);
     // The falling leaves come first, so they disappear behind the others instead of flying through them.

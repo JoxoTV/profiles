@@ -10,9 +10,9 @@ final class SiteStyle {
   /** Size of the pictures of the card and places on it, in the pixels of the addon. */
   private static final double CARD_WIDTH = 454;
   private static final double CARD_HEIGHT = 295;
-  private static final double DECORATION_X = 8 + 43;
-  private static final double DECORATION_Y = 6 + 49;
-  private static final double DECORATION_SIZE = 76;
+  private static final double DECORATION_X = 8 + 43 - 14;
+  private static final double DECORATION_Y = 6 + 49 - 14;
+  private static final double DECORATION_SIZE = 104;
 
   /**
    * Colors of a frame, and what moves in the sky.
@@ -99,7 +99,7 @@ final class SiteStyle {
       """ + clouds() + motes() + themes() + """
       @keyframes glow { to { transform: scale(1.12); } }
       /* boxes hop in one after the other */
-      .lively h2, .lively .lead, .lively .note, .lively .grid > li, .lively .strip, .lively .plate, .lively .emoji, .lively .part { opacity: 0; transform: translateY(28px); }
+      .lively h2, .lively .lead, .lively .note, .lively .grid > li, .lively .strip, .lively .plate, .lively .emoji { opacity: 0; transform: translateY(28px); }
       .lively .here.here.here { opacity: 1; transform: none; transition: opacity .32s steps(4), transform .32s steps(4); }
       .lively .grid > .here.here.here:nth-child(3n+2), .lively .emoji.here.here.here:nth-child(4n+2) { transition-delay: .08s; }
       .lively .grid > .here.here.here:nth-child(3n), .lively .emoji.here.here.here:nth-child(4n+3) { transition-delay: .16s; }
@@ -231,7 +231,7 @@ final class SiteStyle {
       .picks label > img { height: 60px; width: auto; image-rendering: pixelated; margin-bottom: 4px; }
       .mini { position: relative; display: block; flex: none; width: 76px; height: 76px; margin-bottom: 2px; }
       .mini img { position: absolute; left: 14px; top: 14px; width: 48px; height: 48px; image-rendering: pixelated; }
-      .mini i { position: absolute; inset: 0; }
+      .mini i { position: absolute; inset: -14px; }
 
       .grid { display: grid; gap: 22px; }
       .about { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -241,7 +241,7 @@ final class SiteStyle {
       .about img { display: block; width: 100%; height: auto; margin-bottom: 14px; }
       .about h3, .about p { margin: 0 8px 4px; }
       .about h3 { font-size: 2rem; }
-      .part { width: fit-content; margin: 40px 4px 22px; padding: 2px 16px 6px; background: var(--dark); color: #fff; font-size: 2rem; box-shadow: 0 -4px 0 0 var(--dark), 0 4px 0 0 var(--dark), 4px 0 0 0 var(--dark), -4px 0 0 0 var(--dark); }
+      .emojis + h2 { margin-top: 64px; }
       .badges { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
       .badges li { display: flex; gap: 18px; align-items: center; padding: 16px 18px; }
       .badges img { flex: none; width: 72px; height: 72px; object-fit: contain; image-rendering: pixelated; }
@@ -415,6 +415,7 @@ final class SiteStyle {
         .strip.chat img { width: 72px; height: 60px; }
         .picks .mini { width: 60px; height: 60px; }
         .picks .mini img { left: 11px; top: 11px; width: 38px; height: 38px; }
+        .picks .mini i { inset: -11px; }
         .picks label > img { height: 44px; }
         .sun { right: -30px; }
         .mote:nth-of-type(2n) { display: none; }

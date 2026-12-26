@@ -13,7 +13,7 @@ final class PharaohDecoration extends Decoration {
 
   @Override
   Canvas draw(int frame) {
-    Canvas c = new Canvas(SIZE, SIZE);
+    Canvas c = area();
     outlined(c, EDGE, layer -> cloth(layer, frame));
     outlined(c, EDGE, layer -> band(layer, frame));
     outlined(c, EDGE, layer -> beard(layer));

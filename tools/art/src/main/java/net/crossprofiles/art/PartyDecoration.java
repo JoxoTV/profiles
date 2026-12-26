@@ -11,7 +11,7 @@ final class PartyDecoration extends Decoration {
 
   @Override
   Canvas draw(int frame) {
-    Canvas c = new Canvas(SIZE, SIZE);
+    Canvas c = area();
     streamer(c, 6, frame, Burst.PINK, 0);
     streamer(c, 69, frame, Burst.BLUE, 2);
     streamer(c, 12, frame, Burst.GOLD, 4);

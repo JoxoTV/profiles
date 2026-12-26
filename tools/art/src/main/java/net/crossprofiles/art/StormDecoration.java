@@ -14,7 +14,7 @@ final class StormDecoration extends Decoration {
 
   @Override
   Canvas draw(int frame) {
-    Canvas c = new Canvas(SIZE, SIZE);
+    Canvas c = area();
     for (int i = 0; i < 16; i++) {
       // Rain at both sides of the face and only a little in front of it.
       int x = i < 7 ? 1 + i * 2 : i < 14 ? 62 + (i - 7) * 2 : 26 + (i - 14) * 22;

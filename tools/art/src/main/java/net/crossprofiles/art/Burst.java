@@ -146,4 +146,45 @@ final class Burst {
       }
     });
   }
+
+  /**
+   * Rocket that flies to one side, with fins, a flame, and a trail of sparks. It is 7 pixels high and 44 pixels long.
+   *
+   * @param tip place of its tip
+   * @param way 1 for a flight to the right and -1 for one to the left
+   */
+  static void flying(Canvas c, int tip, int y, int way, int[] tones) {
+    ArtRandom random = new ArtRandom(tip * 31 + y);
+    for (int i = 0; i < 46; i++) {
+      // Sparks get fewer, darker, and wider apart the farther away the rocket is.
+      double far = random.next();
+      int x = tip - way * (22 + (int) (far * 22));
+      int off = (int) Math.round((random.next() - .5) * (2 + far * 5));
+      c.px(x, y + off, GOLD[far < .25 ? 3 : far < .5 ? 2 : far < .8 ? 1 : 0]);
+    }
+    Decoration.outlined(c, rgb("0c0814"), layer -> {
+      int[] nose = {0, 1, 1, 2, 2};
+      for (int i = 0; i < nose.length; i++) {
+        layer.rect(tip - way * i, y - nose[i], 1, nose[i] * 2 + 1, tones[1]);
+        layer.px(tip - way * i, y - nose[i], tones[3]);
+      }
+      for (int i = 5; i < 17; i++) {
+        int x = tip - way * i;
+        boolean stripe = i % 6 < 3;
+        layer.rect(x, y - 2, 1, 5, stripe ? rgb("fff4e0") : tones[1]);
+        layer.px(x, y - 2, stripe ? rgb("ffffff") : tones[2]);
+        layer.px(x, y + 2, stripe ? rgb("c8b0c0") : tones[0]);
+      }
+      for (int i = 0; i < 4; i++) {
+        int x = tip - way * (14 + i);
+        layer.rect(x, y - 3 - i / 2, 1, 1 + i / 2, tones[2]);
+        layer.rect(x, y + 3, 1, 1 + i / 2, tones[0]);
+      }
+      layer.rect(way > 0 ? tip - 18 : tip + 17, y - 1, 2, 3, GOLD[1]);
+    });
+    for (int i = 19; i < 24; i++) {
+      int half = i < 21 ? 1 : 0;
+      c.rect(tip - way * i, y - half, 1, half * 2 + 1, GOLD[i < 20 ? 3 : i < 22 ? 2 : 1]);
+    }
+  }
 }

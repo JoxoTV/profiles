@@ -155,7 +155,7 @@ public final class StorePictures {
     Graphics2D g = image.createGraphics();
     this.title(g, "Animated decorations");
     List<ShopItem> items = Catalog.DECORATIONS.items().stream().filter(item -> item.price() > 0).toList();
-    int size = ShopArt.DECORATION_SIZE * 3;
+    int size = (ShopArt.DECORATION_SIZE - ShopArt.DECORATION_MARGIN * 2) * 3;
     for (int i = 0; i < items.size(); i++) {
       // Seven in a row. The last ones stand in the middle.
       int left = 7 - Math.min(7, items.size() - i / 7 * 7);
@@ -354,7 +354,8 @@ public final class StorePictures {
     int border = 14 * scale;
     int size = ShopArt.DECORATION_SIZE * scale;
     surface.head(null, "Alex", false, x + border, y + border, 48 * scale, 48 * scale);
-    surface.sprite(ShopArt.decoration(decoration), ShopArt.decorationPicture(TIME), ShopArt.DECORATION_PICTURES, ShopArt.DECORATION_SIZE, x, y, size, size);
+    surface.sprite(ShopArt.decoration(decoration), ShopArt.decorationPicture(TIME), ShopArt.DECORATION_PICTURES, ShopArt.DECORATION_SIZE,
+        x - ShopArt.DECORATION_MARGIN * scale, y - ShopArt.DECORATION_MARGIN * scale, size, size);
   }
 
   private void save(BufferedImage image, Graphics2D g, String name) throws IOException {

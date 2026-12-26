@@ -64,7 +64,7 @@ final class SiteFrames {
     add(all, "snow", SnowTheme.SPRUCE, SiteFrames::snow, SiteFrames::snow, SiteFrames::icicles);
     add(all, "ocean", OceanTheme.PRISMARINE, SiteFrames::softCorals, SiteFrames::corals, SiteFrames::softCorals);
     add(all, "nether", NetherTheme.BLACKSTONE, SiteFrames::warts, SiteFrames::fungi, SiteFrames::lava);
-    add(all, "fireworks", FireworksTheme.LACQUER, SiteFrames::bursts, SiteFrames::rockets, SiteFrames::bursts);
+    add(all, "fireworks", FireworksTheme.LACQUER, SiteFrames::launch, SiteFrames::flight, SiteFrames::sparks);
     add(all, "the-end", EndTheme.PURPUR, SiteFrames::bloom, SiteFrames::crystals, SiteFrames::bloom);
     return all;
   }
@@ -78,6 +78,9 @@ final class SiteFrames {
     for (int i = 0; i < names.length; i++) {
       Canvas c = new Canvas(WIDTH, HEIGHT);
       beams(c, random, tones, ROOM, BEAM);
+      if (frame.equals("fireworks")) {
+        gild(c);
+      }
       for (int place = 0; place < places[i].length; place++) {
         Canvas growth = new Canvas(WIDTH, HEIGHT);
         growths[i][place].draw(growth, random, places[i][place]);
@@ -91,7 +94,37 @@ final class SiteFrames {
     all.put("paper-" + frame, board(frame, true));
     Canvas small = new Canvas(SMALL, SMALL);
     beams(small, random, tones, 1, 6);
+    if (frame.equals("fireworks")) {
+      lines(small, 2, 5);
+    }
     all.put("beam-" + frame, ReadmePictures.scaled(small.image(), 2));
+  }
+
+  /** Golden lines along black beams, and a golden plate with a star on every corner. */
+  private static void gild(Canvas c) {
+    int[] gold = FireworksTheme.GOLD;
+    lines(c, ROOM + 1, ROOM + BEAM - 2);
+    for (int x : new int[] {ROOM - 1, WIDTH - ROOM - BEAM - 1}) {
+      for (int y : new int[] {ROOM - 1, HEIGHT - ROOM - BEAM - 1}) {
+        FrameParts.block(c, x, y, BEAM + 2, BEAM + 2, gold);
+        c.rect(x + 4, y + 2, 2, 6, gold[4]);
+        c.rect(x + 2, y + 4, 6, 2, gold[4]);
+        c.rect(x + 4, y + 4, 2, 2, rgb("ffffff"));
+      }
+    }
+  }
+
+  /** One golden line near the outer edge of the beams, and one near the inner edge. */
+  private static void lines(Canvas c, int outer, int inner) {
+    int[] gold = FireworksTheme.GOLD;
+    for (int inset : new int[] {outer, inner}) {
+      int upper = gold[inset == outer ? 3 : 1];
+      int lower = gold[inset == outer ? 1 : 2];
+      c.rect(inset, inset, c.width - inset * 2, 1, upper);
+      c.rect(inset, c.height - 1 - inset, c.width - inset * 2, 1, lower);
+      c.rect(inset, inset, 1, c.height - inset * 2, upper);
+      c.rect(c.width - 1 - inset, inset, 1, c.height - inset * 2, lower);
+    }
   }
 
   // --- signs with numbers ---
@@ -451,20 +484,28 @@ final class SiteFrames {
     FrameParts.drips(c, NetherTheme.LAVA, Math.min(side.x(8), side.x(47)), side.y(), 5, 10, 4, 12, 7, 3, 8, 4);
   }
 
-  private static void bursts(Canvas c, ArtRandom random, Side side) {
-    int y = side.y();
-    Burst.grand(c, side.x(14), y + 5, 12, Burst.Kind.FLOWER, side.right ? Burst.BLUE : Burst.RED, Burst.GOLD);
-    Burst.grand(c, side.x(34), y + 2, 9, Burst.Kind.RING, side.right ? Burst.PINK : Burst.GREEN, Burst.GOLD);
-    Burst.draw(c, side.x(49), y + 3, 6, Burst.Kind.STAR, Burst.GOLD, 1);
+  /** A rocket flies along the beam, and two small ones have already burst in front of it. */
+  private static void launch(Canvas c, ArtRandom random, Side side) {
+    int y = side.bottom ? side.y() + BEAM - 1 : side.y();
+    int way = side.right ? -1 : 1;
+    Burst.flying(c, side.x(40), y, way, side.right ? Burst.BLUE : Burst.RED);
+    Burst.draw(c, side.x(50), y, 6, Burst.Kind.FLOWER, side.right ? Burst.PINK : Burst.GOLD, 1);
   }
 
-  private static void rockets(Canvas c, ArtRandom random, Side side) {
+  /** The same at the bottom, in other colors. */
+  private static void flight(Canvas c, ArtRandom random, Side side) {
+    int y = side.y() + BEAM - 1;
+    int way = side.right ? -1 : 1;
+    Burst.flying(c, side.x(41), y, way, side.right ? Burst.VIOLET : Burst.GREEN);
+    Burst.draw(c, side.x(51), y, 6, Burst.Kind.FLOWER, side.right ? Burst.GREEN : Burst.RED, 1);
+  }
+
+  /** Three small bursts in a row. */
+  private static void sparks(Canvas c, ArtRandom random, Side side) {
     int y = side.y();
-    int[][] colors = {Burst.RED, Burst.GOLD, Burst.BLUE, Burst.PINK};
-    for (int i = 0; i < 4; i++) {
-      Burst.rocket(c, side.x(14 + i * 7), y - 13 + i % 2 * 3, colors[i], 5);
-    }
-    FireworksTheme.fountain(c, side.x(48), y + 2);
+    Burst.draw(c, side.x(20), y, 6, Burst.Kind.FLOWER, Burst.GOLD, 1);
+    Burst.draw(c, side.x(35), y + 1, 7, Burst.Kind.STAR, Burst.PINK, 1);
+    Burst.draw(c, side.x(50), y, 6, Burst.Kind.FLOWER, Burst.BLUE, 1);
   }
 
   private static void bloom(Canvas c, ArtRandom random, Side side) {

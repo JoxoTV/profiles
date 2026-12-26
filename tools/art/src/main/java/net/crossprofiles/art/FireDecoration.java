@@ -11,7 +11,7 @@ final class FireDecoration extends Decoration {
 
   @Override
   Canvas draw(int frame) {
-    Canvas c = new Canvas(SIZE, SIZE);
+    Canvas c = area();
     outlined(c, EDGE, layer -> flames(layer, (double) frame / FRAMES * Math.TAU));
     for (int i = 0; i < 9; i++) {
       int step = (frame + i * 5) % FRAMES;
@@ -26,8 +26,8 @@ final class FireDecoration extends Decoration {
   }
 
   private static void flames(Canvas c, double turn) {
-    for (int py = 0; py < SIZE; py++) {
-      for (int px = 0; px < SIZE; px++) {
+    for (int py = -MARGIN; py < SIZE + MARGIN; py++) {
+      for (int px = -MARGIN; px < SIZE + MARGIN; px++) {
         double dx = px + .5 - MID;
         double dy = py + .5 - MID;
         double angle = Math.atan2(dy, dx);

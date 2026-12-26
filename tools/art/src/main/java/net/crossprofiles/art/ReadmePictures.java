@@ -17,9 +17,9 @@ final class ReadmePictures {
   private static final int BACKGROUND = rgb("f6f8fa");
   /** GitHub shows this animation in its real size, so the pixels stay sharp. */
   private static final int MOVING_SCALE = 2;
-  private static final int CELL_W = 83;
-  private static final int CELL_H = 86;
-  private static final int PER_ROW = 5;
+  private static final int CELL_W = 102;
+  private static final int CELL_H = 100;
+  private static final int PER_ROW = 4;
 
   /** Face in the grid of a Minecraft head, where one character becomes six pixels. */
   private static final String FACE = """
@@ -50,9 +50,10 @@ final class ReadmePictures {
 
   /** One decoration on a head without a background, for the list in the README. */
   static BufferedImage decoration(Decoration decoration) {
-    BufferedImage picture = new BufferedImage(Decoration.SIZE * 2, Decoration.SIZE * 2, BufferedImage.TYPE_INT_ARGB);
+    BufferedImage picture = new BufferedImage(Decoration.WIDE * 2, Decoration.WIDE * 2, BufferedImage.TYPE_INT_ARGB);
+    int border = (14 + Decoration.MARGIN) * 2;
     Graphics2D g = picture.createGraphics();
-    g.drawImage(head(), 28, 28, 96, 96, null);
+    g.drawImage(head(), border, border, 96, 96, null);
     g.drawImage(decoration.draw(4).image(), 0, 0, picture.getWidth(), picture.getHeight(), null);
     g.dispose();
     return picture;
@@ -81,7 +82,7 @@ final class ReadmePictures {
         int x = i % PER_ROW * CELL_W + (PER_ROW - inRow) * CELL_W / 2 + (CELL_W - Decoration.SIZE) / 2;
         int y = row * CELL_H + (CELL_H - Decoration.SIZE) / 2;
         drawScaled(g, head, x + 14, y + 14, MOVING_SCALE * 6);
-        drawScaled(g, decoration.draw(frame).image(), x, y, MOVING_SCALE);
+        drawScaled(g, decoration.draw(frame).image(), x - Decoration.MARGIN, y - Decoration.MARGIN, MOVING_SCALE);
         i++;
       }
       g.dispose();
