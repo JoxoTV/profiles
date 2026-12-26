@@ -72,6 +72,10 @@ final class Canvas {
     return this.filled[(y + this.margin) * this.width + x + this.margin];
   }
 
+  int color(int x, int y) {
+    return this.colors[(y + this.margin) * this.width + x + this.margin];
+  }
+
   void clear(int x, int y) {
     this.filled[(y + this.margin) * this.width + x + this.margin] = false;
   }

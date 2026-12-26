@@ -1,6 +1,7 @@
 package net.crossprofiles.core.ui;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -451,6 +452,10 @@ public class ProfileActivity extends SimpleActivity {
       this.scrollBadges(delta > 0.0D ? -1 : 1);
       return true;
     }
+    if (delta != 0.0D && this.hovering(WindowSlots.LINKS_AREA)) {
+      this.edit.scrollLinks(delta > 0.0D ? -1 : 1, Platform.onCard(this.profile.links, this.profile.hiddenLinks, this.isOwnProfile()).size());
+      return true;
+    }
     boolean overBio = this.hovering(GuiSlots.BIO);
     if (delta == 0.0D || !overBio && !this.hovering(GuiSlots.list(this.isOwnProfile()))) {
       return super.mouseScrolled(mouse, delta);
@@ -789,6 +794,7 @@ public class ProfileActivity extends SimpleActivity {
       case TOP -> this.handleRankingClick();
       case FRIENDS -> this.handleFriendClick();
       case REWARDS -> this.handleRewardClick();
+      case LINKS -> this.handleLinkListClick();
       case LINK -> {
         if (this.clicked(WindowSlots.LINK_SAVE)) {
           this.saveLink();
@@ -973,9 +979,22 @@ public class ProfileActivity extends SimpleActivity {
 
   /** On your own profile, an icon opens the window for your name. On others, it opens their page or copies their name. */
   private boolean handleLinkClick() {
-    for (Platform platform : Platform.values()) {
+    List<Platform> shown = Platform.onCard(this.profile.links, this.profile.hiddenLinks, this.isOwnProfile());
+    int last = Math.max(0, shown.size() - Platform.VISIBLE);
+    int first = Math.min(this.edit.linkScroll, last);
+    if (first > 0 && this.clicked(WindowSlots.LINKS_LEFT) || first < last && this.clicked(WindowSlots.LINKS_RIGHT)) {
+      this.edit.scrollLinks(this.hovering(WindowSlots.LINKS_LEFT) ? -1 : 1, shown.size());
+      return true;
+    }
+    if (this.isOwnProfile() && this.clicked(WindowSlots.LINKS_MORE)) {
+      this.edit.stopEditing();
+      this.edit.window = ProfileEditState.Window.LINKS;
+      return true;
+    }
+    for (int i = 0; i < Math.min(Platform.VISIBLE, shown.size()); i++) {
+      Platform platform = shown.get(first + i);
       String name = this.profile.links.get(platform.key());
-      if (name == null && !this.isOwnProfile() || !this.clicked(WindowSlots.link(platform))) {
+      if (!this.clicked(WindowSlots.link(i))) {
         continue;
       }
       if (this.isOwnProfile()) {
@@ -992,6 +1011,33 @@ public class ProfileActivity extends SimpleActivity {
       return true;
     }
     return false;
+  }
+
+  /** The list of all platforms: a click on a box shows or hides the platform, and a click next to it changes the name. */
+  private void handleLinkListClick() {
+    for (Platform platform : Platform.values()) {
+      if (!this.clicked(WindowSlots.linkCell(platform))) {
+        continue;
+      }
+      String key = platform.key();
+      String name = this.profile.links.get(key);
+      if (name == null || !this.hovering(WindowSlots.linkBox(platform))) {
+        this.edit.startLink(platform, name == null ? "" : name);
+        return;
+      }
+      boolean show = this.profile.hiddenLinks.contains(key);
+      this.profile.hiddenLinks = new ArrayList<>(this.profile.hiddenLinks);
+      if (show) {
+        this.profile.hiddenLinks.remove(key);
+      } else {
+        this.profile.hiddenLinks.add(key);
+      }
+      this.addon.profiles().setLink(platform, name, show, this.whileOpen(result -> this.finish(result, "profiles.ui.saved")));
+      return;
+    }
+    if (this.clicked(WindowSlots.LINKS_DONE) || !this.hovering(WindowSlots.LINK_LIST)) {
+      this.edit.closeWindow();
+    }
   }
 
   private void saveStatus(Presence presence) {
@@ -1031,7 +1077,7 @@ public class ProfileActivity extends SimpleActivity {
       this.finish(result, "profiles.ui.saved");
     });
     if (this.edit.link != null) {
-      this.addon.profiles().setLink(this.edit.link, this.edit.linkDraft, done);
+      this.addon.profiles().setLink(platform, this.edit.linkDraft, !this.profile.hiddenLinks.contains(platform.key()), done);
       return;
     }
     String birthday = Birthday.parse(this.edit.linkDraft);

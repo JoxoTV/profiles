@@ -384,25 +384,34 @@ public final class ProfileView {
       }
     }
 
-    /** Names on other platforms. Players see all icons on their own profile, and dark ones for names that are missing. */
+    /** Names on other platforms, four at a time. On your own card, there are gray icons for missing names and a button for all platforms. */
     private void drawLinks() {
-      for (Platform platform : Platform.values()) {
-        String name = this.profile.links == null ? null : this.profile.links.get(platform.key());
-        if (name == null && !this.scene.own) {
-          continue;
-        }
-        float[] slot = WindowSlots.link(platform);
+      List<Platform> shown = Platform.onCard(this.profile.links, this.profile.hiddenLinks, this.scene.own);
+      int last = Math.max(0, shown.size() - Platform.VISIBLE);
+      int first = Math.min(this.edit.linkScroll, last);
+      this.moreBadges(WindowSlots.LINKS_LEFT, false, first > 0);
+      this.moreBadges(WindowSlots.LINKS_RIGHT, true, first < last);
+      for (int i = 0; i < Math.min(Platform.VISIBLE, shown.size()); i++) {
+        Platform platform = shown.get(first + i);
+        String name = this.profile.links.get(platform.key());
+        float[] slot = WindowSlots.link(i);
         boolean hovered = this.hovered(slot);
-        this.p.texture(platform.icon(), slot[0] + 1, slot[1] + 1, 9, 9);
-        if (name == null) {
-          this.p.rect(slot[0] + 1, slot[1] + 1, 9, 9, hovered ? 0x60000000 : 0xB0101014);
-        } else if (hovered) {
-          this.p.rect(slot[0] + 1, slot[1] + 1, 9, 9, HOVER);
-        }
+        // The icon under the mouse jumps up a little.
+        this.p.texture(name == null ? platform.grayIcon() : platform.icon(), slot[0], slot[1] - (hovered ? 1 : 0), slot[2], slot[3]);
         if (hovered) {
           String title = ProfileView.this.texts.get("profiles.link." + platform.key());
           this.hint = name == null ? title : title + ": " + name;
           this.hintSlot = slot;
+        }
+      }
+      if (this.scene.own) {
+        float[] more = WindowSlots.LINKS_MORE;
+        this.p.button(more, this.theme.button(), this.hovered(more));
+        this.p.rect(more[0] + 5, more[1] + 2, 1, 5, WHITE);
+        this.p.rect(more[0] + 3, more[1] + 4, 5, 1, WHITE);
+        if (this.hovered(more)) {
+          this.hint = this.text("links");
+          this.hintSlot = more;
         }
       }
     }

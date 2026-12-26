@@ -1,6 +1,9 @@
 package net.crossprofiles.core.shared;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * Platforms on which others can find a player. Players only enter their name there, never an address, so nobody can
@@ -11,13 +14,24 @@ public enum Platform {
   DISCORD(null),
   YOUTUBE("https://www.youtube.com/@"),
   TWITCH("https://www.twitch.tv/"),
-  TIKTOK("https://www.tiktok.com/@");
+  TIKTOK("https://www.tiktok.com/@"),
+  INSTAGRAM("https://www.instagram.com/"),
+  X("https://x.com/"),
+  SNAPCHAT("https://www.snapchat.com/add/"),
+  KICK("https://kick.com/"),
+  SPOTIFY("https://open.spotify.com/user/"),
+  STEAM("https://steamcommunity.com/id/"),
+  REDDIT("https://www.reddit.com/user/"),
+  GITHUB("https://github.com/");
 
   public static final int NAME_LENGTH = 30;
+  /** So many icons fit on the card at the same time. */
+  public static final int VISIBLE = 4;
 
   private final String page;
   private final String key = this.name().toLowerCase(Locale.ROOT);
   private final String icon = "icon_" + this.key + ".png";
+  private final String grayIcon = "icon_" + this.key + "_off.png";
 
   Platform(String page) {
     this.page = page;
@@ -29,6 +43,30 @@ public enum Platform {
 
   public String icon() {
     return this.icon;
+  }
+
+  /** The same sign in gray, for a player who has no name there yet. */
+  public String grayIcon() {
+    return this.grayIcon;
+  }
+
+  /**
+   * What the card shows: every platform with a name, unless the player has hidden it. On your own card, gray signs fill the places that
+   * are still free.
+   */
+  public static List<Platform> onCard(Map<String, String> links, List<String> hidden, boolean own) {
+    List<Platform> shown = new ArrayList<>();
+    for (Platform platform : values()) {
+      if (links.containsKey(platform.key) && !hidden.contains(platform.key)) {
+        shown.add(platform);
+      }
+    }
+    for (Platform platform : values()) {
+      if (own && shown.size() < VISIBLE && !links.containsKey(platform.key)) {
+        shown.add(platform);
+      }
+    }
+    return shown;
   }
 
   /** The platform with this key, or null. */

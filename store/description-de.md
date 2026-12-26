@@ -21,7 +21,7 @@ Dschungel, Herbstlaub, Katze, Heiligenschein, Wasserring, Schneefall, Korallenri
 - Schreib eine Beschreibung mit 100 Emojis, die es nur in Profiles gibt. Tipp zum Beispiel `:happy:`, `:fire:` oder `:crown:`, 53 davon bewegen sich
 - Zeig allen deine Lieblingsperson
 - Schreib in deinen Status, was du gerade machst
-- Trag deine Namen bei Discord, YouTube, Twitch und TikTok ein
+- Trag deine Namen auf 12 Plattformen ein, zum Beispiel bei Discord, YouTube, Twitch, TikTok und Instagram
 - Beleidigungen in Texten und Kommentaren werden erkannt und gesperrt, damit es für alle schön bleibt
 
 **🏆 Spielen und sammeln**

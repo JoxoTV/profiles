@@ -323,7 +323,9 @@
       "agoNow": "just now",
       "agoMinutes": "%s min. ago",
       "agoHours": "%s hours ago",
-      "connectLater": "You are connected as soon as the server is open."
+      "connectLater": "You are connected as soon as the server is open.",
+      "links": "Your links",
+      "linksInfo": "Click a line to enter your name. With a check mark, everybody sees it."
     },
     "frame": {
       "default": "Standard Gray",
@@ -621,7 +623,15 @@
       "discord": "Discord",
       "youtube": "YouTube",
       "twitch": "Twitch",
-      "tiktok": "TikTok"
+      "tiktok": "TikTok",
+      "instagram": "Instagram",
+      "x": "X",
+      "snapchat": "Snapchat",
+      "kick": "Kick",
+      "spotify": "Spotify",
+      "steam": "Steam",
+      "reddit": "Reddit",
+      "github": "GitHub"
     },
     "task": {
       "visit": "Visit %s profiles",
@@ -635,7 +645,7 @@
       "title": "New in Profiles %s",
       "1": "A new cup and nicer icons on the card",
       "2": "A new pencil on the button \"Edit\"",
-      "3": "Comments: show only positive or only negative ones",
+      "3": "Links to 12 platforms, you choose",
       "4": "Links, status, and texts save themselves",
       "5": "Codes and the wish list are always there now",
       "6": "Open cards load themselves again",

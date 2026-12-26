@@ -142,6 +142,7 @@ public final class ProfilePreview {
     preview.comments(out);
     preview.shopping(out);
     preview.windows(out);
+    preview.links(out);
     preview.friends(out);
     preview.presents(out);
     for (boolean own : new boolean[] {true, false}) {
@@ -249,6 +250,24 @@ public final class ProfilePreview {
         }
       }
       this.save(scene, new File(out, "window_" + i + ".png"));
+    }
+  }
+
+  /** The names on other platforms: on the own card, on the card of somebody else, and the list of all platforms. */
+  private void links(File out) throws IOException {
+    for (int i = 0; i < 4; i++) {
+      ProfileView.Scene scene = scene(i == 2 ? "honey_oak" : "starry_sky", i != 1, "VIP");
+      for (Platform platform : i == 3 ? List.of(Platform.TIKTOK) : List.of(Platform.DISCORD, Platform.YOUTUBE, Platform.TIKTOK, Platform.INSTAGRAM, Platform.X, Platform.GITHUB)) {
+        scene.profile.links.put(platform.key(), "JoxoTV");
+      }
+      scene.profile.hiddenLinks.add(Platform.X.key());
+      scene.edit.linkScroll = i == 0 ? 1 : 0;
+      scene.mouseX = i == 2 ? 100 : 145;
+      scene.mouseY = 140;
+      if (i == 2) {
+        scene.edit.window = ProfileEditState.Window.LINKS;
+      }
+      this.save(scene, new File(out, "links_" + i + ".png"));
     }
   }
 

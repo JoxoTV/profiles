@@ -323,7 +323,9 @@
       "agoNow": "gerade eben",
       "agoMinutes": "vor %s Min.",
       "agoHours": "vor %s Std.",
-      "connectLater": "Sobald der Server offen ist, bist du verbunden."
+      "connectLater": "Sobald der Server offen ist, bist du verbunden.",
+      "links": "Deine Links",
+      "linksInfo": "Klick auf eine Zeile, um deinen Namen einzutragen. Mit Häkchen sehen ihn alle."
     },
     "frame": {
       "default": "Standard Grau",
@@ -621,7 +623,15 @@
       "discord": "Discord",
       "youtube": "YouTube",
       "twitch": "Twitch",
-      "tiktok": "TikTok"
+      "tiktok": "TikTok",
+      "instagram": "Instagram",
+      "x": "X",
+      "snapchat": "Snapchat",
+      "kick": "Kick",
+      "spotify": "Spotify",
+      "steam": "Steam",
+      "reddit": "Reddit",
+      "github": "GitHub"
     },
     "task": {
       "visit": "Besuche %s Profile",
@@ -635,7 +645,7 @@
       "title": "Neu in Profiles %s",
       "1": "Neuer Pokal und schönere Icons auf der Karte",
       "2": "Neuer Stift am Knopf „Ändern“",
-      "3": "Kommentare: nur positive oder nur negative zeigen",
+      "3": "Links zu 12 Plattformen, du wählst aus",
       "4": "Links, Status und Texte speichern sich von allein",
       "5": "Codes und Wunschliste sind jetzt immer da",
       "6": "Offene Karten laden sich von allein neu",

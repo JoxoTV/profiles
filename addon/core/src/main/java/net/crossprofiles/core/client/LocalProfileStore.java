@@ -315,17 +315,21 @@ public final class LocalProfileStore implements ProfileGateway {
   }
 
   @Override
-  public void setLink(Platform platform, String name, Consumer<ActionResult> callback) {
+  public void setLink(Platform platform, String name, boolean shown, Consumer<ActionResult> callback) {
     this.answer(callback, () -> {
       String clean = Platform.clean(name);
       String problem = Platform.problem(clean);
       if (problem != null) {
         return ActionResult.failed(problem);
       }
+      this.self().hiddenLinks.remove(platform.key());
       if (clean.isEmpty()) {
         this.self().links.remove(platform.key());
       } else {
         this.self().links.put(platform.key(), clean);
+        if (!shown) {
+          this.self().hiddenLinks.add(platform.key());
+        }
       }
       return ActionResult.done();
     });
@@ -575,6 +579,7 @@ public final class LocalProfileStore implements ProfileGateway {
     player.daily = player.daily == null ? new Daily() : player.daily;
     player.milestones = player.milestones == null ? new Milestones() : player.milestones;
     player.links = player.links == null ? new HashMap<>() : player.links;
+    player.hiddenLinks = player.hiddenLinks == null ? new ArrayList<>() : player.hiddenLinks;
     player.statusText = player.statusText == null ? "" : player.statusText;
     player.rank = RankCatalog.canonical(player.rank, player.username);
     player.copyFrom(player, player.username);
@@ -666,12 +671,16 @@ public final class LocalProfileStore implements ProfileGateway {
       profile.favorite.username = named ? player.favoriteName : "";
     }
     profile.links.putAll(player.links);
+    if (player != self) {
+      profile.links.keySet().removeAll(player.hiddenLinks);
+    }
     profile.statusText = player.statusText;
     if (player == self) {
       // Without a server, nobody knows whether the others are there.
       profile.status = Presence.shown(Presence.of(self.presence), this.idle).key();
       profile.daily = self.daily;
       profile.birthday = self.birthday;
+      profile.hiddenLinks.addAll(self.hiddenLinks);
     }
     profile.coins = player == self ? self.coins : null;
     profile.rep = player.rep;
@@ -769,6 +778,7 @@ public final class LocalProfileStore implements ProfileGateway {
     private String presence = Presence.ONLINE.key();
     private String statusText = "";
     private Map<String, String> links = new HashMap<>();
+    private List<String> hiddenLinks = new ArrayList<>();
     private Daily daily = new Daily();
     private String birthday;
     private String birthdayChangedOn;

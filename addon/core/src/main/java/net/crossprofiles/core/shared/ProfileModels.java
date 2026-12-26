@@ -61,6 +61,8 @@ public final class ProfileModels {
     public FavoritePerson favorite = new FavoritePerson();
     /** Names on other platforms, by the key of the {@link Platform}. */
     public Map<String, String> links = new HashMap<>();
+    /** Keys of the platforms that others do not see on the card. Only set on your own profile. */
+    public List<String> hiddenLinks = new ArrayList<>();
     /** Key of the {@link Presence}. */
     public String status = Presence.OFFLINE.key();
     public String statusText = "";

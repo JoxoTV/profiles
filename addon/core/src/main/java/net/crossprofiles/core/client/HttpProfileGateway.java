@@ -174,9 +174,10 @@ public final class HttpProfileGateway implements ProfileGateway {
   }
 
   @Override
-  public void setLink(Platform platform, String name, Consumer<ActionResult> callback) {
+  public void setLink(Platform platform, String name, boolean shown, Consumer<ActionResult> callback) {
     JsonObject body = new JsonObject();
     body.addProperty("name", name);
+    body.addProperty("shown", shown);
     this.action("PUT", "/v1/me/links/" + platform.key(), body, callback);
   }
 

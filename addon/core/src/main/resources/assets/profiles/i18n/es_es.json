@@ -323,7 +323,9 @@
       "agoNow": "ahora mismo",
       "agoMinutes": "hace %s min",
       "agoHours": "hace %s h",
-      "connectLater": "Te conectarás en cuanto abra el servidor."
+      "connectLater": "Te conectarás en cuanto abra el servidor.",
+      "links": "Tus enlaces",
+      "linksInfo": "Haz clic en una línea para poner tu nombre. Con la marca, todos lo ven."
     },
     "frame": {
       "default": "Gris estándar",
@@ -621,7 +623,15 @@
       "discord": "Discord",
       "youtube": "YouTube",
       "twitch": "Twitch",
-      "tiktok": "TikTok"
+      "tiktok": "TikTok",
+      "instagram": "Instagram",
+      "x": "X",
+      "snapchat": "Snapchat",
+      "kick": "Kick",
+      "spotify": "Spotify",
+      "steam": "Steam",
+      "reddit": "Reddit",
+      "github": "GitHub"
     },
     "task": {
       "visit": "Visita %s perfiles",
@@ -635,7 +645,7 @@
       "title": "Novedades de Profiles %s",
       "1": "Nueva copa e iconos más bonitos en la tarjeta",
       "2": "Nuevo lápiz en el botón «Cambiar»",
-      "3": "Comentarios: solo positivos o solo negativos",
+      "3": "Enlaces a 12 plataformas, tú eliges",
       "4": "Enlaces, estado y textos se guardan solos",
       "5": "Códigos y lista de deseos, siempre ahí",
       "6": "Las tarjetas abiertas se actualizan solas",

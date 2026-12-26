@@ -341,9 +341,30 @@ public final class ProfilesUnitTests {
     }
     check("insult".equals(Platform.problem("Hurensohn")), "insults are not allowed as names");
     check(Platform.problem("") == null && Platform.of("tiktok") == Platform.TIKTOK && Platform.of("myspace") == null, "an empty name removes the link");
-    for (Platform platform : Platform.values()) {
-      check(inside(WindowSlots.link(platform), GuiSlots.BIO) && WindowSlots.link(platform)[0] + 11 <= GuiSlots.BIO_EDIT[0], "the icons sit in the bio next to the button");
+    for (float[] slot : List.of(WindowSlots.LINKS_LEFT, WindowSlots.link(0), WindowSlots.link(Platform.VISIBLE - 1), WindowSlots.LINKS_RIGHT, WindowSlots.LINKS_MORE)) {
+      check(inside(slot, GuiSlots.BIO) && slot[0] + slot[2] <= GuiSlots.BIO_EDIT[0], "the icons sit in the bio next to the button");
     }
+    for (Platform platform : Platform.values()) {
+      check(inside(WindowSlots.linkCell(platform), WindowSlots.LINK_LIST) && inside(WindowSlots.linkBox(platform), WindowSlots.linkCell(platform)), "every platform has a line in the list");
+      check(platform.address("evil.com/x") == null, "no platform opens a foreign address");
+    }
+    Map<String, String> names = Map.of("tiktok", "a1", "github", "b2", "discord", "c3");
+    check(List.of(Platform.DISCORD, Platform.GITHUB).equals(Platform.onCard(names, List.of("tiktok"), false)), "others only see what is not hidden");
+    check(List.of(Platform.DISCORD, Platform.GITHUB, Platform.YOUTUBE, Platform.TWITCH).equals(Platform.onCard(names, List.of("tiktok"), true)), "gray icons fill the free places of the own card");
+    ProfileEditState edit = new ProfileEditState();
+    edit.scrollLinks(1, 6);
+    edit.scrollLinks(5, 6);
+    check(edit.linkScroll == 2, "the arrows stop at the last icon");
+    edit.scrollLinks(-1, 3);
+    check(edit.linkScroll == 0, "four or less icons do not move");
+    edit.window = ProfileEditState.Window.LINKS;
+    edit.startLink(Platform.KICK, "");
+    edit.closeWindow();
+    check(edit.window == ProfileEditState.Window.LINKS, "after the name, the list is there again");
+    edit.closeWindow();
+    edit.startLink(Platform.KICK, "");
+    edit.closeWindow();
+    check(edit.window == null, "a name that was opened on the card leads back to the card");
   }
 
   /** Every language has the same texts with the same number of gaps. */
@@ -772,7 +793,8 @@ public final class ProfilesUnitTests {
     }
     texture(folder, "icon_coins.png", 42, 42);
     for (Platform platform : Platform.values()) {
-      texture(folder, platform.icon(), 27, 27);
+      texture(folder, platform.icon(), 33, 33);
+      texture(folder, platform.grayIcon(), 33, 33);
     }
     for (String rank : RankCatalog.ALL) {
       texture(folder, RankCatalog.badgeFile(rank), GuiSlots.BADGE_W, GuiSlots.BADGE_H);

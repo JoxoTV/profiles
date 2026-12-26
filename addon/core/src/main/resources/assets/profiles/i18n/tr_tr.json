@@ -323,7 +323,9 @@
       "agoNow": "az önce",
       "agoMinutes": "%s dk. önce",
       "agoHours": "%s saat önce",
-      "connectLater": "Sunucu açılınca bağlanacaksın."
+      "connectLater": "Sunucu açılınca bağlanacaksın.",
+      "links": "Bağlantıların",
+      "linksInfo": "Adını yazmak için bir satıra tıkla. İşaretliyse herkes görür."
     },
     "frame": {
       "default": "Standart Gri",
@@ -621,7 +623,15 @@
       "discord": "Discord",
       "youtube": "YouTube",
       "twitch": "Twitch",
-      "tiktok": "TikTok"
+      "tiktok": "TikTok",
+      "instagram": "Instagram",
+      "x": "X",
+      "snapchat": "Snapchat",
+      "kick": "Kick",
+      "spotify": "Spotify",
+      "steam": "Steam",
+      "reddit": "Reddit",
+      "github": "GitHub"
     },
     "task": {
       "visit": "%s profil ziyaret et",
@@ -635,7 +645,7 @@
       "title": "Profiles %s ile yeni",
       "1": "Kartta yeni kupa ve daha güzel simgeler",
       "2": "“Düzenle” düğmesinde yeni kalem",
-      "3": "Yorumlar: sadece olumlu ya da olumsuz",
+      "3": "12 platforma bağlantı, sen seçersin",
       "4": "Bağlantılar, durum ve yazılar kendi kaydolur",
       "5": "Kodlar ve istek listesi artık hep orada",
       "6": "Açık kartlar kendi kendine yenilenir",

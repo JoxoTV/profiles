@@ -6,7 +6,6 @@ import static net.crossprofiles.art.Shape.curves;
 import static net.crossprofiles.art.Shape.ellipse;
 import static net.crossprofiles.art.Shape.flat;
 import static net.crossprofiles.art.Shape.line;
-import static net.crossprofiles.art.Shape.play;
 import static net.crossprofiles.art.Shape.polygon;
 import static net.crossprofiles.art.Shape.roundBox;
 import static net.crossprofiles.art.Shape.smooth;
@@ -19,8 +18,6 @@ final class Icons {
 
   private static final int SIZE = 24;
   private static final double MID = (SIZE - 1) / 2.0;
-  /** The signs of the platforms are a little bigger. */
-  private static final int SIGN = 27;
   private static final int WHITE = rgb("ffffff");
   private static final int DARK = rgb("16181f");
   private static final int BLACK = rgb("000000");
@@ -54,10 +51,6 @@ final class Icons {
     icons.put("icon_sort_negative", minus());
     icons.put("icon_more_left", arrow(false));
     icons.put("icon_more_right", arrow(true));
-    icons.put("icon_discord", discord());
-    icons.put("icon_youtube", youtube());
-    icons.put("icon_twitch", twitch());
-    icons.put("icon_tiktok", tiktok());
     // So they also stand in the middle of their buttons.
     icons.replaceAll((name, icon) -> icon.centered());
     return icons;
@@ -354,67 +347,6 @@ final class Icons {
         }
       }
     }
-    return c;
-  }
-
-  // --- platforms ---
-
-  private static Canvas discord() {
-    Canvas c = new Canvas(SIGN, SIGN);
-    int[] blue = ramp("3038a0 434cc4 5865f2 6c78fa 8893ff b0b8ff");
-    // The big logo of the website in a smaller size.
-    Canvas logo = SiteParts.discordShape();
-    int width = 25;
-    int height = 19;
-    Shape shape = (x, y) -> {
-      int px = (int) Math.floor((x - 1 + .5) * logo.width / width);
-      int py = (int) Math.floor((y - 4 + .5) * logo.height / height);
-      return px >= 0 && py >= 0 && px < logo.width && py < logo.height && logo.filled(px, py);
-    };
-    Decoration.outlined(c, rgb("141a58"), layer -> {
-      smooth(layer, shape, blue, (x, y) -> 3.6 - (y - 4) * .11);
-      for (int left : new int[] {8, 15}) {
-        smooth(layer, ellipse(left + 1.5, 14, 2.1, 2.6), ramp("c4ccff ffffff"), (x, y) -> 1.6);
-      }
-    });
-    return c;
-  }
-
-  private static Canvas youtube() {
-    Canvas c = new Canvas(SIGN, SIGN);
-    Decoration.outlined(c, rgb("4c0408"), layer ->
-        smooth(layer, roundBox(1, 4, 25, 22, 5), ramp("9c0c10 cc1418 f02428 ff4440 ff7468 ffb0a4"), (x, y) -> 3.4 - (y - 4) * .13));
-    smooth(c, play(11, 14, 8.6), ramp("7c080c 9c0c10"), (x, y) -> .6);
-    smooth(c, play(10, 13, 8.6), ramp("d4d8e8 ffffff"), (x, y) -> 1.4);
-    return c;
-  }
-
-  private static Canvas twitch() {
-    Canvas c = new Canvas(SIGN, SIGN);
-    double s = 1.08;
-    Shape bubble = polygon(6 * s, 0, 1.5 * s, 4.5 * s, 1.5 * s, 19.5 * s, 6.75 * s, 19.5 * s, 6.75 * s, 24 * s, 11.25 * s, 19.5 * s, 15 * s, 19.5 * s, 22.5 * s, 12 * s, 22.5 * s, 0);
-    Shape inside = polygon(21 * s, 11.25 * s, 17.25 * s, 15 * s, 13.5 * s, 15 * s, 10.25 * s, 18.25 * s, 10.25 * s, 15 * s, 6.75 * s, 15 * s, 6.75 * s, 1.5 * s, 21 * s, 1.5 * s);
-    Decoration.outlined(c, rgb("280a58"), layer -> {
-      smooth(layer, (x, y) -> bubble.contains(x - .5, y - .5), ramp("5a24b0 7a38dc 9450f4 ac74ff cca4ff"), (x, y) -> 3 - y * .07);
-      smooth(layer, (x, y) -> inside.contains(x - .5, y - .5), ramp("d8ccf4 ffffff"), (x, y) -> 1.5);
-    });
-    for (int x : new int[] {13, 18}) {
-      c.rect(x, 5, 2, 6, rgb("7a38dc"));
-    }
-    return c;
-  }
-
-  /** The note in white with a blue and a red shadow on a black tile. */
-  private static Canvas tiktok() {
-    Canvas c = new Canvas(SIGN, SIGN);
-    Decoration.outlined(c, rgb("000000"), layer ->
-        smooth(layer, roundBox(1, 1, 25, 25, 5), ramp("0c0c12 16161e 24242e 3c3c4a"), (x, y) -> 1.7 - y * .04));
-    Shape stem = polygon(14, 4, 17.4, 4, 18.2, 6.4, 19.8, 8, 22, 8.8, 22, 12, 19.4, 11.4, 17.4, 10.2, 17.4, 17, 14, 17);
-    Shape ring = ellipse(11.8, 17, 5.6, 5.4).without(ellipse(11.8, 17, 2.4, 2.3)).without((x, y) -> x > 12.4 && y < 14.6);
-    Shape note = stem.and(ring);
-    smooth(c, (x, y) -> note.contains(x + 1, y + 1), ramp("25f4ee"), (x, y) -> 0);
-    smooth(c, (x, y) -> note.contains(x - 1, y - 1), ramp("fe2c55"), (x, y) -> 0);
-    smooth(c, note, ramp("ffffff"), (x, y) -> 0);
     return c;
   }
 }

@@ -323,7 +323,9 @@
       "agoNow": "przed chwilą",
       "agoMinutes": "%s min temu",
       "agoHours": "%s godz. temu",
-      "connectLater": "Połączymy cię, gdy serwer będzie otwarty."
+      "connectLater": "Połączymy cię, gdy serwer będzie otwarty.",
+      "links": "Twoje linki",
+      "linksInfo": "Kliknij wiersz, aby wpisać nazwę. Z ptaszkiem widzą ją wszyscy."
     },
     "frame": {
       "default": "Standardowa szarość",
@@ -621,7 +623,15 @@
       "discord": "Discord",
       "youtube": "YouTube",
       "twitch": "Twitch",
-      "tiktok": "TikTok"
+      "tiktok": "TikTok",
+      "instagram": "Instagram",
+      "x": "X",
+      "snapchat": "Snapchat",
+      "kick": "Kick",
+      "spotify": "Spotify",
+      "steam": "Steam",
+      "reddit": "Reddit",
+      "github": "GitHub"
     },
     "task": {
       "visit": "Odwiedź %s profile",
@@ -635,7 +645,7 @@
       "title": "Nowości w Profiles %s",
       "1": "Nowy puchar i ładniejsze ikony na karcie",
       "2": "Nowy ołówek na przycisku „Zmień”",
-      "3": "Komentarze: tylko pozytywne lub negatywne",
+      "3": "Linki do 12 platform, ty wybierasz",
       "4": "Linki, status i teksty zapisują się same",
       "5": "Kody i lista życzeń są teraz zawsze",
       "6": "Otwarte karty odświeżają się same",

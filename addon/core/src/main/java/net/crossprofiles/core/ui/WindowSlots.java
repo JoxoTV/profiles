@@ -49,7 +49,20 @@ public final class WindowSlots {
   public static final float[] STATUS_SAVE = {154, 169, 25, 16};
   private static final float[][] STATUS_ROWS = GuiSlots.each(Presence.OFFLINE.ordinal(), i -> new float[] {51, 129 + i * 13, 130, 13});
 
-  private static final float[][] LINKS = GuiSlots.each(Platform.values().length, i -> new float[] {125 + i * 13, 135, 11, 11});
+  private static final float[][] LINKS = GuiSlots.each(Platform.VISIBLE, i -> new float[] {128 + i * 13, 135, 11, 11});
+  public static final float[] LINKS_LEFT = {121, 136, 6, 9};
+  public static final float[] LINKS_RIGHT = {180, 136, 6, 9};
+  /** The icons with their arrows, where the mouse wheel moves them. */
+  public static final float[] LINKS_AREA = {121, 134, 65, 13};
+  /** Opens the list of all platforms. */
+  public static final float[] LINKS_MORE = {189, 135, 11, 11};
+  private static final int LINK_ROWS = (Platform.values().length + 1) / 2;
+  public static final float[] LINK_LIST = {62, 48, 314, 38 + LINK_ROWS * 19};
+  public static final float[] LINKS_DONE = {LINK_LIST[0] + LINK_LIST[2] - 60, LINK_LIST[1] + 6, 52, 14};
+  /** Two columns, first down and then to the right. */
+  private static final float[][] LINK_CELLS = GuiSlots.each(Platform.values().length, i -> new float[] {
+      LINK_LIST[0] + 7 + i / LINK_ROWS * 151, LINK_LIST[1] + 33 + i % LINK_ROWS * 19, 149, 17
+  });
   public static final float[] LINK = {113, 84, 184, 50};
   public static final float[] LINK_FIELD = {119, 108, 116, 18};
   public static final float[] LINK_SAVE = {239, 108, 52, 18};
@@ -152,9 +165,20 @@ public final class WindowSlots {
     return STATUS_ROWS[presence.ordinal()];
   }
 
-  /** Icon of a platform at the bottom of the bio. */
-  public static float[] link(Platform platform) {
-    return LINKS[platform.ordinal()];
+  /** Place for the icon of a platform at the bottom of the bio. */
+  public static float[] link(int place) {
+    return LINKS[place];
+  }
+
+  /** The line of a platform in the list. */
+  public static float[] linkCell(Platform platform) {
+    return LINK_CELLS[platform.ordinal()];
+  }
+
+  /** The box in front of it, which decides whether others see it. */
+  public static float[] linkBox(Platform platform) {
+    float[] cell = linkCell(platform);
+    return new float[] {cell[0], cell[1], 17, cell[3]};
   }
 
   public static float[] reportReason(int reason) {

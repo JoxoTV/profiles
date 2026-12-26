@@ -54,6 +54,8 @@ public final class ProfileEditState {
     FRIENDS,
     REWARDS,
     LINK,
+    /** All platforms, with a box for the ones on the card. */
+    LINKS,
     NEWS,
     BIRTHDAY,
     INTRO,
@@ -128,6 +130,10 @@ public final class ProfileEditState {
   public int topList;
   /** The platform whose name somebody types in the open window. */
   public Platform link;
+  /** The window for the name came from the list of all platforms, and goes back to it. */
+  private boolean linkFromList;
+  /** First visible icon of a platform. */
+  public int linkScroll;
   public String linkDraft = "";
   /** The menu below the head is open. */
   public boolean statusOpen;
@@ -240,6 +246,7 @@ public final class ProfileEditState {
 
   /** Opens the window for the name on a platform. */
   public void startLink(Platform platform, String current) {
+    this.linkFromList = this.window == Window.LINKS;
     this.stopEditing();
     this.window = Window.LINK;
     this.link = platform;
@@ -275,7 +282,8 @@ public final class ProfileEditState {
   }
 
   public void closeWindow() {
-    this.window = null;
+    this.window = this.window == Window.LINK && this.linkFromList ? Window.LINKS : null;
+    this.linkFromList = false;
     this.giving = null;
     this.stopEditing();
   }
@@ -475,6 +483,11 @@ public final class ProfileEditState {
   }
 
   // --- badges ---
+
+  /** Moves the icons of the platforms to the side, in the same way as the badges. */
+  public void scrollLinks(int step, int count) {
+    this.linkScroll = Math.max(0, Math.min(this.linkScroll + step, count - Platform.VISIBLE));
+  }
 
   /** Moves the badges to the side. It stops at the first and at the last one. */
   public void scrollBadges(int step, int count) {

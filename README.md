@@ -59,7 +59,7 @@ Press `P` and your profile card opens. Write something about yourself, choose yo
 | | What you can do |
 | --- | --- |
 | **Status** | Show if you are online, away, or busy, and write what you are doing. If you stand still for 5 minutes, the dot turns yellow by itself |
-| **Links** | Add your names on Discord, YouTube, Twitch, and TikTok. Others can copy them or open your page |
+| **Links** | Add your names on 12 platforms, for example Discord, YouTube, Twitch, TikTok, and Instagram, and choose which ones everybody sees. Others can copy them or open your page |
 | **Friends** | The button next to the gear shows your friends from LabyMod. A click opens their profile |
 | **Comments** | Write with emojis, change your own comment for free, and pin the best one at the top. You can sort them, too |
 | **Try on** | Click a frame or a decoration to wear it before you buy it |

@@ -323,7 +323,9 @@
       "agoNow": "à l'instant",
       "agoMinutes": "il y a %s min",
       "agoHours": "il y a %s h",
-      "connectLater": "Tu seras connecté dès que le serveur sera ouvert."
+      "connectLater": "Tu seras connecté dès que le serveur sera ouvert.",
+      "links": "Tes liens",
+      "linksInfo": "Clique sur une ligne pour écrire ton nom. Coché, tout le monde le voit."
     },
     "frame": {
       "default": "Gris standard",
@@ -621,7 +623,15 @@
       "discord": "Discord",
       "youtube": "YouTube",
       "twitch": "Twitch",
-      "tiktok": "TikTok"
+      "tiktok": "TikTok",
+      "instagram": "Instagram",
+      "x": "X",
+      "snapchat": "Snapchat",
+      "kick": "Kick",
+      "spotify": "Spotify",
+      "steam": "Steam",
+      "reddit": "Reddit",
+      "github": "GitHub"
     },
     "task": {
       "visit": "Visite %s profils",
@@ -635,7 +645,7 @@
       "title": "Nouveau dans Profiles %s",
       "1": "Nouvelle coupe et plus belles icônes sur la carte",
       "2": "Nouveau crayon sur le bouton « Modifier »",
-      "3": "Commentaires : seulement positifs ou négatifs",
+      "3": "Liens vers 12 plateformes, tu choisis",
       "4": "Liens, statut et textes s'enregistrent seuls",
       "5": "Codes et liste d'envies sont toujours là",
       "6": "Les cartes ouvertes se rechargent seules",

@@ -107,7 +107,7 @@ public final class ProfileService implements ProfileGateway {
     for (Platform platform : Platform.values()) {
       String name = own.links.get(platform.key());
       if (name != null) {
-        this.http.setLink(platform, name, ignored -> {
+        this.http.setLink(platform, name, !own.hiddenLinks.contains(platform.key()), ignored -> {
         });
       }
     }
@@ -308,8 +308,8 @@ public final class ProfileService implements ProfileGateway {
   }
 
   @Override
-  public void setLink(Platform platform, String name, Consumer<ActionResult> callback) {
-    this.perform((gateway, done) -> gateway.setLink(platform, name, done), callback);
+  public void setLink(Platform platform, String name, boolean shown, Consumer<ActionResult> callback) {
+    this.perform((gateway, done) -> gateway.setLink(platform, name, shown, done), callback);
   }
 
   @Override

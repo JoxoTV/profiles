@@ -34,6 +34,7 @@ final class ProfileWindows {
   /** Height of one line with a font of the usual size. */
   private static final float LINE = 10.0F;
   private static final float PRESENT_SCALE = 0.55F;
+  private static final int[][] CHECK = {{2, 5}, {3, 6}, {4, 7}, {5, 6}, {6, 5}, {7, 4}, {8, 3}};
   private static final int[] PAPER = {0xFFFF5C6C, 0xFFFFC83C, 0xFF4CB8FF, 0xFF5CE070, 0xFFFF7CC8, 0xFFB47CFF};
 
   private final Painter p;
@@ -73,6 +74,7 @@ final class ProfileWindows {
       case FRIENDS -> this.friends();
       case REWARDS -> this.rewards();
       case LINK -> this.link();
+      case LINKS -> this.links();
       case NEWS -> this.news();
       case BIRTHDAY -> this.birthday();
       case INTRO -> this.intro();
@@ -203,6 +205,43 @@ final class ProfileWindows {
     this.p.button(button, open ? ProfilePalette.BUY : this.theme.button(), open && this.hovered(button));
     this.p.texture("icon_coin.png", button[0] + button[2] - 14, button[1] + 3, 8, 8);
     this.p.centered("+" + coins, button[0], button[1], button[2] - 14, button[3], open ? WHITE : 0xFFB8B8C0, 1.0F);
+  }
+
+  /** Every platform with your name there. The box in front of it decides whether others see it on your card. */
+  private void links() {
+    this.shade();
+    float[] window = WindowSlots.LINK_LIST;
+    this.panel(window);
+    this.p.left(this.text("links"), window[0] + 8, window[1] + 6, 11, GOLD, 1.0F);
+    String info = this.text("linksInfo");
+    this.p.left(info, window[0] + 8, window[1] + 18, 11, WHITE, this.p.fitText(info, window[2] - 16, 1.0F));
+    for (Platform platform : Platform.values()) {
+      float[] cell = WindowSlots.linkCell(platform);
+      float[] box = WindowSlots.linkBox(platform);
+      String name = this.scene.profile.links.get(platform.key());
+      boolean overBox = this.hovered(box);
+      if (this.hovered(cell) && !overBox) {
+        this.p.rect(cell[0] + box[2], cell[1], cell[2] - box[2], cell[3], this.theme.button().base());
+      }
+      this.box(box[0] + 3, box[1] + 3, name != null && !this.scene.profile.hiddenLinks.contains(platform.key()), name != null, overBox);
+      this.p.texture(name == null ? platform.grayIcon() : platform.icon(), cell[0] + 20, cell[1] + 3, 11, 11);
+      String title = this.texts.get("profiles.link." + platform.key());
+      String shown = name == null ? title : title + ": " + name;
+      int color = name == null && !this.hovered(cell) ? this.theme.mutedText() : WHITE;
+      this.p.left(shown, cell[0] + 36, cell[1], cell[3], color, this.p.fitText(shown, cell[2] - 38, 1.0F));
+    }
+    this.button(WindowSlots.LINKS_DONE, ProfilePalette.SUCCESS, this.text("ok"));
+  }
+
+  /** Box with room for a check mark. */
+  private void box(float x, float y, boolean checked, boolean usable, boolean hovered) {
+    this.p.rect(x, y, 11, 11, hovered && usable ? WHITE : usable ? this.theme.cardRim() : this.theme.divider());
+    this.p.rect(x + 1, y + 1, 9, 9, checked ? 0xFF2C9C3C : 0xFF0C0C10);
+    if (checked) {
+      for (int[] pixel : CHECK) {
+        this.p.rect(x + pixel[0], y + pixel[1], 1, 2, WHITE);
+      }
+    }
   }
 
   /** One field for your name on a platform, or for your birthday. */

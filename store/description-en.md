@@ -21,7 +21,7 @@ Jungle, Autumn, Cat, Halo, Water Ring, Snowfall, Coral Reef, Kasa Hat, Pharaoh, 
 - Write a description with 100 emojis that only exist in Profiles. Type `:happy:`, `:fire:`, or `:crown:`, for example. 53 of them move
 - Show everybody your favorite person
 - Write into your status what you are doing
-- Add your names on Discord, YouTube, Twitch, and TikTok
+- Add your names on 12 platforms, for example Discord, YouTube, Twitch, TikTok, and Instagram
 - Insults in texts and comments are found and locked, so it stays nice for everybody
 
 **🏆 Play and collect**

@@ -28,8 +28,12 @@ public interface ProfileGateway {
   /** Changes the dot and the text next to it. A value that is null stays as it is. */
   void setStatus(Presence presence, String text, Consumer<ActionResult> callback);
 
-  /** Sets your name on a platform. An empty name removes it. */
-  void setLink(Platform platform, String name, Consumer<ActionResult> callback);
+  /**
+   * Sets your name on a platform. An empty name removes it.
+   *
+   * @param shown whether others see it on your card
+   */
+  void setLink(Platform platform, String name, boolean shown, Consumer<ActionResult> callback);
 
   /** @param birthday day and month, for example 12-24 */
   void setBirthday(String birthday, Consumer<ActionResult> callback);
