@@ -30,6 +30,9 @@ final class ProfileWindows {
   /** Gold, silver, and bronze for the first three places. */
   private static final int[] MEDALS = {0xFFFFD040, 0xFFD4DCE8, 0xFFE09050};
   private static final int CONFETTI = 34;
+  private static final float SMALLEST_TEXT = 0.6F;
+  /** Height of one line with a font of the usual size. */
+  private static final float LINE = 10.0F;
   private static final float PRESENT_SCALE = 0.55F;
   private static final int[] PAPER = {0xFFFF5C6C, 0xFFFFC83C, 0xFF4CB8FF, 0xFF5CE070, 0xFFFF7CC8, 0xFFB47CFF};
 
@@ -37,7 +40,7 @@ final class ProfileWindows {
   private final ProfileView.Scene scene;
   private final ProfileView.Texts texts;
   private final NumberFormat numbers;
-  private final Map<String, List<String>> wrapped = new HashMap<>();
+  private final Map<String, Paragraph> wrapped = new HashMap<>();
   private ProfilePalette.Theme theme;
 
   ProfileWindows(Painter painter, ProfileView.Scene scene, ProfileView.Texts texts, NumberFormat numbers) {
@@ -127,7 +130,6 @@ final class ProfileWindows {
       this.setting(4, "birthday", birthday.isEmpty() ? this.text("enter") : birthday, false);
       this.setting(5, "connected", this.text(this.scene.connected ? "on" : "off"), this.scene.connected);
       this.setting(6, "commentsFrom", this.texts.get("profiles.audience." + Audience.of(this.scene.profile.commentsFrom).key()), false);
-      this.setting(7, "showTimes", this.text(this.scene.profile.showTimes ? "on" : "off"), this.scene.profile.showTimes);
       this.button(WindowSlots.deleteDataButton(), ProfilePalette.DANGER, this.text("deleteData"));
     }
     this.button(WindowSlots.pictureButton(this.scene.own), this.theme.button(), this.text("savePicture"));
@@ -200,7 +202,7 @@ final class ProfileWindows {
     }
     this.p.button(button, open ? ProfilePalette.BUY : this.theme.button(), open && this.hovered(button));
     this.p.texture("icon_coin.png", button[0] + button[2] - 14, button[1] + 3, 8, 8);
-    this.p.centered("+" + coins, button[0], button[1], button[2] - 14, button[3] - 1, open ? WHITE : 0xFFB8B8C0, 1.0F);
+    this.p.centered("+" + coins, button[0], button[1], button[2] - 14, button[3], open ? WHITE : 0xFFB8B8C0, 1.0F);
   }
 
   /** One field for your name on a platform, or for your birthday. */
@@ -222,10 +224,8 @@ final class ProfileWindows {
     float[] window = WindowSlots.CONNECT;
     this.panel(window);
     this.p.centered(this.text("connectTitle"), window[0], window[1] + 8, window[2], 9, GOLD, 1.0F);
-    List<String> lines = this.wrap(this.text("connectText") + (this.scene.newcomer ? "" : " " + this.text("connectCoins")), window[2] - 20);
-    for (int i = 0; i < lines.size(); i++) {
-      this.p.centered(lines.get(i), window[0], window[1] + 23 + i * 10, window[2], 8, WHITE, 1.0F);
-    }
+    this.paragraph(this.text("connectText") + (this.scene.newcomer ? "" : " " + this.text("connectCoins")), window[0] + 10, window[1] + 21, window[2] - 20,
+        WindowSlots.CONNECT_MORE[1] - window[1] - 22, true);
     float[] more = WindowSlots.CONNECT_MORE;
     this.p.centered(this.text("connectMore"), more, this.hovered(more) ? WHITE : this.theme.mutedText(), 1.0F);
     this.button(WindowSlots.CONNECT_NO, this.theme.button(), this.text("connectNo"));
@@ -305,10 +305,7 @@ final class ProfileWindows {
     float[] window = WindowSlots.DELETE;
     this.panel(window);
     this.p.centered(this.text("deleteTitle"), window[0], window[1] + 7, window[2], 9, GOLD, 1.0F);
-    List<String> lines = this.wrap(this.text("deleteText"), window[2] - 20);
-    for (int i = 0; i < lines.size(); i++) {
-      this.p.centered(lines.get(i), window[0], window[1] + 21 + i * 10, window[2], 8, WHITE, 1.0F);
-    }
+    this.paragraph(this.text("deleteText"), window[0] + 10, window[1] + 19, window[2] - 20, WindowSlots.DELETE_YES[1] - window[1] - 21, true);
     this.button(WindowSlots.DELETE_YES, ProfilePalette.DANGER, this.text("deleteYes"));
     this.button(WindowSlots.DELETE_NO, this.theme.button(), this.text("cancel"));
   }
@@ -336,10 +333,7 @@ final class ProfileWindows {
     this.confetti(window);
     this.p.texture("badge_birthday.png", window[0] + window[2] / 2 - 16, window[1] + 8, 32, 32);
     this.p.centered(this.text("birthdayTitle"), window[0], window[1] + 44, window[2], 9, GOLD, 1.0F);
-    List<String> lines = this.wrap(this.text("birthdayText"), window[2] - 24);
-    for (int i = 0; i < lines.size(); i++) {
-      this.p.centered(lines.get(i), window[0], window[1] + 58 + i * 10, window[2], 8, WHITE, 1.0F);
-    }
+    this.paragraph(this.text("birthdayText"), window[0] + 12, window[1] + 56, window[2] - 24, WindowSlots.BIRTHDAY_CLOSE[1] - window[1] - 58, true);
     this.button(WindowSlots.BIRTHDAY_CLOSE, ProfilePalette.SUCCESS, this.text("thanks"));
   }
 
@@ -384,8 +378,8 @@ final class ProfileWindows {
       }
       boolean affordable = this.scene.coins >= present.item().price();
       this.p.button(button, affordable ? ProfilePalette.BUY : this.theme.button(), affordable && this.hovered(button));
-      this.p.texture("icon_coin.png", button[0] + button[2] - 13, button[1] + 2, 8, 8);
-      this.p.centered(this.numbers.format(present.item().price()), button[0], button[1], button[2] - 13, button[3] - 1, affordable ? WHITE : 0xFFFF8A78, 1.0F);
+      this.p.texture("icon_coin.png", button[0] + button[2] - 13, button[1] + 2.5F, 8, 8);
+      this.p.centered(this.numbers.format(present.item().price()), button[0], button[1], button[2] - 13, button[3], affordable ? WHITE : 0xFFFF8A78, 1.0F);
     }
     int pages = GuiSlots.pages(presents.size(), WindowSlots.PRESENTS_PER_PAGE);
     if (pages > 1) {
@@ -453,8 +447,29 @@ final class ProfileWindows {
     }
   }
 
-  private List<String> wrap(String text, float width) {
-    return this.wrapped.computeIfAbsent(text, whole -> TextWrap.wrap(whole, width, part -> this.p.textWidth(part, 1.0F)));
+  /** Lines of a text in the largest font that fits. */
+  private record Paragraph(List<String> lines, float scale) {
+  }
+
+  /** Text with several lines. On some screens the font is a bit larger than usual, so it gets smaller until everything fits. */
+  private void paragraph(String text, float x, float y, float width, float height, boolean centered) {
+    Paragraph paragraph = this.wrapped.computeIfAbsent(text, whole -> {
+      float scale = 1.0F;
+      while (true) {
+        float tried = scale;
+        List<String> lines = TextWrap.wrap(whole, width, part -> this.p.textWidth(part, tried));
+        if (scale < SMALLEST_TEXT || lines.size() * LINE * this.p.crisp(scale) <= height) {
+          return new Paragraph(lines, scale);
+        }
+        scale -= 0.05F;
+      }
+    });
+    float line = LINE * this.p.crisp(paragraph.scale);
+    float top = centered ? y + (height - paragraph.lines.size() * line) / 2.0F : y;
+    for (int i = 0; i < paragraph.lines.size(); i++) {
+      String part = paragraph.lines.get(i);
+      this.p.left(part, centered ? x + (width - this.p.textWidth(part, paragraph.scale)) / 2.0F : x, top + i * line, line, WHITE, paragraph.scale);
+    }
   }
 
   /** Short steps for new players. The question about the other players is the last one. The part of the card that a step explains gets a golden frame. */
@@ -476,11 +491,8 @@ final class ProfileWindows {
     float[] window = WindowSlots.intro(step);
     this.panel(window);
     this.p.text(this.texts.get("profiles.intro." + (step + 1) + ".title"), window[0] + 8, window[1] + 7, GOLD, 1.0F);
-    List<String> lines = this.wrap(this.texts.get("profiles.intro." + (step + 1) + ".text"), window[2] - 16);
-    for (int i = 0; i < lines.size(); i++) {
-      this.p.text(lines.get(i), window[0] + 8, window[1] + 19 + i * 10, WHITE, 1.0F);
-    }
     float[] next = WindowSlots.introNext(step);
+    this.paragraph(this.texts.get("profiles.intro." + (step + 1) + ".text"), window[0] + 8, window[1] + 18, window[2] - 16, next[1] - window[1] - 19, false);
     this.p.left((step + 1) + "/" + (WindowSlots.STEPS + 1), window[0] + 8, next[1], next[3], this.theme.mutedText(), 1.0F);
     this.button(next, ProfilePalette.SUCCESS, this.text("next"));
   }
@@ -497,7 +509,7 @@ final class ProfileWindows {
 
   private void button(float[] slot, ProfilePalette.Tones tones, String label) {
     this.p.button(slot, tones, this.hovered(slot));
-    this.p.centered(label, slot[0], slot[1], slot[2], slot[3] - 1, WHITE, 1.0F);
+    this.p.centered(label, slot[0], slot[1], slot[2], slot[3], WHITE, 1.0F);
   }
 
   /** Field with one line of text. While it is empty, it shows what belongs into it. */

@@ -58,6 +58,10 @@ public class ProfileActivity extends SimpleActivity {
   private static final long STILL_TIME = 330L;
   /** A second click delivery right after Edit must not save and close the editor. */
   private static final long DOUBLE_CLICK_GUARD_MS = 250L;
+  /** The open card loads itself again after this time. If nobody has moved the mouse for a while, it takes more time. */
+  private static final long RELOAD_MS = 5_000L;
+  private static final long IDLE_RELOAD_MS = 60_000L;
+  private static final long IDLE_AFTER_MS = 90_000L;
   /** Shared by all profile screens, so names are only looked up once per game session. */
   private static final PlayerLookup LOOKUP = new PlayerLookup(new LabyNetSource());
 
@@ -97,6 +101,8 @@ public class ProfileActivity extends SimpleActivity {
   private int pictureIn;
   private boolean loadedLive;
   private int localRevision;
+  private long loadedAt = System.currentTimeMillis();
+  private long movedAt = System.currentTimeMillis();
   private volatile int viewGeneration;
 
   public ProfileActivity(CrossProfilesAddon addon, String targetId, String displayName) {
@@ -173,6 +179,7 @@ public class ProfileActivity extends SimpleActivity {
 
   @Override
   public void onCloseScreen() {
+    this.saveTyped();
     this.viewGeneration++;
     this.heads.clear();
     super.onCloseScreen();
@@ -188,6 +195,16 @@ public class ProfileActivity extends SimpleActivity {
       }
     }
     this.showPage(this.edit.page());
+    long now = System.currentTimeMillis();
+    if (now - this.loadedAt >= (now - this.movedAt < IDLE_AFTER_MS ? RELOAD_MS : IDLE_RELOAD_MS)) {
+      this.loadedAt = now;
+      int revision = this.localRevision;
+      this.addon.profiles().reload(this.targetId, this.whileOpen(loaded -> {
+        if (revision == this.localRevision) {
+          this.adopt(loaded);
+        }
+      }));
+    }
   }
 
   @Override
@@ -272,6 +289,7 @@ public class ProfileActivity extends SimpleActivity {
     }
     if (key == Key.ESCAPE && (this.edit.asking != null || this.edit.window != null)) {
       this.edit.asking = null;
+      this.saveTyped();
       this.edit.closeWindow();
       return true;
     }
@@ -285,6 +303,7 @@ public class ProfileActivity extends SimpleActivity {
     }
     if (key == Key.ESCAPE) {
       if (this.edit.changedComment() == null) {
+        this.saveTyped();
         this.edit.stopEditing();
       } else {
         this.edit.clearComment();
@@ -327,6 +346,55 @@ public class ProfileActivity extends SimpleActivity {
     this.edit.type(character, System.currentTimeMillis(), this.limits());
   }
 
+  /** Whether the mouse points at something that does not belong to the field in which somebody types. */
+  private boolean leavesField() {
+    return switch (this.edit.focused) {
+      case BIO -> {
+        int rows = this.edit.visibleEmojiRows();
+        yield !this.hovering(GuiSlots.BIO) && (rows == 0 || !this.hovering(GuiSlots.emojiPicker(false, rows)));
+      }
+      case FAVORITE -> !this.hovering(GuiSlots.FAVORITE);
+      case STATUS -> !this.hovering(WindowSlots.STATUS_MENU);
+      default -> false;
+    };
+  }
+
+  /** Nobody has to click on the button: whatever they have typed about themselves is saved as soon as they leave the field. */
+  private void saveTyped() {
+    if (!this.isOwnProfile()) {
+      return;
+    }
+    switch (this.edit.focused) {
+      case BIO -> {
+        if (!this.edit.bioDraft.trim().equals(this.bio().trim())) {
+          this.saveBio();
+        }
+      }
+      case FAVORITE -> {
+        if (!PlayerNames.lookupName(this.edit.favoriteDraft).equalsIgnoreCase(this.favoriteName())) {
+          this.saveFavorite();
+        }
+      }
+      case STATUS -> {
+        if (!this.edit.statusDraft.trim().equals(this.profile.statusText)) {
+          this.saveStatus(null);
+        }
+      }
+      case LINK -> {
+        Platform platform = this.edit.link;
+        String typed = this.edit.linkDraft.trim();
+        // A code only counts with a click, and half a birthday is none.
+        boolean changed = !this.edit.typingCode && (platform == null ? Birthday.parse(typed) != null && !typed.equals(Birthday.typed(this.profile.birthday))
+            : !typed.equals(this.profile.links.getOrDefault(platform.key(), "")));
+        if (changed) {
+          this.saveLink();
+        }
+      }
+      default -> {
+      }
+    }
+  }
+
   private void submit() {
     switch (this.edit.focused) {
       case BIO -> this.saveBio();
@@ -358,6 +426,9 @@ public class ProfileActivity extends SimpleActivity {
     this.updateLayout();
     this.moveMouse(mouse.getX(), mouse.getY());
     this.updatePickerHover();
+    if (this.edit.window == null && this.edit.asking == null && this.leavesField()) {
+      this.saveTyped();
+    }
     if (!this.handleClick() && (this.edit.focused == ProfileEditState.Focus.COMMENT || this.edit.focused == ProfileEditState.Focus.STATUS)) {
       this.edit.stopEditing();
     }
@@ -485,18 +556,24 @@ public class ProfileActivity extends SimpleActivity {
       this.edit.window = ProfileEditState.Window.FRIENDS;
       return true;
     }
-    if (this.scene.together && this.clicked(WindowSlots.CODE_BUTTON)) {
-      this.edit.startCode();
+    if (this.clicked(WindowSlots.CODE_BUTTON)) {
+      if (this.connected()) {
+        this.edit.startCode();
+      }
       return true;
     }
-    if (this.scene.together && this.clicked(WindowSlots.WISHES_BUTTON)) {
-      this.openPresents();
+    if (this.clicked(WindowSlots.WISHES_BUTTON)) {
+      if (this.connected()) {
+        this.openPresents();
+      }
       return true;
     }
-    if (this.scene.together && this.clicked(WindowSlots.TOP_BUTTON)) {
-      this.edit.stopEditing();
-      this.edit.window = ProfileEditState.Window.TOP;
-      this.addon.profiles().loadRanking(this.whileOpen(ranking -> this.scene.ranking = ranking));
+    if (this.clicked(WindowSlots.TOP_BUTTON)) {
+      if (this.connected()) {
+        this.edit.stopEditing();
+        this.edit.window = ProfileEditState.Window.TOP;
+        this.addon.profiles().loadRanking(this.whileOpen(ranking -> this.scene.ranking = ranking));
+      }
       return true;
     }
     if (this.clicked(GuiSlots.COIN)) {
@@ -539,13 +616,17 @@ public class ProfileActivity extends SimpleActivity {
     if (this.profile.absent) {
       return false;
     }
-    if (this.scene.together && this.clicked(WindowSlots.GIVE)) {
-      this.openPresents();
+    if (this.clicked(WindowSlots.GIVE)) {
+      if (this.connected()) {
+        this.openPresents();
+      }
       return true;
     }
-    if (this.scene.together && this.clicked(WindowSlots.PROTECT_BUTTON)) {
-      this.edit.stopEditing();
-      this.edit.window = ProfileEditState.Window.PROTECT;
+    if (this.clicked(WindowSlots.PROTECT_BUTTON)) {
+      if (this.connected()) {
+        this.edit.stopEditing();
+        this.edit.window = ProfileEditState.Window.PROTECT;
+      }
       return true;
     }
     if (!this.writable()) {
@@ -606,6 +687,20 @@ public class ProfileActivity extends SimpleActivity {
         });
       }
       return true;
+    }
+    return false;
+  }
+
+  /** Some things only work together with the others. Without the connection, this asks for it or says that it is gone. */
+  private boolean connected() {
+    if (this.addon.profiles().online()) {
+      return true;
+    }
+    this.edit.stopEditing();
+    if (this.addon.configuration().online().get()) {
+      this.showError("profiles.error.offline");
+    } else {
+      this.edit.window = ProfileEditState.Window.CONNECT;
     }
     return false;
   }
@@ -698,6 +793,7 @@ public class ProfileActivity extends SimpleActivity {
         if (this.clicked(WindowSlots.LINK_SAVE)) {
           this.saveLink();
         } else if (!this.hovering(WindowSlots.LINK)) {
+          this.saveTyped();
           this.edit.closeWindow();
         }
       }
@@ -900,12 +996,10 @@ public class ProfileActivity extends SimpleActivity {
 
   private void saveStatus(Presence presence) {
     String text = presence == null ? this.edit.statusDraft : null;
-    this.addon.profiles().setStatus(presence, text, this.whileOpen(result -> {
-      if (result.ok) {
-        this.edit.stopEditing();
-      }
-      this.finish(result, "profiles.ui.statusSaved");
-    }));
+    if (text != null) {
+      this.edit.stopEditing();
+    }
+    this.addon.profiles().setStatus(presence, text, this.whileOpen(result -> this.finish(result, "profiles.ui.statusSaved")));
   }
 
   private void redeem() {
@@ -929,8 +1023,9 @@ public class ProfileActivity extends SimpleActivity {
       this.redeem();
       return;
     }
+    Platform platform = this.edit.link;
     Consumer<ActionResult> done = this.whileOpen(result -> {
-      if (result.ok) {
+      if (result.ok && this.edit.window == ProfileEditState.Window.LINK && this.edit.link == platform) {
         this.edit.closeWindow();
       }
       this.finish(result, "profiles.ui.saved");
@@ -972,8 +1067,6 @@ public class ProfileActivity extends SimpleActivity {
     } else if (own && this.clicked(WindowSlots.settingButton(true, 6))) {
       Audience next = Audience.of(this.profile.commentsFrom).next();
       this.addon.profiles().setCommentsFrom(next, this.whileOpen(result -> this.finish(result, "profiles.ui.saved")));
-    } else if (own && this.clicked(WindowSlots.settingButton(true, 7))) {
-      this.addon.profiles().setShowTimes(!this.profile.showTimes, this.whileOpen(result -> this.finish(result, "profiles.ui.saved")));
     } else if (own && this.clicked(WindowSlots.deleteDataButton())) {
       this.edit.window = ProfileEditState.Window.DELETE;
     } else if (this.clicked(WindowSlots.pictureButton(own))) {
@@ -1259,6 +1352,7 @@ public class ProfileActivity extends SimpleActivity {
   }
 
   private void refreshLive() {
+    this.loadedAt = System.currentTimeMillis();
     int revision = this.localRevision;
     this.addon.profiles().refreshLive(this.targetId, this.whileOpen(loaded -> {
       // A newer action already asked for fresher data.
@@ -1445,8 +1539,13 @@ public class ProfileActivity extends SimpleActivity {
   }
 
   private void moveMouse(float screenX, float screenY) {
-    this.mouseX = (screenX - this.originX) / this.scale;
-    this.mouseY = (screenY - this.originY) / this.scale;
+    float x = (screenX - this.originX) / this.scale;
+    float y = (screenY - this.originY) / this.scale;
+    if (x != this.mouseX || y != this.mouseY) {
+      this.movedAt = System.currentTimeMillis();
+    }
+    this.mouseX = x;
+    this.mouseY = y;
   }
 
   private float guiScale() {

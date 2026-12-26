@@ -50,6 +50,7 @@ final class Icons {
     icons.put("icon_sort_newest", clock());
     icons.put("icon_sort_best", star(SIZE));
     icons.put("icon_sort_positive", plus());
+    icons.put("icon_sort_negative", minus());
     icons.put("icon_more_left", arrow(false));
     icons.put("icon_more_right", arrow(true));
     icons.put("icon_discord", discord());
@@ -210,29 +211,30 @@ final class Icons {
   /** Yellow pencil with three sides, a metal band, and a pink rubber. */
   private static Canvas pencil() {
     Canvas c = new Canvas(SIZE, SIZE);
-    int[] wood = ramp("b07838 dca464 f8d098 ffe8c4");
-    int[] body = ramp("b86808 e89818 ffc030 ffdc60 fff4b0");
-    int[] rubber = ramp("a83858 dc6084 ff94ac ffc8d4");
+    int[] wood = ramp("b87c40 e0ac70 fcdca4 fff0d0");
+    int[] body = ramp("c05808 e88410 ffb420 ffd850 fff2a0");
+    int[] rubber = ramp("b03c60 e4688c ff9cb4 ffd0dc");
     Decoration.outlined(c, rgb("2a1408"), layer -> {
       for (int y = 0; y < SIZE; y++) {
         for (int x = 0; x < SIZE; x++) {
-          double along = (x - 1.6 + 21.4 - y) / Math.sqrt(2);
-          double across = (x - 1.6 - 21.4 + y) / Math.sqrt(2);
-          if (along < 0 || along > 26 || Math.abs(across) > Math.min(3.5, .5 + along * .5)) {
+          double along = (x - 1 + 22 - y) / Math.sqrt(2);
+          double across = (x - 1 - 22 + y) / Math.sqrt(2);
+          double wide = Math.min(4.6, .7 + along * .56);
+          if (along < 0 || Math.abs(across) > wide || along > 26.4 && Math.hypot(along - 26.4, across) > 3) {
             continue;
           }
-          double light = -across * .55;
           int color;
-          if (along < 3) {
-            color = rgb(across < 0 ? "585464" : "2c2834");
-          } else if (along < 7.4 + (Math.abs(across) < 1.2 ? -1 : .6)) {
-            color = Scenery.tone(wood, 2 + light);
-          } else if (along < 18.4) {
-            color = Scenery.tone(body, across < -1.2 ? 3.6 : across < 1.2 ? 2.4 : 1.2);
-          } else if (along < 21.6) {
-            color = Scenery.tone(STEEL, 3.2 + light - ((int) along == 19 ? 1.6 : 0));
+          if (along < 3.2) {
+            color = rgb(across < 0 ? "605c70" : "2c2834");
+          } else if (along < 8.2 + (Math.abs(across) < 1.6 ? 1 : -.4)) {
+            color = Scenery.tone(wood, across < -1 ? 2.8 : across < 1.4 ? 1.9 : .8);
+          } else if (along < 18.6) {
+            // Three sides of the pencil: bright, plain, and dark.
+            color = Scenery.tone(body, across < -1.6 ? 3.7 : across < 1.6 ? 2.3 : 1);
+          } else if (along < 22.4) {
+            color = Scenery.tone(STEEL, (across < -1.6 ? 4.2 : across < 1.6 ? 3 : 1.8) - ((int) along == 20 ? 1.4 : 0));
           } else {
-            color = Scenery.tone(rubber, 2 + light);
+            color = Scenery.tone(rubber, across < -1.6 ? 2.9 : across < 1.6 ? 1.9 : .9);
           }
           layer.px(x, y, color);
         }
@@ -337,6 +339,14 @@ final class Icons {
     part(c, rgb("06280c"), plus, ramp("0e5c1c 1c8c2c 38b844 68dc60 a8f890 e8ffd8"), (x, y) -> 3.6 - (x + y - 23) * .11);
     c.rect(9, 3, 1, 5, rgb("e8ffd8"));
     c.rect(3, 9, 5, 1, rgb("e8ffd8"));
+    return c;
+  }
+
+  /** Only the bar of the plus, in red. */
+  private static Canvas minus() {
+    Canvas c = new Canvas(SIZE, SIZE);
+    part(c, rgb("300806"), roundBox(1.6, 7.6, 21.4, 15.4, 2), ramp("6c140e a4241a d43c2c f06450 ff9c88 ffe0d8"), (x, y) -> 3.4 - (x - MID) * .06 - (y - MID) * .22);
+    c.rect(3, 9, 5, 1, rgb("ffe0d8"));
     return c;
   }
 

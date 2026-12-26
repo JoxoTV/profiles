@@ -222,6 +222,7 @@
       "commentPinned": "Yorum sabitlendi.",
       "commentUnpinned": "Yorum artık sabit değil.",
       "noPositive": "Olumlu yorum yok.",
+      "noNegative": "Olumsuz yorum yok.",
       "deleteComment": "Sil",
       "changeComment": "Düzenle",
       "pin": "Sabitle",
@@ -298,7 +299,6 @@
       "connectMore": "Neler saklanıyor?",
       "absentInvite": "Bu oyuncuya Profiles’ı göster!",
       "commentsFrom": "Kimler yorum yapar",
-      "showTimes": "Zamanları göster",
       "ranking": "Sıralama",
       "topBadges": "Rozetler",
       "topOwn": "Senin sıran: %s",
@@ -544,6 +544,29 @@
       "party": "Parti Şapkası",
       "bunny": "Tavşan Kulakları"
     },
+    "mod": {
+      "title": "Moderasyon",
+      "comments": "Yorumlar",
+      "deleted": "Silinenler",
+      "bio": "Açıklama",
+      "search": "Oyuncu ...",
+      "find": "Ara",
+      "delete": "Sil",
+      "restore": "Geri al",
+      "save": "Kaydet",
+      "comment": "%s, %s profilinde",
+      "answer": "%s yanıtladı: %s",
+      "none": "Burada bir şey yok.",
+      "loading": "Yükleniyor ...",
+      "whose": "Yukarıdan bir oyuncu ara.",
+      "removed": "Yorum silindi.",
+      "restored": "Yorum geri geldi.",
+      "bioChanged": "Açıklama kaydedildi.",
+      "bioRemoved": "Açıklama silindi.",
+      "onlyMods": "Bu yalnızca moderatörler için.",
+      "nobody": "Bu oyuncu Profiles kullanmıyor.",
+      "failed": "Bu işe yaramadı."
+    },
     "error": {
       "self_rep": "Kendine itibar veremezsin.",
       "self_comment": "Kendi profiline yorum yapamazsın.",
@@ -579,7 +602,8 @@
     "order": {
       "newest": "Önce en yeniler",
       "best": "En çok rep",
-      "positive": "Sadece olumlu"
+      "positive": "Sadece olumlu",
+      "negative": "Sadece olumsuz"
     },
     "size": {
       "small": "Küçük",
@@ -609,14 +633,14 @@
     },
     "news": {
       "title": "Profiles %s ile yeni",
-      "1": "Yeni boyut “Kocaman”: kart ekranı kaplıyor",
-      "2": "“Normal” artık büyük ekranlarda daha büyük",
-      "3": "Boyutu karttaki çarktan değiştirebilirsin",
-      "4": "Yeni çizimler: ateş, yıldız, coinler, kalp",
-      "5": "Tüm rozetler daha temiz ve tek sırada",
-      "6": "Düğmeler basınca içeri giriyor, sesli",
-      "7": "/profile tutorial eğitimi tekrar gösterir",
-      "8": "Yakında: hediyeler, yanıtlar ve sıralama"
+      "1": "Yazılar ve simgeler artık tam ortada",
+      "2": "“Düzenle” düğmesinde yeni kalem",
+      "3": "Yorumlar: sadece olumlu ya da olumsuz",
+      "4": "Bağlantılar, durum ve yazılar kendi kaydolur",
+      "5": "Kodlar ve istek listesi artık hep orada",
+      "6": "Açık kartlar kendi kendine yenilenir",
+      "7": "Diğer oyuncularla bağlantı onarıldı",
+      "8": "Pencerelerde yazılar artık üst üste binmiyor"
     },
     "intro": {
       "1": {

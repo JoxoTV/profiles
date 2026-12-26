@@ -12,7 +12,7 @@ public final class WindowSlots {
   private static final float[] VISITOR_GEAR = plateButton(342);
   /** Opens the list of friends. */
   public static final float[] FRIENDS_BUTTON = plateButton(250);
-  /** Your own wishes and the field for codes, while the player is connected with the others. */
+  /** Your own wishes and the field for codes. */
   public static final float[] WISHES_BUTTON = plateButton(232);
   public static final float[] CODE_BUTTON = plateButton(214);
   /** Opens the best players. */
@@ -26,13 +26,13 @@ public final class WindowSlots {
   public static final float[] FRIENDS_PAGE = {330, 56, 26, 13};
   public static final float[] FRIENDS_NEXT = {356, 56, 14, 13};
 
-  private static final float[] SETTINGS = {121, 52, 168, 177};
+  private static final float[] SETTINGS = {121, 52, 168, 160};
   private static final float[] VISITOR_SETTINGS = {195, 52, 168, 92};
   /**
-   * Rows with a value: language, animations, sounds, size, and only on your own profile your birthday, the connection, who may
-   * write comments, and whether others see your times.
+   * Rows with a value: language, animations, sounds, size, and only on your own profile your birthday, the connection, and who
+   * may write comments.
    */
-  private static final int SETTING_ROWS = 8;
+  private static final int SETTING_ROWS = 7;
   private static final int VISITOR_SETTING_ROWS = 4;
   /** Below them are the buttons that save a picture and delete your data. */
   private static final float[][] SETTING_BUTTONS = settingButtons(SETTINGS, SETTING_ROWS, SETTING_ROWS + 2);

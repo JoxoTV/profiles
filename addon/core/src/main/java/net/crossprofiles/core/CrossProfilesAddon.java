@@ -1,8 +1,10 @@
 package net.crossprofiles.core;
 
 import net.crossprofiles.core.client.ProfileService;
+import net.crossprofiles.core.command.ModCommand;
 import net.crossprofiles.core.command.ProfileCommand;
 import net.crossprofiles.core.interaction.ViewProfileBulletPoint;
+import net.crossprofiles.core.listener.LoginListener;
 import net.crossprofiles.core.listener.PlaytimeHeartbeatListener;
 import net.crossprofiles.core.listener.ProfileKeybindListener;
 import net.crossprofiles.core.listener.ProfileTypingListener;
@@ -28,7 +30,9 @@ public class CrossProfilesAddon extends LabyAddon<ProfilesConfiguration> {
     }
 
     this.registerCommand(new ProfileCommand(this));
+    this.registerCommand(new ModCommand(this));
     this.registerListener(new ProfilesConfigMigrator());
+    this.registerListener(new LoginListener(this));
     this.registerListener(new PlaytimeHeartbeatListener(this));
     this.registerListener(new ProfileKeybindListener(this));
     this.registerListener(new ProfileTypingListener());

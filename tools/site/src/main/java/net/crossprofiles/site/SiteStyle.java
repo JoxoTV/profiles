@@ -313,6 +313,15 @@ final class SiteStyle {
       .jobs .button { font-size: 1.35rem; padding: 7px 14px 9px; }
       .jobs + .note { margin-left: auto; margin-right: auto; text-align: center; }
       .note { max-width: 860px; margin: 30px 0 0; font-size: 1.35rem; }
+      .facts { width: 100%; max-width: none; }
+      .facts dl { display: grid; grid-template-columns: max-content 1fr; width: 100%; margin: 0; }
+      .facts dt, .facts dd { margin: 0; padding: 9px 26px 9px 0; border-bottom: 2px solid rgb(255 255 255 / .1); }
+      .facts dt { color: #ffd95e; }
+      .facts dt:last-of-type, .facts dd:last-of-type { border-bottom: 0; }
+      .topics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; margin: 26px 0 0; padding: 0; list-style: none; }
+      .topics .note { width: auto; max-width: none; margin: 0; align-items: start; }
+      .topics h3 { margin: 0 0 8px; font: inherit; font-size: 1.55rem; color: #ffd95e; }
+      .topics p { margin: 0 0 8px; }
 
       /* commands look like the line where somebody types in the game */
       .typing { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 28px; padding: 22px 24px 26px; }
@@ -371,6 +380,9 @@ final class SiteStyle {
         html { scroll-padding-top: 172px; }
       }
       @media (max-width: 900px) {
+        .topics { grid-template-columns: 1fr; gap: 18px; }
+        .facts dl { grid-template-columns: 1fr; }
+        .facts dt { padding-bottom: 0; border-bottom: 0; }
         header { padding: 6px 6px 0; }
         .bar { flex-wrap: wrap; gap: 2px 8px; padding: 4px 8px; border-width: 10px; border-image-width: 14px; }
         .bar::before, .bar::after { display: none; }

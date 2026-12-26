@@ -222,6 +222,7 @@
       "commentPinned": "Comment pinned.",
       "commentUnpinned": "Comment unpinned.",
       "noPositive": "No positive comments.",
+      "noNegative": "No negative comments.",
       "deleteComment": "Delete",
       "changeComment": "Edit",
       "pin": "Pin",
@@ -298,7 +299,6 @@
       "connectMore": "What is stored?",
       "absentInvite": "Tell this player about Profiles!",
       "commentsFrom": "Comments from",
-      "showTimes": "Show times",
       "ranking": "Ranking",
       "topBadges": "Badges",
       "topOwn": "Your place: %s",
@@ -544,6 +544,29 @@
       "party": "Party Hat",
       "bunny": "Bunny Ears"
     },
+    "mod": {
+      "title": "Moderation",
+      "comments": "Comments",
+      "deleted": "Deleted",
+      "bio": "Description",
+      "search": "Player ...",
+      "find": "Search",
+      "delete": "Delete",
+      "restore": "Restore",
+      "save": "Save",
+      "comment": "%s on %s",
+      "answer": "Answer from %s to %s",
+      "none": "There is nothing here.",
+      "loading": "Loading ...",
+      "whose": "Search for a player above.",
+      "removed": "Comment deleted.",
+      "restored": "The comment is back.",
+      "bioChanged": "Description saved.",
+      "bioRemoved": "Description deleted.",
+      "onlyMods": "This is only for moderators.",
+      "nobody": "This player does not use Profiles.",
+      "failed": "That did not work."
+    },
     "error": {
       "self_rep": "You cannot give reputation to yourself.",
       "self_comment": "You cannot comment on your own profile.",
@@ -579,7 +602,8 @@
     "order": {
       "newest": "Newest first",
       "best": "Most rep first",
-      "positive": "Only positive"
+      "positive": "Only positive",
+      "negative": "Only negative"
     },
     "size": {
       "small": "Small",
@@ -609,14 +633,14 @@
     },
     "news": {
       "title": "New in Profiles %s",
-      "1": "New size “Huge”: the card fills the whole screen",
-      "2": "“Normal” is bigger now on large screens",
-      "3": "Change the size in the gear at the top of your card",
-      "4": "New pictures: fire, star, coins, heart, and more",
-      "5": "All badges cleaner, in one straight row",
-      "6": "Buttons go down when you click, with a sound",
-      "7": "/profile tutorial shows the tutorial once more",
-      "8": "Soon online: presents, answers, and a ranking"
+      "1": "Texts and icons are exactly in the middle now",
+      "2": "New pencil on the button \"Edit\"",
+      "3": "Comments: show only positive or only negative ones",
+      "4": "Links, status, and texts save themselves",
+      "5": "Codes and the wish list are always there now",
+      "6": "Open cards load themselves again",
+      "7": "The connection with others is repaired",
+      "8": "Texts in windows do not overlap anymore"
     },
     "intro": {
       "1": {

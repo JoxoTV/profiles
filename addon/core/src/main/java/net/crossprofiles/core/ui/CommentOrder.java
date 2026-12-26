@@ -10,7 +10,8 @@ import net.crossprofiles.core.shared.ProfileModels.Comment;
 public enum CommentOrder {
   NEWEST,
   BEST,
-  POSITIVE;
+  POSITIVE,
+  NEGATIVE;
 
   private static final Comparator<Comment> PINNED_FIRST = Comparator.comparing(comment -> !comment.pinned);
   private static final Comparator<Comment> NEWEST_FIRST = Comparator.comparingLong((Comment comment) -> comment.createdAt).reversed();
@@ -38,6 +39,8 @@ public enum CommentOrder {
     List<Comment> shown = new ArrayList<>(comments);
     if (this == POSITIVE) {
       shown.removeIf(comment -> comment.rep() <= 0);
+    } else if (this == NEGATIVE) {
+      shown.removeIf(comment -> comment.rep() >= 0);
     }
     shown.sort(PINNED_FIRST.thenComparing(this == BEST ? BEST_FIRST.thenComparing(NEWEST_FIRST) : NEWEST_FIRST));
     return shown;

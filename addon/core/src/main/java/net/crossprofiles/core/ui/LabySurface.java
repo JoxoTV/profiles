@@ -74,7 +74,11 @@ final class LabySurface implements Surface {
 
   @Override
   public void text(String text, float x, float y, int color, float scale) {
-    this.context.canvas().submitText(text, x, y, color, scale, FontFlags.SHADOW);
+    // Text only stands on whole pixels of its own font, which moves it by up to a pixel. So the place itself moves instead.
+    this.context.pushStack();
+    this.context.translate(x, y, 0.0F);
+    this.context.canvas().submitText(text, 0.0F, 0.0F, color, scale, FontFlags.SHADOW);
+    this.context.popStack();
   }
 
   @Override

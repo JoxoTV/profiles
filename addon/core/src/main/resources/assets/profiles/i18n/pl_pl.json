@@ -222,6 +222,7 @@
       "commentPinned": "Komentarz przypięty.",
       "commentUnpinned": "Komentarz odpięty.",
       "noPositive": "Brak pozytywnych komentarzy.",
+      "noNegative": "Brak negatywnych komentarzy.",
       "deleteComment": "Usuń",
       "changeComment": "Edytuj",
       "pin": "Przypnij",
@@ -298,7 +299,6 @@
       "connectMore": "Co jest zapisywane?",
       "absentInvite": "Pokaż temu graczowi Profiles!",
       "commentsFrom": "Komentarze od",
-      "showTimes": "Pokazuj czas",
       "ranking": "Ranking",
       "topBadges": "Odznaki",
       "topOwn": "Twoje miejsce: %s",
@@ -544,6 +544,29 @@
       "party": "Czapeczka imprezowa",
       "bunny": "Uszy królika"
     },
+    "mod": {
+      "title": "Moderacja",
+      "comments": "Komentarze",
+      "deleted": "Usunięte",
+      "bio": "Opis",
+      "search": "Gracz ...",
+      "find": "Szukaj",
+      "delete": "Usuń",
+      "restore": "Przywróć",
+      "save": "Zapisz",
+      "comment": "%s u %s",
+      "answer": "Odpowiedź %s dla %s",
+      "none": "Nic tu nie ma.",
+      "loading": "Ładowanie ...",
+      "whose": "Wyszukaj gracza powyżej.",
+      "removed": "Komentarz usunięty.",
+      "restored": "Komentarz wrócił.",
+      "bioChanged": "Opis zapisany.",
+      "bioRemoved": "Opis usunięty.",
+      "onlyMods": "To jest tylko dla moderatorów.",
+      "nobody": "Ten gracz nie używa Profiles.",
+      "failed": "To się nie udało."
+    },
     "error": {
       "self_rep": "Nie możesz dać reputacji samemu sobie.",
       "self_comment": "Nie możesz komentować własnego profilu.",
@@ -579,7 +602,8 @@
     "order": {
       "newest": "Najnowsze",
       "best": "Najwięcej rep",
-      "positive": "Tylko pozytywne"
+      "positive": "Tylko pozytywne",
+      "negative": "Tylko negatywne"
     },
     "size": {
       "small": "Mała",
@@ -609,14 +633,14 @@
     },
     "news": {
       "title": "Nowości w Profiles %s",
-      "1": "Nowy rozmiar „Ogromna”: karta na cały ekran",
-      "2": "„Normalna” jest większa na dużych ekranach",
-      "3": "Rozmiar zmienisz kołem zębatym na karcie",
-      "4": "Nowe ikony: ogień, gwiazda, monety i serce",
-      "5": "Wszystkie odznaki czystsze i w jednym rzędzie",
-      "6": "Przyciski wciskają się z dźwiękiem",
-      "7": "/profile tutorial pokazuje samouczek jeszcze raz",
-      "8": "Wkrótce online: prezenty, odpowiedzi i ranking"
+      "1": "Teksty i ikony są teraz dokładnie na środku",
+      "2": "Nowy ołówek na przycisku „Zmień”",
+      "3": "Komentarze: tylko pozytywne lub negatywne",
+      "4": "Linki, status i teksty zapisują się same",
+      "5": "Kody i lista życzeń są teraz zawsze",
+      "6": "Otwarte karty odświeżają się same",
+      "7": "Połączenie z innymi jest naprawione",
+      "8": "Teksty w oknach już na siebie nie nachodzą"
     },
     "intro": {
       "1": {

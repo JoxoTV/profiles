@@ -69,6 +69,10 @@ public final class HttpProfileGateway implements ProfileGateway {
     this.connection.close();
   }
 
+  ModerationClient moderation() {
+    return new ModerationClient(this.connection);
+  }
+
   /** Logs in if that is necessary, and reports whether the server answers. */
   public void connect(Consumer<Boolean> callback) {
     this.connection.connect(callback);
@@ -274,14 +278,13 @@ public final class HttpProfileGateway implements ProfileGateway {
   }
 
   /**
-   * Changes who may write comments, and what others see. Everything that is null stays as it is.
+   * Changes who may write comments. Everything that is null stays as it is.
    *
    * @param friends UUIDs of the friends in LabyMod. Only sent if nobody else may write comments
    */
-  public void setPrivacy(Audience commentsFrom, List<String> friends, Boolean showTimes, Consumer<ActionResult> callback) {
+  public void setPrivacy(Audience commentsFrom, List<String> friends, Consumer<ActionResult> callback) {
     JsonObject body = new JsonObject();
     body.addProperty("commentsFrom", commentsFrom == null ? null : commentsFrom.key());
-    body.addProperty("showTimes", showTimes);
     if (friends != null) {
       body.add("friends", GSON.toJsonTree(friends));
     }

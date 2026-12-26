@@ -17,7 +17,9 @@ final class SitePage {
   private static final String FIRST_FRAME = "mossy_forest";
   private static final String FIRST_DECORATION = "kasa";
   private static final int TEAM_PLACES = 3;
-  private static final List<String> PRIVACY_TOPICS = List.of("start", "what", "comments", "who", "howLong", "delete", "questions");
+  private static final List<String> PRIVACY_TOPICS = List.of("start", "what", "comments", "who", "where", "howLong", "delete", "questions");
+  /** The paragraph of the Austrian Media Act in the legal information system of the country. */
+  private static final String LAW = "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&amp;Gesetzesnummer=10000719&amp;Paragraf=25";
   private static final int CLOUDS = 7;
   /** Leaves, petals, bees, or stars. The chosen frame decides which ones. */
   private static final int MOTES = 16;
@@ -74,24 +76,40 @@ final class SitePage {
   String imprint(Properties contact) {
     this.head();
     this.open("imprint");
-    this.add("<p class=\"note\"><span>");
+    this.add("<div class=\"note facts\"><dl>\n");
     this.fact("owner", escape(contact.getProperty("name")));
     this.fact("place", escape(contact.getProperty("place")));
     this.fact("purpose", this.text("imprint.purposeInfo"));
+    this.fact("kind", this.text("imprint.kindInfo"));
     String mail = escape(contact.getProperty("mail", ""));
-    String ticket = "<a href=\"" + ProfileLinks.DISCORD + "\">" + this.text("imprint.contactInfo") + "</a>";
+    String ticket = link(ProfileLinks.DISCORD, this.text("imprint.contactInfo"));
     this.fact("contact", mail.isEmpty() ? ticket : mail + ", " + ticket);
-    this.add("</span></p>\n</section>\n");
-    for (String topic : List.of("why", "liability", "rights", "scope")) {
-      this.open("imprint." + topic);
-      this.add("</section>\n");
+    this.fact("languages", this.text("imprint.languagesInfo"));
+    this.fact("date", this.text("imprint.dateInfo"));
+    this.add("</dl></div>\n<ul class=\"topics\">\n");
+    this.topic("law", link(LAW, this.text("imprint.lawLink")));
+    this.topic("why", "");
+    this.topic("report", link(ProfileLinks.DISCORD, this.text("imprint.contactInfo")));
+    this.topic("scope", link(this.home() + "privacy/", this.text("privacy")));
+    for (String topic : List.of("liability", "links", "rights", "brands")) {
+      this.topic(topic, "");
     }
+    this.add("</ul>\n</section>\n");
     this.foot();
     return this.html.toString();
   }
 
+  private static String link(String address, String label) {
+    return "<a href=\"" + address + "\">" + label + "</a>";
+  }
+
   private void fact(String name, String value) {
-    this.add("<b>%s:</b> %s<br>\n", this.text("imprint." + name), value);
+    this.add("<dt>%s</dt><dd>%s</dd>\n", this.text("imprint." + name), value);
+  }
+
+  /** @param more link below the text, or an empty text */
+  private void topic(String name, String more) {
+    this.add("<li class=\"note\"><div><h3>%s</h3><p>%s</p>%s</div></li>\n", this.text("imprint." + name), this.golden("imprint." + name + "Info"), more.isEmpty() ? "" : "<p>" + more + "</p>");
   }
 
   String html() {

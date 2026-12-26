@@ -62,7 +62,7 @@ public class ProfilesConfiguration extends AddonConfig {
 
   @Override
   public int getConfigVersion() {
-    return 3;
+    return 4;
   }
 
   public ConfigProperty<ProfilesLanguage> language() {

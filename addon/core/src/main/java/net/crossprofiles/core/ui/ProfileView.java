@@ -333,17 +333,15 @@ public final class ProfileView {
       this.plateText(this.scene.own ? GuiSlots.OWN_TITLE : GuiSlots.VISITOR_TITLE, title);
       this.hover(GuiSlots.CLOSE);
       this.iconButton(WindowSlots.gear(this.scene.own), this.theme.button(), "icon_gear.png", this.text("settings"));
-      if (!this.scene.own && this.scene.together && !this.profile.absent) {
+      if (!this.scene.own && !this.profile.absent) {
         this.iconButton(WindowSlots.PROTECT_BUTTON, this.theme.button(), "icon_shield.png", this.text("protect"));
         this.iconButton(WindowSlots.GIVE, this.theme.button(), "icon_gift.png", this.text("give"));
       }
       if (this.scene.own) {
         this.iconButton(WindowSlots.FRIENDS_BUTTON, this.theme.button(), "icon_friends.png", this.text("friends"));
-        if (this.scene.together) {
-          this.iconButton(WindowSlots.WISHES_BUTTON, this.theme.button(), "icon_wish.png", this.text("wishes"));
-          this.iconButton(WindowSlots.CODE_BUTTON, this.theme.button(), "icon_gift.png", this.text("codeEnter"));
-          this.iconButton(WindowSlots.TOP_BUTTON, this.theme.button(), "badge_champion.png", this.text("ranking"));
-        }
+        this.iconButton(WindowSlots.WISHES_BUTTON, this.theme.button(), "icon_wish.png", this.text("wishes"));
+        this.iconButton(WindowSlots.CODE_BUTTON, this.theme.button(), "icon_gift.png", this.text("codeEnter"));
+        this.iconButton(WindowSlots.TOP_BUTTON, this.theme.button(), "badge_champion.png", this.text("ranking"));
         this.hover(GuiSlots.COIN);
         this.stat(GuiSlots.COIN, "icon_coins.png", 14, 14, 9, 0, ProfileView.this.numbers.format(this.scene.coins));
         this.explain(GuiSlots.COIN, "rewards");
@@ -537,11 +535,14 @@ public final class ProfileView {
       this.hover(slot);
       String label = this.text(editing ? "save" : "edit");
       if (editing) {
-        this.p.centered(label, slot[0] + 1, slot[1], slot[2] - 2, slot[3] - 1, WHITE, 1.0F);
+        this.p.centered(label, slot[0] + 1, slot[1], slot[2] - 2, slot[3], WHITE, 1.0F);
         return;
       }
-      this.p.texture("icon_edit.png", slot[0] + 10, slot[1] + 2, 8, 8);
-      this.p.centered(label, slot[0] + 21, slot[1], slot[2] - 27, slot[3] - 1, WHITE, 1.0F);
+      // The pencil and the word stand in the middle together.
+      float fitted = this.p.fitText(label, slot[2] - 17, 1.0F);
+      float left = slot[0] + (slot[2] - 11 - this.p.textWidth(label, fitted)) / 2.0F;
+      this.p.texture("icon_edit.png", left, iconY(slot), 8, 8);
+      this.p.left(label, left + 11, slot[1], slot[3], WHITE, fitted);
     }
 
     private void drawTabs() {
@@ -564,7 +565,7 @@ public final class ProfileView {
       if (!active) {
         this.p.rect(slot[0] + 1, slot[1] + 1, slot[2] - 2, slot[3] - 2, 0x50000000);
       }
-      this.p.centered(label, slot[0] + 2, slot[1], slot[2] - 4, slot[3] - 2, active ? WHITE : 0xFFD8D8D8, 1.0F);
+      this.p.centered(label, slot[0] + 2, slot[1], slot[2] - 4, slot[3] - 1, active ? WHITE : 0xFFD8D8D8, 1.0F);
     }
 
     /** There is nothing to sort until somebody has written a second comment. */
@@ -578,7 +579,7 @@ public final class ProfileView {
     private void drawComments() {
       List<Comment> comments = this.scene.comments;
       if (comments.isEmpty()) {
-        String empty = this.text(this.profile.absent ? "absent" : this.profile.commentCount == 0 ? "noComments" : "noPositive");
+        String empty = this.text(this.profile.absent ? "absent" : this.profile.commentCount == 0 ? "noComments" : this.edit.order == CommentOrder.NEGATIVE ? "noNegative" : "noPositive");
         this.p.centered(empty, GuiSlots.list(this.scene.own), this.theme.mutedText(), 1.0F);
         return;
       }
@@ -725,7 +726,7 @@ public final class ProfileView {
 
     private void pagerButton(float[] slot, String label, boolean enabled) {
       this.p.button(slot, this.theme.button(), enabled && this.hovered(slot));
-      this.p.centered(label, slot[0], slot[1], slot[2] + 1, slot[3] - 1, enabled ? WHITE : 0xFF9A9A9A, 1.0F);
+      this.p.centered(label, slot[0], slot[1], slot[2] + 1, slot[3], enabled ? WHITE : 0xFF9A9A9A, 1.0F);
     }
 
     private void drawCommentBar() {
@@ -746,11 +747,11 @@ public final class ProfileView {
         this.button(toggle, ProfilePalette.DANGER, "x");
         this.explain(toggle, "cancel");
         this.hover(send);
-        this.p.centered(this.text("save"), send[0] + 2, send[1], send[2] - 4, send[3] - 2, WHITE, 1.0F);
+        this.p.centered(this.text("save"), send[0] + 2, send[1], send[2] - 4, send[3] - 1, WHITE, 1.0F);
         return;
       }
       this.p.button(toggle, this.theme.button(), this.hovered(toggle));
-      this.p.centered(this.edit.negativeRep ? "-" : "+", toggle[0], toggle[1], toggle[2] + 1, toggle[3] - 1, this.edit.negativeRep ? RED : GREEN, 1.0F);
+      this.p.centered(this.edit.negativeRep ? "-" : "+", toggle[0], toggle[1], toggle[2] + 1, toggle[3], this.edit.negativeRep ? RED : GREEN, 1.0F);
       if (this.edit.negativeRep) {
         this.p.button(new float[] {send[0] + 1, send[1], send[2] - 2, send[3]}, ProfilePalette.DANGER, false);
       }
@@ -854,17 +855,16 @@ public final class ProfileView {
     private void shopButton(float[] button, int price, boolean equipped, boolean owned) {
       if (equipped) {
         this.p.button(button, ProfilePalette.SUCCESS, false);
-        this.p.centered(this.text("equipped"), button[0], button[1], button[2], button[3] - 1, WHITE, 1.0F);
+        this.p.centered(this.text("equipped"), button[0], button[1], button[2], button[3], WHITE, 1.0F);
       } else if (owned) {
         this.button(button, this.theme.button(), this.text("equip"));
       } else {
         // Something that is still too expensive gets a quiet button, so affordable things stand out.
         boolean affordable = this.scene.coins >= price;
-        float iconY = button[1] + (float) Math.floor((button[3] - 9.0F) / 2.0F);
         this.p.button(button, affordable ? ProfilePalette.BUY : this.theme.button(), this.hovered(button));
-        this.p.texture("icon_lock.png", button[0] + 5, iconY, 8, 8);
-        this.p.texture("icon_coin.png", button[0] + button[2] - 13, iconY, 8, 8);
-        this.p.centered(ProfileView.this.numbers.format(price), button[0] + 13, button[1], button[2] - 26, button[3] - 1, affordable ? WHITE : RED, 1.0F);
+        this.p.texture("icon_lock.png", button[0] + 5, iconY(button), 8, 8);
+        this.p.texture("icon_coin.png", button[0] + button[2] - 13, iconY(button), 8, 8);
+        this.p.centered(ProfileView.this.numbers.format(price), button[0] + 13, button[1], button[2] - 26, button[3], affordable ? WHITE : RED, 1.0F);
       }
     }
 
@@ -913,19 +913,23 @@ public final class ProfileView {
     // --- shared parts ---
 
     private void plateText(float[] slot, String label) {
-      this.p.centered(label, slot[0] + 6, slot[1], slot[2] - 12, slot[3] - 2, WHITE, this.p.fitText(label, slot[2] - 10, 1.0F));
+      this.p.centered(label, slot[0] + 6, slot[1], slot[2] - 12, slot[3] - 1, WHITE, this.p.fitText(label, slot[2] - 10, 1.0F));
     }
 
     private void button(float[] slot, ProfilePalette.Tones tones, String label) {
       this.p.button(slot, tones, this.hovered(slot));
-      this.p.centered(label, slot[0], slot[1], slot[2] + (label.length() == 1 ? 1 : 0), slot[3] - 1, WHITE, 1.0F);
+      this.p.centered(label, slot[0], slot[1], slot[2] + (label.length() == 1 ? 1 : 0), slot[3], WHITE, 1.0F);
+    }
+
+    /** The middle of the plain area: a button has two lines at the top and three at the bottom. */
+    private static float iconY(float[] slot) {
+      return slot[1] + 2 + (slot[3] - 13) / 2.0F;
     }
 
     /** Small button with a picture of 8 x 8 pixels. {@code explanation} shows up under the mouse and can be null. */
     private void iconButton(float[] slot, ProfilePalette.Tones tones, String icon, String explanation) {
       this.p.button(slot, tones, this.hovered(slot));
-      // The middle of the bright area: a button has a line at the top and three at the bottom.
-      this.p.texture(icon, slot[0] + thirds((slot[2] - 8) / 2.0F), slot[1] + 1 + thirds((slot[3] - 12) / 2.0F), 8, 8);
+      this.p.texture(icon, slot[0] + (slot[2] - 8) / 2.0F, iconY(slot), 8, 8);
       if (explanation != null && this.hovered(slot)) {
         this.hint = explanation;
         this.hintSlot = slot;

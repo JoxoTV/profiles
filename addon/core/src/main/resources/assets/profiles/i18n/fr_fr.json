@@ -222,6 +222,7 @@
       "commentPinned": "Commentaire épinglé.",
       "commentUnpinned": "Commentaire détaché.",
       "noPositive": "Aucun commentaire positif.",
+      "noNegative": "Aucun commentaire négatif.",
       "deleteComment": "Supprimer",
       "changeComment": "Modifier",
       "pin": "Épingler",
@@ -298,7 +299,6 @@
       "connectMore": "Que garde le serveur ?",
       "absentInvite": "Montre Profiles à ce joueur !",
       "commentsFrom": "Commentaires de",
-      "showTimes": "Montrer les dates",
       "ranking": "Classement",
       "topBadges": "Badges",
       "topOwn": "Ta place : %s",
@@ -544,6 +544,29 @@
       "party": "Chapeau de fête",
       "bunny": "Oreilles de lapin"
     },
+    "mod": {
+      "title": "Modération",
+      "comments": "Commentaires",
+      "deleted": "Supprimés",
+      "bio": "Description",
+      "search": "Joueur ...",
+      "find": "Chercher",
+      "delete": "Supprimer",
+      "restore": "Restaurer",
+      "save": "Enregistrer",
+      "comment": "%s chez %s",
+      "answer": "Réponse de %s à %s",
+      "none": "Il n'y a rien ici.",
+      "loading": "Chargement ...",
+      "whose": "Cherche un joueur en haut.",
+      "removed": "Commentaire supprimé.",
+      "restored": "Le commentaire est de retour.",
+      "bioChanged": "Description enregistrée.",
+      "bioRemoved": "Description supprimée.",
+      "onlyMods": "C'est réservé aux modérateurs.",
+      "nobody": "Ce joueur n'utilise pas Profiles.",
+      "failed": "Ça n'a pas marché."
+    },
     "error": {
       "self_rep": "Tu ne peux pas te donner de réputation.",
       "self_comment": "Tu ne peux pas commenter ton propre profil.",
@@ -579,7 +602,8 @@
     "order": {
       "newest": "Les plus récents",
       "best": "Le plus de rep",
-      "positive": "Seulement positifs"
+      "positive": "Seulement positifs",
+      "negative": "Seulement négatifs"
     },
     "size": {
       "small": "Petite",
@@ -609,14 +633,14 @@
     },
     "news": {
       "title": "Nouveau dans Profiles %s",
-      "1": "Nouvelle taille « Géante » : tout l'écran",
-      "2": "« Normale » est plus grande sur les grands écrans",
-      "3": "Change la taille avec l'engrenage de la carte",
-      "4": "Nouveaux dessins : feu, étoile, coins, cœur",
-      "5": "Tous les badges plus nets, bien alignés",
-      "6": "Les boutons s'enfoncent, avec un son",
-      "7": "/profile tutorial remontre le tutoriel",
-      "8": "Bientôt en ligne : cadeaux, réponses, classement"
+      "1": "Textes et icônes sont bien au milieu",
+      "2": "Nouveau crayon sur le bouton « Modifier »",
+      "3": "Commentaires : seulement positifs ou négatifs",
+      "4": "Liens, statut et textes s'enregistrent seuls",
+      "5": "Codes et liste d'envies sont toujours là",
+      "6": "Les cartes ouvertes se rechargent seules",
+      "7": "La connexion avec les autres est réparée",
+      "8": "Les textes des fenêtres ne se chevauchent plus"
     },
     "intro": {
       "1": {

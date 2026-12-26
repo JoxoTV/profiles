@@ -21,6 +21,7 @@ import net.crossprofiles.core.shared.ProfileModels.EconomyConfig;
 import net.crossprofiles.core.shared.ProfileModels.Profile;
 import net.crossprofiles.core.shared.ProfileModels.Ranking;
 import net.crossprofiles.core.shared.RankCatalog;
+import net.crossprofiles.core.ui.ModScreen;
 
 /**
  * Decides where profile data comes from. While the backend answers, it is the only source of truth.
@@ -61,6 +62,10 @@ public final class ProfileService implements ProfileGateway {
 
   public void close() {
     this.http.close();
+  }
+
+  public ModScreen.Link moderation() {
+    return this.http.moderation();
   }
 
   // --- backend status ---
@@ -168,22 +173,40 @@ public final class ProfileService implements ProfileGateway {
         }
         return;
       }
-      this.http.loadProfile(idOrName.isEmpty() ? ownId() : idOrName, profile -> {
-        this.toldOffline = false;
-        this.cache.put(key(idOrName), profile);
-        this.cache.put(key(profile.uuid), profile);
-        this.cache.put(key(profile.username), profile);
-        this.sendFriends(profile);
-        success.accept(profile);
-      }, error);
+      this.load(idOrName, success, error);
     });
+  }
+
+  /** Loads a profile again while the card is open, so everything that changes shows up by itself. */
+  public void reload(String idOrName, Consumer<Profile> success) {
+    this.whenOnline(() -> this.load(idOrName, success, error -> this.refreshStatus(ignored -> {
+    })));
+  }
+
+  /** LabyMod has a new pass for the login. */
+  public void passArrived() {
+    if (!this.online) {
+      this.refreshStatus(ignored -> {
+      });
+    }
+  }
+
+  private void load(String idOrName, Consumer<Profile> success, Consumer<String> error) {
+    this.http.loadProfile(idOrName.isEmpty() ? ownId() : idOrName, profile -> {
+      this.toldOffline = false;
+      this.cache.put(key(idOrName), profile);
+      this.cache.put(key(profile.uuid), profile);
+      this.cache.put(key(profile.username), profile);
+      this.sendFriends(profile);
+      success.accept(profile);
+    }, error);
   }
 
   /** Friends come and go, so the server gets the list again once per start of the game, if it needs it. */
   private void sendFriends(Profile profile) {
     if (!this.friendsSent && FriendList.known() && ownId().equals(profile.uuid) && Audience.of(profile.commentsFrom) == Audience.FRIENDS) {
       this.friendsSent = true;
-      this.http.setPrivacy(null, FriendList.ids(), null, ignored -> {
+      this.http.setPrivacy(null, FriendList.ids(), ignored -> {
       });
     }
   }
@@ -250,11 +273,7 @@ public final class ProfileService implements ProfileGateway {
 
   /** The server only gets the list of friends while nobody else may write comments. */
   public void setCommentsFrom(Audience audience, Consumer<ActionResult> callback) {
-    this.onServer(done -> this.http.setPrivacy(audience, audience == Audience.FRIENDS ? FriendList.ids() : null, null, done), callback);
-  }
-
-  public void setShowTimes(boolean shown, Consumer<ActionResult> callback) {
-    this.onServer(done -> this.http.setPrivacy(null, null, shown, done), callback);
+    this.onServer(done -> this.http.setPrivacy(audience, audience == Audience.FRIENDS ? FriendList.ids() : null, done), callback);
   }
 
   public void loadRanking(Consumer<Ranking> callback) {

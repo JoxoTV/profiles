@@ -63,6 +63,8 @@ public final class ServerConnection {
     return thread;
   });
   private Session session;
+  /** The last problem with the login, so the log does not fill with the same line. */
+  private String problem = "";
   private volatile boolean closed;
 
   public ServerConnection(Game game) {
@@ -84,6 +86,7 @@ public final class ServerConnection {
     this.session = null;
     String pass = this.game.pass();
     if (pass == null) {
+      this.refused("LabyMod has no pass for this account yet");
       callback.accept(false);
       return;
     }
@@ -91,8 +94,20 @@ public final class ServerConnection {
     login.addProperty("token", pass);
     this.send("POST", "/v1/login", login, (status, body) -> {
       this.session = status < 300 ? parse(body) : null;
+      if (this.loggedIn()) {
+        this.problem = "";
+      } else {
+        this.refused("the server answered with " + status);
+      }
       callback.accept(this.loggedIn());
     }, problem -> callback.accept(false));
+  }
+
+  private void refused(String reason) {
+    if (!reason.equals(this.problem)) {
+      this.problem = reason;
+      this.game.warn("Not logged in: " + reason);
+    }
   }
 
   /** True only once after the first login of a player, so their texts can move to the server. */

@@ -222,6 +222,7 @@
       "commentPinned": "Comentario fijado.",
       "commentUnpinned": "El comentario ya no está fijado.",
       "noPositive": "No hay comentarios positivos.",
+      "noNegative": "No hay comentarios negativos.",
       "deleteComment": "Borrar",
       "changeComment": "Editar",
       "pin": "Fijar",
@@ -298,7 +299,6 @@
       "connectMore": "¿Qué se guarda?",
       "absentInvite": "¡Enséñale Profiles a este jugador!",
       "commentsFrom": "Comentarios de",
-      "showTimes": "Mostrar fechas",
       "ranking": "Clasificación",
       "topBadges": "Insignias",
       "topOwn": "Tu puesto: %s",
@@ -544,6 +544,29 @@
       "party": "Gorro de fiesta",
       "bunny": "Orejas de conejo"
     },
+    "mod": {
+      "title": "Moderación",
+      "comments": "Comentarios",
+      "deleted": "Borrados",
+      "bio": "Descripción",
+      "search": "Jugador ...",
+      "find": "Buscar",
+      "delete": "Borrar",
+      "restore": "Restaurar",
+      "save": "Guardar",
+      "comment": "%s en %s",
+      "answer": "Respuesta de %s a %s",
+      "none": "Aquí no hay nada.",
+      "loading": "Cargando ...",
+      "whose": "Busca un jugador arriba.",
+      "removed": "Comentario borrado.",
+      "restored": "El comentario ha vuelto.",
+      "bioChanged": "Descripción guardada.",
+      "bioRemoved": "Descripción borrada.",
+      "onlyMods": "Esto es solo para moderadores.",
+      "nobody": "Este jugador no usa Profiles.",
+      "failed": "Eso no ha funcionado."
+    },
     "error": {
       "self_rep": "No puedes darte reputación a ti mismo.",
       "self_comment": "No puedes comentar en tu propio perfil.",
@@ -579,7 +602,8 @@
     "order": {
       "newest": "Más recientes",
       "best": "Más rep",
-      "positive": "Solo positivos"
+      "positive": "Solo positivos",
+      "negative": "Solo negativos"
     },
     "size": {
       "small": "Pequeña",
@@ -609,14 +633,14 @@
     },
     "news": {
       "title": "Novedades de Profiles %s",
-      "1": "Nuevo tamaño «Enorme»: llena la pantalla",
-      "2": "«Normal» es más grande en pantallas grandes",
-      "3": "Cambia el tamaño con el engranaje de la tarjeta",
-      "4": "Nuevos dibujos: fuego, estrella, monedas y más",
-      "5": "Todas las insignias más limpias y en una fila",
-      "6": "Los botones se hunden, con sonido",
-      "7": "/profile tutorial enseña el tutorial otra vez",
-      "8": "Pronto en línea: regalos, respuestas y ranking"
+      "1": "Los textos e iconos están justo en el centro",
+      "2": "Nuevo lápiz en el botón «Cambiar»",
+      "3": "Comentarios: solo positivos o solo negativos",
+      "4": "Enlaces, estado y textos se guardan solos",
+      "5": "Códigos y lista de deseos, siempre ahí",
+      "6": "Las tarjetas abiertas se actualizan solas",
+      "7": "La conexión con otros está arreglada",
+      "8": "Los textos de las ventanas ya no se solapan"
     },
     "intro": {
       "1": {

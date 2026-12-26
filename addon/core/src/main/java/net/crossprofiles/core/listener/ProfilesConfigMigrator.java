@@ -1,6 +1,7 @@
 package net.crossprofiles.core.listener;
 
 import com.google.gson.JsonObject;
+import java.util.Set;
 import net.crossprofiles.core.ProfilesConfiguration;
 import net.labymod.api.event.Subscribe;
 import net.labymod.api.event.labymod.config.ConfigurationVersionUpdateEvent;
@@ -10,15 +11,15 @@ import net.labymod.api.event.labymod.config.ConfigurationVersionUpdateEvent;
  */
 public class ProfilesConfigMigrator {
 
-  /** Until version 1.9, the addon looked for a server on the computer of the player. */
-  private static final String OLD_ADDRESS = "http://localhost:3000";
+  /** At first, the server ran on the computer of the player. */
+  private static final Set<String> OLD_ADDRESSES = Set.of("http://localhost:3000", "http://127.0.0.1:3000");
 
   @Subscribe
   public void onConfigVersionUpdate(ConfigurationVersionUpdateEvent event) {
     if (event.getConfigClass() != ProfilesConfiguration.class) {
       return;
     }
-    if (event.getUsedVersion() >= 3) {
+    if (event.getUsedVersion() >= 4) {
       return;
     }
     JsonObject config = event.getJsonObject();
@@ -30,7 +31,7 @@ public class ProfilesConfigMigrator {
         : new JsonObject();
     this.copy(config, advanced, "backendUrl");
     this.copy(config, advanced, "offlinePreview");
-    if (advanced.has("backendUrl") && advanced.get("backendUrl").getAsString().equals(OLD_ADDRESS)) {
+    if (advanced.has("backendUrl") && OLD_ADDRESSES.contains(advanced.get("backendUrl").getAsString())) {
       advanced.remove("backendUrl");
     }
     config.add("advanced", advanced);

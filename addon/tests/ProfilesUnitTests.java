@@ -293,11 +293,12 @@ public final class ProfilesUnitTests {
     check(CommentOrder.NEWEST.apply(stored).equals(List.of(fresh, bad, old)), "the newest comment comes first");
     check(CommentOrder.BEST.apply(stored).equals(List.of(old, fresh, bad)), "the comment with the most reputation comes first");
     check(CommentOrder.POSITIVE.apply(stored).equals(List.of(fresh, old)), "bad comments can be left out");
+    check(CommentOrder.NEGATIVE.apply(stored).equals(List.of(bad)), "and so can good ones");
     ProfileModels.Comment pinned = comment(0L, 4, true);
-    for (CommentOrder order : CommentOrder.values()) {
+    for (CommentOrder order : List.of(CommentOrder.NEWEST, CommentOrder.BEST, CommentOrder.POSITIVE)) {
       check(order.apply(List.of(old, bad, pinned, fresh)).get(0) == pinned, "the pinned comment is always the first one");
     }
-    check(CommentOrder.NEWEST.next().next().next() == CommentOrder.NEWEST, "after the last order, the first one comes again");
+    check(CommentOrder.NEGATIVE.next() == CommentOrder.NEWEST, "after the last order, the first one comes again");
   }
 
   private static ProfileModels.Comment comment(long createdAt, int rep, boolean pinned) {
@@ -575,7 +576,7 @@ public final class ProfilesUnitTests {
       }
       check(inside(WindowSlots.pictureButton(own), WindowSlots.settings(own)), "the wide button stays in the settings, too");
     }
-    noOverlap("settings", new float[][] {WindowSlots.settingButton(true, 7)}, WindowSlots.pictureButton(true), WindowSlots.deleteDataButton());
+    noOverlap("settings", new float[][] {WindowSlots.settingButton(true, 6)}, WindowSlots.pictureButton(true), WindowSlots.deleteDataButton());
     check(inside(WindowSlots.deleteDataButton(), WindowSlots.settings(true)), "the button that deletes your data stays in the settings");
     noOverlap("question about the server", new float[][] {WindowSlots.CONNECT_MORE}, WindowSlots.CONNECT_NO, WindowSlots.CONNECT_YES);
     check(inside(WindowSlots.CONNECT_YES, WindowSlots.CONNECT) && inside(WindowSlots.CONNECT_MORE, WindowSlots.CONNECT), "the answers stay in the question about the server");
