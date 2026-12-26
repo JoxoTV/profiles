@@ -14,9 +14,6 @@ import net.crossprofiles.core.shared.ProfileModels.ActionResult;
  */
 public interface ProfileGateway {
 
-  /** Reports playtime, which earns coins and keeps the streak. */
-  void heartbeat(int seconds, Consumer<ActionResult> callback);
-
   void postComment(String targetId, String message, int coinCost, boolean negative, Consumer<ActionResult> callback);
 
   void deleteComment(String commentId, Consumer<ActionResult> callback);

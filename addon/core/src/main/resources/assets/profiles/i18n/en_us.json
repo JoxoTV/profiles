@@ -26,6 +26,10 @@
         "name": "Player menu (mouse wheel)",
         "description": "Shows View Profile in the player menu when you middle-click someone."
       },
+      "online": {
+        "name": "Connect with others",
+        "description": "Everybody sees your profile, and you can send comments and presents. If this is off, everything stays on your computer."
+      },
       "animations": {
         "name": "Animations",
         "description": "Decorations, emojis, and badges move."
@@ -45,18 +49,14 @@
       },
       "advanced": {
         "name": "Advanced",
-        "description": "Backend address and token for server owners. Players can leave this page unchanged.",
+        "description": "For development. Players do not have to change anything here.",
         "backendUrl": {
-          "name": "Backend URL",
-          "description": "Address of the profile API, for example http://localhost:3000"
-        },
-        "apiToken": {
-          "name": "API Token",
-          "description": "Optional. Only needed if the backend requires a shared token."
+          "name": "Address of the server",
+          "description": "The Profiles server that the addon connects to."
         },
         "offlinePreview": {
-          "name": "Use local fallback",
-          "description": "If the backend is unreachable, keep using local profile data."
+          "name": "Profile on this computer",
+          "description": "Shows your saved profile while you are not connected."
         }
       },
       "header": {
@@ -68,6 +68,9 @@
         },
         "advanced": {
           "name": "Advanced"
+        },
+        "online": {
+          "name": "Online"
         }
       }
     },
@@ -243,7 +246,6 @@
       "earned": "+%s coins!",
       "understood": "Got it",
       "next": "Next",
-      "start": "Let's go",
       "until": "until %s",
       "friends": "Friends",
       "friendsUnknown": "Connect to the LabyMod chat to see your friends here.",
@@ -275,7 +277,22 @@
       "wishesTitle": "Your wishes (%s/%s)",
       "wishesNone": "You already have everything!",
       "wishOn": "Wish",
-      "wishOff": "Remove"
+      "wishOff": "Remove",
+      "connected": "Connected",
+      "connectTitle": "Together with others?",
+      "connectYes": "Yes, please!",
+      "connectNo": "No, thanks",
+      "connectDone": "You are connected!",
+      "deleteData": "Delete my data",
+      "deleteTitle": "Delete everything?",
+      "deleteText": "Your profile, your coins, purchases, and comments disappear from the server forever.",
+      "deleteYes": "Yes, delete",
+      "deleted": "Nothing about you is left on the server.",
+      "absent": "This player is not connected yet.",
+      "connectText": "Everybody sees your profile, and you can send each other comments and presents. For this, our server stores your profile, all comments, and your playtime. Everything is sent encrypted.",
+      "connectCoins": "Your coins start anew there.",
+      "connectMore": "What is stored?",
+      "absentInvite": "Tell this player about Profiles!"
     },
     "frame": {
       "default": "Standard Gray",
@@ -508,7 +525,7 @@
       "empty_comment": "Comment cannot be empty.",
       "forbidden": "You cannot do that with this comment.",
       "rate_limited": "Please wait a moment.",
-      "offline": "Backend is unreachable.",
+      "offline": "The server is not available right now. You see the profile from this computer.",
       "invalid_coin_cost": "Invalid coin tier.",
       "invalid_coins": "Invalid coin amount.",
       "invalid_rank": "Unknown rank.",
@@ -558,14 +575,14 @@
     },
     "news": {
       "title": "New in Profiles %s",
-      "1": "Six new frames and nine new decorations",
-      "2": "29 new badges, many with levels, and a list of your friends",
-      "3": "100 emojis, pins, and sorting for comments",
-      "4": "A status with your own text, and links to your pages",
-      "5": "Click your coins: a reward and tasks",
-      "6": "Try everything on before you buy it",
-      "7": "Gear: animations, sounds, size, and picture",
-      "8": "Extras for Christmas, New Year, and Easter"
+      "1": "Connect with others: everybody sees your profile",
+      "2": "Presents for friends, and a wish list",
+      "3": "Gift codes: click the present at the top",
+      "4": "New pictures: fire, star, coins, and more",
+      "5": "All badges cleaner, in one straight row",
+      "6": "\"Large\" now really makes your card bigger",
+      "7": "Without animations, nothing hangs in the air",
+      "8": "Gear: the connection and your data"
     },
     "intro": {
       "1": {

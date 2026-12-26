@@ -22,12 +22,17 @@ public final class WindowSlots {
   public static final float[] FRIENDS_PAGE = {330, 56, 26, 13};
   public static final float[] FRIENDS_NEXT = {356, 56, 14, 13};
 
-  private static final float[] SETTINGS = {121, 52, 168, 109};
+  private static final float[] SETTINGS = {121, 52, 168, 143};
   private static final float[] VISITOR_SETTINGS = {195, 52, 168, 92};
-  /** Rows of the settings: language, animations, sounds, size, your birthday, and the button that saves a picture. */
+  /** Rows with a value: language, animations, sounds, size, and only on your own profile your birthday and the connection. */
   private static final int SETTING_ROWS = 6;
-  private static final float[][] SETTING_BUTTONS = settingButtons(SETTINGS, SETTING_ROWS);
-  private static final float[][] VISITOR_SETTING_BUTTONS = settingButtons(VISITOR_SETTINGS, SETTING_ROWS - 1);
+  private static final int VISITOR_SETTING_ROWS = 4;
+  /** Below them are the buttons that save a picture and delete your data. */
+  private static final float[][] SETTING_BUTTONS = settingButtons(SETTINGS, SETTING_ROWS, SETTING_ROWS + 2);
+  private static final float[][] VISITOR_SETTING_BUTTONS = settingButtons(VISITOR_SETTINGS, VISITOR_SETTING_ROWS, VISITOR_SETTING_ROWS + 1);
+  public static final float[] DELETE = {99, 92, 240, 80};
+  public static final float[] DELETE_YES = {107, 148, 110, 16};
+  public static final float[] DELETE_NO = {221, 148, 110, 16};
 
   /** Dot and text below the head. */
   public static final float[] STATUS = {49, 118, 64, 8};
@@ -65,6 +70,13 @@ public final class WindowSlots {
   public static final float[] BIRTHDAY = {103, 62, 232, 114};
   public static final float[] BIRTHDAY_CLOSE = {169, 154, 100, 16};
 
+  /** The question about the server. */
+  public static final float[] CONNECT = {89, 62, 260, 128};
+  /** Opens the page that explains what the server stores. */
+  public static final float[] CONNECT_MORE = {97, 148, 244, 13};
+  public static final float[] CONNECT_NO = {97, 167, 120, 16};
+  public static final float[] CONNECT_YES = {221, 167, 120, 16};
+
   public static final float[] NEWS = {62, 58, 314, 146};
   public static final float[] NEWS_CLOSE = {169, 182, 100, 16};
 
@@ -92,9 +104,13 @@ public final class WindowSlots {
     return (ownProfile ? SETTING_BUTTONS : VISITOR_SETTING_BUTTONS)[row];
   }
 
-  /** The button in the last row is as wide as the row. */
   public static float[] pictureButton(boolean ownProfile) {
-    return settingButton(ownProfile, ownProfile ? SETTING_ROWS - 1 : SETTING_ROWS - 2);
+    return settingButton(ownProfile, ownProfile ? SETTING_ROWS : VISITOR_SETTING_ROWS);
+  }
+
+  /** Only on your own profile. */
+  public static float[] deleteDataButton() {
+    return settingButton(true, SETTING_ROWS + 1);
   }
 
   /** Everything that somebody can choose. Nobody can say that they are offline. */
@@ -141,8 +157,9 @@ public final class WindowSlots {
     return INTRO_NEXT[step];
   }
 
-  private static float[][] settingButtons(float[] panel, int rows) {
-    return GuiSlots.each(rows, i -> i == rows - 1
+  /** Buttons after the rows with values are as wide as the panel. */
+  private static float[][] settingButtons(float[] panel, int values, int rows) {
+    return GuiSlots.each(rows, i -> i >= values
         ? new float[] {panel[0] + 6.0F, panel[1] + 6.0F + i * 17.0F, panel[2] - 12.0F, 14.0F}
         : new float[] {panel[0] + panel[2] - 60.0F, panel[1] + 5.0F + i * 17.0F, 54.0F, 14.0F});
   }

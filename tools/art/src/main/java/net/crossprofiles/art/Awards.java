@@ -4,8 +4,7 @@ import static net.crossprofiles.art.Palette.mix;
 import static net.crossprofiles.art.Palette.ramp;
 import static net.crossprofiles.art.Palette.rgb;
 import static net.crossprofiles.art.Shape.ellipse;
-import static net.crossprofiles.art.Shape.fill;
-import static net.crossprofiles.art.Shape.grain;
+import static net.crossprofiles.art.Shape.smooth;
 import static net.crossprofiles.art.Shape.line;
 import static net.crossprofiles.art.Shape.roundBox;
 
@@ -59,6 +58,8 @@ final class Awards {
     all.put("bughunter2", beetle("0a200e", "1f6c30 38a048 7cd880", "3cb048", "3cb048", "3cb048", "3cb048", "3cb048", "3cb048"));
     all.put("bughunter3", beetle("2a1602", "9a5c10 d8942c ffdc78", "f0a820", "f0a820", "f0a820", "f0a820", "f0a820", "f0a820"));
     all.put("bughunter4", beetle("171029", "6a5ca8 a89ce0 e8e2ff", "f04848", "f88830", "f4d030", "40cc60", "3c9cf4", "a858f0"));
+    // On the card, they stand in one row.
+    all.replaceAll((id, badge) -> badge.centered());
     return all;
   }
 
@@ -78,7 +79,7 @@ final class Awards {
       return 5.4 - (y - 2) / 4.2 + (shine ? 1.5 : 0);
     };
     for (Shape letter : new Shape[] {o, g}) {
-      Decoration.outlined(c, edge, layer -> fill(layer, letter, gold, polished));
+      Decoration.outlined(c, edge, layer -> smooth(layer, letter, gold, polished));
     }
     Decoration.sparkle(c, 33, 2, 3, rgb("ffffff"), rgb("fff2b0"));
     Decoration.sparkle(c, 3, 17, 2, rgb("ffffff"), rgb("fff2b0"));
@@ -99,7 +100,7 @@ final class Awards {
     Canvas c = new Canvas(SIZE, SIZE);
     Shape jaw = ellipse(5.6, 5.6, 4.6, 4.6).without(line(0, 0, 5.6, 5.6, 3.4));
     Shape wrench = line(7, 7, 18, 18, 3.8).and(jaw).and(ellipse(18.4, 18.4, 3.4, 3.4)).without(ellipse(18.6, 18.6, 1.1, 1.1));
-    Decoration.outlined(c, TOOL_EDGE, layer -> fill(layer, wrench, ramp("5c6494 8890c4 b4bce8 dce2ff ffffff"), (x, y) -> 2.4 + (x - y) * .35));
+    Decoration.outlined(c, TOOL_EDGE, layer -> smooth(layer, wrench, ramp("5c6494 8890c4 b4bce8 dce2ff ffffff"), (x, y) -> 2.4 + (x - y) * .35));
     return c;
   }
 
@@ -107,7 +108,7 @@ final class Awards {
     Canvas c = new Canvas(SIZE, SIZE);
     Shape handle = line(3.6, 19.4, 15, 8, 3);
     Decoration.outlined(c, TOOL_EDGE, layer -> {
-      fill(layer, handle, ramp("5c3414 8c5424 bc7c3c e0a860 f8d090"), (x, y) -> 2.5 - (x + y - 23) * .5);
+      smooth(layer, handle, ramp("5c3414 8c5424 bc7c3c e0a860 f8d090"), (x, y) -> 2.5 - (x + y - 23) * .5);
       // Leather around the grip.
       for (int y = 14; y < SIZE; y++) {
         for (int x = 0; x < 10; x++) {
@@ -124,7 +125,7 @@ final class Awards {
       double thick = across > 4.4 ? 3.1 : across > 3.4 ? 1.9 : across > -3 ? 2.6 : 2.6 + (across + 3) * .42;
       return across > -7 && across < 7 && Math.abs(along) <= thick;
     };
-    Decoration.outlined(c, TOOL_EDGE, layer -> fill(layer, head, ramp("2c348c 4450cc 5f70f8 8c9cff c4ccff"), (x, y) -> 2.4 + ((x - y) / Math.sqrt(2) - 7.4) * .55));
+    Decoration.outlined(c, TOOL_EDGE, layer -> smooth(layer, head, ramp("2c348c 4450cc 5f70f8 8c9cff c4ccff"), (x, y) -> 2.4 + ((x - y) / Math.sqrt(2) - 7.4) * .55));
     return c;
   }
 
@@ -143,14 +144,14 @@ final class Awards {
     int[][] legs = {{6, 10, 3, 8, 1, 9}, {5, 14, 2, 14, 0, 16}, {6, 18, 3, 20, 2, 23}, {10, 3, 8, 1, 6, 1}};
     for (int[] leg : legs) {
       Shape half = line(leg[0], leg[1], leg[2], leg[3], 1.6).and(line(leg[2], leg[3], leg[4], leg[5], 1.2));
-      fill(c, (x, y) -> half.contains(x, y) || half.contains(SIZE - 1 - x, y), tones, (x, y) -> 1.5);
+      smooth(c, (x, y) -> half.contains(x, y) || half.contains(SIZE - 1 - x, y), tones, (x, y) -> 1.5);
     }
-    Decoration.outlined(c, edge, layer -> fill(layer, ellipse(MID, 4.6, 3.2, 2.6), tones, (x, y) -> 1.4));
+    Decoration.outlined(c, edge, layer -> smooth(layer, ellipse(MID, 4.6, 3.2, 2.6), tones, (x, y) -> 1.4));
     for (int eye : new int[] {9, 14}) {
       c.px(eye, 4, rgb("ffffff"));
       c.px(eye, 5, edge);
     }
-    Decoration.outlined(c, edge, layer -> fill(layer, ellipse(MID, 8, 5.2, 2.7), tones, (x, y) -> 1.8 - (x - MID) * .12));
+    Decoration.outlined(c, edge, layer -> smooth(layer, ellipse(MID, 8, 5.2, 2.7), tones, (x, y) -> 1.8 - (x - MID) * .12));
     Decoration.outlined(c, edge, layer -> shell(layer, edge, shell));
     return c;
   }
@@ -161,13 +162,12 @@ final class Awards {
     int[][] spots = {{8, 13}, {15, 13}, {7, 17}, {16, 17}, {9, 20}, {14, 20}};
     for (int y = 0; y < SIZE; y++) {
       for (int x = 0; x < SIZE; x++) {
-        double grain = grain(random) * .11;
         if (!shell.contains(x, y)) {
           continue;
         }
         int color = rgb(colors[Math.max(0, Math.min(colors.length - 1, (int) ((x - 5) / 14.0 * colors.length)))]);
         // Round surface with light from the upper left.
-        double light = .14 + grain - (x - MID) * .042 - (y - 14) * .042;
+        double light = .14 - (x - MID) * .042 - (y - 14) * .042;
         light += !shell.contains(x - 1, y - 1) ? .16 : 0;
         light -= !shell.contains(x + 1, y + 1) ? .22 : 0;
         boolean spot = false;

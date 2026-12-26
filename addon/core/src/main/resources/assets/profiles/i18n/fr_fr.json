@@ -26,6 +26,10 @@
         "name": "Menu du joueur (molette)",
         "description": "Affiche « Voir le profil » dans le menu quand tu cliques sur un joueur avec la molette."
       },
+      "online": {
+        "name": "Se connecter aux autres",
+        "description": "Tout le monde voit ton profil, et tu peux envoyer des commentaires et des cadeaux. Désactivé, tout reste sur ton ordinateur."
+      },
       "animations": {
         "name": "Animations",
         "description": "Les décos, les emojis et les badges bougent."
@@ -45,18 +49,14 @@
       },
       "advanced": {
         "name": "Avancé",
-        "description": "Adresse et jeton pour les propriétaires de serveur. Les joueurs n'ont rien à changer ici.",
+        "description": "Pour le développement. Les joueurs n'ont rien à changer ici.",
         "backendUrl": {
-          "name": "Adresse du backend",
-          "description": "Adresse de l'API des profils, par exemple http://localhost:3000"
-        },
-        "apiToken": {
-          "name": "Jeton d'API",
-          "description": "Facultatif. Nécessaire seulement si le backend demande un jeton commun."
+          "name": "Adresse du serveur",
+          "description": "Le serveur Profiles auquel l'addon se connecte."
         },
         "offlinePreview": {
-          "name": "Utiliser les données locales",
-          "description": "Si le backend est injoignable, les données de profil de ton ordinateur sont utilisées."
+          "name": "Profil sur cet ordinateur",
+          "description": "Affiche ton profil enregistré tant que tu n'es pas connecté."
         }
       },
       "header": {
@@ -68,6 +68,9 @@
         },
         "advanced": {
           "name": "Avancé"
+        },
+        "online": {
+          "name": "En ligne"
         }
       }
     },
@@ -243,7 +246,6 @@
       "earned": "+%s pièces !",
       "understood": "Compris",
       "next": "Suivant",
-      "start": "C'est parti",
       "until": "jusqu'au %s",
       "friends": "Amis",
       "friendsUnknown": "Connecte-toi au chat LabyMod pour voir tes amis ici.",
@@ -275,7 +277,22 @@
       "wishesTitle": "Tes souhaits (%s/%s)",
       "wishesNone": "Tu as déjà tout !",
       "wishOn": "Souhaiter",
-      "wishOff": "Retirer"
+      "wishOff": "Retirer",
+      "connected": "Connecté",
+      "connectTitle": "Avec les autres ?",
+      "connectYes": "Oui, avec plaisir !",
+      "connectNo": "Non, merci",
+      "connectDone": "Tu es connecté !",
+      "deleteData": "Supprimer mes données",
+      "deleteTitle": "Tout supprimer ?",
+      "deleteText": "Ton profil, tes coins, tes achats et tes commentaires disparaîtront du serveur pour toujours.",
+      "deleteYes": "Oui, supprimer",
+      "deleted": "Il ne reste rien de toi sur le serveur.",
+      "absent": "Ce joueur n'est pas encore connecté.",
+      "connectText": "Tout le monde voit ton profil, et vous pouvez vous envoyer des commentaires et des cadeaux. Pour cela, notre serveur garde ton profil, tous les commentaires et ton temps de jeu. Tout est envoyé chiffré.",
+      "connectCoins": "Tes coins y repartent de zéro.",
+      "connectMore": "Que garde le serveur ?",
+      "absentInvite": "Montre Profiles à ce joueur !"
     },
     "frame": {
       "default": "Gris standard",
@@ -508,7 +525,7 @@
       "empty_comment": "Le commentaire ne peut pas être vide.",
       "forbidden": "Tu ne peux pas faire ça avec ce commentaire.",
       "rate_limited": "Attends un instant.",
-      "offline": "Le backend est injoignable.",
+      "offline": "Le serveur n'est pas disponible. Tu vois le profil de cet ordinateur.",
       "invalid_coin_cost": "Nombre de pièces invalide.",
       "invalid_coins": "Nombre de pièces invalide.",
       "invalid_rank": "Grade inconnu.",
@@ -558,14 +575,14 @@
     },
     "news": {
       "title": "Nouveau dans Profiles %s",
-      "1": "Six nouveaux cadres et neuf nouvelles décos",
-      "2": "29 nouveaux badges, souvent à niveaux, et une liste d'amis",
-      "3": "100 emojis, épinglage et tri des commentaires",
-      "4": "Un statut avec ton texte et des liens vers tes pages",
-      "5": "Clique sur tes pièces : récompense et missions",
-      "6": "Essaie tout avant d'acheter",
-      "7": "Engrenage : animations, sons, taille et image",
-      "8": "Des extras pour Noël, le Nouvel An et Pâques"
+      "1": "Connecte-toi : tout le monde voit ton profil",
+      "2": "Des cadeaux pour tes amis et une liste de souhaits",
+      "3": "Codes cadeaux : clique sur le cadeau en haut",
+      "4": "Nouveaux dessins : feu, étoile, coins et plus",
+      "5": "Tous les badges plus nets, bien alignés",
+      "6": "« Grand » agrandit maintenant vraiment ta carte",
+      "7": "Sans animations, plus rien ne flotte en l’air",
+      "8": "Roue dentée : la connexion et tes données"
     },
     "intro": {
       "1": {

@@ -30,7 +30,8 @@ A new [release](https://github.com/JoxoTV/profiles/releases/latest) is published
 | `Painter`, `Surface` | Pixel-exact drawing, in game and in the preview tool |
 | `PlayerLookup`, `PlayerHeads` | Names, UUIDs and skins |
 | `ProfileWindows` | Settings, friends, rewards, news, and the intro on top of the card |
-| `ProfileService` | Uses the server while it is online, otherwise `LocalProfileStore` |
+| `ProfileService` | Uses the server after the player has agreed and while it is online, otherwise `LocalProfileStore` |
+| `ServerConnection` | Logs in with the pass from LabyMod and sends requests in the background |
 | `core.shared` | Prices, ranks, badges and rules |
 
 `addon/tests` has the tests that run without the game. They are part of `./gradlew build`.

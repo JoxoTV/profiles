@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 import java.util.zip.CRC32;
 import net.crossprofiles.preview.Translations;
@@ -16,6 +17,8 @@ import net.crossprofiles.preview.Translations;
 public final class SiteGenerator {
 
   private static final String[] FONTS = {"jersey-10-latin-400-normal.woff2", "jersey-10-latin-ext-400-normal.woff2", "LICENSE.txt"};
+
+  private static final String PRIVACY = "privacy/";
 
   private SiteGenerator() {
   }
@@ -54,8 +57,10 @@ public final class SiteGenerator {
     List<SiteTexts> languages = SiteTexts.all();
     for (SiteTexts texts : languages) {
       Path folder = Files.createDirectories(out.resolve(texts.folder()));
-      SitePage page = new SitePage(texts, languages, Translations.load(addon, texts.addon()), team);
-      Files.writeString(folder.resolve("index.html"), fresh(page.html(), version));
+      Map<String, String> words = Translations.load(addon, texts.addon());
+      Files.writeString(folder.resolve("index.html"), fresh(new SitePage(texts, languages, words, team, "").html(), version));
+      Path privacy = Files.createDirectories(folder.resolve(PRIVACY));
+      Files.writeString(privacy.resolve("index.html"), fresh(new SitePage(texts, languages, words, team, PRIVACY).privacy(), version));
     }
     System.out.println("wrote " + out.toAbsolutePath());
   }

@@ -3,19 +3,10 @@ package net.crossprofiles.core.client;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import java.io.IOException;
-import java.net.URI;
 import java.net.URLEncoder;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpRequest.BodyPublishers;
-import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
-import java.time.Duration;
 import java.util.Locale;
 import java.util.UUID;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 import net.crossprofiles.core.CrossProfilesAddon;
 import net.crossprofiles.core.shared.BioSanitizer;
@@ -30,50 +21,70 @@ import net.crossprofiles.core.shared.ProfileModels.Profile;
 import net.labymod.api.Laby;
 
 /**
- * Talks to the backend that all players share. Requests run in the background, so the game never waits for them.
+ * Talks to the server that all players share. The addon only uses it after the player has agreed.
  *
- * <p>Addon Store guideline: profiles, coins, comments, and frames can only be the same on every server if one
- * backend keeps them. This class sends the UUID and name of the player and the action that they just started.
+ * <p>Addon Store guideline: profiles, coins, comments, and frames can only be the same for everybody if one
+ * server keeps them. This class sends the pass from LabyMod and the action that the player just started.
  */
 public final class HttpProfileGateway implements ProfileGateway {
 
   private static final Gson GSON = new Gson();
-  private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(3);
-  private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(6);
-
   private final CrossProfilesAddon addon;
-  // The client has its own threads. With a shared pool, waiting requests could block each other.
-  private final HttpClient client = HttpClient.newBuilder()
-      .connectTimeout(CONNECT_TIMEOUT)
-      .followRedirects(HttpClient.Redirect.NORMAL)
-      .build();
-  private final ExecutorService executor = Executors.newFixedThreadPool(2, task -> {
-    Thread thread = new Thread(task, "crossprofiles-http");
-    thread.setDaemon(true);
-    return thread;
-  });
-  private volatile boolean closed;
+  private final ServerConnection connection;
 
   public HttpProfileGateway(CrossProfilesAddon addon) {
     this.addon = addon;
+    this.connection = new ServerConnection(new ServerConnection.Game() {
+      @Override
+      public String address() {
+        return addon.configuration().backendUrl().get();
+      }
+
+      @Override
+      public UUID player() {
+        return SessionIdentity.uuid();
+      }
+
+      @Override
+      public String pass() {
+        return SessionIdentity.pass();
+      }
+
+      @Override
+      public void onRenderThread(Runnable task) {
+        Laby.labyAPI().minecraft().executeOnRenderThread(task);
+      }
+
+      @Override
+      public void warn(String message) {
+        addon.logger().warn("{}", message);
+      }
+    });
   }
 
   public void close() {
-    this.closed = true;
-    this.executor.shutdownNow();
-    this.client.shutdownNow();
+    this.connection.close();
+  }
+
+  /** Logs in if that is necessary, and reports whether the server answers. */
+  public void connect(Consumer<Boolean> callback) {
+    this.connection.connect(callback);
+  }
+
+  /** True only once after the very first login of the player. */
+  public boolean takeFresh() {
+    return this.connection.takeFresh();
+  }
+
+  public void logOut() {
+    this.connection.forget();
   }
 
   // --- reading ---
 
-  /** Reports whether the backend answers. */
-  public void ping(Consumer<Boolean> callback) {
-    this.request("GET", "/health", null, (status, body) -> callback.accept(status < 300), problem -> callback.accept(false));
-  }
-
   /** Only calls back if the backend has answered. */
   public void loadConfig(Consumer<EconomyConfig> callback) {
-    this.request("GET", "/v1/config", null, (status, body) -> {
+    this.connection.request("GET", "/v1/config", null, (status, body) -> {
       EconomyConfig config = status < 300 ? this.parse(body, EconomyConfig.class) : null;
       if (config != null) {
         callback.accept(config);
@@ -83,7 +94,7 @@ public final class HttpProfileGateway implements ProfileGateway {
   }
 
   public void loadProfile(String idOrName, Consumer<Profile> success, Consumer<String> error) {
-    this.request("GET", "/v1/profiles/" + encode(idOrName), null, (status, body) -> {
+    this.connection.request("GET", "/v1/profiles/" + encode(idOrName), null, (status, body) -> {
       Profile profile = status < 300 ? this.parse(body, Profile.class) : null;
       if (profile == null) {
         error.accept(this.parseAction(status, body).error);
@@ -96,10 +107,16 @@ public final class HttpProfileGateway implements ProfileGateway {
 
   // --- actions ---
 
-  @Override
-  public void heartbeat(int seconds, Consumer<ActionResult> callback) {
+  /**
+   * Reports playtime, which earns coins and keeps the streak.
+   *
+   * @param friends how many friends the player has in LabyMod, and {@code servers} on how many servers they have played. Both are for badges
+   */
+  public void heartbeat(int seconds, int friends, int servers, Consumer<ActionResult> callback) {
     JsonObject body = new JsonObject();
     body.addProperty("seconds", seconds);
+    body.addProperty("friends", friends);
+    body.addProperty("servers", servers);
     this.action("POST", "/v1/playtime/heartbeat", body, callback);
   }
 
@@ -236,72 +253,21 @@ public final class HttpProfileGateway implements ProfileGateway {
     this.action("POST", "/v1/profiles/" + encode(targetId) + "/bugs", body, callback);
   }
 
+  /** Deletes everything that the server knows about the player. */
+  public void deleteMe(Consumer<ActionResult> callback) {
+    this.action("DELETE", "/v1/me", null, callback);
+  }
+
   private static String shopPath(Catalog catalog, String itemId) {
     return "/v1/" + catalog.name().toLowerCase(Locale.ROOT) + "/" + encode(itemId);
   }
 
   private void action(String method, String path, JsonObject body, Consumer<ActionResult> callback) {
-    this.request(method, path, body, (status, answer) -> callback.accept(this.parseAction(status, answer)), problem -> {
+    this.connection.request(method, path, body, (status, answer) -> callback.accept(this.parseAction(status, answer)), problem -> {
       ActionResult result = ActionResult.failed(problem);
       result.unreachable = true;
       callback.accept(result);
     });
-  }
-
-  // --- transport ---
-
-  private interface Answer {
-    void accept(int status, String body);
-  }
-
-  /** Sends one request in the background. Exactly one of the two callbacks runs on the render thread afterwards. */
-  private void request(String method, String path, JsonObject body, Answer answer, Consumer<String> unreachable) {
-    if (this.closed) {
-      return;
-    }
-    this.executor.execute(() -> {
-      Runnable result;
-      try {
-        HttpResponse<String> response = this.client.send(this.build(method, path, body), HttpResponse.BodyHandlers.ofString());
-        result = () -> answer.accept(response.statusCode(), response.body());
-      } catch (IOException | IllegalArgumentException exception) {
-        String problem = exception.getMessage() == null ? exception.getClass().getSimpleName() : exception.getMessage();
-        this.addon.logger().warn("{} {} failed: {}", method, path, problem);
-        result = () -> unreachable.accept(problem);
-      } catch (InterruptedException exception) {
-        // The addon is shutting down.
-        return;
-      }
-      if (!this.closed) {
-        Laby.labyAPI().minecraft().executeOnRenderThread(result);
-      }
-    });
-  }
-
-  private HttpRequest build(String method, String path, JsonObject body) {
-    UUID uuid = SessionIdentity.uuid();
-    HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(this.base() + path))
-        .timeout(REQUEST_TIMEOUT)
-        .header("Accept", "application/json")
-        .header("X-Player-UUID", uuid == null ? "" : uuid.toString())
-        .header("X-Player-Name", SessionIdentity.name());
-    String token = this.addon.configuration().apiToken().get();
-    if (token != null && !token.isEmpty()) {
-      request.header("X-Api-Token", token);
-    }
-    if (body == null) {
-      return request.method(method, BodyPublishers.noBody()).build();
-    }
-    return request.header("Content-Type", "application/json").method(method, BodyPublishers.ofString(GSON.toJson(body))).build();
-  }
-
-  private String base() {
-    String url = this.addon.configuration().backendUrl().get();
-    String base = url == null ? "" : url.trim();
-    if (!base.startsWith("http://") && !base.startsWith("https://")) {
-      throw new IllegalArgumentException("The address of the backend must start with http:// or https://");
-    }
-    return base.endsWith("/") ? base.substring(0, base.length() - 1) : base;
   }
 
   private ActionResult parseAction(int status, String body) {

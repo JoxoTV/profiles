@@ -133,5 +133,20 @@
   "legal": "Profiles is a project by JoxoTV. It does not belong to Mojang, Microsoft, or LabyMod.",
   "season.new_year": "Only Dec 30 – Jan 1",
   "season.christmas": "Only Dec 1 – 26",
-  "season.easter": "Only for Easter"
+  "season.easter": "Only for Easter",
+  "privacy": "Privacy",
+  "privacy.start": "Privacy, in short",
+  "privacy.startInfo": "When you open Profiles for the first time, it asks whether you want to play together with others. If you say *no*, everything stays on your computer. If you say *yes*, our server stores what is written here, and nothing else. You can change this at any time in the *settings* of your card. If you are under 16, please ask your parents first.",
+  "privacy.what": "What is stored?",
+  "privacy.whatInfo": "Your *UUID* and your *name* in Minecraft, everything you enter on your card (description, status, favorite person, links, birthday without the year, and wish list), your *playtime*, when you were last there, coins, purchases, badges, presents, and codes you have used, which profiles you have visited, and two numbers for badges: how many LabyMod friends you have and on how many servers you have played. The addon does *not* send your list of friends or the names of the servers.",
+  "privacy.comments": "Comments",
+  "privacy.commentsInfo": "All *comments* are stored, even if they were changed, deleted, or refused because of an insult. *JoxoTV* can read them to protect players from insults and to look at reports. After *6 months*, deleted comments disappear there, too.",
+  "privacy.who": "Who sees this?",
+  "privacy.whoInfo": "Other players see your *card*, but not your birthday, your coins, your playtime, or who has visited you. Only *JoxoTV*, who runs the server, sees everything. We sell nothing and show no ads. The connection is encrypted and goes through *Cloudflare*. Like every website, Cloudflare sees your IP address. Our server only keeps it in its memory for a short time to stop attacks.",
+  "privacy.howLong": "For how long?",
+  "privacy.howLongInfo": "Your profile stays until *you delete it*. The server makes a backup every day. It is replaced after *7 days*.",
+  "privacy.delete": "Delete everything",
+  "privacy.deleteInfo": "Open your profile with *P*, click the *gear*, and then *Delete my data*. Your profile, your coins, your purchases, and all comments from you and to you are gone at once, and after 7 days also from the backups. Only a running ban stays stored with your UUID.",
+  "privacy.questions": "Any questions?",
+  "privacy.questionsInfo": "*JoxoTV* runs the server. Write to us with a *ticket* on our Discord if you want to know or correct something, or if you want to have your data. The link is at the bottom of this page."
 }

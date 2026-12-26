@@ -29,6 +29,11 @@ public class ProfilesConfiguration extends AddonConfig {
   @SwitchSetting
   private final ConfigProperty<Boolean> showBulletPoint = new ConfigProperty<>(true);
 
+  /** Only with this switch, the addon talks to the server. It is off until the player has agreed. */
+  @SettingSection("online")
+  @SwitchSetting
+  private final ConfigProperty<Boolean> online = new ConfigProperty<>(false);
+
   @SettingSection("card")
   @SwitchSetting
   private final ConfigProperty<Boolean> animations = new ConfigProperty<>(true);
@@ -39,7 +44,9 @@ public class ProfilesConfiguration extends AddonConfig {
   @DropdownSetting
   private final ConfigProperty<CardSize> cardSize = new ConfigProperty<>(CardSize.NORMAL);
 
-  /** The last version whose news the player has seen. It has no field in the settings. */
+  /** Whether the player has already answered the question about the server. It has no field in the settings. */
+  private final ConfigProperty<Boolean> askedOnline = new ConfigProperty<>(false);
+  /** The last version whose news the player has seen. */
   private final ConfigProperty<String> seenVersion = new ConfigProperty<>("");
   /** The last birthdays on which the player got the message in the chat and the window with the cake. */
   private final ConfigProperty<String> wishedOn = new ConfigProperty<>("");
@@ -55,7 +62,7 @@ public class ProfilesConfiguration extends AddonConfig {
 
   @Override
   public int getConfigVersion() {
-    return 2;
+    return 3;
   }
 
   public ConfigProperty<ProfilesLanguage> language() {
@@ -83,6 +90,14 @@ public class ProfilesConfiguration extends AddonConfig {
     return this.cardSize;
   }
 
+  public ConfigProperty<Boolean> online() {
+    return this.online;
+  }
+
+  public ConfigProperty<Boolean> askedOnline() {
+    return this.askedOnline;
+  }
+
   public ConfigProperty<String> seenVersion() {
     return this.seenVersion;
   }
@@ -101,10 +116,6 @@ public class ProfilesConfiguration extends AddonConfig {
 
   public ConfigProperty<String> backendUrl() {
     return this.advanced.backendUrl();
-  }
-
-  public ConfigProperty<String> apiToken() {
-    return this.advanced.apiToken();
   }
 
   public ConfigProperty<Boolean> offlinePreview() {

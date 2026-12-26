@@ -55,6 +55,8 @@ public final class ProfileModels {
   public static final class Profile extends Wardrobe {
     public String uuid;
     public String username;
+    /** This player does not use Profiles online, so nothing is known about them. */
+    public boolean absent;
     public String bio = "";
     public FavoritePerson favorite = new FavoritePerson();
     /** Names on other platforms, by the key of the {@link Platform}. */

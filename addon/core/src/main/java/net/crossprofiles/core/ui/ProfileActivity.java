@@ -23,6 +23,7 @@ import net.crossprofiles.core.shared.Platform;
 import net.crossprofiles.core.shared.PlayerNames;
 import net.crossprofiles.core.shared.Presence;
 import net.crossprofiles.core.shared.Present;
+import net.crossprofiles.core.shared.ProfileLinks;
 import net.crossprofiles.core.shared.ProfileModels;
 import net.crossprofiles.core.shared.ProfileModels.ActionResult;
 import net.crossprofiles.core.shared.ProfileModels.Comment;
@@ -114,9 +115,19 @@ public class ProfileActivity extends SimpleActivity {
     String seen = this.addon.configuration().seenVersion().get();
     if (!this.scene.version.equals(seen)) {
       boolean known = !seen.isEmpty() || this.addon.profiles().hasPlayed();
+      this.scene.newcomer = !known;
       this.edit.window = known ? ProfileEditState.Window.NEWS : ProfileEditState.Window.INTRO;
       this.addon.configuration().seenVersion().set(this.scene.version);
       this.addon.saveConfiguration();
+    } else {
+      this.askToConnect();
+    }
+  }
+
+  /** Nothing goes to the server before the player has answered this once. */
+  private void askToConnect() {
+    if (this.edit.window == null && !this.addon.configuration().askedOnline().get()) {
+      this.edit.window = ProfileEditState.Window.CONNECT;
     }
   }
 
@@ -203,6 +214,7 @@ public class ProfileActivity extends SimpleActivity {
     scene.coins = this.viewerCoins();
     scene.wardrobe = this.ownWardrobe();
     scene.together = this.addon.profiles().online();
+    scene.connected = this.addon.configuration().online().get();
     scene.animations = this.addon.configuration().animations().get();
     scene.sounds = this.addon.configuration().sounds().get();
     ProfilesLanguage language = this.addon.configuration().language().get();
@@ -489,6 +501,9 @@ public class ProfileActivity extends SimpleActivity {
   }
 
   private boolean handleVisitorClick() {
+    if (this.profile.absent) {
+      return false;
+    }
     if (this.scene.together && this.clicked(WindowSlots.GIVE)) {
       this.openPresents();
       return true;
@@ -636,6 +651,7 @@ public class ProfileActivity extends SimpleActivity {
       case NEWS -> {
         if (this.clicked(WindowSlots.NEWS_CLOSE) || !this.hovering(WindowSlots.NEWS)) {
           this.edit.closeWindow();
+          this.askToConnect();
         }
       }
       case BIRTHDAY -> {
@@ -647,9 +663,43 @@ public class ProfileActivity extends SimpleActivity {
         if (this.clicked(WindowSlots.introNext(this.edit.introStep)) && ++this.edit.introStep == WindowSlots.STEPS) {
           this.edit.introStep = 0;
           this.edit.closeWindow();
+          this.askToConnect();
+        }
+      }
+      case CONNECT -> {
+        if (this.clicked(WindowSlots.CONNECT_MORE)) {
+          Laby.labyAPI().minecraft().chatExecutor().openUrl(ProfileLinks.privacy(this.addon.texts().get("profiles.commands.language")));
+        } else if (this.clicked(WindowSlots.CONNECT_YES)) {
+          this.edit.closeWindow();
+          this.setOnline(true);
+        } else if (this.clicked(WindowSlots.CONNECT_NO)) {
+          this.edit.closeWindow();
+          this.setOnline(false);
+        }
+      }
+      case DELETE -> {
+        if (this.clicked(WindowSlots.DELETE_YES)) {
+          this.edit.closeWindow();
+          this.addon.profiles().deleteMe(this.whileOpen(result -> this.finish(result, "profiles.ui.deleted")));
+        } else if (this.clicked(WindowSlots.DELETE_NO)) {
+          this.edit.closeWindow();
         }
       }
     }
+  }
+
+  private void setOnline(boolean wanted) {
+    this.addon.profiles().setOnline(wanted, this.whileOpen(connected -> {
+      if (connected) {
+        this.showStatus("profiles.ui.connectDone");
+        this.refreshLive();
+      } else {
+        this.showLocalProfile();
+        if (wanted) {
+          this.showError("profiles.error.offline");
+        }
+      }
+    }));
   }
 
   private void handleFriendClick() {
@@ -800,6 +850,15 @@ public class ProfileActivity extends SimpleActivity {
       settings.cardSize().set(settings.cardSize().get().next());
     } else if (own && this.clicked(WindowSlots.settingButton(own, 4))) {
       this.edit.startBirthday(Birthday.typed(this.profile.birthday));
+    } else if (own && this.clicked(WindowSlots.settingButton(true, 5))) {
+      this.edit.closeWindow();
+      if (settings.online().get()) {
+        this.setOnline(false);
+      } else {
+        this.edit.window = ProfileEditState.Window.CONNECT;
+      }
+    } else if (own && this.clicked(WindowSlots.deleteDataButton())) {
+      this.edit.window = ProfileEditState.Window.DELETE;
     } else if (this.clicked(WindowSlots.pictureButton(own))) {
       this.edit.closeWindow();
       this.pictureIn = 3;
@@ -862,7 +921,7 @@ public class ProfileActivity extends SimpleActivity {
     this.edit.statusOpen = this.isOwnProfile() && this.edit.window == null && this.edit.asking == null
         && (typing || this.hovering(WindowSlots.STATUS) || this.edit.statusOpen && this.hovering(WindowSlots.STATUS_MENU));
     this.edit.hoveredTier = -1;
-    this.edit.pickerOpen = !this.isOwnProfile() && this.edit.changedComment() == null
+    this.edit.pickerOpen = !this.isOwnProfile() && !this.profile.absent && this.edit.changedComment() == null
         && (this.hovering(GuiSlots.SEND) || this.edit.pickerOpen && this.hovering(GuiSlots.TIER_POPUP));
     for (int i = 0; this.edit.pickerOpen && i < CommentEconomy.TIERS.length; i++) {
       if (this.hovering(GuiSlots.tierRow(i))) {
@@ -1069,7 +1128,7 @@ public class ProfileActivity extends SimpleActivity {
       if (revision == this.localRevision) {
         this.adopt(loaded);
       }
-    }), this.whileOpen(error -> this.showError("profiles.ui.loadError")));
+    }), this.whileOpen(error -> this.showError(error.equals("offline") ? "profiles.error.offline" : "profiles.ui.loadError")));
   }
 
   private void adopt(Profile loaded) {

@@ -26,6 +26,10 @@
         "name": "Oyuncu menüsü (fare tekerleği)",
         "description": "Bir oyuncuya orta tıkladığında menüde \"Profili gör\" seçeneğini gösterir."
       },
+      "online": {
+        "name": "Diğerleriyle bağlan",
+        "description": "Profilini herkes görür, yorum ve hediye gönderebilirsin. Kapalıyken her şey bilgisayarında kalır."
+      },
       "animations": {
         "name": "Animasyonlar",
         "description": "Süsler, emojiler ve rozetler hareket eder."
@@ -45,18 +49,14 @@
       },
       "advanced": {
         "name": "Gelişmiş",
-        "description": "Sunucu sahipleri için adres ve anahtar. Oyuncuların burada bir şey değiştirmesi gerekmez.",
+        "description": "Geliştirme için. Oyuncuların burada bir şey değiştirmesi gerekmez.",
         "backendUrl": {
-          "name": "Backend adresi",
-          "description": "Profil API'sinin adresi, örneğin http://localhost:3000"
-        },
-        "apiToken": {
-          "name": "API anahtarı",
-          "description": "İsteğe bağlı. Yalnızca backend ortak bir anahtar istiyorsa gerekir."
+          "name": "Sunucunun adresi",
+          "description": "Eklentinin bağlandığı Profiles sunucusu."
         },
         "offlinePreview": {
-          "name": "Yerel verileri kullan",
-          "description": "Backend'e ulaşılamıyorsa bilgisayarındaki profil verileri kullanılır."
+          "name": "Bu bilgisayardaki profil",
+          "description": "Bağlı değilken kayıtlı profilini gösterir."
         }
       },
       "header": {
@@ -68,6 +68,9 @@
         },
         "advanced": {
           "name": "Gelişmiş"
+        },
+        "online": {
+          "name": "Çevrimiçi"
         }
       }
     },
@@ -243,7 +246,6 @@
       "earned": "+%s coin!",
       "understood": "Anladım",
       "next": "İleri",
-      "start": "Hadi başla",
       "until": "son gün %s",
       "friends": "Arkadaşlar",
       "friendsUnknown": "Arkadaşlarını burada görmek için LabyMod sohbetine bağlan.",
@@ -275,7 +277,22 @@
       "wishesTitle": "İstek listen (%s/%s)",
       "wishesNone": "Zaten her şeye sahipsin!",
       "wishOn": "İste",
-      "wishOff": "Çıkar"
+      "wishOff": "Çıkar",
+      "connected": "Bağlı",
+      "connectTitle": "Diğerleriyle birlikte mi?",
+      "connectYes": "Evet, lütfen!",
+      "connectNo": "Hayır, sağ ol",
+      "connectDone": "Bağlandın!",
+      "deleteData": "Verilerimi sil",
+      "deleteTitle": "Her şey silinsin mi?",
+      "deleteText": "Profilin, coinlerin, satın aldıkların ve yorumların sunucudan sonsuza dek silinir.",
+      "deleteYes": "Evet, sil",
+      "deleted": "Sunucuda sana ait hiçbir şey kalmadı.",
+      "absent": "Bu oyuncu henüz bağlı değil.",
+      "connectText": "Herkes profilini görür, birbirinize yorum ve hediye gönderebilirsiniz. Bunun için sunucumuz profilini, tüm yorumları ve oyun süreni saklar. Her şey şifreli gönderilir.",
+      "connectCoins": "Coinlerin orada baştan başlar.",
+      "connectMore": "Neler saklanıyor?",
+      "absentInvite": "Bu oyuncuya Profiles’ı göster!"
     },
     "frame": {
       "default": "Standart Gri",
@@ -508,7 +525,7 @@
       "empty_comment": "Yorum boş olamaz.",
       "forbidden": "Bu yorumda bunu yapamazsın.",
       "rate_limited": "Lütfen biraz bekle.",
-      "offline": "Backend'e ulaşılamıyor.",
+      "offline": "Sunucuya şu an ulaşılamıyor. Bu bilgisayardaki profili görüyorsun.",
       "invalid_coin_cost": "Geçersiz coin miktarı.",
       "invalid_coins": "Geçersiz coin miktarı.",
       "invalid_rank": "Bilinmeyen rütbe.",
@@ -558,14 +575,14 @@
     },
     "news": {
       "title": "Profiles %s ile yeni",
-      "1": "Altı yeni çerçeve ve dokuz yeni süs",
-      "2": "Çoğu kademeli 29 yeni rozet ve arkadaş listesi",
-      "3": "100 emoji, yorumlarda sabitleme ve sıralama",
-      "4": "Kendi metninle durum ve sayfalarına bağlantılar",
-      "5": "Coin'lerine tıkla: ödül ve görevler",
-      "6": "Satın almadan önce her şeyi dene",
-      "7": "Dişli: animasyon, ses, boyut ve resim",
-      "8": "Noel, yılbaşı ve Paskalya için özel şeyler"
+      "1": "Diğerleriyle bağlan: Herkes profilini görür",
+      "2": "Arkadaşlarına hediyeler ve istek listesi",
+      "3": "Hediye kodları: Üstteki hediyeye tıkla",
+      "4": "Yeni çizimler: ateş, yıldız, coinler ve dahası",
+      "5": "Tüm rozetler daha temiz ve tek sırada",
+      "6": "\"Büyük\" artık kartını gerçekten büyütüyor",
+      "7": "Animasyonlar kapalıyken havada bir şey kalmıyor",
+      "8": "Dişli: bağlantı ve verilerin"
     },
     "intro": {
       "1": {

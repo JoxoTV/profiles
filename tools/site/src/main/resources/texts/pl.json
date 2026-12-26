@@ -133,5 +133,20 @@
   "legal": "Profiles to projekt JoxoTV. Nie należy do Mojang, Microsoftu ani LabyMod.",
   "season.new_year": "Tylko 30.12 – 1.01",
   "season.christmas": "Tylko 1.12 – 26.12",
-  "season.easter": "Tylko na Wielkanoc"
+  "season.easter": "Tylko na Wielkanoc",
+  "privacy": "Prywatność",
+  "privacy.start": "Prywatność w skrócie",
+  "privacy.startInfo": "Przy pierwszym otwarciu Profiles pyta, czy chcesz grać razem z innymi. Jeśli powiesz *nie*, wszystko zostaje na twoim komputerze. Jeśli powiesz *tak*, nasz serwer zapisuje tylko to, co jest opisane tutaj. Możesz to zmienić w każdej chwili w *ustawieniach* karty. Jeśli masz mniej niż 16 lat, zapytaj najpierw rodziców.",
+  "privacy.what": "Co jest zapisywane?",
+  "privacy.whatInfo": "Twoje *UUID* i *nazwa* w Minecrafcie, wszystko, co wpiszesz na karcie (opis, status, ulubiona osoba, linki, urodziny bez roku i lista życzeń), *czas gry*, kiedy ostatnio tu byłeś, monety, zakupy, odznaki, prezenty i użyte kody, odwiedzone profile oraz dwie liczby do odznak: ilu masz znajomych w LabyMod i na ilu serwerach grałeś. Dodatek *nie* wysyła listy znajomych ani nazw serwerów.",
+  "privacy.comments": "Komentarze",
+  "privacy.commentsInfo": "Wszystkie *komentarze* są zapisywane, także zmienione, usunięte lub odrzucone z powodu obelg. *JoxoTV* może je czytać, aby chronić graczy przed obelgami i sprawdzać zgłoszenia. Po *6 miesiącach* usunięte komentarze znikają także stamtąd.",
+  "privacy.who": "Kto to widzi?",
+  "privacy.whoInfo": "Inni gracze widzą twoją *kartę*, ale nie widzą urodzin, monet, czasu gry ani tego, kto cię odwiedził. Wszystko widzi tylko *JoxoTV*, który prowadzi serwer. Niczego nie sprzedajemy i nie pokazujemy reklam. Połączenie jest szyfrowane i przechodzi przez *Cloudflare*. Cloudflare, jak każda strona, widzi twój adres IP. Nasz serwer trzyma go tylko krótko w pamięci, aby bronić się przed atakami.",
+  "privacy.howLong": "Jak długo?",
+  "privacy.howLongInfo": "Twój profil zostaje, dopóki *go nie usuniesz*. Serwer codziennie robi kopię. Po *7 dniach* zastępuje ją nowa.",
+  "privacy.delete": "Usuń wszystko",
+  "privacy.deleteInfo": "Otwórz profil klawiszem *P*, kliknij *zębatkę*, a potem *Usuń moje dane*. Twój profil, monety, zakupy i wszystkie komentarze od ciebie i do ciebie znikają od razu, a po 7 dniach także z kopii. Tylko trwająca blokada zostaje zapisana z twoim UUID.",
+  "privacy.questions": "Masz pytania?",
+  "privacy.questionsInfo": "Serwer prowadzi *JoxoTV*. Jeśli chcesz się czegoś dowiedzieć, coś poprawić lub dostać swoje dane, napisz do nas przez *ticket* na Discordzie. Link jest na dole strony."
 }

@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
 import net.crossprofiles.core.CrossProfilesAddon;
+import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.BioSanitizer;
 import net.crossprofiles.core.shared.Catalog;
 import net.crossprofiles.core.shared.DailyTask;
@@ -64,16 +65,71 @@ public final class ProfileService implements ProfileGateway {
     return this.online;
   }
 
-  /** Asks the backend for a sign of life and calls back with the answer. */
+  /** Whether the player wants to be connected with the others. Without that, nothing leaves this computer. */
+  private boolean wanted() {
+    return Boolean.TRUE.equals(this.addon.configuration().online().get());
+  }
+
+  /** Looks for the server, logs in if that is necessary, and calls back with the outcome. */
   public void refreshStatus(Consumer<Boolean> callback) {
-    this.http.ping(answered -> {
-      this.online = answered;
+    if (!this.wanted()) {
+      this.online = false;
+      callback.accept(false);
+      return;
+    }
+    this.http.connect(answered -> {
+      this.online = answered && this.wanted();
       this.lastPingAt = System.currentTimeMillis();
-      if (answered && !this.economyLoaded) {
+      if (this.online && !this.economyLoaded) {
         this.economyLoaded = true;
         this.http.loadConfig(config -> this.economy = config);
       }
-      callback.accept(answered);
+      if (this.online && this.http.takeFresh()) {
+        this.move(() -> callback.accept(this.online));
+      } else {
+        callback.accept(this.online);
+      }
+    });
+  }
+
+  /** The texts of the player move to the server once. Coins and items do not, because everybody could change them in the file. */
+  private void move(Runnable done) {
+    Profile own = this.local.snapshot("", "");
+    for (Platform platform : Platform.values()) {
+      String name = own.links.get(platform.key());
+      if (name != null) {
+        this.http.setLink(platform, name, ignored -> {
+        });
+      }
+    }
+    if (own.birthday != null && !own.birthday.isEmpty()) {
+      this.http.setBirthday(own.birthday, ignored -> {
+      });
+    }
+    this.http.updateSelf(own.bio, own.favorite == null ? null : own.favorite.username, ignored -> done.run());
+  }
+
+  /** Turns the connection with the other players on or off, and reports whether they are connected now. */
+  public void setOnline(boolean wanted, Consumer<Boolean> callback) {
+    this.addon.configuration().online().set(wanted);
+    this.addon.configuration().askedOnline().set(true);
+    this.addon.saveConfiguration();
+    if (!wanted) {
+      this.online = false;
+      this.http.logOut();
+      this.cache.clear();
+    }
+    this.refreshStatus(callback);
+  }
+
+  /** Deletes everything that the server knows about the player. The profile on this computer stays. */
+  public void deleteMe(Consumer<ActionResult> callback) {
+    this.http.deleteMe(result -> {
+      if (result.ok) {
+        this.setOnline(false, ignored -> callback.accept(result));
+      } else {
+        callback.accept(result.unreachable ? ActionResult.failed("offline") : result);
+      }
     });
   }
 
@@ -99,14 +155,11 @@ public final class ProfileService implements ProfileGateway {
 
   /** Loads the newest version from the backend. Without a backend, the local profile stays on the screen. */
   public void refreshLive(String idOrName, Consumer<Profile> success, Consumer<String> error) {
-    Consumer<String> failed = message -> {
-      if (!this.localAllowed()) {
-        error.accept(message);
-      }
-    };
     this.refreshStatus(answered -> {
       if (!answered) {
-        failed.accept("offline");
+        if (this.wanted()) {
+          error.accept("offline");
+        }
         return;
       }
       this.http.loadProfile(idOrName.isEmpty() ? ownId() : idOrName, profile -> {
@@ -114,7 +167,7 @@ public final class ProfileService implements ProfileGateway {
         this.cache.put(key(profile.uuid), profile);
         this.cache.put(key(profile.username), profile);
         success.accept(profile);
-      }, failed);
+      }, error);
     });
   }
 
@@ -153,10 +206,10 @@ public final class ProfileService implements ProfileGateway {
 
   // --- actions ---
 
-  @Override
+  /** Reports playtime, which earns coins and keeps the streak. */
   public void heartbeat(int seconds, Consumer<ActionResult> callback) {
     this.local.heartbeat(seconds, callback);
-    this.whenOnline(() -> this.http.heartbeat(seconds, ignored -> {
+    this.whenOnline(() -> this.http.heartbeat(seconds, Math.min(FriendList.count(), BadgeCatalog.FRIENDS), Math.min(this.local.servers(), BadgeCatalog.SERVERS), ignored -> {
     }));
   }
 

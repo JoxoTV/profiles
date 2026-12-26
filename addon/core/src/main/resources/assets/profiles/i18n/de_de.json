@@ -26,6 +26,10 @@
         "name": "Spielermenü (Mausrad)",
         "description": "Zeigt „Profil ansehen“ im Spielermenü, wenn du einen Spieler mit dem Mausrad anklickst."
       },
+      "online": {
+        "name": "Mit anderen verbinden",
+        "description": "Alle sehen dein Profil, und du kannst Kommentare und Geschenke verschicken. Ausgeschaltet bleibt alles auf deinem Computer."
+      },
       "animations": {
         "name": "Animationen",
         "description": "Dekos, Emojis und Badges bewegen sich."
@@ -45,18 +49,14 @@
       },
       "advanced": {
         "name": "Erweitert",
-        "description": "Backend-Adresse und Token für Server-Betreiber. Spieler müssen hier nichts ändern.",
+        "description": "Für die Entwicklung. Spieler müssen hier nichts ändern.",
         "backendUrl": {
-          "name": "Backend-URL",
-          "description": "Adresse der Profil-API, zum Beispiel http://localhost:3000"
-        },
-        "apiToken": {
-          "name": "API-Token",
-          "description": "Optional. Nur nötig, wenn das Backend einen gemeinsamen Token verlangt."
+          "name": "Adresse des Servers",
+          "description": "Der Profiles-Server, mit dem sich das Addon verbindet."
         },
         "offlinePreview": {
-          "name": "Lokalen Fallback nutzen",
-          "description": "Wenn das Backend nicht erreichbar ist, lokale Profildaten verwenden."
+          "name": "Profil auf diesem Computer",
+          "description": "Zeigt dein gespeichertes Profil, solange du nicht verbunden bist."
         }
       },
       "header": {
@@ -68,6 +68,9 @@
         },
         "advanced": {
           "name": "Erweitert"
+        },
+        "online": {
+          "name": "Online"
         }
       }
     },
@@ -243,7 +246,6 @@
       "earned": "+%s Coins!",
       "understood": "Alles klar",
       "next": "Weiter",
-      "start": "Los geht's",
       "until": "bis %s",
       "friends": "Freunde",
       "friendsUnknown": "Verbinde dich mit dem LabyMod-Chat, dann siehst du hier deine Freunde.",
@@ -275,7 +277,22 @@
       "wishesTitle": "Deine Wunschliste (%s/%s)",
       "wishesNone": "Du hast schon alles!",
       "wishOn": "Wünschen",
-      "wishOff": "Entfernen"
+      "wishOff": "Entfernen",
+      "connected": "Verbunden",
+      "connectTitle": "Mit anderen zusammen?",
+      "connectYes": "Ja, gern!",
+      "connectNo": "Nein, danke",
+      "connectDone": "Du bist verbunden!",
+      "deleteData": "Meine Daten löschen",
+      "deleteTitle": "Alles löschen?",
+      "deleteText": "Dein Profil, deine Coins, Käufe und Kommentare verschwinden für immer vom Server.",
+      "deleteYes": "Ja, löschen",
+      "deleted": "Auf dem Server ist nichts mehr von dir.",
+      "absent": "Dieser Spieler ist noch nicht verbunden.",
+      "connectText": "Alle sehen dein Profil, und ihr könnt euch Kommentare und Geschenke schicken. Dafür speichert unser Server dein Profil, alle Kommentare und deine Spielzeit. Alles wird geschützt übertragen.",
+      "connectCoins": "Deine Coins fangen dort neu an.",
+      "connectMore": "Was wird gespeichert?",
+      "absentInvite": "Zeig diesem Spieler doch Profiles!"
     },
     "frame": {
       "default": "Standard Grau",
@@ -508,7 +525,7 @@
       "empty_comment": "Der Kommentar darf nicht leer sein.",
       "forbidden": "Das darfst du bei diesem Kommentar nicht.",
       "rate_limited": "Bitte warte einen Moment.",
-      "offline": "Backend ist nicht erreichbar.",
+      "offline": "Der Server ist gerade nicht da. Du siehst das Profil von diesem Computer.",
       "invalid_coin_cost": "Ungültige Coin-Stufe.",
       "invalid_rank": "Unbekannter Rang.",
       "invalid_coins": "Ungültige Coin-Anzahl.",
@@ -558,14 +575,14 @@
     },
     "news": {
       "title": "Neu in Profiles %s",
-      "1": "Sechs neue Frames und neun neue Dekos",
-      "2": "29 neue Badges, viele mit Stufen, und eine Freundesliste",
-      "3": "100 Emojis, Anpinnen und Sortieren bei Kommentaren",
-      "4": "Status mit eigenem Text und Links zu deinen Seiten",
-      "5": "Klick auf deine Coins: Belohnung und Aufgaben",
-      "6": "Alles anprobieren, bevor du es kaufst",
-      "7": "Zahnrad: Animationen, Sounds, Größe und Bild",
-      "8": "Extras zu Weihnachten, Silvester und Ostern"
+      "1": "Verbinde dich mit anderen: Alle sehen dein Profil",
+      "2": "Geschenke für Freunde und eine Wunschliste",
+      "3": "Geschenkcodes: Klick oben auf das Geschenk",
+      "4": "Neu gezeichnet: Feuer, Stern, Coins und mehr",
+      "5": "Alle Badges sauberer und gerade in einer Reihe",
+      "6": "„Groß“ macht deine Karte jetzt wirklich größer",
+      "7": "Ohne Animationen fliegt nichts mehr herum",
+      "8": "Zahnrad: Verbindung und deine Daten"
     },
     "intro": {
       "1": {

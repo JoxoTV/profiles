@@ -40,7 +40,6 @@ public final class BadgeCatalog {
     }
   }
 
-  public static final float GAP = 2.0F;
   /** Badges side by side in the box. With more of them, the box can be scrolled. */
   public static final int VISIBLE = 5;
   /** Everybody who uses Profiles up to and including March 1, 2027 (German time) gets OG. Later nobody can get it. */
@@ -81,7 +80,7 @@ public final class BadgeCatalog {
   private static final String BIRTHDAY = "birthday";
   private static final String UNSTOPPABLE = "unstoppable";
   private static final String EXPLORER = "explorer";
-  private static final String GLOBETROTTER = "globetrotter";
+  public static final String GLOBETROTTER = "globetrotter";
   private static final String VETERAN = "veteran";
   private static final String EARLY_BIRD = "earlybird";
   private static final String BUSY_BEE = "busybee";

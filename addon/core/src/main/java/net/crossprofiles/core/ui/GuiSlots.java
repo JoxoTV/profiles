@@ -1,6 +1,8 @@
 package net.crossprofiles.core.ui;
 
+import java.util.List;
 import java.util.function.IntFunction;
+import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.Catalog;
 import net.crossprofiles.core.shared.CommentEconomy;
 
@@ -108,6 +110,27 @@ public final class GuiSlots {
   private static final float[][][] COMMENT_EMOJIS = emojiCells(COMMENT_PICKERS);
 
   private GuiSlots() {
+  }
+
+  /**
+   * Left edges of the badges in their box. All gaps are the same, whatever the width of the badges is.
+   *
+   * @param arrows true if there are more badges than fit, so both sides need room for an arrow
+   */
+  public static float[] badgePlaces(List<BadgeCatalog.Badge> badges, boolean arrows) {
+    float left = arrows ? BADGES_LEFT[0] + BADGES_LEFT[2] : BADGES[0] + 1.0F;
+    float free = (arrows ? BADGES_RIGHT[0] : BADGES[0] + BADGES[2] - 1.0F) - left;
+    for (BadgeCatalog.Badge badge : badges) {
+      free -= badge.width();
+    }
+    float gap = free / (badges.size() + 1);
+    float[] places = new float[badges.size()];
+    float x = left + gap;
+    for (int i = 0; i < places.length; i++) {
+      places[i] = Math.round(x * 3.0F) / 3.0F;
+      x += badges.get(i).width() + gap;
+    }
+    return places;
   }
 
   /** Visitors have a comment bar below the list, so their list is shorter. */

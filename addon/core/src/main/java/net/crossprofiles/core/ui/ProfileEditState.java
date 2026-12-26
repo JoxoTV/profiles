@@ -58,7 +58,11 @@ public final class ProfileEditState {
     /** What you can give to the player whose profile is open, or your own wishes. */
     PRESENTS,
     /** Something that another player has given to you. */
-    UNPACK
+    UNPACK,
+    /** Asks once whether the player wants to be connected with the others. */
+    CONNECT,
+    /** Asks before everything on the server is deleted. */
+    DELETE
   }
 
   /**

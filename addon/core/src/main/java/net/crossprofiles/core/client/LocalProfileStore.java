@@ -58,7 +58,6 @@ public final class LocalProfileStore implements ProfileGateway {
 
   private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
   private static final int MAX_HEARTBEAT_SECONDS = 90;
-  /** The night starts at midnight and ends at five o'clock on the computer of the player. */
 
   private final Logging logger;
   private final Path file = Path.of(System.getProperty("user.home"), ".crossprofiles", "preview-store.json");
@@ -112,6 +111,11 @@ public final class LocalProfileStore implements ProfileGateway {
     return ProfileModels.looksLikeUuid(clean) ? "" : clean;
   }
 
+  /** On how many different servers the player has been. */
+  public synchronized int servers() {
+    return this.self().milestones.servers.size();
+  }
+
   // --- actions ---
 
   /** Runs an action and reports its outcome on the render thread. */
@@ -123,7 +127,6 @@ public final class LocalProfileStore implements ProfileGateway {
     Laby.labyAPI().minecraft().executeOnRenderThread(() -> callback.accept(result));
   }
 
-  @Override
   public void heartbeat(int seconds, Consumer<ActionResult> callback) {
     this.answer(callback, () -> {
       StoredPlayer self = this.self();

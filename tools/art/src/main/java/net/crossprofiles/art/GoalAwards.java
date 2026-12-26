@@ -4,7 +4,6 @@ import static net.crossprofiles.art.Palette.ramp;
 import static net.crossprofiles.art.Palette.rgb;
 import static net.crossprofiles.art.Shape.cone;
 import static net.crossprofiles.art.Shape.ellipse;
-import static net.crossprofiles.art.Shape.fill;
 import static net.crossprofiles.art.Shape.line;
 import static net.crossprofiles.art.Shape.polygon;
 import static net.crossprofiles.art.Shape.roundBox;
@@ -25,7 +24,7 @@ final class GoalAwards {
 
   /** One part with its own outline and a rough surface. */
   private static void part(Canvas c, String outline, Shape shape, int[] tones, Shape.Tone tone) {
-    Decoration.outlined(c, rgb(outline), layer -> fill(layer, shape, tones, tone));
+    Decoration.outlined(c, rgb(outline), layer -> smooth(layer, shape, tones, tone));
   }
 
   /** One part with its own outline and a clean surface. */
@@ -75,7 +74,7 @@ final class GoalAwards {
     part(c, "1c1008", polygon(19.6, 12, 23, 14.4, 19.6, 16.6), ramp("2c1c10 4c3420"), (x, y) -> 1);
     Shape body = ellipse(11, 14.4, 9.6, 6.8);
     part(c, "2c1804", body, ramp("b86c08 e09418 f8bc30 ffdc58 fff09c"), (x, y) -> 3.8 - (y - 8) * .24);
-    fill(c, (x, y) -> body.contains(x, y) && (Math.abs(x - 11.5 + (y - 14) * .08) <= 1.5 || Math.abs(x - 16.5 + (y - 14) * .16) <= 1.4), ramp("180e08 2c1c10 4c3420"), (x, y) -> 1.8 - (y - 9) * .12);
+    smooth(c, (x, y) -> body.contains(x, y) && (Math.abs(x - 11.5 + (y - 14) * .08) <= 1.5 || Math.abs(x - 16.5 + (y - 14) * .16) <= 1.4), ramp("180e08 2c1c10 4c3420"), (x, y) -> 1.8 - (y - 9) * .12);
     c.rect(5, 12, 2, 3, rgb("180e08"));
     c.px(5, 12, WHITE);
     c.rect(3, 16, 2, 1, rgb("ff9c6c"));
@@ -117,14 +116,7 @@ final class GoalAwards {
   /** Blue fire of the souls with a golden crown, for a very long streak. */
   static Canvas soulFlame() {
     Canvas c = new Canvas(SIZE, SIZE);
-    Shape tongue = (x, y) -> y >= 1 && y <= 15 && Math.abs(x - MID - Math.sin((15 - y) / 4.5) * 2.2) <= 7.4 * Math.pow((y - 1) / 14, .95) + .4;
-    Shape fire = tongue.and(ellipse(MID, 15, 8.4, 7.2)).and(cone(4.4, 6, 15, 2.4)).and(cone(19, 8, 16, 2));
-    clean(c, "02122c", fire, ramp("0a3c84 0c5cb4 1484dc 34b4f4 7cdcfc c4f8ff"), (x, y) -> 4.9 - y / 6.4 + (11 - x) * .09);
-    smooth(c, cone(11.8, 7, 16, 5.2).and(ellipse(11.7, 16.4, 5.2, 5)), ramp("34b4f4 6cd4fc a4ecff d4faff"), (x, y) -> (y - 5) / 4.4);
-    smooth(c, cone(11.8, 12, 18, 3).and(ellipse(11.8, 17.6, 3, 3.2)), ramp("d4faff f4ffff ffffff"), (x, y) -> (y - 11) / 3.0);
-    for (int[] spark : new int[][] {{17, 3, 1}, {5, 2, 1}, {20, 5, 0}, {2, 7, 0}, {21, 10, 1}}) {
-      c.px(spark[0], spark[1], rgb(spark[2] == 1 ? "c4f8ff" : "34b4f4"));
-    }
+    Icons.fire(c, .55, "04143c", "0c3c94 1458c0 1c7ce0 2c9cf4 54bcfc 98dcff", "28b0f0 4cccf8 7ce4fc a4f0ff c4f8ff", "c8f8ff ecfdff ffffff");
     return c;
   }
 
@@ -205,7 +197,7 @@ final class GoalAwards {
     int[][] tones = {ramp("a83c64 dc6890 ff98b8 ffc4d8 ffe4ee"), ramp("6c0818 9c1228 cc1c38 ec3450 fc5c70 ff94a0"), GOLD,
         ramp("0c5c74 1890a8 34c4d4 78e8ec b4faf8 e8ffff"), ramp("5c1494 9c28d0 dc48e4 ff78c8 ffb8d8 ffecf4")};
     String outline = new String[] {"4c1428", "38020e", "341602", "04283c", "24083c"}[level - 1];
-    double size = new double[] {1.02, 1.42, 1.42, 1.28, 1.02}[level - 1];
+    double size = new double[] {1.28, 1.42, 1.42, 1.28, 1.1}[level - 1];
     double top = new double[] {8.4, 7.4, 7.4, 10.4, 10}[level - 1];
     if (level == 5) {
       int[] feathers = ramp("a8b4e0 ccd8f8 eef4ff ffffff");
@@ -223,7 +215,7 @@ final class GoalAwards {
         c.px(edge[0], edge[1] + 1, tones[3][5]);
       }
     }
-    fill(c, line(MID - size * 5.4, top + size, MID - size * 5, top - size * 1.2, 1.7).and(line(MID - size * 5, top - size * 1.2, MID - size * 3.4, top - size * 2.6, 1.6)),
+    smooth(c, line(MID - size * 5.4, top + size, MID - size * 5, top - size * 1.2, 1.7).and(line(MID - size * 5, top - size * 1.2, MID - size * 3.4, top - size * 2.6, 1.6)),
         ramp("ffffff"), (x, y) -> 0);
     if (level >= 4) {
       Shape crown = polygon(6.4, 1, 9.4, 3.4, MID, -.6, 13.6, 3.4, 16.6, 1, 15.6, 6.6, 7.4, 6.6);
@@ -264,7 +256,7 @@ final class GoalAwards {
       }
     }
     int core = radius > 6 ? 3 : 1;
-    fill(c, ellipse(cx, cy, core * .8, core * .8), ramp("ffe890 ffffff"), (x, y) -> 1.4);
+    smooth(c, ellipse(cx, cy, core * .8, core * .8), ramp("ffe890 ffffff"), (x, y) -> 1.4);
   }
 
   /** Page of a calendar with a big seven and a green check mark. */

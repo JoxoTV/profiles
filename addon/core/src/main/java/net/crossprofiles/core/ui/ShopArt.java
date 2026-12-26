@@ -29,6 +29,11 @@ public final class ShopArt {
     return "deco_" + id + ".png";
   }
 
+  /** One picture without anything that hangs in the air, for players who have switched off the animations. */
+  public static String stillDecoration(String id) {
+    return "still_" + id + ".png";
+  }
+
   /** Picture of the animation at this moment. */
   public static int decorationPicture(long timeMs) {
     return (int) (timeMs / PICTURE_MS % DECORATION_PICTURES);

@@ -9,6 +9,8 @@ public final class Painter {
   /** Visible height of the Minecraft font: 7 pixel capitals plus the shadow. */
   private static final float GLYPH_HEIGHT = 8.0F;
   private static final float MIN_TEXT_SCALE = 0.5F;
+  /** Pixels of the monitor that stay free next to a large card, both sides together. */
+  private static final float LARGE_GAP = 16.0F;
   /** Below this scale, nobody can read the texts anymore. */
   private static final float MIN_SCALE = 0.55F;
 
@@ -36,16 +38,24 @@ public final class Painter {
 
   /** A large card uses the whole screen, and a small one has one monitor pixel less per texture pixel. */
   public static float fitScale(float screenWidth, float screenHeight, float guiScale, CardSize size) {
-    float room = Math.min((screenWidth - 8.0F) / GuiSlots.CANVAS_W, (screenHeight - 28.0F) / GuiSlots.CANVAS_H);
-    float fit = Math.max(MIN_SCALE, size == CardSize.LARGE ? room : Math.min(1.0F, room));
+    float fit = Math.max(MIN_SCALE, Math.min(1.0F, room(screenWidth - 8.0F, screenHeight - 28.0F)));
     float crisp = (float) Math.floor(fit * guiScale + 0.001F) / guiScale;
-    // Above its full size, the card always keeps whole pixels.
-    float normal = crisp >= fit * 0.85F || crisp >= 1.0F ? crisp : fit;
-    if (size != CardSize.SMALL) {
+    float normal = crisp >= fit * 0.85F ? crisp : fit;
+    if (size == CardSize.LARGE) {
+      // Only a small gap stays free. Quarters of a pixel let the card grow where a whole one has no room.
+      float gap = LARGE_GAP / guiScale;
+      float room = (float) Math.floor(room(screenWidth - gap, screenHeight - gap) * guiScale * 4.0F) / 4.0F / guiScale;
+      return Math.max(normal, room);
+    }
+    if (size == CardSize.NORMAL) {
       return normal;
     }
     float smaller = (Math.round(normal * guiScale) - 1) / guiScale;
     return smaller >= MIN_SCALE ? smaller : Math.max(MIN_SCALE, normal * 0.8F);
+  }
+
+  private static float room(float width, float height) {
+    return Math.min(width / GuiSlots.CANVAS_W, height / GuiSlots.CANVAS_H);
   }
 
   public void texture(String file, float x, float y, float width, float height) {
@@ -54,6 +64,15 @@ public final class Painter {
 
   public void sprite(String file, int index, int count, int pixels, float x, float y, float size) {
     this.surface.sprite(file, index, count, pixels, this.x(x), this.y(y), size * this.scale, size * this.scale);
+  }
+
+  /** Decoration that moves, or stands still if the player wants that. */
+  public void decoration(String id, boolean moving, long time, float x, float y, float size) {
+    if (moving) {
+      this.sprite(ShopArt.decoration(id), ShopArt.decorationPicture(time), ShopArt.DECORATION_PICTURES, ShopArt.DECORATION_SIZE, x, y, size);
+    } else {
+      this.texture(ShopArt.stillDecoration(id), x, y, size, size);
+    }
   }
 
   public void head(String uuid, String username, boolean self, float x, float y, float size) {

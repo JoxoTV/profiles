@@ -44,7 +44,7 @@ Dschungel, Herbstlaub, Katze, Heiligenschein, Wasserring, Schneefall, Korallenri
 - **Champion, Creator, Designer und Beta-Tester:** für besondere Leute, vergeben von JoxoTV
 
 **👋 Triff andere**
-Öffne ein Profil mit `/profile <Name>` oder einem Mittelklick auf den Spieler. Hinterlass einen Kommentar mit Emojis und gib Reputation. Deine Freunde aus LabyMod stehen in einer eigenen Liste, mit einem Punkt für alle, die gerade da sind. Benimmt sich jemand daneben, meldest du ihn mit `/profile melden <Name>`.
+Öffne ein Profil mit `/profile <Name>` oder einem Mittelklick auf den Spieler. Hinterlass einen Kommentar mit Emojis, gib Reputation oder kauf ihm etwas von seiner Wunschliste. Deine Freunde aus LabyMod stehen in einer eigenen Liste, mit einem Punkt für alle, die gerade da sind. Benimmt sich jemand daneben, meldest du ihn mit `/profile melden <Name>`.
 
 **⌨️ Befehle**
 - `/profile` öffnet dein Profil
@@ -58,7 +58,7 @@ Dschungel, Herbstlaub, Katze, Heiligenschein, Wasserring, Schneefall, Korallenri
 
 **ℹ️ Gut zu wissen**
 - Profiles gibt es auf Deutsch, Englisch, Türkisch, Polnisch, Französisch und Spanisch
-- Es gibt noch keinen öffentlichen Profiles-Server. Bis dahin liegen dein Profil, deine Coins und deine Kommentare auf deinem eigenen Computer, und andere Spieler sehen sie nicht
+- Profiles fragt dich, ob du mit anderen verbunden sein willst. Sagst du Nein, bleibt alles auf deinem Computer. Was unser Server speichert, steht hier: https://profiles-addon.com/privacy/
 
 **🔗 Mehr von Profiles**
 - Probier alle Frames und Dekos live aus: https://profiles-addon.com/

@@ -1,11 +1,16 @@
 package net.crossprofiles.art;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 
 /** Pixel canvas: whole pixels in flat colors, without blur and without half-transparent edges. */
 final class Canvas {
+
+  /** Sparkles have five pixels or less. */
+  private static final int CRUMB = 6;
 
   final int width;
   final int height;
@@ -117,6 +122,56 @@ final class Canvas {
     for (int i = 0; i < part.colors.length; i++) {
       if (part.filled[i]) {
         this.px(x + i % part.width, y + i / part.width, part.colors[i]);
+      }
+    }
+  }
+
+  /** The same picture in the middle of its canvas. Loose sparkles around it do not count. */
+  Canvas centered() {
+    Canvas main = new Canvas(this.width, this.height);
+    main.over(this, 0, 0);
+    main.removeCrumbs(CRUMB);
+    int left = this.width;
+    int right = -1;
+    int top = this.height;
+    int bottom = -1;
+    for (int i = 0; i < main.filled.length; i++) {
+      if (main.filled[i]) {
+        left = Math.min(left, i % this.width);
+        right = Math.max(right, i % this.width);
+        top = Math.min(top, i / this.width);
+        bottom = Math.max(bottom, i / this.width);
+      }
+    }
+    Canvas moved = new Canvas(this.width, this.height);
+    moved.over(this, (this.width - 1 - left - right) / 2, (this.height - 1 - top - bottom) / 2);
+    return moved;
+  }
+
+  /** Clears everything that hangs loose and has fewer pixels than {@code smallest}. */
+  void removeCrumbs(int smallest) {
+    boolean[] seen = new boolean[this.filled.length];
+    for (int start = 0; start < this.filled.length; start++) {
+      if (!this.filled[start] || seen[start]) {
+        continue;
+      }
+      List<Integer> piece = new ArrayList<>(List.of(start));
+      seen[start] = true;
+      for (int next = 0; next < piece.size(); next++) {
+        int x = piece.get(next) % this.width;
+        int y = piece.get(next) / this.width;
+        for (int near = 0; near < 9; near++) {
+          int column = x + near % 3 - 1;
+          int row = y + near / 3 - 1;
+          int place = row * this.width + column;
+          if (column >= 0 && column < this.width && row >= 0 && row < this.height && this.filled[place] && !seen[place]) {
+            seen[place] = true;
+            piece.add(place);
+          }
+        }
+      }
+      if (piece.size() < smallest) {
+        piece.forEach(place -> this.filled[place] = false);
       }
     }
   }

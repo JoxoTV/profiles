@@ -133,5 +133,20 @@
   "legal": "Profiles, JoxoTV'nin bir projesidir. Mojang, Microsoft veya LabyMod'a ait değildir.",
   "season.new_year": "Sadece 30 Ara – 1 Oca",
   "season.christmas": "Sadece 1 – 26 Ara",
-  "season.easter": "Sadece Paskalya'da"
+  "season.easter": "Sadece Paskalya'da",
+  "privacy": "Gizlilik",
+  "privacy.start": "Kısaca gizlilik",
+  "privacy.startInfo": "Profiles’ı ilk açtığında diğer oyuncularla birlikte oynamak isteyip istemediğini sorar. *Hayır* dersen her şey bilgisayarında kalır. *Evet* dersen sunucumuz yalnızca burada yazanları saklar. Bunu kartının *ayarlarından* istediğin zaman değiştirebilirsin. 16 yaşından küçüksen lütfen önce ailene sor.",
+  "privacy.what": "Neler saklanıyor?",
+  "privacy.whatInfo": "Minecraft *UUID*’n ve *adın*, kartına girdiğin her şey (açıklama, durum, favori kişi, bağlantılar, yılı olmadan doğum günün ve istek listen), *oyun süren*, en son ne zaman burada olduğun, coinler, satın alımlar, rozetler, hediyeler ve kullandığın kodlar, ziyaret ettiğin profiller ve rozetler için iki sayı: kaç LabyMod arkadaşın olduğu ve kaç sunucuda oynadığın. Eklenti arkadaş listeni ve sunucuların adlarını *göndermez*.",
+  "privacy.comments": "Yorumlar",
+  "privacy.commentsInfo": "Değiştirilmiş, silinmiş veya hakaret nedeniyle reddedilmiş olsalar bile tüm *yorumlar* saklanır. *JoxoTV*, oyuncuları hakaretlerden korumak ve bildirimleri incelemek için bunları okuyabilir. Silinen yorumlar *6 ay* sonra oradan da kaybolur.",
+  "privacy.who": "Bunları kim görüyor?",
+  "privacy.whoInfo": "Diğer oyuncular *kartını* görür ama doğum gününü, coinlerini, oyun süreni veya seni kimlerin ziyaret ettiğini görmez. Hepsini yalnızca sunucuyu işleten *JoxoTV* görür. Hiçbir şey satmıyoruz ve reklam göstermiyoruz. Bağlantı şifrelidir ve *Cloudflare* üzerinden geçer. Cloudflare her web sitesi gibi IP adresini görür. Sunucumuz onu saldırıları önlemek için yalnızca kısa süre bellekte tutar.",
+  "privacy.howLong": "Ne kadar süre?",
+  "privacy.howLongInfo": "Profilin *sen silene kadar* kalır. Sunucu her gün bir yedek alır. Yedek *7 gün* sonra yenisiyle değiştirilir.",
+  "privacy.delete": "Her şeyi sil",
+  "privacy.deleteInfo": "Profilini *P* ile aç, *dişliye* ve ardından *Verilerimi sil*’e tıkla. Profilin, coinlerin, satın aldıkların ve senin yazdığın ya da sana yazılan tüm yorumlar hemen silinir, 7 gün sonra yedeklerden de. Yalnızca süren bir ceza UUID’nle birlikte saklı kalır.",
+  "privacy.questions": "Soruların mı var?",
+  "privacy.questionsInfo": "Sunucuyu *JoxoTV* işletiyor. Bir şey öğrenmek, düzeltmek veya verilerini almak istersen Discord’umuzda bir *ticket* aç. Bağlantı sayfanın altında."
 }

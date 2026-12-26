@@ -552,7 +552,15 @@ public final class ProfilesUnitTests {
     check(Painter.fitScale(640.0F, 360.0F, 3.0F) == 1.0F, "1080p at GUI scale 3 shows the frame in full size");
     check(Painter.fitScale(480.0F, 270.0F, 4.0F) == 0.75F, "GUI scale 4 snaps to three monitor pixels per texture pixel");
     check(Painter.fitScale(427.0F, 240.0F, 2.0F) > 0.7F, "small windows do not snap down to half size");
-    check(Painter.fitScale(960.0F, 540.0F, 2.0F, CardSize.LARGE) == 1.5F, "a large card uses the room on the screen");
+    check(Painter.fitScale(640.0F, 360.0F, 3.0F, CardSize.LARGE) == 1.25F, "a large card uses the whole height of a screen with 1080 rows");
+    check(Painter.fitScale(480.0F, 270.0F, 4.0F, CardSize.LARGE) == 3.75F / 4.0F, "also at GUI scale 4");
+    for (float[] screen : new float[][] {{640, 360, 3}, {640, 339, 3}, {480, 270, 4}, {960, 540, 2}, {853, 480, 3}, {1280, 720, 2}, {427, 240, 2}, {427, 240, 3}}) {
+      float small = Painter.fitScale(screen[0], screen[1], screen[2], CardSize.SMALL);
+      float normal = Painter.fitScale(screen[0], screen[1], screen[2], CardSize.NORMAL);
+      float large = Painter.fitScale(screen[0], screen[1], screen[2], CardSize.LARGE);
+      check(small < normal && normal < large, "every size is different on a screen with " + screen[0] * screen[2] + " x " + screen[1] * screen[2]);
+      check(large * GuiSlots.CANVAS_W <= screen[0] && large * GuiSlots.CANVAS_H <= screen[1], "a large card stays on the screen");
+    }
     check(Painter.fitScale(640.0F, 360.0F, 3.0F, CardSize.SMALL) == 2.0F / 3.0F, "a small card has one monitor pixel less per texture pixel");
     check(Painter.fitScale(427.0F, 240.0F, 2.0F, CardSize.SMALL) >= 0.55F, "a small card stays readable");
     for (boolean own : new boolean[] {true, false}) {
@@ -562,6 +570,11 @@ public final class ProfilesUnitTests {
       }
       check(inside(WindowSlots.pictureButton(own), WindowSlots.settings(own)), "the wide button stays in the settings, too");
     }
+    noOverlap("settings", new float[][] {WindowSlots.settingButton(true, 5)}, WindowSlots.pictureButton(true), WindowSlots.deleteDataButton());
+    check(inside(WindowSlots.deleteDataButton(), WindowSlots.settings(true)), "the button that deletes your data stays in the settings");
+    noOverlap("question about the server", new float[][] {WindowSlots.CONNECT_MORE}, WindowSlots.CONNECT_NO, WindowSlots.CONNECT_YES);
+    check(inside(WindowSlots.CONNECT_YES, WindowSlots.CONNECT) && inside(WindowSlots.CONNECT_MORE, WindowSlots.CONNECT), "the answers stay in the question about the server");
+    check(inside(WindowSlots.DELETE_YES, WindowSlots.DELETE) && inside(WindowSlots.DELETE_NO, WindowSlots.DELETE), "both answers stay in the question about your data");
   }
 
   private static void badges() {
@@ -659,17 +672,23 @@ public final class ProfilesUnitTests {
     check(!BadgeCatalog.available("king", lastMoment), "an unknown badge is never available");
     check(BadgeCatalog.available("beta", lastMoment.plusSeconds(1)), "the other badges have no end");
 
-    // The widest five badges have to fit between the arrows.
-    float[] widths = new float[BadgeCatalog.all().size()];
-    for (int i = 0; i < widths.length; i++) {
-      widths[i] = BadgeCatalog.all().get(i).width();
+    // All badges stand in one row with the same gaps, also the widest ones between the arrows.
+    List<BadgeCatalog.Badge> widest = new ArrayList<>(BadgeCatalog.all());
+    widest.sort((left, right) -> Float.compare(right.width(), left.width()));
+    for (int count = 1; count <= BadgeCatalog.VISIBLE; count++) {
+      for (boolean arrows : new boolean[] {true, false}) {
+        List<BadgeCatalog.Badge> row = widest.subList(0, count);
+        float[] places = GuiSlots.badgePlaces(row, arrows);
+        float left = arrows ? GuiSlots.BADGES_LEFT[0] + GuiSlots.BADGES_LEFT[2] : GuiSlots.BADGES[0];
+        float right = arrows ? GuiSlots.BADGES_RIGHT[0] : GuiSlots.BADGES[0] + GuiSlots.BADGES[2];
+        float first = places[0] - left;
+        float last = right - places[count - 1] - row.get(count - 1).width();
+        check(first > 0.6F && Math.abs(first - last) < 0.7F, count + " badges leave the same room on both sides");
+        for (int i = 1; i < count; i++) {
+          check(places[i] - places[i - 1] - row.get(i - 1).width() > 0.6F, "badges do not touch each other");
+        }
+      }
     }
-    Arrays.sort(widths);
-    float widest = BadgeCatalog.GAP * (BadgeCatalog.VISIBLE - 1);
-    for (int i = 1; i <= BadgeCatalog.VISIBLE; i++) {
-      widest += widths[widths.length - i];
-    }
-    check(GuiSlots.BADGES_LEFT[0] + GuiSlots.BADGES_LEFT[2] + 1 + widest <= GuiSlots.BADGES_RIGHT[0], "five badges fit between the arrows");
     check(inside(GuiSlots.BADGES_LEFT, GuiSlots.BADGES) && inside(GuiSlots.BADGES_RIGHT, GuiSlots.BADGES), "the arrows sit in the box");
     check(BadgeCatalog.maxScroll(5) == 0 && BadgeCatalog.maxScroll(7) == 2, "only more than five badges scroll");
     ProfileEditState edit = new ProfileEditState();
@@ -701,6 +720,7 @@ public final class ProfilesUnitTests {
     for (ShopItem decoration : Catalog.DECORATIONS.items()) {
       if (decoration.price() > 0) {
         texture(folder, ShopArt.decoration(decoration.id()), ShopArt.DECORATION_SIZE * ShopArt.DECORATION_PICTURES, ShopArt.DECORATION_SIZE);
+        texture(folder, ShopArt.stillDecoration(decoration.id()), ShopArt.DECORATION_SIZE, ShopArt.DECORATION_SIZE);
       }
     }
     for (BadgeCatalog.Badge badge : BadgeCatalog.all()) {
@@ -714,7 +734,7 @@ public final class ProfilesUnitTests {
     for (CommentOrder order : CommentOrder.values()) {
       texture(folder, order.icon(), 24, 24);
     }
-    for (String icon : List.of("pin", "gear", "friends", "edit", "lock", "coin")) {
+    for (String icon : List.of("pin", "gear", "friends", "edit", "lock", "coin", "gift", "wish", "wish_off")) {
       texture(folder, "icon_" + icon + ".png", 24, 24);
     }
     texture(folder, "icon_coins.png", 42, 36);

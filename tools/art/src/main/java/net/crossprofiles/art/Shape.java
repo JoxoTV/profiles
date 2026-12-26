@@ -1,5 +1,7 @@
 package net.crossprofiles.art;
 
+import java.awt.geom.Path2D;
+
 /** An area of a picture that can be filled with many small tones. */
 interface Shape {
 
@@ -38,6 +40,20 @@ interface Shape {
     };
   }
 
+  /**
+   * Area with soft edges. The first two numbers are the start, and six more follow for every curve: two points that pull it, and
+   * its end.
+   */
+  static Shape curves(double... points) {
+    Path2D path = new Path2D.Double();
+    path.moveTo(points[0], points[1]);
+    for (int i = 2; i < points.length; i += 6) {
+      path.curveTo(points[i], points[i + 1], points[i + 2], points[i + 3], points[i + 4], points[i + 5]);
+    }
+    path.closePath();
+    return path::contains;
+  }
+
   /** Area between straight lines. The points stand one after the other, as x and y. */
   static Shape polygon(double... points) {
     return (x, y) -> {
@@ -62,6 +78,19 @@ interface Shape {
       points[i * 2 + 1] = cy + Math.sin(angle) * far;
     }
     return polygon(points);
+  }
+
+  /** Star with round tips. */
+  static Shape softStar(double cx, double cy, double outer, double inner, double round) {
+    Shape star = star(cx, cy, outer - round, inner - round * .55);
+    for (int i = 0; i < 10; i++) {
+      double from = -Math.PI / 2 + i * Math.PI / 5;
+      double to = from + Math.PI / 5;
+      double near = (i % 2 == 0 ? outer - round : inner - round * .55);
+      double far = (i % 2 == 0 ? inner - round * .55 : outer - round);
+      star = star.and(line(cx + Math.cos(from) * near, cy + Math.sin(from) * near, cx + Math.cos(to) * far, cy + Math.sin(to) * far, round * 2));
+    }
+    return star;
   }
 
   /** Starts with a tip at the top and is widest at the bottom. */

@@ -73,6 +73,10 @@ public final class ProfileView {
     public LocalDate day = LocalDate.now();
     /** Connected with the other players, so there are wishes, presents, and codes. */
     public boolean together;
+    /** The player has agreed to the connection, also while the server is away. */
+    public boolean connected;
+    /** Somebody who opens the card for the first time. */
+    public boolean newcomer;
     /** What you can give to the player whose profile is open. */
     public List<Present> presents = List.of();
     /** Friends in LabyMod, or null while nobody knows them. */
@@ -176,7 +180,9 @@ public final class ProfileView {
       } else {
         this.drawShop(shop);
       }
-      if (!this.scene.own) {
+      if (!this.scene.own && this.profile.absent) {
+        this.p.left(this.text("absentInvite"), GuiSlots.COMMENT_FIELD[0] + 8, GuiSlots.COMMENT_FIELD[1], GuiSlots.COMMENT_FIELD[3], this.theme.mutedText(), 1.0F);
+      } else if (!this.scene.own) {
         this.drawCommentBar();
         this.drawTierPopup();
       }
@@ -205,18 +211,21 @@ public final class ProfileView {
       int first = Math.min(this.edit.badgeScroll, last);
       this.moreBadges(GuiSlots.BADGES_LEFT, false, first > 0);
       this.moreBadges(GuiSlots.BADGES_RIGHT, true, first < last);
-      // The left arrow only takes up space while it is there.
-      float x = first > 0 ? GuiSlots.BADGES_LEFT[0] + GuiSlots.BADGES_LEFT[2] + 1 : slot[0] + 2;
-      for (BadgeCatalog.Badge badge : badges.subList(first, Math.min(badges.size(), first + BadgeCatalog.VISIBLE))) {
-        // Full thirds of a pixel keep the picture sharp at the usual scale of three.
-        float top = (float) Math.floor((slot[3] - badge.height()) * 1.5F) / 3.0F;
-        float[] place = {x, slot[1] + top, badge.width(), badge.height()};
+      List<BadgeCatalog.Badge> shown = badges.subList(first, Math.min(badges.size(), first + BadgeCatalog.VISIBLE));
+      float[] places = GuiSlots.badgePlaces(shown, last > 0);
+      for (int i = 0; i < places.length; i++) {
+        BadgeCatalog.Badge badge = shown.get(i);
+        float[] place = {places[i], slot[1] + thirds((slot[3] - badge.height()) / 2.0F), badge.width(), badge.height()};
         this.badgePicture(badge, place[0], place[1], 1);
         if (this.hovered(place)) {
           this.hoveredBadge = badge;
         }
-        x += badge.width() + BadgeCatalog.GAP;
       }
+    }
+
+    /** Full thirds of a pixel keep a picture sharp at the usual scale of three. */
+    private static float thirds(float value) {
+      return (float) Math.floor(value * 3.0F) / 3.0F;
     }
 
     private void moreBadges(float[] slot, boolean right, boolean enabled) {
@@ -269,14 +278,14 @@ public final class ProfileView {
       this.plateText(this.scene.own ? GuiSlots.OWN_TITLE : GuiSlots.VISITOR_TITLE, title);
       this.hover(GuiSlots.CLOSE);
       this.iconButton(WindowSlots.gear(this.scene.own), this.theme.button(), "icon_gear.png", this.text("settings"));
-      if (!this.scene.own && this.scene.together) {
-        this.iconButton(WindowSlots.GIVE, this.theme.button(), "badge_generous4.png", this.text("give"));
+      if (!this.scene.own && this.scene.together && !this.profile.absent) {
+        this.iconButton(WindowSlots.GIVE, this.theme.button(), "icon_gift.png", this.text("give"));
       }
       if (this.scene.own) {
         this.iconButton(WindowSlots.FRIENDS_BUTTON, this.theme.button(), "icon_friends.png", this.text("friends"));
         if (this.scene.together) {
           this.iconButton(WindowSlots.WISHES_BUTTON, this.theme.button(), "icon_wish.png", this.text("wishes"));
-          this.iconButton(WindowSlots.CODE_BUTTON, this.theme.button(), "badge_generous4.png", this.text("codeEnter"));
+          this.iconButton(WindowSlots.CODE_BUTTON, this.theme.button(), "icon_gift.png", this.text("codeEnter"));
         }
         this.stat(GuiSlots.COIN, "icon_coins.png", 14, 12, 9, 0, ProfileView.this.numbers.format(this.scene.coins));
         this.hover(GuiSlots.COIN);
@@ -345,8 +354,7 @@ public final class ProfileView {
 
     private void decoration(String id, float[] slot) {
       if (!Catalog.DECORATIONS.freeId().equals(id)) {
-        int picture = ShopArt.decorationPicture(this.scene.time);
-        this.p.sprite(ShopArt.decoration(id), picture, ShopArt.DECORATION_PICTURES, ShopArt.DECORATION_SIZE, slot[0], slot[1], slot[2]);
+        this.p.decoration(id, this.scene.animations, this.scene.time, slot[0], slot[1], slot[2]);
       }
     }
 
@@ -513,7 +521,7 @@ public final class ProfileView {
     private void drawComments() {
       List<Comment> comments = this.scene.comments;
       if (comments.isEmpty()) {
-        String empty = this.text(this.profile.commentCount == 0 ? "noComments" : "noPositive");
+        String empty = this.text(this.profile.absent ? "absent" : this.profile.commentCount == 0 ? "noComments" : "noPositive");
         this.p.centered(empty, GuiSlots.list(this.scene.own), this.theme.mutedText(), 1.0F);
         return;
       }

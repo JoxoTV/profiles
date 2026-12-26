@@ -133,5 +133,20 @@
   "legal": "Profiles ist ein Projekt von JoxoTV. Es gehört nicht zu Mojang, Microsoft oder LabyMod.",
   "season.new_year": "Nur 30.12. – 1.1.",
   "season.christmas": "Nur 1.12. – 26.12.",
-  "season.easter": "Nur zu Ostern"
+  "season.easter": "Nur zu Ostern",
+  "privacy": "Datenschutz",
+  "privacy.start": "Datenschutz, kurz erklärt",
+  "privacy.startInfo": "Profiles fragt dich beim ersten Öffnen, ob du mit anderen Spielern zusammen spielen willst. Sagst du *Nein*, bleibt alles auf deinem Computer. Sagst du *Ja*, speichert unser Server die Dinge, die hier stehen, und sonst nichts. Du kannst es jederzeit im *Zahnrad* auf deiner Karte ändern. Bist du unter 16, frag bitte vorher deine Eltern.",
+  "privacy.what": "Was wird gespeichert?",
+  "privacy.whatInfo": "Deine *UUID* und dein *Name* in Minecraft, alles, was du auf deiner Karte einträgst (Beschreibung, Status, Lieblingsperson, Links, Geburtstag ohne Jahr und Wunschliste), deine *Spielzeit*, wann du zuletzt da warst, Coins, Käufe, Badges, Geschenke und eingelöste Codes, welche Profile du besucht hast, und zwei Zahlen für Badges: wie viele LabyMod-Freunde du hast und auf wie vielen Servern du warst. Deine Freundesliste und die Namen der Server schickt das Addon *nicht*.",
+  "privacy.comments": "Kommentare",
+  "privacy.commentsInfo": "Alle *Kommentare* werden gespeichert, auch wenn sie geändert, gelöscht oder wegen einer Beleidigung nicht angenommen wurden. *JoxoTV* kann sie lesen, um Spieler vor Beleidigungen zu schützen und Meldungen zu prüfen. Nach *6 Monaten* verschwinden gelöschte Kommentare auch dort.",
+  "privacy.who": "Wer sieht das?",
+  "privacy.whoInfo": "Andere Spieler sehen deine *Karte*, aber nicht deinen Geburtstag, deine Coins, deine Spielzeit oder wer dich besucht hat. Alles zusammen sieht nur *JoxoTV*, der den Server betreibt. Wir verkaufen nichts und zeigen keine Werbung. Die Verbindung ist verschlüsselt und läuft über *Cloudflare*. Cloudflare sieht dabei wie jede Website deine IP-Adresse. Unser Server merkt sie sich nur kurz im Arbeitsspeicher, um Angriffe abzuwehren.",
+  "privacy.howLong": "Wie lange?",
+  "privacy.howLongInfo": "Dein Profil bleibt, bis *du es löschst*. Jeden Tag macht der Server eine Sicherung. Sie wird nach *7 Tagen* durch eine neue ersetzt.",
+  "privacy.delete": "Alles löschen",
+  "privacy.deleteInfo": "Öffne dein Profil mit *P*, klick auf das *Zahnrad* und dann auf *Meine Daten löschen*. Dein Profil, deine Coins, Käufe und alle Kommentare von dir und an dich sind dann sofort weg, und nach 7 Tagen auch aus den Sicherungen. Nur eine laufende Sperre bleibt mit deiner UUID gespeichert.",
+  "privacy.questions": "Noch Fragen?",
+  "privacy.questionsInfo": "Den Server betreibt *JoxoTV*. Schreib uns mit einem *Ticket* auf unserem Discord, wenn du etwas wissen, berichtigen oder deine Daten haben möchtest. Unten auf der Seite ist der Link."
 }

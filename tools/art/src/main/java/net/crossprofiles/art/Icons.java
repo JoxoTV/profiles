@@ -2,8 +2,8 @@ package net.crossprofiles.art;
 
 import static net.crossprofiles.art.Palette.ramp;
 import static net.crossprofiles.art.Palette.rgb;
+import static net.crossprofiles.art.Shape.curves;
 import static net.crossprofiles.art.Shape.ellipse;
-import static net.crossprofiles.art.Shape.fill;
 import static net.crossprofiles.art.Shape.flat;
 import static net.crossprofiles.art.Shape.line;
 import static net.crossprofiles.art.Shape.play;
@@ -14,7 +14,7 @@ import static net.crossprofiles.art.Shape.smooth;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** Icons on the stat plates and the buttons. Like the badges, they have three pixels for every pixel of the frame. */
+/** Icons on the stat plates and the buttons, with clean areas. Like the badges, they have three pixels for every pixel of the frame. */
 final class Icons {
 
   private static final int SIZE = 24;
@@ -33,18 +33,19 @@ final class Icons {
   static Map<String, Canvas> all() {
     Map<String, Canvas> icons = new LinkedHashMap<>();
     icons.put("icon_streak", flame());
-    icons.put("icon_rep", star(45, 2.2));
+    icons.put("icon_rep", star(45));
     icons.put("icon_coins", coins());
     icons.put("icon_coin", coin());
     icons.put("icon_wish", heart("38020e", "6c0818 9c1228 cc1c38 ec3450 fc5c70 ff94a0", "ffffff"));
     icons.put("icon_wish_off", heart("101014", "26262e 34343e 44444f 555562 6a6a78 848494", "a8a8b8"));
+    icons.put("icon_gift", gift());
     icons.put("icon_lock", lock());
     icons.put("icon_edit", pencil());
     icons.put("icon_gear", gear());
     icons.put("icon_friends", friends());
     icons.put("icon_pin", pin());
     icons.put("icon_sort_newest", clock());
-    icons.put("icon_sort_best", star(SIZE, 1.2));
+    icons.put("icon_sort_best", star(SIZE));
     icons.put("icon_sort_positive", plus());
     icons.put("icon_more_left", arrow(false));
     icons.put("icon_more_right", arrow(true));
@@ -56,38 +57,54 @@ final class Icons {
   }
 
   private static void part(Canvas c, int outline, Shape shape, int[] tones, Shape.Tone tone) {
-    Decoration.outlined(c, outline, layer -> fill(layer, shape, tones, tone));
+    Decoration.outlined(c, outline, layer -> smooth(layer, shape, tones, tone));
   }
 
   // --- stat plates ---
 
-  /** Fire with three layers of heat. */
   private static Canvas flame() {
     Canvas c = new Canvas(42, 45);
-    double mid = 20.5;
-    Shape tongue = (x, y) -> y >= 2 && y <= 29 && Math.abs(x - mid - Math.sin((29 - y) / 8.4) * 4) <= 14 * Math.pow((y - 2) / 27, .95) + .6;
-    Shape fire = tongue.and(ellipse(mid, 29.4, 15.4, 13)).and(Shape.cone(7, 13, 29, 4.4)).and(Shape.cone(34.4, 16, 31, 3.6));
-    part(c, rgb("3a0a04"), fire, ramp("8e1c0c c0301a e04a20 f46c28 ff8c38 ffae58 ffd08c"), (x, y) -> 5.2 - y / 11.0 + (18 - x) * .05);
-    fill(c, Shape.cone(21, 15, 31, 9.4).and(ellipse(20.8, 32, 9.6, 8.8)), ramp("f08820 f8a828 ffc83c ffe060"), (x, y) -> y / 15.0);
-    fill(c, Shape.cone(21, 24, 34, 5).and(ellipse(21, 35, 5.2, 5.2)), ramp("ffe470 fff4a8 ffffff"), (x, y) -> (y - 22) / 6.4);
-    for (int[] spark : new int[][] {{31, 6, 2}, {9, 5, 1}, {37, 11, 1}, {33, 2, 1}}) {
-      c.rect(spark[0], spark[1], spark[2], spark[2], rgb(spark[2] == 2 ? "ffb040" : "ffd860"));
-    }
+    fire(c, 1, "4c0a06", "a4180e cc2814 ec401c ff5c22 ff7c30 ffa050", "f47c10 ff9c1c ffb82c ffd040 ffe068", "ffdc58 ffee90 fff8c8");
     return c;
   }
 
-  /** Star whose tips are folded, so every second side catches the light. */
-  private static Canvas star(int size, double shine) {
+  /**
+   * Fire with a big and a small tongue, and layers of heat inside each other.
+   *
+   * @param size 1 for a fire that is 42 pixels wide and 45 pixels high
+   */
+  static void fire(Canvas c, double size, String outline, String outside, String warm, String hot) {
+    Shape fire = curves(23, 1.4, 24, 8, 31.4, 12, 35.4, 18.4, 39.6, 25, 40.2, 32, 36.2, 37.4, 32.8, 41.8, 27.4, 43, 20.8, 43, 13.6, 43, 7.8, 41, 4.4, 36.4,
+        .8, 31, 1.6, 24.6, 4.8, 19.6, 6.4, 17, 7.2, 14.4, 6.8, 11, 10.6, 13.2, 12.6, 16.4, 13, 20, 18, 16, 21.8, 9, 23, 1.4);
+    Shape middle = curves(23.4, 14.6, 24.8, 20, 30.4, 22.6, 32.2, 28.4, 34, 34.8, 29.4, 40.6, 20.8, 40.6, 13, 40.6, 8, 36, 9.2, 29.6, 9.8, 26.6, 11.2, 25, 11.8, 22.8,
+        14, 24, 15, 25.6, 15.4, 27.4, 19.4, 24.2, 22.4, 20, 23.4, 14.6);
+    Shape inside = curves(21.4, 26.6, 22.6, 30, 27, 31.4, 27.2, 35.4, 27.2, 38.8, 24.6, 40.4, 20.8, 40.4, 17, 40.4, 14.4, 38.8, 14.4, 35.4, 14.4, 32, 20, 31, 21.4, 26.6);
+    part(c, rgb(outline), scaled(fire, size), ramp(outside), (x, y) -> 4.4 - y / size / 19 - (x / size - 20) * .02);
+    smooth(c, scaled(middle, size), ramp(warm), (x, y) -> 1.2 + (y / size - 14) / 15);
+    int[] light = ramp(hot);
+    flat(c, scaled(inside, size), light, (x, y) -> 0);
+    flat(c, scaled(ellipse(20.8, 35.6, 4.7, 3.8).and(Shape.cone(21, 30, 35, 3.4)), size), light, (x, y) -> 1);
+    flat(c, scaled(ellipse(20.8, 36.4, 2.6, 2.2), size), light, (x, y) -> 2);
+  }
+
+  private static Shape scaled(Shape shape, double size) {
+    return (x, y) -> shape.contains(x / size, y / size);
+  }
+
+  /** Round star whose tips are folded, so every second side catches the light. */
+  private static Canvas star(int size) {
     Canvas c = new Canvas(size, size);
     double mid = (size - 1) / 2.0;
-    double cy = mid + size * .035;
-    int[] tones = ramp("9a500a c87412 e8961c fbb62c ffd04c ffe680 fff8c8");
-    part(c, GOLD_EDGE, Shape.star(mid, cy, size * .5, size * .23), tones, (x, y) -> {
+    double cy = mid + size * .03;
+    double round = size * .05;
+    Shape star = Shape.softStar(mid, cy, size * .49, size * .255, round);
+    int[] tones = ramp("a85408 d67e14 f5a523 ffc23a ffd85c ffea94 fffbdc");
+    part(c, GOLD_EDGE, star, tones, (x, y) -> {
       double turn = (Math.atan2(y - cy, x - mid) + Math.PI / 2 + Math.TAU) / (Math.PI / 5);
-      boolean lit = (int) turn % 2 == 1;
-      return (lit ? 4.6 : 2.7) - (x - mid + y - cy) * 1.6 / size;
+      return ((int) turn % 2 == 1 ? 4.5 : 2.6) - (y - cy) * .9 / size;
     });
-    Decoration.sparkle(c, (int) (size * .36), (int) (size * .4), (int) shine, WHITE, rgb("fff8c8"));
+    double unit = size / 45.0;
+    flat(c, line(mid - 3.4 * unit, cy - 8 * unit, mid - 1.6 * unit, cy - 14 * unit, 1.6 + unit), new int[] {WHITE}, (x, y) -> 0);
     return c;
   }
 
@@ -100,43 +117,48 @@ final class Icons {
     return c;
   }
 
-  /**
-   * Low pile of coins, and one with a star that stands in front of it. A small card leaves out the middle one of every three
-   * rows and columns, so all dark lines lie on the others.
-   */
+  /** Pile of coins that do not lie exactly on top of each other, and one with a star that leans on it. */
   private static Canvas coins() {
     Canvas c = new Canvas(42, 36);
-    lying(c, 10.5, 30);
-    lying(c, 12, 24);
-    lying(c, 10.5, 18);
-    standing(c, 26.5, 17.5, 14);
+    double[] places = {15, 13.4, 15.6, 14};
+    for (int i = 0; i < places.length; i++) {
+      lying(c, places[i], 34 - i * 6, i == places.length - 1);
+    }
+    standing(c, 30, 24, 10);
     return c;
   }
 
-  /** Coin that is seen from the side, with grooves around its edge. */
-  private static void lying(Canvas c, double mid, int bottom) {
-    double half = 9.5;
-    Shape side = (x, y) -> {
-      double away = Math.abs(x - mid);
-      int round = away > half - 1 ? 2 : away > half * .55 ? 1 : 0;
-      return away <= half && y >= bottom - 7 && y < bottom - round;
+  /** Coin that is seen from the side, with grooves around its edge. Only the one at the top shows its face. */
+  private static void lying(Canvas c, double mid, int bottom, boolean top) {
+    double half = 12;
+    double face = bottom - 6;
+    Shape side = (x, y) -> Math.abs(x - mid) <= half && y >= face && y <= bottom - 3.4 + 3.4 * Math.sqrt(Math.max(0, 1 - Math.pow((x - mid) / half, 2)));
+    Shape.Tone light = (x, y) -> {
+      double place = (x - mid) / half;
+      return (place < -.72 ? 4 : place < -.1 ? 5 : place < .4 ? 4 : place < .75 ? 3 : 2) - (Math.floorMod(x, 3) == 0 ? 1 : 0);
     };
     Decoration.outlined(c, GOLD_EDGE, layer -> {
-      flat(layer, side, GOLD, (x, y) -> 3.7 - (x - mid) * .16 - (Math.floorMod(x, 6) < 2 ? 1.4 : 0));
-      smooth(layer, ellipse(mid, bottom - 7, half, 2.6), GOLD, (x, y) -> 4.8 - (x - mid) * .1);
-      flat(layer, ellipse(mid, bottom - 7, half - 3, 1.2), GOLD, (x, y) -> 3.3);
+      flat(layer, side, GOLD, light);
+      flat(layer, ellipse(mid, face, half, 3.4), GOLD, (x, y) -> 5);
+      if (top) {
+        flat(layer, ellipse(mid, face, half - 2, 2.2), GOLD, (x, y) -> 3);
+        flat(layer, ellipse(mid + .6, face + .4, half - 3.4, 1.5), GOLD, (x, y) -> 4);
+      }
     });
   }
 
   /** Coin that is seen from the front, with a bright rim and a raised star that throws a shadow. */
   private static void standing(Canvas c, double cx, double cy, double radius) {
-    Shape.Tone shade = (x, y) -> (x - cx + y - cy) * .05;
-    Decoration.outlined(c, GOLD_EDGE, layer -> smooth(layer, ellipse(cx, cy, radius, radius), GOLD, (x, y) -> 4.4 - shade.at(x, y) * 2.2));
-    smooth(c, ellipse(cx, cy, radius - 2, radius - 2), GOLD, (x, y) -> 2.4);
-    flat(c, ellipse(cx, cy, radius - 2.9, radius - 2.9), GOLD, (x, y) -> 3.4 - shade.at(x, y));
-    Shape star = Shape.star(cx, cy + .6, radius * .715, radius * .325);
-    flat(c, (x, y) -> star.contains(x - 1, y - 1) || star.contains(x, y - 1) || star.contains(x - 1, y), GOLD, (x, y) -> 1);
-    flat(c, star, GOLD, (x, y) -> 6 - shade.at(x, y));
+    Decoration.outlined(c, GOLD_EDGE, layer -> flat(layer, ellipse(cx, cy, radius, radius), GOLD, (x, y) -> {
+      double down = (x - cx + y - cy) / radius;
+      return down < -.75 ? 6 : down < .35 ? 5 : down < 1 ? 3 : 2;
+    }));
+    double inner = radius - 2.2;
+    flat(c, ellipse(cx, cy, inner, inner), GOLD, (x, y) -> 2);
+    flat(c, ellipse(cx + .7, cy + .7, inner - .8, inner - .8), GOLD, (x, y) -> 3);
+    Shape star = Shape.star(cx, cy + .5, radius * .68, radius * .32);
+    flat(c, (x, y) -> star.contains(x - 1, y - 1), GOLD, (x, y) -> 1);
+    flat(c, star, GOLD, (x, y) -> x + y < cx + cy ? 6 : 5);
   }
 
   // --- shop ---
@@ -144,10 +166,30 @@ final class Icons {
   /** Heart for a wish: red when it is on the list, and gray when it is not. */
   private static Canvas heart(String outline, String tones, String light) {
     Canvas c = new Canvas(SIZE, SIZE);
-    Shape tip = (x, y) -> y >= 8 && y <= 21.8 && Math.abs(x - MID) <= 10.9 * Math.pow(1 - (y - 8) / 14, .66);
-    Shape heart = ellipse(6.3, 7.6, 5.6, 5.8).and(ellipse(16.7, 7.6, 5.6, 5.8)).and(tip);
-    Decoration.outlined(c, rgb(outline), layer -> smooth(layer, heart, ramp(tones), (x, y) -> 4.3 - (x - 4) * .1 - (y - 3) * .12));
-    flat(c, line(3.6, 10, 4, 7, 2).and(line(4, 7, 6.6, 4.6, 2)), new int[] {rgb(light)}, (x, y) -> 0);
+    Shape heart = curves(MID, 21.6, 5.4, 17, 1, 12.8, 1, 7.6, 1, 3.8, 3.7, 1.6, 6.5, 1.6, 8.8, 1.6, 10.6, 2.9, MID, 5, 12.4, 2.9, 14.2, 1.6, 16.5, 1.6,
+        19.3, 1.6, 22, 3.8, 22, 7.6, 22, 12.8, 17.6, 17, MID, 21.6);
+    Decoration.outlined(c, rgb(outline), layer -> smooth(layer, heart, ramp(tones), (x, y) -> 4.6 - Math.hypot(x - 7, y - 5) * .21));
+    flat(c, line(4.6, 8.4, 6.4, 5, 2.4), new int[] {rgb(light)}, (x, y) -> 0);
+    return c;
+  }
+
+  /** Violet box with a golden ribbon. */
+  private static Canvas gift() {
+    Canvas c = new Canvas(SIZE, SIZE);
+    int[] paper = ramp("4c1c9c 6a2cc8 8a48ec a870ff c89cff e8d4ff");
+    int edge = rgb("1c0840");
+    for (int side : new int[] {-1, 1}) {
+      Shape loop = curves(MID, 7, MID + side * 2, 2, MID + side * 5, .4, MID + side * 7.6, 1.6, MID + side * 9.6, 3, MID + side * 8, 7, MID, 7);
+      part(c, GOLD_EDGE, loop, GOLD, (x, y) -> 4.4 - (x - MID) * .1 - y * .1);
+      flat(c, ellipse(MID + side * 5.4, 4.2, 1.7, 1.1), GOLD, (x, y) -> 1);
+    }
+    part(c, edge, roundBox(3, 11, 20, 21.6, 1.4), paper, (x, y) -> x < 8 ? 3 : x < 15 ? 2 : 1);
+    part(c, edge, roundBox(1.4, 7.4, 21.6, 11.6, 1.2), paper, (x, y) -> x < 9 ? 4 : x < 16 ? 3 : 2);
+    c.rect(10, 7, 4, 15, GOLD[4]);
+    c.rect(10, 7, 1, 15, GOLD[5]);
+    c.rect(13, 7, 1, 15, GOLD[2]);
+    c.rect(10, 12, 4, 1, GOLD[1]);
+    part(c, GOLD_EDGE, roundBox(9.6, 4, 13.4, 7.4, 1.2), GOLD, (x, y) -> 4.6 - (x - 10) * .3);
     return c;
   }
 
@@ -200,38 +242,39 @@ final class Icons {
     return c;
   }
 
-  /** Steel wheel with eight teeth and a groove around its hole. */
+  /** Steel wheel with eight teeth. */
   private static Canvas gear() {
     Canvas c = new Canvas(SIZE, SIZE);
     Shape wheel = (x, y) -> {
       double far = Math.hypot(x - MID, y - MID);
-      double turn = Math.atan2(y - MID, x - MID) / Math.TAU * 8 + 8.5;
-      double tooth = Math.abs(turn - Math.floor(turn) - .5);
-      return far <= (tooth < .25 ? 10.9 : 8.2) && far > 3.4;
+      boolean solid = far <= 7.7;
+      for (int i = 0; i < 4 && !solid; i++) {
+        double angle = i * Math.PI / 4;
+        double along = Math.abs((x - MID) * Math.cos(angle) + (y - MID) * Math.sin(angle));
+        double across = Math.abs((y - MID) * Math.cos(angle) - (x - MID) * Math.sin(angle));
+        solid = along <= 10.7 && across <= 2.7 - Math.max(0, along - 8) * .22;
+      }
+      return solid && far > 3.3;
     };
-    part(c, DARK, wheel, STEEL, (x, y) -> 3.3 - (x - MID + y - MID) * .11);
-    Shape groove = ellipse(MID, MID, 6.4, 6.4).without(ellipse(MID, MID, 5.4, 5.4));
-    smooth(c, groove, STEEL, (x, y) -> .9 + (x - MID + y - MID) * .1);
+    part(c, DARK, wheel, STEEL, (x, y) -> 3.6 - (x - MID + y - MID) * .09);
     return c;
   }
 
-  /** Two friends, and a green dot for somebody who is there. */
   private static Canvas friends() {
     Canvas c = new Canvas(SIZE, SIZE);
-    person(c, 15.6, 6.4, "4c1c04", "b84c10 f08028 ffb060 ffdca8", "5c2c10 8c4c20 b87038");
-    person(c, 7.8, 8.4, "0c1c4c", "2450b8 3c7cf0 78b0ff b8dcff", "1c1410 3c2c20 60483a");
-    part(c, rgb("063c14"), ellipse(19.4, 19.4, 3.1, 3.1), ramp("1c9c34 34cc4c 7cf484 d4ffd0"), (x, y) -> 2.3 - (x - 19 + y - 19) * .3);
+    person(c, 16.4, 6.6, "4c1c04", "c4540e ec7c20 ff9c40 ffbc74", "6c3410 94501c b87038");
+    person(c, 7.6, 8.8, "0c1c4c", "2450b8 3c74e4 5c94fc 8cb8ff", "241810 443020 60483a");
     return c;
   }
 
   private static void person(Canvas c, double x, double y, String outline, String shirt, String hair) {
-    Shape body = (px, py) -> py >= y + 5 && py <= 22 && Math.abs(px - x) <= 6.6 * Math.sqrt(1 - Math.pow(Math.max(0, y + 10.5 - py) / 6, 2)) + .1;
-    part(c, rgb(outline), body, ramp(shirt), (px, py) -> 2.6 - (py - y - 5) * .14 - (px - x) * .12);
-    Shape head = roundBox(x - 4.2, y - 4.4, x + 4.2, y + 4.4, 2.4);
-    part(c, rgb(outline), head, ramp("b87848 e8b07c ffd8ac fff0d8"), (px, py) -> 2.3 - (px - x + py - y) * .16);
-    fill(c, head.without((px, py) -> py > y - 1.6 && (px > x - 3 || py > y + .6)), ramp(hair), (px, py) -> 1.7 - (px - x) * .1);
-    for (int side : new int[] {-2, 1}) {
-      c.rect((int) Math.round(x) + side, (int) Math.round(y), 1, 2, rgb(outline));
+    Shape body = roundBox(x - 6.4, y + 5.4, x + 6.4, y + 22, 5).and(roundBox(x - 6.4, y + 10, x + 6.4, 21.8, .6)).without((px, py) -> py > 21.8);
+    part(c, rgb(outline), body, ramp(shirt), (px, py) -> px < x - 1 ? 2 : 1);
+    Shape head = roundBox(x - 4.6, y - 4.8, x + 4.6, y + 4.4, 3);
+    part(c, rgb(outline), head, ramp("d89868 f4c090 ffdcb4"), (px, py) -> 1.4);
+    flat(c, head.without((px, py) -> py > y - 1.4 && (px > x - 3.2 && px < x + 3.2 || py > y + .8)), ramp(hair), (px, py) -> py < y - 3 && px < x + 1 ? 2 : 1);
+    for (int side : new int[] {-2, 2}) {
+      c.rect((int) Math.round(x) + side - (side > 0 ? 1 : 0), (int) Math.round(y), 1, 2, rgb(outline));
     }
   }
 

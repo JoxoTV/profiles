@@ -19,6 +19,12 @@ final class RocketDecoration extends Decoration {
       new Rocket(50, 0, 14, 11, Burst.Kind.FLOWER, Burst.VIOLET)
   };
 
+  /** A burst on one side, and a rocket on the other. */
+  @Override
+  int stillFrame() {
+    return 0;
+  }
+
   @Override
   Canvas draw(int frame) {
     Canvas c = area();

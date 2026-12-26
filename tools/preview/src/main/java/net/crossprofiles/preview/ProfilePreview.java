@@ -153,7 +153,7 @@ public final class ProfilePreview {
 
   /** The places with the longest texts, to see whether they fit in every language. */
   private void language(File out, String language) throws IOException {
-    for (int i = 0; i < 6; i++) {
+    for (int i = 0; i < 9; i++) {
       boolean own = i != 1;
       ProfileView.Scene scene = scene(i % 2 == 0 ? "fireworks" : "ocean", own, "VIP");
       scene.version = "1.9.0";
@@ -170,6 +170,15 @@ public final class ProfilePreview {
         case 2 -> scene.edit.window = ProfileEditState.Window.REWARDS;
         case 3 -> scene.edit.window = ProfileEditState.Window.NEWS;
         case 4 -> scene.edit.window = ProfileEditState.Window.BIRTHDAY;
+        case 6 -> {
+          scene.edit.window = ProfileEditState.Window.CONNECT;
+          scene.newcomer = false;
+        }
+        case 7 -> scene.edit.window = ProfileEditState.Window.DELETE;
+        case 8 -> {
+          scene.edit.window = ProfileEditState.Window.SETTINGS;
+          scene.connected = true;
+        }
         default -> {
           scene.edit.openTab(ProfileEditState.Tab.DECORATIONS);
           scene.edit.showPage(1, 9);
@@ -323,6 +332,29 @@ public final class ProfilePreview {
     code.edit.startCode();
     code.edit.linkDraft = "SILVESTER26";
     this.save(code, new File(out, "present_code.png"));
+    for (ProfileEditState.Window window : List.of(ProfileEditState.Window.CONNECT, ProfileEditState.Window.DELETE)) {
+      ProfileView.Scene question = scene("ocean", true, "OWNER");
+      question.edit.window = window;
+      question.newcomer = true;
+      this.save(question, new File(out, "online_" + window.name().toLowerCase(Locale.ROOT) + ".png"));
+    }
+    ProfileView.Scene row = scene("default_gray", true, "OWNER");
+    row.together = true;
+    row.profile.badges = List.of("nightowl", "earlybird", "birthday", "favorite5", "veteran5", "og");
+    row.profile.equippedDecoration = "autumn";
+    row.animations = false;
+    this.save(row, new File(out, "badges_arrows.png"));
+    this.save(row, new File(out, "size_large.png"), 1.25F);
+    this.save(row, new File(out, "size_small.png"), 2.0F / 3.0F);
+    row.profile.badges = List.of("og", "favorite1", "flame");
+    row.edit.tab = ProfileEditState.Tab.DECORATIONS;
+    this.save(row, new File(out, "badges_few.png"));
+    ProfileView.Scene stranger = scene("default_gray", false, "MEMBER");
+    stranger.together = true;
+    stranger.profile.absent = true;
+    stranger.profile.commentCount = 0;
+    stranger.comments = List.of();
+    this.save(stranger, new File(out, "online_absent.png"));
     ProfileView.Scene wishes = scene("nether", true, "OWNER");
     wishes.together = true;
     wishes.profile.wishes = List.of("frames/stone", "frames/snow");
@@ -386,14 +418,18 @@ public final class ProfilePreview {
   }
 
   private void save(ProfileView.Scene scene, File file) throws IOException {
+    this.save(scene, file, 1.0F);
+  }
+
+  private void save(ProfileView.Scene scene, File file, float scale) throws IOException {
     int width = (int) GuiSlots.CANVAS_W + 16;
     int height = (int) GuiSlots.CANVAS_H + 12;
-    BufferedImage image = new BufferedImage(width * GUI_SCALE, height * GUI_SCALE, BufferedImage.TYPE_INT_ARGB);
+    BufferedImage image = new BufferedImage((int) (width * GUI_SCALE * scale), (int) (height * GUI_SCALE * scale), BufferedImage.TYPE_INT_ARGB);
     Graphics2D g = image.createGraphics();
     g.setColor(new Color(0x4B5A6E));
     g.fillRect(0, 0, image.getWidth(), image.getHeight());
     ProfileView view = new ProfileView((key, arguments) -> String.format(this.texts.getOrDefault(key, key), arguments));
-    view.draw(new Painter(new ImageSurface(g, this.assets, GUI_SCALE), 8, 6, 1.0F, GUI_SCALE), scene);
+    view.draw(new Painter(new ImageSurface(g, this.assets, GUI_SCALE), 8, 6, scale, GUI_SCALE), scene);
     ImageIO.write(image, "png", file);
   }
 }

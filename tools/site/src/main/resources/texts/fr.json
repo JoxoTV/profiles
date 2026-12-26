@@ -133,5 +133,20 @@
   "legal": "Profiles est un projet de JoxoTV. Il n'appartient ni à Mojang, ni à Microsoft, ni à LabyMod.",
   "season.new_year": "Du 30/12 au 1/1",
   "season.christmas": "Du 1/12 au 26/12",
-  "season.easter": "Seulement à Pâques"
+  "season.easter": "Seulement à Pâques",
+  "privacy": "Confidentialité",
+  "privacy.start": "Confidentialité en bref",
+  "privacy.startInfo": "À la première ouverture, Profiles te demande si tu veux jouer avec les autres. Si tu dis *non*, tout reste sur ton ordinateur. Si tu dis *oui*, notre serveur garde ce qui est écrit ici, et rien d'autre. Tu peux changer d'avis à tout moment dans les *réglages* de ta carte. Si tu as moins de 16 ans, demande d'abord à tes parents.",
+  "privacy.what": "Que garde le serveur ?",
+  "privacy.whatInfo": "Ton *UUID* et ton *nom* dans Minecraft, tout ce que tu écris sur ta carte (description, statut, personne préférée, liens, anniversaire sans l'année et liste de souhaits), ton *temps de jeu*, ta dernière visite, tes coins, achats, badges, cadeaux et codes utilisés, les profils que tu as visités, et deux nombres pour les badges : combien d'amis tu as sur LabyMod et sur combien de serveurs tu as joué. L'addon n'envoie *pas* ta liste d'amis ni les noms des serveurs.",
+  "privacy.comments": "Commentaires",
+  "privacy.commentsInfo": "Tous les *commentaires* sont gardés, même s'ils ont été modifiés, supprimés ou refusés à cause d'une insulte. *JoxoTV* peut les lire pour protéger les joueurs des insultes et vérifier les signalements. Après *6 mois*, les commentaires supprimés y disparaissent aussi.",
+  "privacy.who": "Qui voit tout ça ?",
+  "privacy.whoInfo": "Les autres joueurs voient ta *carte*, mais pas ton anniversaire, tes coins, ton temps de jeu ni qui t'a rendu visite. Seul *JoxoTV*, qui gère le serveur, voit tout. Nous ne vendons rien et n'affichons pas de publicité. La connexion est chiffrée et passe par *Cloudflare*. Comme tout site, Cloudflare voit ton adresse IP. Notre serveur ne la garde qu'un court instant en mémoire pour arrêter les attaques.",
+  "privacy.howLong": "Combien de temps ?",
+  "privacy.howLongInfo": "Ton profil reste jusqu'à ce que *tu le supprimes*. Le serveur fait une sauvegarde chaque jour. Elle est remplacée après *7 jours*.",
+  "privacy.delete": "Tout supprimer",
+  "privacy.deleteInfo": "Ouvre ton profil avec *P*, clique sur la *roue dentée*, puis sur *Supprimer mes données*. Ton profil, tes coins, tes achats et tous les commentaires écrits ou reçus disparaissent aussitôt, et après 7 jours aussi des sauvegardes. Seule une sanction en cours reste enregistrée avec ton UUID.",
+  "privacy.questions": "Des questions ?",
+  "privacy.questionsInfo": "*JoxoTV* gère le serveur. Écris-nous avec un *ticket* sur notre Discord si tu veux savoir ou corriger quelque chose, ou recevoir tes données. Le lien est en bas de la page."
 }

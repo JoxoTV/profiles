@@ -26,6 +26,10 @@
         "name": "Menu gracza (kółko myszy)",
         "description": "Pokazuje „Zobacz profil” w menu gracza, gdy klikniesz kogoś kółkiem myszy."
       },
+      "online": {
+        "name": "Połącz z innymi",
+        "description": "Wszyscy widzą twój profil, a ty możesz wysyłać komentarze i prezenty. Po wyłączeniu wszystko zostaje na twoim komputerze."
+      },
       "animations": {
         "name": "Animacje",
         "description": "Dekoracje, emoji i odznaki się ruszają."
@@ -45,18 +49,14 @@
       },
       "advanced": {
         "name": "Zaawansowane",
-        "description": "Adres i token dla właścicieli serwerów. Gracze nie muszą tu nic zmieniać.",
+        "description": "Dla deweloperów. Gracze nie muszą tu nic zmieniać.",
         "backendUrl": {
-          "name": "Adres backendu",
-          "description": "Adres API profili, na przykład http://localhost:3000"
-        },
-        "apiToken": {
-          "name": "Token API",
-          "description": "Opcjonalnie. Potrzebny tylko, gdy backend wymaga wspólnego tokenu."
+          "name": "Adres serwera",
+          "description": "Serwer Profiles, z którym łączy się dodatek."
         },
         "offlinePreview": {
-          "name": "Używaj danych lokalnych",
-          "description": "Gdy backend jest nieosiągalny, używane są dane profilu z twojego komputera."
+          "name": "Profil na tym komputerze",
+          "description": "Pokazuje zapisany profil, gdy nie masz połączenia."
         }
       },
       "header": {
@@ -68,6 +68,9 @@
         },
         "advanced": {
           "name": "Zaawansowane"
+        },
+        "online": {
+          "name": "Online"
         }
       }
     },
@@ -243,7 +246,6 @@
       "earned": "+%s monet!",
       "understood": "Jasne",
       "next": "Dalej",
-      "start": "Zaczynamy",
       "until": "do %s",
       "friends": "Znajomi",
       "friendsUnknown": "Połącz się z czatem LabyMod, aby zobaczyć tu znajomych.",
@@ -275,7 +277,22 @@
       "wishesTitle": "Twoje życzenia (%s/%s)",
       "wishesNone": "Masz już wszystko!",
       "wishOn": "Życzę",
-      "wishOff": "Usuń"
+      "wishOff": "Usuń",
+      "connected": "Połączenie",
+      "connectTitle": "Razem z innymi?",
+      "connectYes": "Tak, chętnie!",
+      "connectNo": "Nie, dzięki",
+      "connectDone": "Połączono!",
+      "deleteData": "Usuń moje dane",
+      "deleteTitle": "Usunąć wszystko?",
+      "deleteText": "Twój profil, monety, zakupy i komentarze znikną z serwera na zawsze.",
+      "deleteYes": "Tak, usuń",
+      "deleted": "Na serwerze nie ma już nic o tobie.",
+      "absent": "Ten gracz nie jest jeszcze połączony.",
+      "connectText": "Wszyscy widzą twój profil i możecie wysyłać sobie komentarze oraz prezenty. W tym celu nasz serwer zapisuje twój profil, wszystkie komentarze i czas gry. Wszystko jest przesyłane w postaci zaszyfrowanej.",
+      "connectCoins": "Twoje monety zaczynają się tam od nowa.",
+      "connectMore": "Co jest zapisywane?",
+      "absentInvite": "Pokaż temu graczowi Profiles!"
     },
     "frame": {
       "default": "Standardowa szarość",
@@ -508,7 +525,7 @@
       "empty_comment": "Komentarz nie może być pusty.",
       "forbidden": "Nie możesz tego zrobić z tym komentarzem.",
       "rate_limited": "Poczekaj chwilę.",
-      "offline": "Backend jest nieosiągalny.",
+      "offline": "Serwer jest teraz niedostępny. Widzisz profil z tego komputera.",
       "invalid_coin_cost": "Nieprawidłowa liczba monet.",
       "invalid_coins": "Nieprawidłowa liczba monet.",
       "invalid_rank": "Nieznana ranga.",
@@ -558,14 +575,14 @@
     },
     "news": {
       "title": "Nowości w Profiles %s",
-      "1": "Sześć nowych ramek i dziewięć dekoracji",
-      "2": "29 nowych odznak, wiele z poziomami, i lista znajomych",
-      "3": "100 emoji, przypinanie i sortowanie komentarzy",
-      "4": "Status z własnym tekstem i linki do twoich stron",
-      "5": "Kliknij monety: nagroda i zadania",
-      "6": "Przymierz wszystko przed zakupem",
-      "7": "Zębatka: animacje, dźwięki, rozmiar, obraz",
-      "8": "Dodatki na święta, Sylwestra i Wielkanoc"
+      "1": "Połącz się z innymi: wszyscy widzą twój profil",
+      "2": "Prezenty dla znajomych i lista życzeń",
+      "3": "Kody: kliknij prezent u góry",
+      "4": "Nowe ikony: ogień, gwiazda, monety i inne",
+      "5": "Wszystkie odznaki czystsze i w jednym rzędzie",
+      "6": "„Duży” teraz naprawdę powiększa kartę",
+      "7": "Bez animacji nic już nie wisi w powietrzu",
+      "8": "Zębatka: połączenie i twoje dane"
     },
     "intro": {
       "1": {

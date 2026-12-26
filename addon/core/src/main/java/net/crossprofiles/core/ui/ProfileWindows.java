@@ -65,6 +65,8 @@ final class ProfileWindows {
       case INTRO -> this.intro();
       case PRESENTS -> this.presents();
       case UNPACK -> this.unpack();
+      case CONNECT -> this.connect();
+      case DELETE -> this.delete();
     }
   }
 
@@ -109,6 +111,8 @@ final class ProfileWindows {
     if (this.scene.own) {
       String birthday = Birthday.typed(this.scene.profile.birthday);
       this.setting(4, "birthday", birthday.isEmpty() ? this.text("enter") : birthday, false);
+      this.setting(5, "connected", this.text(this.scene.connected ? "on" : "off"), this.scene.connected);
+      this.button(WindowSlots.deleteDataButton(), ProfilePalette.DANGER, this.text("deleteData"));
     }
     this.button(WindowSlots.pictureButton(this.scene.own), this.theme.button(), this.text("savePicture"));
   }
@@ -189,11 +193,40 @@ final class ProfileWindows {
     float[] window = WindowSlots.LINK;
     this.panel(window);
     boolean code = this.scene.edit.typingCode;
-    this.p.texture(code ? "badge_generous4.png" : platform == null ? "badge_birthday.png" : platform.icon(), window[0] + 8, window[1] + 8, 9, 9);
+    this.p.texture(code ? "icon_gift.png" : platform == null ? "badge_birthday.png" : platform.icon(), window[0] + 8, window[1] + 8, 9, 9);
     String title = code ? this.text("codeTitle") : platform == null ? this.text("birthdayQuestion") : this.texts.get("profiles.ui.linkTitle", this.texts.get("profiles.link." + platform.key()));
     this.p.left(title, window[0] + 22, window[1] + 7, 11, WHITE, this.p.fitText(title, window[2] - 28, 1.0F));
     this.input(WindowSlots.LINK_FIELD, this.scene.edit.linkDraft, true, "");
     this.button(WindowSlots.LINK_SAVE, ProfilePalette.SUCCESS, this.text(code ? "redeem" : "save"));
+  }
+
+  /** The last step of the introduction. Before the answer, the addon does not talk to the server. */
+  private void connect() {
+    this.shade();
+    float[] window = WindowSlots.CONNECT;
+    this.panel(window);
+    this.p.centered(this.text("connectTitle"), window[0], window[1] + 8, window[2], 9, GOLD, 1.0F);
+    List<String> lines = this.wrap(this.text("connectText") + (this.scene.newcomer ? "" : " " + this.text("connectCoins")), window[2] - 20);
+    for (int i = 0; i < lines.size(); i++) {
+      this.p.centered(lines.get(i), window[0], window[1] + 23 + i * 10, window[2], 8, WHITE, 1.0F);
+    }
+    float[] more = WindowSlots.CONNECT_MORE;
+    this.p.centered(this.text("connectMore"), more, this.hovered(more) ? WHITE : this.theme.mutedText(), 1.0F);
+    this.button(WindowSlots.CONNECT_NO, this.theme.button(), this.text("connectNo"));
+    this.button(WindowSlots.CONNECT_YES, ProfilePalette.SUCCESS, this.text("connectYes"));
+  }
+
+  private void delete() {
+    this.shade();
+    float[] window = WindowSlots.DELETE;
+    this.panel(window);
+    this.p.centered(this.text("deleteTitle"), window[0], window[1] + 7, window[2], 9, GOLD, 1.0F);
+    List<String> lines = this.wrap(this.text("deleteText"), window[2] - 20);
+    for (int i = 0; i < lines.size(); i++) {
+      this.p.centered(lines.get(i), window[0], window[1] + 21 + i * 10, window[2], 8, WHITE, 1.0F);
+    }
+    this.button(WindowSlots.DELETE_YES, ProfilePalette.DANGER, this.text("deleteYes"));
+    this.button(WindowSlots.DELETE_NO, this.theme.button(), this.text("cancel"));
   }
 
   /** What is new since the last version that the player has seen. */
@@ -304,8 +337,7 @@ final class ProfileWindows {
     float head = 48 * PRESENT_SCALE;
     float top = card[1] + 3 - ShopArt.DECORATION_MARGIN * PRESENT_SCALE;
     this.p.head(this.scene.profile.uuid, this.scene.username, this.scene.own, middle - head / 2, top + (size - head) / 2, head);
-    this.p.sprite(ShopArt.decoration(present.item().id()), ShopArt.decorationPicture(this.scene.time), ShopArt.DECORATION_PICTURES, ShopArt.DECORATION_SIZE,
-        middle - size / 2, top, size);
+    this.p.decoration(present.item().id(), this.scene.animations, this.scene.time, middle - size / 2, top, size);
   }
 
   /** The first present that waits for the player. */
@@ -341,7 +373,7 @@ final class ProfileWindows {
     return this.wrapped.computeIfAbsent(text, whole -> TextWrap.wrap(whole, width, part -> this.p.textWidth(part, 1.0F)));
   }
 
-  /** Three short steps for new players. The part of the card that a step explains gets a golden frame. */
+  /** Short steps for new players. The question about the other players is the last one. The part of the card that a step explains gets a golden frame. */
   private void intro() {
     int step = this.scene.edit.introStep;
     float[] target = WindowSlots.explained(step);
@@ -365,8 +397,8 @@ final class ProfileWindows {
       this.p.text(lines.get(i), window[0] + 8, window[1] + 19 + i * 10, WHITE, 1.0F);
     }
     float[] next = WindowSlots.introNext(step);
-    this.p.left((step + 1) + "/" + WindowSlots.STEPS, window[0] + 8, next[1], next[3], this.theme.mutedText(), 1.0F);
-    this.button(next, ProfilePalette.SUCCESS, this.text(step == WindowSlots.STEPS - 1 ? "start" : "next"));
+    this.p.left((step + 1) + "/" + (WindowSlots.STEPS + 1), window[0] + 8, next[1], next[3], this.theme.mutedText(), 1.0F);
+    this.button(next, ProfilePalette.SUCCESS, this.text("next"));
   }
 
   // --- parts ---

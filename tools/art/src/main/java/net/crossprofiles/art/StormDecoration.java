@@ -12,6 +12,12 @@ final class StormDecoration extends Decoration {
   private static final int[] RAIN = ramp("3c74c4 78b4f0 d0ecff");
   private static final int EDGE = rgb("0a0c18");
 
+  /** The brightest moment of the lightning. */
+  @Override
+  int stillFrame() {
+    return 3;
+  }
+
   @Override
   Canvas draw(int frame) {
     Canvas c = area();

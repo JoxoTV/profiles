@@ -17,6 +17,8 @@ abstract class Decoration {
   static final int WIDE = SIZE + MARGIN * 2;
   static final int FRAMES = 16;
   static final double MID = SIZE / 2.0;
+  /** Falling leaves, drops, and sparks are smaller than this. */
+  private static final int LOOSE = 56;
 
   /** Four steps to the direct neighbours of a pixel. */
   static final int[][] AROUND = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
@@ -49,6 +51,18 @@ abstract class Decoration {
 
   /** One picture of the loop. The last one has to lead back to the first one. */
   abstract Canvas draw(int frame);
+
+  /** For players who have switched off the animations. Nothing hangs in the air. */
+  final BufferedImage still() {
+    Canvas picture = this.draw(this.stillFrame());
+    picture.removeCrumbs(LOOSE);
+    return picture.image();
+  }
+
+  /** The picture of the loop that looks best without moving. */
+  int stillFrame() {
+    return 2;
+  }
 
   final BufferedImage sheet() {
     BufferedImage sheet = new BufferedImage(WIDE * FRAMES, WIDE, BufferedImage.TYPE_INT_ARGB);

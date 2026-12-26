@@ -26,6 +26,10 @@
         "name": "Menú del jugador (rueda del ratón)",
         "description": "Muestra «Ver perfil» en el menú cuando haces clic con la rueda en un jugador."
       },
+      "online": {
+        "name": "Conectar con los demás",
+        "description": "Todos ven tu perfil y puedes enviar comentarios y regalos. Si está apagado, todo se queda en tu ordenador."
+      },
       "animations": {
         "name": "Animaciones",
         "description": "Las decoraciones, los emojis y las insignias se mueven."
@@ -45,18 +49,14 @@
       },
       "advanced": {
         "name": "Avanzado",
-        "description": "Dirección y token para dueños de servidores. Los jugadores no tienen que cambiar nada aquí.",
+        "description": "Para el desarrollo. Los jugadores no tienen que cambiar nada aquí.",
         "backendUrl": {
-          "name": "Dirección del backend",
-          "description": "Dirección de la API de perfiles, por ejemplo http://localhost:3000"
-        },
-        "apiToken": {
-          "name": "Token de la API",
-          "description": "Opcional. Solo hace falta si el backend pide un token común."
+          "name": "Dirección del servidor",
+          "description": "El servidor de Profiles al que se conecta el addon."
         },
         "offlinePreview": {
-          "name": "Usar datos locales",
-          "description": "Si el backend no responde, se usan los datos de perfil de tu ordenador."
+          "name": "Perfil en este ordenador",
+          "description": "Muestra tu perfil guardado mientras no estás conectado."
         }
       },
       "header": {
@@ -68,6 +68,9 @@
         },
         "advanced": {
           "name": "Avanzado"
+        },
+        "online": {
+          "name": "En línea"
         }
       }
     },
@@ -243,7 +246,6 @@
       "earned": "¡+%s monedas!",
       "understood": "Entendido",
       "next": "Siguiente",
-      "start": "¡Vamos!",
       "until": "hasta el %s",
       "friends": "Amigos",
       "friendsUnknown": "Conéctate al chat de LabyMod para ver aquí a tus amigos.",
@@ -275,7 +277,22 @@
       "wishesTitle": "Tus deseos (%s/%s)",
       "wishesNone": "¡Ya lo tienes todo!",
       "wishOn": "Desear",
-      "wishOff": "Quitar"
+      "wishOff": "Quitar",
+      "connected": "Conectado",
+      "connectTitle": "¿Junto con los demás?",
+      "connectYes": "¡Sí, claro!",
+      "connectNo": "No, gracias",
+      "connectDone": "¡Estás conectado!",
+      "deleteData": "Borrar mis datos",
+      "deleteTitle": "¿Borrar todo?",
+      "deleteText": "Tu perfil, tus monedas, compras y comentarios desaparecerán del servidor para siempre.",
+      "deleteYes": "Sí, borrar",
+      "deleted": "Ya no queda nada tuyo en el servidor.",
+      "absent": "Este jugador aún no está conectado.",
+      "connectText": "Todos ven tu perfil y podéis enviaros comentarios y regalos. Para eso, nuestro servidor guarda tu perfil, todos los comentarios y tu tiempo de juego. Todo se envía cifrado.",
+      "connectCoins": "Tus monedas empiezan de cero.",
+      "connectMore": "¿Qué se guarda?",
+      "absentInvite": "¡Enséñale Profiles a este jugador!"
     },
     "frame": {
       "default": "Gris estándar",
@@ -508,7 +525,7 @@
       "empty_comment": "El comentario no puede estar vacío.",
       "forbidden": "No puedes hacer eso con este comentario.",
       "rate_limited": "Espera un momento.",
-      "offline": "El backend no responde.",
+      "offline": "El servidor no está disponible. Ves el perfil de este ordenador.",
       "invalid_coin_cost": "Cantidad de monedas no válida.",
       "invalid_coins": "Cantidad de monedas no válida.",
       "invalid_rank": "Rango desconocido.",
@@ -558,14 +575,14 @@
     },
     "news": {
       "title": "Novedades de Profiles %s",
-      "1": "Seis marcos y nueve decoraciones nuevas",
-      "2": "29 insignias nuevas, muchas con niveles, y lista de amigos",
-      "3": "100 emojis, fijar y ordenar comentarios",
-      "4": "Un estado con tu texto y enlaces a tus páginas",
-      "5": "Haz clic en tus monedas: recompensa y tareas",
-      "6": "Pruébatelo todo antes de comprar",
-      "7": "Engranaje: animaciones, sonidos, tamaño e imagen",
-      "8": "Extras para Navidad, Nochevieja y Pascua"
+      "1": "Conéctate con los demás: todos ven tu perfil",
+      "2": "Regalos para amigos y una lista de deseos",
+      "3": "Códigos: haz clic en el regalo de arriba",
+      "4": "Nuevos dibujos: fuego, estrella, monedas y más",
+      "5": "Todas las insignias más limpias y en una fila",
+      "6": "\"Grande\" ahora sí agranda tu tarjeta",
+      "7": "Sin animaciones, ya no flota nada en el aire",
+      "8": "Engranaje: la conexión y tus datos"
     },
     "intro": {
       "1": {

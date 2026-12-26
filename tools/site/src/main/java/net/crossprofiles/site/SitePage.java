@@ -16,11 +16,13 @@ final class SitePage {
   private static final String FIRST_FRAME = "mossy_forest";
   private static final String FIRST_DECORATION = "kasa";
   private static final int TEAM_PLACES = 3;
+  private static final List<String> PRIVACY_TOPICS = List.of("start", "what", "comments", "who", "howLong", "delete", "questions");
   private static final int CLOUDS = 7;
   /** Leaves, petals, bees, or stars. The chosen frame decides which ones. */
   private static final int MOTES = 16;
   /** The emoji on the board of a section. It moves when somebody points at it. */
-  private static final Map<String, String> MARKS = Map.of("about", "wave", "badges", "trophy", "ranks", "crown", "apply", "rocket", "commands", "robot", "install", "gift");
+  private static final Map<String, String> MARKS = Map.of("about", "wave", "badges", "trophy", "ranks", "crown", "apply", "rocket", "commands", "robot", "install", "gift",
+      "privacy.start", "wave", "privacy.delete", "robot", "privacy.questions", "heart");
   /** Width of the card, so a browser takes the picture whose pixels fit best. */
   private static final String CARD_SIZES = "(min-width: 1400px) and (min-height: 820px) 908px, (min-width: 901px) 690px, 100vw";
 
@@ -28,20 +30,40 @@ final class SitePage {
   private final List<SiteTexts> languages;
   private final Map<String, String> addon;
   private final List<Team.Member> team;
+  /** Folder of this page below the main page of its language, or an empty text for the main page itself. */
+  private final String folder;
   private final String root;
   private final StringBuilder html = new StringBuilder();
 
   /**
    * @param languages all languages for the menu
    * @param addon texts of the addon in the same language
+   * @param folder folder below the main page of the language, or an empty text
    */
-  SitePage(SiteTexts site, List<SiteTexts> languages, Map<String, String> addon, List<Team.Member> team) {
+  SitePage(SiteTexts site, List<SiteTexts> languages, Map<String, String> addon, List<Team.Member> team, String folder) {
     this.site = site;
     this.languages = languages;
     this.addon = addon;
     this.team = team;
     // Way from this page to the main folder.
-    this.root = site.folder().isEmpty() ? "" : "../";
+    this.folder = folder;
+    this.root = (site.folder().isEmpty() ? "" : "../") + this.home();
+  }
+
+  /** Way from this page to the main page of its language. */
+  private String home() {
+    return this.folder.isEmpty() ? "" : "../";
+  }
+
+  /** What the server stores about somebody who connects the addon with it, and why. */
+  String privacy() {
+    this.head();
+    for (String topic : PRIVACY_TOPICS) {
+      this.open("privacy." + topic);
+      this.add("</section>\n");
+    }
+    this.foot();
+    return this.html.toString();
   }
 
   String html() {
@@ -79,7 +101,7 @@ final class SitePage {
         <link rel="stylesheet" href="%sstyle.css">
         """, this.site.language(), this.text("title"), this.text("intro"), this.text("title"), this.text("intro"), ProfileLinks.WEBSITE, this.root, this.root);
     for (SiteTexts other : this.languages) {
-      this.add("<link rel=\"alternate\" hreflang=\"%s\" href=\"%s\">\n", other.language(), ProfileLinks.website(other.language()));
+      this.add("<link rel=\"alternate\" hreflang=\"%s\" href=\"%s%s\">\n", other.language(), ProfileLinks.website(other.language()), this.folder);
     }
     this.add("</head>\n<body>\n");
     this.add("<div class=\"sky\" aria-hidden=\"true\">\n<b class=\"sun\"></b><b class=\"land far\"></b><b class=\"land middle\"></b><b class=\"land near\"></b>\n");
@@ -89,9 +111,9 @@ final class SitePage {
     for (int i = 0; i < MOTES; i++) {
       this.add("<i class=\"mote\"></i>");
     }
-    this.add("<b class=\"dark\"></b>\n</div>\n<div class=\"front\" aria-hidden=\"true\"><i></i><i></i><i></i></div>\n<b class=\"top\" aria-hidden=\"true\"></b>\n<header>\n<div class=\"bar\">\n<a class=\"brand\" href=\"#top\"><img src=\"%simg/logo.png\" alt=\"\" width=\"48\" height=\"48\">Profiles</a>\n<nav>\n", this.root);
+    this.add("<b class=\"dark\"></b>\n</div>\n<div class=\"front\" aria-hidden=\"true\"><i></i><i></i><i></i></div>\n<b class=\"top\" aria-hidden=\"true\"></b>\n<header>\n<div class=\"bar\">\n<a class=\"brand\" href=\"%s#top\"><img src=\"%simg/logo.png\" alt=\"\" width=\"48\" height=\"48\">Profiles</a>\n<nav>\n", this.home(), this.root);
     for (String section : List.of("about", "badges", "ranks", "emojis", "team", "apply", "commands", "install")) {
-      this.add("<a href=\"#%s\">%s</a>\n", section, this.text(section.equals("install") ? "installShort" : section));
+      this.add("<a href=\"%s#%s\">%s</a>\n", this.home(), section, this.text(section.equals("install") ? "installShort" : section));
     }
     this.add("</nav>\n<span class=\"press\"><a class=\"button\" href=\"%s\"><img src=\"%simg/site-discord.png\" alt=\"\">Discord</a></span>\n", ProfileLinks.DISCORD, this.root);
     this.languages();
@@ -103,7 +125,8 @@ final class SitePage {
     String flag = "<img src=\"" + this.root + "img/site-flag-%s.png\" alt=\"\">";
     this.add("<details class=\"language\">\n<summary>" + flag + "<span>%s</span></summary>\n<div>\n", this.site.language(), this.site.name());
     for (SiteTexts other : this.languages) {
-      String address = other == this.site ? "./" : other.folder().isEmpty() ? this.root : this.root + other.folder();
+      String place = this.root + other.folder() + this.folder;
+      String address = other == this.site || place.isEmpty() ? "./" : place;
       this.add("<a href=\"%s\" lang=\"%s\"%s>" + flag + "%s</a>\n", address, other.language(), other == this.site ? " aria-current=\"page\"" : "", other.language(), other.name());
     }
     this.add("</div>\n</details>\n");
@@ -119,6 +142,7 @@ final class SitePage {
         <a href="%2$s"><img src="%4$simg/site-discord.png" alt="">Discord</a>
         <a href="%3$s"><img src="%4$simg/site-icon-github.png" alt="">GitHub</a>
         <a href="%4$sfont/LICENSE.txt"><img src="%4$simg/site-icon-font.png" alt="">Jersey 10</a>
+        <a href="%6$s"><img src="%4$simg/icon_lock.png" alt="">%7$s</a>
         </div>
         <p>%1$s</p>
         </div>
@@ -334,7 +358,7 @@ final class SitePage {
         </script>
         </body>
         </html>
-        """, this.text("legal"), ProfileLinks.DISCORD, ProfileLinks.REPOSITORY, this.root, this.text("copied"));
+        """, this.text("legal"), ProfileLinks.DISCORD, ProfileLinks.REPOSITORY, this.root, this.text("copied"), this.folder.isEmpty() ? "privacy/" : "./", this.text("privacy"));
   }
 
   // --- card to try out ---

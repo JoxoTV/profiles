@@ -4,7 +4,7 @@ import static net.crossprofiles.art.Palette.ramp;
 import static net.crossprofiles.art.Palette.rgb;
 import static net.crossprofiles.art.Shape.cone;
 import static net.crossprofiles.art.Shape.ellipse;
-import static net.crossprofiles.art.Shape.fill;
+import static net.crossprofiles.art.Shape.smooth;
 import static net.crossprofiles.art.Shape.line;
 import static net.crossprofiles.art.Shape.play;
 import static net.crossprofiles.art.Shape.roundBox;
@@ -22,7 +22,7 @@ final class PlayerAwards {
 
   /** One part with its own outline. */
   private static void part(Canvas c, String outline, Shape shape, int[] tones, Shape.Tone tone) {
-    Decoration.outlined(c, rgb(outline), layer -> fill(layer, shape, tones, tone));
+    Decoration.outlined(c, rgb(outline), layer -> smooth(layer, shape, tones, tone));
   }
 
   /** Blue speech bubble with three dots, like somebody who is writing. */
@@ -41,15 +41,7 @@ final class PlayerAwards {
   /** Fire with three layers of heat and a few sparks. */
   static Canvas flame() {
     Canvas c = new Canvas(SIZE, SIZE);
-    Shape tongue = (x, y) -> y >= 1 && y <= 15
-        && Math.abs(x - MID - Math.sin((15 - y) / 4.5) * 2.2) <= 7.4 * Math.pow((y - 1) / 14, .95) + .4;
-    Shape fire = tongue.and(ellipse(MID, 15.4, 8, 6.9)).and(cone(4.8, 7, 15, 2.2)).and(cone(18.6, 9, 16, 1.8));
-    part(c, "3a0a04", fire, ramp("8e1c0c c0301a e04a20 f46c28 ff8c38 ffae58"), (x, y) -> 4.6 - y / 7.0 + (11 - x) * .08);
-    fill(c, cone(11.8, 8, 16, 5).and(ellipse(11.7, 16.8, 5, 4.8)), ramp("f08820 f8a828 ffc83c ffe060"), (x, y) -> y / 8.0);
-    fill(c, cone(11.8, 13, 18, 2.6).and(ellipse(11.8, 18.4, 2.7, 2.9)), ramp("ffe470 fff4a8 ffffff"), (x, y) -> (y - 12) / 3.4);
-    c.px(17, 4, rgb("ffb040"));
-    c.px(6, 3, rgb("ff8030"));
-    c.px(20, 6, rgb("ffd860"));
+    Icons.fire(c, .55, "4c0a06", "a4180e cc2814 ec401c ff5c22 ff7c30 ffa050", "f47c10 ff9c1c ffb82c ffd040 ffe068", "ffdc58 ffee90 fff8c8");
     return c;
   }
 
@@ -70,7 +62,7 @@ final class PlayerAwards {
       }
     });
     c.rect(2, 8, 3, 2, rgb("b8b8c8"));
-    fill(c, play(8.5, 16, 7.5), ramp("e0e0ea ffffff"), (x, y) -> 1.4);
+    smooth(c, play(8.5, 16, 7.5), ramp("e0e0ea ffffff"), (x, y) -> 1.4);
     // Red light of a running recording.
     c.rect(3, 12, 2, 2, rgb("ff3c4c"));
     c.px(3, 12, rgb("ffb0b8"));
@@ -91,7 +83,7 @@ final class PlayerAwards {
     double[][] places = {{4, 13}, {7.4, 9}, {12.6, 8.6}, {5.4, 17.4}, {17, 12.6}};
     String[] colors = {"8c1420 e03040 ff8c90", "a86808 f8c030 fff098", "146c30 34b850 98f0a0", "143c98 3880f0 98ccff", "581c94 a050e8 dcb0ff"};
     for (int i = 0; i < places.length; i++) {
-      fill(c, ellipse(places[i][0], places[i][1], 1.9, 1.7), ramp(colors[i]), (x, y) -> 1.4);
+      smooth(c, ellipse(places[i][0], places[i][1], 1.9, 1.7), ramp(colors[i]), (x, y) -> 1.4);
     }
     return c;
   }
@@ -118,7 +110,7 @@ final class PlayerAwards {
     part(c, outline, body, ramp("5a8ca0 8cbcd0 bce0ec e4f8fc"), (x, y) -> 2.4 - (x - 6) * .1);
     // The surface of the potion moves a little up and down.
     Shape potion = (x, y) -> y >= 12.5 + Math.sin(x * .9) * .8 && body.contains(x - 1, y) && body.contains(x + 1, y) && y < 21.6;
-    fill(c, potion, ramp("146c28 1f9434 38c04c 74e468 c0fc98"), (x, y) -> 3.7 - (y - 12) / 4.4 - (x - MID) * .1);
+    smooth(c, potion, ramp("146c28 1f9434 38c04c 74e468 c0fc98"), (x, y) -> 3.7 - (y - 12) / 4.4 - (x - MID) * .1);
     part(c, outline, roundBox(7.6, 1, 15.4, 3, .8), ramp("8c5a2c b87c40 dca464 f8d49c"), (x, y) -> 2.6 - (x - 8) * .16);
     int[][] bubbles = {{9, 16}, {13, 14}, {15, 18}, {11, 19}};
     for (int[] bubble : bubbles) {
@@ -143,7 +135,7 @@ final class PlayerAwards {
         && Math.abs(x - MID) <= (y < 7 ? 6.6 : 6.6 * Math.sqrt(1 - Math.pow((y - 7) / 8, 2)));
     part(c, outline, cup, GOLD, (x, y) -> 5.6 - (y - 2) / 5.0 - Math.abs(x - 9) * .22);
     part(c, "14080a", roundBox(6, 18, 17, 22, 1), ramp("2c1a30 4a2e50 6c4a74 9470a0"), (x, y) -> 2.6 - (y - 18) * .4);
-    fill(c, (x, y) -> Math.abs(x - MID) + Math.abs(y - 7) * .9 <= 3.2, ramp("ffffff fffde4"), (x, y) -> 1);
+    smooth(c, (x, y) -> Math.abs(x - MID) + Math.abs(y - 7) * .9 <= 3.2, ramp("ffffff fffde4"), (x, y) -> 1);
     c.rect(11, 6, 2, 2, GOLD[3]);
     Decoration.sparkle(c, 20, 2, 2, WHITE, rgb("fff2b0"));
     return c;
@@ -213,7 +205,7 @@ final class PlayerAwards {
     int[] feathers = ramp("3c2444 5c3c64 84588c b088b4 dcc0dc");
     Shape ears = cone(6.4, 3.4, 9, 2.6).and(cone(14.6, 3.4, 9, 2.6));
     part(c, "180c20", ears.and(ellipse(10.5, 14, 7.6, 8.4)), feathers, (x, y) -> 2.6 - (x - 8) * .13 - (y - 8) * .06);
-    fill(c, ellipse(10.5, 17.6, 4.4, 4.4), ramp("b088b4 dcc0dc f8e8f8"), (x, y) -> Math.floorMod(x + y * 2, 4) == 0 ? .4 : 1.6);
+    smooth(c, ellipse(10.5, 17.6, 4.4, 4.4), ramp("b088b4 dcc0dc f8e8f8"), (x, y) -> Math.floorMod(x + y * 2, 4) == 0 ? .4 : 1.6);
     for (double x : new double[] {7.2, 13.8}) {
       part(c, "180c20", ellipse(x, 10.4, 3.2, 3.2), ramp("e89c18 ffd83c fff8a8"), (px, py) -> 1.7);
       c.rect((int) x, 10, 2, 2, rgb("180c20"));
