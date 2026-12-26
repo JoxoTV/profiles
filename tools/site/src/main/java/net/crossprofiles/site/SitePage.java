@@ -150,10 +150,12 @@ final class SitePage {
       this.add("<link rel=\"alternate\" hreflang=\"%s\" href=\"%s%s\">\n", other.language(), ProfileLinks.website(other.language()), this.folder);
     }
     this.add("</head>\n<body>\n");
-    this.add("<div class=\"sky\" aria-hidden=\"true\">\n<b class=\"sun\"></b><b class=\"land far\"></b><b class=\"land middle\"></b><b class=\"land near\"></b>\n");
+    this.add("<div class=\"sky\" aria-hidden=\"true\">\n<b class=\"sun\"></b><b class=\"land far\"></b>\n");
+    // The clouds fly in front of the mountains, but behind the hills.
     for (int i = 0; i < CLOUDS; i++) {
       this.add("<i class=\"cloud\"></i>");
     }
+    this.add("<b class=\"land middle\"></b><b class=\"land near\"></b>\n");
     for (int i = 0; i < MOTES; i++) {
       this.add("<i class=\"mote\"></i>");
     }

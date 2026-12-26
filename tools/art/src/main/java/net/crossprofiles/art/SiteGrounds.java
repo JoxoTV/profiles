@@ -515,6 +515,9 @@ final class SiteGrounds {
     for (int[] at : new int[][] {{110, 38, 14}, {288, 26, 9}, {474, 20, 8}}) {
       Foliage.pile(this.c, this.random, 1.1, Foliage.MIXED, Plants.blob(EDGE + at[0], line(at[0]) + 4, at[1], at[2]));
     }
+    for (int[] at : new int[][] {{164, 10, 1}, {182, 7, 0}, {362, 10, 0}, {420, 8, 0}}) {
+      Props.pumpkin(this.c, EDGE + at[0], line(at[0]) + 6, at[1], at[2] == 1);
+    }
     for (int i = 0; i < 90; i++) {
       int x = this.random.below(WIDTH);
       Foliage.scatter(this.c, this.random, 1, EDGE + x, line(x) - 1 + this.random.below(9), 1, 1);
@@ -525,7 +528,7 @@ final class SiteGrounds {
   /** Bare trees, boulders, and white crystals. */
   private SiteGrounds eclipse() {
     int[] stone = ramp("0e0e16 1c1c28 2c2c3c 424256 646480 9898b4");
-    for (int[] at : new int[][] {{44, 46, 1}, {214, 42, -1}, {360, 46, 1}, {460, 36, -1}}) {
+    for (int[] at : new int[][] {{44, 36, 1}, {214, 34, -1}, {366, 37, 1}, {452, 30, -1}}) {
       SiteSeasons.bare(this.c, EDGE + at[0], line(at[0]) + 5, at[1], at[2]);
     }
     for (int[] at : new int[][] {{96, 30}, {112, 20}, {270, 32}, {288, 22}, {410, 26}}) {
@@ -533,6 +536,10 @@ final class SiteGrounds {
     }
     for (int[] at : new int[][] {{150, 18, 16}, {174, 11, 9}, {320, 16, 14}, {430, 12, 10}}) {
       Scenery.rock(this.c, EDGE + at[0], line(at[0]) + 7, at[1], at[2], stone, null);
+    }
+    Props.rim(this.c, rgb("dcdcf4"), .5);
+    for (int x : new int[] {74, 192, 344, 480 - 16}) {
+      Props.lantern(this.c, EDGE + x, line(x) + 5, 27, ramp("06060a 1a1a24 34344a 5c5c78"), ramp("9c9cc0 dcdcf4 ffffff"));
     }
     int[] grass = ramp("14141d 20202c 30303f 48485c 8c8ca8");
     this.land(grass, 9, ramp("3c3c50 585872 8484a0"));
@@ -550,7 +557,8 @@ final class SiteGrounds {
     for (int[] at : new int[][] {{160, 30, 0}, {176, 20, 1}, {300, 32, 1}, {316, 22, 0}, {436, 28, 0}}) {
       Scenery.crystals(this.c, EDGE + at[0], line(at[0]) + 4, at[1], glow[at[2]]);
     }
-    for (int[] at : new int[][] {{26, 13, 12}, {222, 18, 16}, {258, 12, 10}, {462, 14, 12}}) {
+    Props.rover(this.c, EDGE + 240, line(240) + 2);
+    for (int[] at : new int[][] {{26, 13, 12}, {206, 18, 16}, {258, 12, 10}, {462, 14, 12}}) {
       Scenery.rock(this.c, EDGE + at[0], line(at[0]) + 7, at[1], at[2], ramp("3c4060 54587c 74789c 989cbc c0c4dc"), null);
     }
     this.land(ramp("747898 9094b4 b0b4d0 d0d4e8 f4f6ff"), 12, ramp("74789c 9094b4 b4b8d4"));
@@ -574,6 +582,11 @@ final class SiteGrounds {
     }
     Buildings.fence(this.c, EDGE + 84, EDGE + 140, x -> line(Math.floorMod(x - EDGE, WIDTH)) + 5, ramp("8c7454 bca47c ecdcb4"));
     Buildings.fence(this.c, EDGE + 306, EDGE + 354, x -> line(Math.floorMod(x - EDGE, WIDTH)) + 5, ramp("8c7454 bca47c ecdcb4"));
+    Props.bale(this.c, EDGE + 106, line(106) + 6, 10);
+    Props.bale(this.c, EDGE + 326, line(326) + 6, 11);
+    Props.butterfly(this.c, EDGE + 116, 8, "34180a ff9c3c fff0c0 c8601c");
+    Props.butterfly(this.c, EDGE + 228, 12, "1c2c5c 58a8f0 f0faff 3068b8");
+    Props.butterfly(this.c, EDGE + 346, 6, "4c1440 f07cc0 fff0fa b84488");
     int[] green = ramp("2c5c1c 407828 5c9434 7cb044 a0c858");
     this.land(green, 9, ramp("7c5c3c 9c7c54 bc9c70"));
     this.grass(5, 12, green);
@@ -581,13 +594,12 @@ final class SiteGrounds {
     return this;
   }
 
-  /** Meadow with small windmills. The wind blows over the grass. */
+  /** Meadow with toy windmills. The wind blows over the grass. */
   private SiteGrounds wind() {
-    int[] walls = ramp("a09488 c4baac e4dccc fffcf4");
-    int[][] roofs = {ramp("8c3434 b84c44 dc7460 f8a888"), ramp("2c5c84 3c80ac 60a8cc 98d4ec")};
-    int[] mills = {70, 236, 400};
-    for (int i = 0; i < mills.length; i++) {
-      Buildings.windmill(this.c, EDGE + mills[i], line(mills[i]) + 3, 21, walls, roofs[i % 2]);
+    int[][] wheels = {{66, 28, 9}, {90, 20, 7}, {232, 29, 9}, {258, 21, 7}, {384, 28, 9}, {408, 19, 6}};
+    String[][] colors = {{"e85c5c", "ffd860"}, {"4c9ce0", "d4f4ff"}, {"8c5cc8", "ffa8d8"}};
+    for (int i = 0; i < wheels.length; i++) {
+      Props.pinwheel(this.c, EDGE + wheels[i][0], line(wheels[i][0]) + 4, wheels[i][1], wheels[i][2], colors[i % 3][0], colors[i % 3][1]);
     }
     int[] leaves = ramp("28643c 408c4c 64b064 94d484 c8f4b0");
     for (int[] at : new int[][] {{22, 28}, {150, 32}, {310, 30}, {460, 27}}) {

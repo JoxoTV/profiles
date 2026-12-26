@@ -42,6 +42,9 @@ final class SiteSeasons extends Landscape {
     Canvas far = canvas();
     this.range(far, new int[][] {{120, 98, 190}, {380, 78, 210}, {640, 96, 190}, {880, 86, 200}}, ramp("8c6c94 a484a4 bc9cb4 d4b4c0 ecd0cc"), null, 0, haze, .4);
     this.range(far, new int[][] {{62, 76, 190}, {250, 40, 240}, {516, 70, 200}, {760, 48, 230}}, ramp("7c4c54 985c54 b8745c d49470 ecb88c"), ramp("d8c0d4 f0e0ec ffffff"), 44, haze, .05);
+    for (int[] at : new int[][] {{430, 40}, {444, 46}, {458, 52}, {416, 47}, {402, 54}, {820, 30}, {836, 37}, {806, 36}}) {
+      Props.bird(far, EDGE + at[0], at[1], "5c4460");
+    }
     this.save("far", far);
 
     Canvas middle = canvas();
@@ -52,6 +55,8 @@ final class SiteSeasons extends Landscape {
       Scenery.tree(middle, this.random, EDGE + x, back.at(x) + 3, 20 + i * 7 % 13, trunk, crowns[i * 5 % 3]);
     }
     this.water(middle, 204, ramp("3c5c84 54789c 7498b0 a0b8bc dccca8 fff0c8"));
+    Canvas plain = middle.blank();
+    plain.over(middle);
     int[] grass = ramp("6c5c20 8c7828 b09434 ccb048 e4cc68 f8e89c");
     this.shore(middle, 90, 214, 128, grass);
     this.shore(middle, 470, 212, 112, grass);
@@ -61,7 +66,12 @@ final class SiteSeasons extends Landscape {
     for (int[] at : new int[][] {{8, 56, 0}, {52, 70, 1}, {110, 54, 2}, {168, 62, 0}, {388, 60, 2}, {426, 48, 0}, {540, 64, 1}, {690, 60, 0}, {742, 74, 2}, {800, 56, 1}, {856, 68, 0}, {906, 52, 2}}) {
       Scenery.tree(middle, this.random, EDGE + at[0], 209, at[1], trunk, crowns[at[2]]);
     }
-    this.fallen(middle, x -> 212, 90, 26);
+    Props.mirror(middle, plain, 229, .6);
+    int[] planks = ramp("34180e 5c3420 84502c b07c48 dcb078");
+    Props.jetty(middle, EDGE + 548, EDGE + 622, 216, planks);
+    Props.boat(middle, EDGE + 654, 240, planks);
+    Props.boat(middle, EDGE + 268, 262, planks);
+    this.fallen(middle, x -> 214, 150, 60);
     this.save("middle", middle);
 
     Canvas near = canvas();
@@ -74,6 +84,9 @@ final class SiteSeasons extends Landscape {
     int[] cap = ramp("6c1414 a02c20 d04830 f07850 ffb088");
     for (int[] at : new int[][] {{196, 30}, {222, 20}, {520, 26}, {764, 34}, {790, 20}}) {
       Scenery.mushroom(near, this.random, EDGE + at[0], line.at(at[0]) + 6, at[1], cap, false);
+    }
+    for (int[] at : new int[][] {{250, 12, 0}, {274, 8, 0}, {560, 14, 1}, {586, 9, 0}, {818, 11, 0}, {30, 13, 1}, {8, 8, 0}}) {
+      Props.pumpkin(near, EDGE + at[0], line.at(at[0]) + 9, at[1], at[2] == 1);
     }
     for (int[] at : new int[][] {{140, 32, 12}, {430, 44, 18}, {700, 30, 12}, {940, 28, 10}}) {
       int y = line.at(at[0]) + 8;
@@ -106,6 +119,15 @@ final class SiteSeasons extends Landscape {
     Canvas far = canvas();
     this.range(far, new int[][] {{110, 90, 170}, {360, 70, 190}, {620, 92, 180}, {860, 76, 190}}, ramp("20202c 2c2c3c 3c3c50 505068 74748c"), null, 0, haze, .35);
     this.range(far, new int[][] {{52, 66, 180}, {240, 28, 220}, {500, 60, 190}, {750, 36, 220}}, ramp("101018 1a1a26 282838 3c3c50 60607a"), ramp("50506a 9c9cb8 dcdcf0 ffffff"), 40, haze, .02);
+    Props.rim(far, rgb("e8e8fa"), .55);
+    // Black clouds hang between the mountains. The sun behind them gives them a silver edge.
+    int[] black = ramp("12121a 1e1e2a 2c2c3c 3e3e52");
+    for (int[] at : new int[][] {{96, 172, 11}, {392, 150, 8}, {664, 174, 11}, {872, 152, 9}, {540, 196, 6}, {250, 196, 7}}) {
+      Props.cloud(far, EDGE + at[0], at[1], at[2] / 10.0, black, rgb("d4d4ec"), at[0] % 4 == 0);
+    }
+    for (int[] at : new int[][] {{196, 58}, {214, 72}, {300, 50}, {318, 66}, {284, 78}, {560, 96}, {580, 84}}) {
+      Props.bat(far, EDGE + at[0], at[1], "8c8cac", at[0] % 4 == 0);
+    }
     this.save("far", far);
 
     int[] stone = ramp("0e0e16 1c1c28 2c2c3c 424256 646480 9898b4");
@@ -116,7 +138,17 @@ final class SiteSeasons extends Landscape {
     for (int[] at : new int[][] {{40, 50, 1}, {96, 38, -1}, {400, 44, -1}, {620, 52, 1}, {700, 36, -1}, {880, 48, 1}}) {
       bare(middle, EDGE + at[0], back.at(at[0]) + 4, at[1], at[2]);
     }
+    Props.rim(middle, rgb("dcdcf4"), .6);
+    int[] iron = ramp("06060a 1a1a24 34344a 5c5c78");
+    int[] white = ramp("9c9cc0 dcdcf4 ffffff");
+    for (int x : new int[] {150, 344, 470, 560, 780}) {
+      Props.lantern(middle, EDGE + x, back.at(x) + 8, 24, iron, white);
+    }
+    Props.fog(middle, this.noise, 176, 214, rgb("8484a4"), .7);
     this.water(middle, 212, ramp("08080e 101018 1a1a26 2a2a3a 4c4c64 9c9cb8"));
+    Canvas plain = middle.blank();
+    plain.over(middle);
+    Props.mirror(middle, plain, 213, .75);
     // The light of the ring lies on the water.
     for (int y = 214; y < HEIGHT; y++) {
       for (int dx = -46; dx <= 46; dx++) {
@@ -136,6 +168,7 @@ final class SiteSeasons extends Landscape {
     bare(near, EDGE + 90, line.at(90) + 6, 130, 1);
     bare(near, EDGE + 600, line.at(600) + 6, 112, -1);
     bare(near, EDGE + 900, line.at(900) + 6, 90, 1);
+    Props.rim(near, rgb("dcdcf4"), .5);
     this.hill(near, line, ramp("0c0c13 14141d 1e1e2a 2a2a3a 3e3e52 7c7c98"), 0, true);
     int[] glow = ramp("44445e 74748e a8a8c4 dcdcf0 ffffff");
     for (int[] at : new int[][] {{180, 40}, {204, 26}, {420, 46}, {452, 30}, {740, 38}, {770, 24}}) {
@@ -144,6 +177,10 @@ final class SiteSeasons extends Landscape {
     for (int[] at : new int[][] {{300, 26, 22}, {336, 14, 12}, {520, 20, 16}, {830, 28, 24}}) {
       Scenery.rock(near, EDGE + at[0], line.at(at[0]) + 8, at[1], at[2], stone, null);
     }
+    for (int x : new int[] {250, 380, 690, 960 - 24}) {
+      Props.lantern(near, EDGE + x, line.at(x) + 8, 38, iron, white);
+    }
+    this.stem = "5c5c78";
     this.flowers(near, line, 60, "8c8ca8 c4c4dc f4f4ff", "ffffff");
     this.save("near", near);
   }
@@ -177,7 +214,11 @@ final class SiteSeasons extends Landscape {
     this.clouds("343858 484c70 64688c 8c90b0 c0c4dc");
     int haze = rgb("8486ac");
     Canvas far = canvas();
+    int[] ring = ramp("5c5c8c 8c8cb8 bcbcdc ececfc");
+    Skies.ring(far, EDGE + 300, 92, 74, 104, .24, -16, ring, false);
     Skies.planet(far, EDGE + 300, 92, 58, PlanetTheme.LILAC, 22, 8.4);
+    Skies.ring(far, EDGE + 300, 92, 74, 104, .24, -16, ring, true);
+    Props.satellite(far, EDGE + 520, 74);
     Skies.planet(far, EDGE + 700, 60, 24, PlanetTheme.PLANET, -30, 5.2);
     Skies.planet(far, EDGE + 752, 96, 9, ramp("6c4c4c a07468 d4a48c f4d4b4 fff4dc"), 12, 2.6);
     this.range(far, new int[][] {{60, 150, 150}, {260, 160, 170}, {470, 142, 160}, {690, 158, 170}, {900, 146, 160}}, ramp("44486c 5c6084 787ca0 989cbc c0c4dc"), null, 0, haze, .2);
@@ -196,6 +237,11 @@ final class SiteSeasons extends Landscape {
     dome(middle, EDGE + 478, front.at(478) + 5, 19);
     middle.rect(EDGE + 444, front.at(456) - 4, 26, 8, rgb("5c6084"));
     middle.rect(EDGE + 444, front.at(456) - 4, 26, 2, rgb("ccd0e4"));
+    Props.rover(middle, EDGE + 566, front.at(566) + 10);
+    middle.rect(EDGE + 620, front.at(620) - 24, 1, 30, rgb("f4f6ff"));
+    middle.rect(EDGE + 621, front.at(620) - 24, 15, 9, rgb("4c5a9c"));
+    middle.rect(EDGE + 621, front.at(620) - 24, 15, 2, rgb("7c8cd0"));
+    middle.rect(EDGE + 626, front.at(620) - 21, 4, 4, rgb("ffffff"));
     rocket(middle, EDGE + 660, front.at(660) + 6);
     for (int[] at : new int[][] {{190, 20, 18}, {214, 12, 10}, {720, 18, 16}, {870, 22, 20}}) {
       Scenery.rock(middle, EDGE + at[0], front.at(at[0]) + 6, at[1], at[2], rock, null);
@@ -210,6 +256,8 @@ final class SiteSeasons extends Landscape {
     }
     this.hill(near, line, ramp("5c6084 747898 9094b4 b0b4d0 d0d4e8 f4f6ff"), 0, false);
     craters(near, EDGE, line, new int[][] {{40, 44, 30}, {240, 60, 42}, {460, 50, 30}, {690, 64, 46}, {900, 46, 34}});
+    dome(near, EDGE + 196, line.at(196) + 10, 34);
+    Props.rover(near, EDGE + 420, line.at(420) + 14);
     for (int[] at : new int[][] {{320, 30, 28}, {360, 18, 14}, {630, 24, 20}, {780, 34, 32}, {820, 16, 12}}) {
       Scenery.rock(near, EDGE + at[0], line.at(at[0]) + 8, at[1], at[2], rock, null);
     }
@@ -301,12 +349,17 @@ final class SiteSeasons extends Landscape {
     this.hill(middle, front, ramp("3c6c24 548430 70a040 90b850 b0cc64 d4e48c"), 0, true);
     Buildings.windmill(middle, EDGE + 250, front.at(250) + 3, 66, ramp("948c80 bcb4a4 e0d8c8 fffcf0"), ramp("4c3018 744c24 a47434 cca054"));
     Buildings.house(middle, EDGE + 560, front.at(590) + 3, 62, 28, new Buildings.Style(ramp("4c3c3c 6c5854 90786c"), ramp("7c1c18 a83024 cc4c38 e87c60"), null, false));
+    this.stream(middle, front, 500, 70, ramp("3c84b8 58a4d0 84c4e4 b8e4f4 f4ffff"), ramp("3c6c24 d4e48c"));
     Buildings.fence(middle, EDGE + 632, EDGE + 730, x -> front.at(Math.floorMod(x - EDGE, WIDTH)) + 8, ramp("8c7454 bca47c ecdcb4"));
     for (int[] at : new int[][] {{40, 48}, {330, 44}, {380, 54}, {760, 50}, {920, 46}}) {
       Scenery.tree(middle, this.random, EDGE + at[0], front.at(at[0]) + 3, at[1], trunk, leaves);
     }
     this.field(middle, front, 60, 230, 16, 12, 5);
-    this.field(middle, front, 400, 540, 16, 12, 5);
+    this.field(middle, front, 392, 470, 16, 12, 5);
+    Props.scarecrow(middle, EDGE + 150, front.at(150) + 24);
+    for (int[] at : new int[][] {{690, 12, 34}, {726, 9, 26}, {330, 11, 40}}) {
+      Props.bale(middle, EDGE + at[0], front.at(at[0]) + at[2], at[1]);
+    }
     this.field(middle, front, 780, 910, 16, 12, 5);
     this.save("middle", middle);
 
@@ -320,7 +373,15 @@ final class SiteSeasons extends Landscape {
     }
     this.hill(near, line, ramp("2c5c1c 407828 5c9434 7cb044 a0c858 d0e88c"), 0, true);
     this.bushes(near, line, new int[] {150, 310, 420, 550, 740, 900}, 15, leaves);
+    for (int x : new int[] {330, 720}) {
+      Buildings.hive(near, EDGE + x, line.at(x) + 4);
+    }
     this.flowers(near, line, 100, "ffffff ffe060 ff9c4c f8b8d0", "d08a1c");
+    String[] wings = {"34180a ff9c3c fff0c0 c8601c", "1c2c5c 58a8f0 f0faff 3068b8", "4c1440 f07cc0 fff0fa b84488"};
+    int[][] flying = {{150, 60}, {308, 74}, {418, 52}, {560, 84}, {744, 58}, {900, 70}};
+    for (int i = 0; i < flying.length; i++) {
+      Props.butterfly(near, EDGE + flying[i][0], line.at(flying[i][0]) - flying[i][1], wings[i % 3]);
+    }
     this.save("near", near);
   }
 
@@ -375,6 +436,9 @@ final class SiteSeasons extends Landscape {
     gust(middle, EDGE + 180, 176, 120, 12, 0, true, 5);
     gust(middle, EDGE + 600, 96, 100, 10, 0, false, 4.4);
     gust(middle, EDGE + 840, 70, 80, 9, 0, true, 4);
+    for (int[] at : new int[][] {{250, 40}, {264, 46}, {236, 47}, {600, 60}, {614, 54}, {628, 61}, {870, 56}}) {
+      Props.bird(middle, EDGE + at[0], at[1], "ffffff");
+    }
     this.cloudSea(middle, 236, 40, ramp("7cb8d8 9ccce4 bce0ee dcf0f8 f8fdff"));
     this.save("middle", middle);
 
@@ -390,6 +454,8 @@ final class SiteSeasons extends Landscape {
     gust(near, EDGE + 270, 188, 150, 14, 0, true, 6);
     gust(near, EDGE + 330, 236, 110, 10, 0, false, 4.6);
     gust(near, EDGE + 700, 200, 90, 11, 0, true, 5);
+    Props.kite(near, EDGE + 470, 170, 12, "e85c5c", "ffd860");
+    Props.kite(near, EDGE + 760, 176, 10, "8c5cc8", "6cd4c0");
     this.cloudSea(near, 288, 46, ramp("88c0dc a8d4e8 c8e6f2 e4f4fb ffffff"));
     this.save("near", near);
   }
@@ -423,4 +489,37 @@ final class SiteSeasons extends Landscape {
   }
 
 
+
+  /** Fog out of stars in space, and dark clouds around the black sun. */
+  @Override
+  void paint(Canvas sky) {
+    boolean space = this.frame.equals("planets");
+    if (!space && !this.frame.equals("eclipse")) {
+      return;
+    }
+    Noise soft = new Noise("nebula " + this.frame, sky.width);
+    int[] tones = space ? ramp("2c2050 4c2c74 7c3c94 b45cb0 e898cc ffdcf0") : ramp("16161f 20202c 2c2c3c 3c3c50 505068 686884");
+    int[] cold = ramp("14284c 1c4070 286498 4c94c0 90c8e0 e0f8ff");
+    for (int y = 0; y < SKY_HEIGHT; y++) {
+      for (int x = 0; x < sky.width; x++) {
+        // The bands rise slowly to the right, and wide waves tear them apart.
+        double bend = Math.sin((double) x / sky.width * Math.TAU) * 40 + Math.sin((double) x / sky.width * Math.TAU * 2 + 1) * 18;
+        double cloud = soft.at(x, y, 80, 60) * .5 + soft.at(x, y, 32, 24) * .3 + soft.at(x, y, 12, 9) * .2;
+        double upper = Math.exp(-Math.pow((y - 170 - bend) / 80, 2));
+        double lower = Math.exp(-Math.pow((y - 350 + bend) / 70, 2));
+        double light = (cloud - .34) * 2.2 * Math.max(upper, lower);
+        double step = light * tones.length + (threshold(x, y) - .5) * .9;
+        if (step > .6) {
+          int[] colors = space && lower > upper ? cold : tones;
+          double wide = Math.min(1, step / 3);
+          int below = sky.color(x, y);
+          sky.px(x, y, Palette.mix(below, colors[(int) Math.min(colors.length - 1, step)], (space ? .52 : .8) * wide));
+        }
+      }
+    }
+    int[] light = ramp("9ca4d4 ccd4f4 ffffff");
+    for (int i = 0; i < 240; i++) {
+      sky.px(this.random.below(sky.width), 60 + this.random.below(420), light[this.random.below(3)]);
+    }
+  }
 }

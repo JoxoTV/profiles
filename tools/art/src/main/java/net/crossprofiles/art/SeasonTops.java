@@ -59,55 +59,33 @@ final class SeasonTops {
     return c.folded(EDGE);
   }
 
-  /** Black clouds whose lower edges shine, because the ring of the sun is below them. */
+  /** Three rows of black clouds with silver edges. */
   private static BufferedImage storm() {
     ArtRandom random = random("storm");
     Canvas c = canvas();
-    // The clouds are turned around later, so the light has to come from above here.
-    Skies.Light light = new Skies.Light(EDGE + WIDTH / 2, -2400, 5200);
-    c.over(bank(c, random, 15, 20, 30, 26, rgb("08080d"), ramp("0c0c12 14141c 1e1e29 2c2c3a 44445a 7c7c98"), null));
-    c.over(bank(c, random, 21, 12, 22, 12, rgb("08080d"), ramp("14141d 1f1f2b 2d2d3c 424256 6c6c88 c8c8dc"), light));
+    row(c, random, 9, 6, .95, ramp("1a1a25 262635 36364a 4a4a62"), rgb("e4e4f8"));
+    row(c, random, 9, 24, .9, ramp("14141d 1e1e2a 2c2c3c 3c3c50"), rgb("c4c4dc"));
+    row(c, random, 8, 42, .85, ramp("0c0c12 13131b 1c1c27 28283a"), rgb("a4a4c0"));
     for (int i = 0; i < 16; i++) {
       Decoration.sparkle(c, EDGE + 30 + i * 60 + random.below(26), random.between(56, 84), 2 + i % 3 / 2, rgb("ffffff"), rgb("a8a8cc"));
     }
     return c.folded(EDGE);
   }
 
-  /**
-   * Clouds over the whole width that hang down from the upper edge. They are drawn like usual ones and then turned around, so their
-   * lower edges are the bright ones.
-   *
-   * @param low height of their middle
-   * @param size of the biggest balls
-   */
-  private static Canvas bank(Canvas c, ArtRandom random, int count, int low, int size, int wild, int outline, int[] tones, Skies.Light light) {
-    double[][] balls = new double[count * 6][];
+  /** Row of flat clouds that overlap. Their upper edges reach out of the picture. */
+  private static void row(Canvas c, ArtRandom random, int count, int middle, double size, int[] tones, int edge) {
     for (int i = 0; i < count; i++) {
-      double x = (double) i * WIDTH / count + random.between(-6, 6);
-      double r = size * (.7 + random.next() * .35);
-      double y = low + random.below(wild);
-      // Two small ones at its sides make every ball look like a cloud of its own.
-      double[][] group = {{x, y, r}, {x - r * .8, y - r * .3, r * .62}, {x + r * .75, y - r * .2, r * .56}};
-      for (int j = 0; j < group.length; j++) {
-        double[] ball = group[j];
-        double top = HEIGHT - 1 - (ball[1] - size * .55);
-        balls[i * 6 + j * 2] = new double[] {EDGE + ball[0], top, ball[2]};
-        // The same ball on the other side, so the clouds go on without a break.
-        balls[i * 6 + j * 2 + 1] = new double[] {EDGE + (ball[0] < WIDTH / 2.0 ? ball[0] + WIDTH : ball[0] - WIDTH), top, ball[2]};
+      double x = EDGE + (i + .5) * WIDTH / count + random.between(-7, 7);
+      double y = middle + random.between(-4, 4);
+      double big = size * (.85 + random.next() * .3);
+      boolean turned = random.chance(.5);
+      Canvas layer = c.blank();
+      for (int way : new int[] {-WIDTH, 0, WIDTH}) {
+        Props.cloud(layer, x + way, y, big, tones, edge, turned);
       }
+      inside(layer);
+      c.over(layer);
     }
-    Canvas layer = c.blank();
-    Skies.cloud(layer, outline, tones, light, light == null ? null : EclipseTheme.SILVER, balls);
-    inside(layer);
-    Canvas turned = c.blank();
-    for (int y = 0; y < HEIGHT; y++) {
-      for (int x = 0; x < layer.width; x++) {
-        if (layer.filled(x, HEIGHT - 1 - y)) {
-          turned.px(x, y, layer.color(x, HEIGHT - 1 - y));
-        }
-      }
-    }
-    return turned;
   }
 
   /** Whatever lies over the edge would come back on the other side. */
@@ -228,8 +206,8 @@ final class SeasonTops {
     for (int i = 0; i < 6; i++) {
       SiteSeasons.gust(c, EDGE + 36 + i * 160, 70 + i % 2 * 6, 56 + random.below(20), 6, 0, i % 2 == 0, 3.4);
     }
-    c.over(bank(c, random, 17, 13, 22, 14, rgb("4c88ac"), ramp("6ca4c4 84b8d4 9ccce0 b8dcec d4eef8 ecf9ff"), null));
-    c.over(bank(c, random, 25, 8, 17, 6, rgb("4c88ac"), WindTheme.CLOUD, null));
+    row(c, random, 11, -2, .8, ramp("98c8e0 bce0f0 dcf0f9 f4fcff"), rgb("ffffff"));
+    row(c, random, 10, 13, .7, ramp("88bedb acd6ea d0eaf6 ecf9fe"), rgb("ffffff"));
     return c.folded(EDGE);
   }
 

@@ -34,6 +34,8 @@ abstract class Landscape {
   final ArtRandom random;
   final Noise noise;
   final Map<String, BufferedImage> all;
+  /** Color of the stems below the flowers. */
+  String stem = "3c6c24";
 
   Landscape(String frame, Map<String, BufferedImage> all) {
     this.frame = frame;
@@ -404,7 +406,7 @@ abstract class Landscape {
       int x = this.random.below(WIDTH);
       int y = line.at(x) + 8 + this.random.below(60);
       int petal = tones[this.random.below(tones.length)];
-      c.rect(EDGE + x + 1, y + 2, 1, 4, rgb("3c6c24"));
+      c.rect(EDGE + x + 1, y + 2, 1, 4, rgb(this.stem));
       if (i % 3 == 0) {
         c.rect(EDGE + x, y - 1, 3, 1, petal);
         c.rect(EDGE + x - 1, y, 5, 2, petal);
