@@ -104,6 +104,11 @@ final class SiteGrounds {
     add(all, "nether", new SiteGrounds("nether", "2c0c12 3a1218 4a1a20 5c242a").crimson(), "3d3442 554a5b 7d7086", "ffd040 fff4f4 ffa020");
     add(all, "the-end", new SiteGrounds("the-end", "8c8658 a09a68 b4ae7a c8c48e").bloom(), "aaa470 c4be88 dcd8a4", "d868e8 34a080 7c40cc");
     add(all, "fireworks", new SiteGrounds("fireworks", "1a1830 24213e 2e2a4e 3a3560").party(), "4c4870 625c8c 807ab0", "f03c4c f8a820 3c8cff ff54b8");
+    add(all, "autumn", new SiteGrounds("autumn", "3c1e10 4e2a16 623a1e 764a28").autumn(), "6c4c38 8c6850 ac8868", "ff9c34 ffd050 f05c30");
+    add(all, "eclipse", new SiteGrounds("eclipse", "0e0e15 16161f 20202b 2c2c3a").eclipse(), "3c3c50 585872 8484a0", "ffffff c4c4dc 9c9cc0");
+    add(all, "planets", new SiteGrounds("planets", "3c4060 484c70 585c82 6c7096").planets(), "74789c 9094b4 b4b8d4", "b09ce8 98c4f0 ffffff");
+    add(all, "sunflower", new SiteGrounds("sunflower", "44280f 583616 6e4820 825a2c").sunflowers(), "7c5c3c 9c7c54 bc9c70", "ffcc30 ff9c4c");
+    add(all, "wind", new SiteGrounds("wind", "50607c 60728c 74889e 8ca0b2").wind(), "8098ac a4b8c8 c8d8e0", "7ce4ff ffffff ffe08a");
     return all;
   }
 
@@ -462,7 +467,7 @@ final class SiteGrounds {
     this.land(ramp("16283a 1e3a48 2a5058 3a6a6c 548886"), 9, ramp("4c4870 625c8c 807ab0"));
     this.grass(5, 11, ramp("16283a 1e3a48 2a5058 3a6a6c 548886"));
     for (int x : new int[] {130, 156, 230, 310, 474}) {
-      FireworksTheme.fountain(this.c, EDGE + x, line(x) + 4);
+      FireworksTheme.volcano(this.c, EDGE + x, line(x) + 4);
     }
     // Confetti that lies in the grass.
     for (int i = 0; i < 70; i++) {
@@ -487,6 +492,113 @@ final class SiteGrounds {
       int x = 8 + i * 34 + this.random.below(14);
       this.c.stamp(EndTheme.FLOWER, flower, EDGE + x, line(x) - 5 + this.random.below(6));
     }
+    return this;
+  }
+
+  /** Heaps of leaves between colorful trees, and a black cat that looks out of one of them. */
+  private SiteGrounds autumn() {
+    int[] trunk = ramp("34180e 5c3420 8c5834");
+    int[][] crowns = {ramp("6c1410 a42c18 d8502c f4804c ffb888"), ramp("803008 b85010 e87c20 fca84c ffd890"), ramp("845008 b87c10 e8ac28 fcd058 fff0a4")};
+    for (int[] at : new int[][] {{34, 32, 1}, {196, 29, 0}, {330, 32, 2}, {446, 28, 1}}) {
+      Scenery.tree(this.c, this.random, EDGE + at[0], line(at[0]) + 4, at[1], trunk, crowns[at[2]]);
+    }
+    int cat = line(110) + 6;
+    Foliage.stamp(this.c, Foliage.TAIL, EDGE + 130, cat - 30);
+    Foliage.stamp(this.c, Foliage.HEAD, EDGE + 92, cat - 33);
+    int[] cap = ramp("6c1414 a02c20 d04830 f07850 ffb088");
+    for (int[] at : new int[][] {{70, 18}, {240, 22}, {260, 14}, {388, 20}}) {
+      Scenery.mushroom(this.c, this.random, EDGE + at[0], line(at[0]) + 5, at[1], cap, false);
+    }
+    int[] grass = ramp("54501c 746828 988434 b8a048 d4bc60");
+    this.land(grass, 9, ramp("6c4c38 8c6850 ac8868"));
+    this.grass(5, 11, grass);
+    for (int[] at : new int[][] {{110, 38, 14}, {288, 26, 9}, {474, 20, 8}}) {
+      Foliage.pile(this.c, this.random, 1.1, Foliage.MIXED, Plants.blob(EDGE + at[0], line(at[0]) + 4, at[1], at[2]));
+    }
+    for (int i = 0; i < 90; i++) {
+      int x = this.random.below(WIDTH);
+      Foliage.scatter(this.c, this.random, 1, EDGE + x, line(x) - 1 + this.random.below(9), 1, 1);
+    }
+    return this;
+  }
+
+  /** Bare trees, boulders, and white crystals. */
+  private SiteGrounds eclipse() {
+    int[] stone = ramp("0e0e16 1c1c28 2c2c3c 424256 646480 9898b4");
+    for (int[] at : new int[][] {{44, 46, 1}, {214, 42, -1}, {360, 46, 1}, {460, 36, -1}}) {
+      SiteSeasons.bare(this.c, EDGE + at[0], line(at[0]) + 5, at[1], at[2]);
+    }
+    for (int[] at : new int[][] {{96, 30}, {112, 20}, {270, 32}, {288, 22}, {410, 26}}) {
+      Scenery.crystals(this.c, EDGE + at[0], line(at[0]) + 4, at[1], ramp("44445e 74748e a8a8c4 dcdcf0 ffffff"));
+    }
+    for (int[] at : new int[][] {{150, 18, 16}, {174, 11, 9}, {320, 16, 14}, {430, 12, 10}}) {
+      Scenery.rock(this.c, EDGE + at[0], line(at[0]) + 7, at[1], at[2], stone, null);
+    }
+    int[] grass = ramp("14141d 20202c 30303f 48485c 8c8ca8");
+    this.land(grass, 9, ramp("3c3c50 585872 8484a0"));
+    this.grass(4, 10, grass);
+    this.flowers(new String[] {"d8d8ec 7c7c98 ffffff"}, 12);
+    return this;
+  }
+
+  /** The ground of the moon with a station, a rocket, and craters. */
+  private SiteGrounds planets() {
+    SiteSeasons.dome(this.c, EDGE + 70, line(70) + 4, 24);
+    SiteSeasons.dome(this.c, EDGE + 110, line(110) + 4, 15);
+    SiteSeasons.dome(this.c, EDGE + 374, line(374) + 4, 20);
+    int[][] glow = {ramp("4c3c8c 7c68c0 b09ce8 dcd0ff ffffff"), ramp("3c5c9c 6490cc 98c4f0 d0ecff ffffff")};
+    for (int[] at : new int[][] {{160, 30, 0}, {176, 20, 1}, {300, 32, 1}, {316, 22, 0}, {436, 28, 0}}) {
+      Scenery.crystals(this.c, EDGE + at[0], line(at[0]) + 4, at[1], glow[at[2]]);
+    }
+    for (int[] at : new int[][] {{26, 13, 12}, {222, 18, 16}, {258, 12, 10}, {462, 14, 12}}) {
+      Scenery.rock(this.c, EDGE + at[0], line(at[0]) + 7, at[1], at[2], ramp("3c4060 54587c 74789c 989cbc c0c4dc"), null);
+    }
+    this.land(ramp("747898 9094b4 b0b4d0 d0d4e8 f4f6ff"), 12, ramp("74789c 9094b4 b4b8d4"));
+    for (int[] at : new int[][] {{44, 12}, {196, 16}, {340, 14}, {410, 11}}) {
+      int y = line(at[0]) + 6;
+      Shape.fill(this.c, Shape.ellipse(EDGE + at[0], y, at[1], 3), ramp("5c6084 787ca0"), (xx, yy) -> yy < y ? 0 : 1);
+      this.c.rect(EDGE + at[0] - at[1] * 2 / 3, y + 3, at[1] * 4 / 3, 1, rgb("ffffff"));
+    }
+    for (int[] at : new int[][] {{40, 10}, {150, 14}, {210, 6}, {280, 18}, {420, 9}}) {
+      Decoration.sparkle(this.c, EDGE + at[0], at[1], 3, rgb("ffffff"), rgb("c4ccff"));
+    }
+    return this;
+  }
+
+  /** Tall sunflowers behind a white fence. */
+  private SiteGrounds sunflowers() {
+    int[][] places = {{16, 28, 6}, {38, 37, 8}, {62, 30, 7}, {152, 31, 7}, {176, 37, 8}, {200, 28, 6}, {262, 35, 7}, {286, 28, 6}, {368, 33, 7}, {392, 38, 8}, {418, 30, 6}, {462, 34, 7}};
+    for (int[] at : places) {
+      Scenery.sunflower(this.c, EDGE + at[0], line(at[0]) + 4, at[1] - 4, 3);
+      Blooms.sunflower(this.c, EDGE + at[0], line(at[0]) + 6 - at[1], at[2], at[0]);
+    }
+    Buildings.fence(this.c, EDGE + 84, EDGE + 140, x -> line(Math.floorMod(x - EDGE, WIDTH)) + 5, ramp("8c7454 bca47c ecdcb4"));
+    Buildings.fence(this.c, EDGE + 306, EDGE + 354, x -> line(Math.floorMod(x - EDGE, WIDTH)) + 5, ramp("8c7454 bca47c ecdcb4"));
+    int[] green = ramp("2c5c1c 407828 5c9434 7cb044 a0c858");
+    this.land(green, 9, ramp("7c5c3c 9c7c54 bc9c70"));
+    this.grass(5, 12, green);
+    this.flowers(new String[] {"ffffff d08a1c ffd85c", "ffd850 b8680c fff4b0"}, 16);
+    return this;
+  }
+
+  /** Meadow with small windmills. The wind blows over the grass. */
+  private SiteGrounds wind() {
+    int[] walls = ramp("a09488 c4baac e4dccc fffcf4");
+    int[][] roofs = {ramp("8c3434 b84c44 dc7460 f8a888"), ramp("2c5c84 3c80ac 60a8cc 98d4ec")};
+    int[] mills = {70, 236, 400};
+    for (int i = 0; i < mills.length; i++) {
+      Buildings.windmill(this.c, EDGE + mills[i], line(mills[i]) + 3, 21, walls, roofs[i % 2]);
+    }
+    int[] leaves = ramp("28643c 408c4c 64b064 94d484 c8f4b0");
+    for (int[] at : new int[][] {{22, 28}, {150, 32}, {310, 30}, {460, 27}}) {
+      Scenery.tree(this.c, this.random, EDGE + at[0], line(at[0]) + 4, at[1], ramp("4c3020 7c5434 ac8054"), leaves);
+    }
+    int[] grass = ramp("2c7448 44945c 68b474 98d490 ccf0b4");
+    this.land(grass, 9, ramp("8098ac a4b8c8 c8d8e0"));
+    this.grass(5, 11, grass);
+    this.flowers(new String[] {"ffffff 7cc4e4 fff0a0", "c8ecfc 5cacd4 ffffff"}, 16);
+    SiteSeasons.gust(this.c, EDGE + 170, 36, 44, 7, 0, true, 3.4);
+    SiteSeasons.gust(this.c, EDGE + 334, 28, 38, 6, 0, false, 3);
     return this;
   }
 

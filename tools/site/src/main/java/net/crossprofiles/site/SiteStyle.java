@@ -36,7 +36,12 @@ final class SiteStyle {
       new Theme("ocean", "#d4f4f0", "#8ed2d0", "#12707c", "#0a444e", "bubble", 5, 5, "rise", "#144478", "#b8a46c"),
       new Theme("nether", "#ffe0d2", "#eca68c", "#a82c10", "#5c1006", "ember", 4, 4, "rise", "#ec7830", "#2e1f27"),
       new Theme("fireworks", "#ece6ff", "#bcaef0", "#8a2cb4", "#3c1460", "glow", 4, 4, "shine", "#74406c", "#223c46"),
-      new Theme("the-end", "#f2e6fc", "#ccb0e4", "#7a3cac", "#431a64", "spark", 7, 7, "shine", "#54446e", "#563784")
+      new Theme("the-end", "#f2e6fc", "#ccb0e4", "#7a3cac", "#431a64", "spark", 7, 7, "shine", "#54446e", "#563784"),
+      new Theme("autumn", "#ffe8cc", "#f0b888", "#a8420c", "#5c2008", "maple", 12, 12, "fall", "#ffecc4", "#847430"),
+      new Theme("eclipse", "#e6e6f0", "#b4b4c8", "#44445e", "#1e1e2c", "silver", 7, 7, "shine", "#585872", "#1e1e2a"),
+      new Theme("planets", "#e4e8fa", "#b4bce0", "#4c5a9c", "#262e58", "saturn", 15, 15, "shine", "#8486ac", "#9094b4"),
+      new Theme("sunflower", "#fff0b4", "#ecca60", "#8a5c00", "#4c3204", "ray", 5, 5, "fall", "#fdf6d8", "#5c9434"),
+      new Theme("wind", "#d8f0fa", "#9cd0e8", "#1a6e94", "#0c4058", "feather", 9, 8, "fall", "#ecfafc", "#a8d4e8")
   };
 
   static final String CSS = """

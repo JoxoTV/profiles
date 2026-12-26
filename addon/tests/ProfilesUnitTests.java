@@ -767,14 +767,17 @@ public final class ProfilesUnitTests {
   private static void textures() {
     String folder = System.getProperty("profiles.textures");
     for (ShopItem frame : Catalog.FRAMES.items()) {
-      texture(folder, ShopArt.frame(frame.id(), true), GuiSlots.CANVAS_W, GuiSlots.CANVAS_H);
-      texture(folder, ShopArt.frame(frame.id(), false), GuiSlots.CANVAS_W, GuiSlots.CANVAS_H);
+      for (boolean own : new boolean[] {true, false}) {
+        texture(folder, ShopArt.frame(frame.id(), own), GuiSlots.CANVAS_W + GuiSlots.FRAME_ROOM * 2, GuiSlots.CANVAS_H + GuiSlots.FRAME_ROOM * 2);
+        whole(folder, ShopArt.frame(frame.id(), own), 1);
+      }
       texture(folder, ShopArt.frameThumbnail(frame.id()), GuiSlots.THUMB_W, GuiSlots.THUMB_H);
     }
     for (ShopItem decoration : Catalog.DECORATIONS.items()) {
       if (decoration.price() > 0) {
         texture(folder, ShopArt.decoration(decoration.id()), ShopArt.DECORATION_SIZE * ShopArt.DECORATION_PICTURES, ShopArt.DECORATION_SIZE);
         texture(folder, ShopArt.stillDecoration(decoration.id()), ShopArt.DECORATION_SIZE, ShopArt.DECORATION_SIZE);
+        whole(folder, ShopArt.decoration(decoration.id()), ShopArt.DECORATION_PICTURES);
       }
     }
     for (BadgeCatalog.Badge badge : BadgeCatalog.all()) {
@@ -810,6 +813,24 @@ public final class ProfilesUnitTests {
     }
   }
 
+  /** Nothing touches the edge of a picture, because it would be cut off there. */
+  private static void whole(String folder, String name, int pictures) {
+    try {
+      BufferedImage sheet = ImageIO.read(new File(folder, name));
+      int width = sheet.getWidth() / pictures;
+      for (int x = 0; x < sheet.getWidth(); x++) {
+        boolean side = x % width == 0 || x % width == width - 1;
+        for (int y = 0; y < sheet.getHeight(); y++) {
+          if (side || y == 0 || y == sheet.getHeight() - 1) {
+            check(sheet.getRGB(x, y) >>> 24 == 0, name + " is cut off at " + x + ", " + y);
+          }
+        }
+      }
+    } catch (IOException exception) {
+      throw new AssertionError("missing texture " + name, exception);
+    }
+  }
+
   private static boolean inside(float[] inner, float[] outer) {
     return inner[0] >= outer[0] && inner[1] >= outer[1]
         && inner[0] + inner[2] <= outer[0] + outer[2] && inner[1] + inner[3] <= outer[1] + outer[3];
@@ -830,9 +851,9 @@ public final class ProfilesUnitTests {
 
   private static void catalogs() {
     check(prices(Catalog.FRAMES).equals(
-        "default_gray 0, stone 100, honey_oak 2000, cherry_blossom 2000, desert 3000, snow 3000, starry_sky 5000, ocean 5000, nether 7500, fireworks 8000, mossy_forest 10000, the_end 10000"), "frames and their prices");
+        "default_gray 0, stone 100, honey_oak 2000, cherry_blossom 2000, desert 3000, snow 3000, sunflower 4000, wind 4500, starry_sky 5000, ocean 5000, autumn 6000, nether 7500, fireworks 8000, planets 8500, eclipse 9000, mossy_forest 10000, the_end 10000"), "frames and their prices");
     check(prices(Catalog.DECORATIONS).equals(
-        "none 0, leaves 500, autumn 1000, cat 1500, halo 2000, water 2500, santa 2500, party 2500, bunny 2500, snowfall 3000, reef 3500, kasa 4000, pharaoh 4500, clouds 5000, storm 6000, fire 6500, rockets 7000, terrarium 7500, suit 10000, dragon 10000"), "decorations and their prices");
+        "none 0, leaves 500, autumn 1000, cat 1500, halo 2000, water 2500, santa 2500, party 2500, bunny 2500, tulips 2500, snowfall 3000, sunflower 3000, reef 3500, maple 3500, kasa 4000, pharaoh 4500, wind 4500, clouds 5000, leafcat 5500, storm 6000, fire 6500, rockets 7000, planets 7000, terrarium 7500, eclipse 8000, suit 10000, dragon 10000"), "decorations and their prices");
     for (Catalog shop : Catalog.values()) {
       for (int i = 1; i < shop.items().size(); i++) {
         check(shop.items().get(i - 1).price() <= shop.items().get(i).price(), "every shop starts with the cheapest item");

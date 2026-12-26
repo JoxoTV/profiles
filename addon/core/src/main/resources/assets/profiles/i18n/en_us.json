@@ -340,7 +340,12 @@
       "ocean": "Underwater",
       "nether": "Nether",
       "the_end": "The End",
-      "fireworks": "Fireworks"
+      "fireworks": "Fireworks",
+      "autumn": "Autumn Leaves",
+      "eclipse": "Eclipse",
+      "planets": "Outer Space",
+      "sunflower": "Sunflowers",
+      "wind": "Air"
     },
     "badge": {
       "og": {
@@ -544,7 +549,14 @@
       "rockets": "Rockets",
       "santa": "Santa Hat",
       "party": "Party Hat",
-      "bunny": "Bunny Ears"
+      "bunny": "Bunny Ears",
+      "leafcat": "Leaf Cat",
+      "maple": "Maple Branch",
+      "eclipse": "Eclipse",
+      "planets": "Planets",
+      "sunflower": "Sunflower Wreath",
+      "tulips": "Spring Flowers",
+      "wind": "Whirlwind"
     },
     "mod": {
       "title": "Moderation",

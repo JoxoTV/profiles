@@ -101,7 +101,7 @@ final class DesertTheme extends Theme {
     }
     // Two palms hold the frame between them.
     Decoration.outlined(c, DARK, layer -> Monuments.palm(layer, 12, 270, 236, 26, 66));
-    Decoration.outlined(c, DARK, layer -> Monuments.palm(layer, 428, 270, 164, -18, 54));
+    Decoration.outlined(c, DARK, layer -> Monuments.palm(layer, 424, 270, 164, -18, 54));
     Plants.foliage(c, random, SCRUB, blob(20, 266, 14, 6), blob(62, 266, 13, 5), blob(420, 266, 14, 6), blob(376, 266, 13, 5));
     Plants.foliage(c, random, SCRUB, .9, blob(PX, 178, 4, 11), blob(R, 214, 4, 12), blob(206, B, 16, 4), blob(262, PY - 1, 17, 4), blob(R - 8, PY - 1, 16, 5));
     Plants.grass(c, random, 4, 98, 273, 4, 8, SCRUB);

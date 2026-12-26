@@ -435,7 +435,7 @@ final class SiteWorlds extends Landscape {
         }
         FireworksTheme.box(near, EDGE + places[i], y - 14, 36, 18, colors[i % 6]);
       } else {
-        FireworksTheme.fountain(near, EDGE + places[i], y);
+        FireworksTheme.volcano(near, EDGE + places[i], y);
       }
     }
     this.save("near", near);

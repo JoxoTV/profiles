@@ -82,8 +82,8 @@ final class Canvas {
 
   /** Protects an area from everything that is drawn afterwards. */
   void lock(int x, int y, int w, int h) {
-    for (int yy = Math.max(0, y); yy < Math.min(this.height, y + h); yy++) {
-      for (int xx = Math.max(0, x); xx < Math.min(this.width, x + w); xx++) {
+    for (int yy = Math.max(0, y + this.margin); yy < Math.min(this.height, y + this.margin + h); yy++) {
+      for (int xx = Math.max(0, x + this.margin); xx < Math.min(this.width, x + this.margin + w); xx++) {
         this.locked[yy * this.width + xx] = true;
       }
     }

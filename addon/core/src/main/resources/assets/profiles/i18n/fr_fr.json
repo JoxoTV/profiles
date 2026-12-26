@@ -340,7 +340,12 @@
       "ocean": "Sous l'eau",
       "nether": "Nether",
       "the_end": "L'End",
-      "fireworks": "Feu d'artifice"
+      "fireworks": "Feu d'artifice",
+      "autumn": "Feuilles d'automne",
+      "eclipse": "Éclipse",
+      "planets": "Espace",
+      "sunflower": "Tournesols",
+      "wind": "Air"
     },
     "badge": {
       "og": {
@@ -544,7 +549,14 @@
       "rockets": "Fusées",
       "santa": "Bonnet de Noël",
       "party": "Chapeau de fête",
-      "bunny": "Oreilles de lapin"
+      "bunny": "Oreilles de lapin",
+      "leafcat": "Chat des feuilles",
+      "maple": "Branche d'érable",
+      "eclipse": "Éclipse",
+      "planets": "Planètes",
+      "sunflower": "Couronne de tournesols",
+      "tulips": "Fleurs de printemps",
+      "wind": "Tourbillon d'air"
     },
     "mod": {
       "title": "Modération",

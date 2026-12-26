@@ -11,6 +11,8 @@ final class Frames {
 
   static final int WIDTH = 438;
   static final int HEIGHT = 283;
+  /** Clear room on all four sides, so nothing is cut off that reaches beyond the card. FRAME_ROOM in the addon is the same number. */
+  static final int ROOM = 6;
 
   private static final Slot HEADER = new Slot(49, 30, 240, 21);
   /** Visitors do not see any coins, so the name gets their place, too. */
@@ -43,7 +45,7 @@ final class Frames {
   }
 
   static BufferedImage draw(Theme theme, boolean own) {
-    Canvas c = new Canvas(WIDTH, HEIGHT);
+    Canvas c = new Canvas(WIDTH, HEIGHT, ROOM);
     long seed = ArtRandom.seed(theme.id);
     theme.behind(c, new ArtRandom(seed));
     c.outline(theme.outline);

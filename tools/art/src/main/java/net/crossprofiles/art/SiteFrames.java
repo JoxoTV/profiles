@@ -16,24 +16,24 @@ import java.util.Map;
 final class SiteFrames {
 
   /** Room around the beams for what grows out of the frame. */
-  private static final int ROOM = 8;
-  private static final int BEAM = 8;
+  static final int ROOM = 8;
+  static final int BEAM = 8;
   private static final int CORNER_WIDTH = 60;
   private static final int CORNER_HEIGHT = 30;
   private static final int MIDDLE = 64;
-  private static final int WIDTH = CORNER_WIDTH * 2 + MIDDLE;
-  private static final int HEIGHT = CORNER_HEIGHT * 2 + MIDDLE;
+  static final int WIDTH = CORNER_WIDTH * 2 + MIDDLE;
+  static final int HEIGHT = CORNER_HEIGHT * 2 + MIDDLE;
   private static final int SMALL = 34;
   private static final int BOARD_WIDTH = 240;
   private static final int BOARD_HEIGHT = 120;
 
   /** What grows on a frame. The place is the corner, from the upper left one to the lower right one. */
-  private interface Growth {
+  interface Growth {
     void draw(Canvas c, ArtRandom random, Side side);
   }
 
   /** One corner of a frame. A picture is drawn for the left side and turned around for the right one. */
-  private record Side(boolean right, boolean bottom) {
+  record Side(boolean right, boolean bottom) {
     int x(int fromEdge) {
       return this.right ? WIDTH - 1 - fromEdge : fromEdge;
     }
@@ -66,6 +66,11 @@ final class SiteFrames {
     add(all, "nether", NetherTheme.BLACKSTONE, SiteFrames::warts, SiteFrames::fungi, SiteFrames::lava);
     add(all, "fireworks", FireworksTheme.LACQUER, SiteFrames::launch, SiteFrames::flight, SiteFrames::sparks);
     add(all, "the-end", EndTheme.PURPUR, SiteFrames::bloom, SiteFrames::crystals, SiteFrames::bloom);
+    add(all, "autumn", LeafTheme.WOOD, SeasonGrowths::leaves, SeasonGrowths::forest, SeasonGrowths::maples);
+    add(all, "eclipse", EclipseTheme.IRON, SeasonGrowths::darkCloud, SeasonGrowths::whiteCrystals, SeasonGrowths::blackSun);
+    add(all, "planets", PlanetTheme.SILVER, SeasonGrowths::planet, SeasonGrowths::moons, SeasonGrowths::mist);
+    add(all, "sunflower", SunflowerTheme.FENCE, SeasonGrowths::sunflowers, SeasonGrowths::meadow, SeasonGrowths::sunflowers);
+    add(all, "wind", WindTheme.MARBLE, SeasonGrowths::gusts, SeasonGrowths::whiteCloud, SeasonGrowths::breeze);
     return all;
   }
 
@@ -209,6 +214,11 @@ final class SiteFrames {
       case "snow" -> Materials.planks(c, random, 0, 0, BOARD_WIDTH, BOARD_HEIGHT, tones("20140d 38241a 493122 5a3e2c", "f4f8fe", bright), 12);
       case "ocean" -> Materials.bricks(c, random, 0, 0, BOARD_WIDTH, BOARD_HEIGHT, tones("0c2024 16363a 1e474a 2a5c5c", "eefaf6", bright), 24, 12);
       case "nether" -> Materials.bricks(c, random, 0, 0, BOARD_WIDTH, BOARD_HEIGHT, tones("180a0d 2c1116 3c181d 502428", "fff2ec", bright), 16, 8);
+      case "autumn" -> Materials.planks(c, random, 0, 0, BOARD_WIDTH, BOARD_HEIGHT, tones("34170e 502616 6a3620 84482c", "fff4e4", bright), 12);
+      case "sunflower" -> Materials.planks(c, random, 0, 0, BOARD_WIDTH, BOARD_HEIGHT, tones("342410 503a1c 6a502a 84683a", "fffbe0", bright), 12);
+      case "eclipse" -> night(c, random, tones("0b0b11 12121a 1a1a25 242432", "f4f4fb", bright), bright);
+      case "planets" -> night(c, random, tones("1a1d30 21253c 2a2f4a 343a5a", "f4f5fd", bright), bright);
+      case "wind" -> Materials.bricks(c, random, 0, 0, BOARD_WIDTH, BOARD_HEIGHT, tones("1c4c64 24586f 2d6680 387890", "f0fafd", bright), 24, 12);
       case "fireworks" -> night(c, random, tones("0e0a1c 141028 1c1636 261d46", "f6f2ff", bright), bright);
       case "the-end" -> night(c, random, tones("150c20 1c112b 241736 2e1e44", "f8f0ff", bright), bright);
       case "starry-sky" -> night(c, random, tones("171a4c 1c2058 232867 2b3076", "f0f2ff", bright), bright);

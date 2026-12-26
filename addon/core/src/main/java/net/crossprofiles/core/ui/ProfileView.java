@@ -187,7 +187,8 @@ public final class ProfileView {
       String frame = this.shown(Catalog.FRAMES);
       this.theme = ProfilePalette.of(frame);
       this.p.press(null);
-      this.p.texture(ShopArt.frame(frame, this.scene.own), 0, 0, GuiSlots.CANVAS_W, GuiSlots.CANVAS_H);
+      float room = GuiSlots.FRAME_ROOM;
+      this.p.texture(ShopArt.frame(frame, this.scene.own), -room, -room, GuiSlots.CANVAS_W + room * 2, GuiSlots.CANVAS_H + room * 2);
       this.p.press(this.scene.pressed);
       this.drawTopRows();
       this.drawBadges();

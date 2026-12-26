@@ -131,18 +131,34 @@ final class Burst {
     }
   }
 
-  /** Rocket with a colored tip, a striped body, and a stick. It is 5 pixels wide and stands upright. */
+  /** Rocket with a pointed tip, golden rings, a body with a bent stripe, fins, and a stick. It is 7 pixels wide and stands upright. */
   static void rocket(Canvas c, int x, int y, int[] tones, int stick) {
     Decoration.outlined(c, rgb("14101c"), layer -> {
-      layer.rect(x, y, 1, 1, tones[2]);
-      layer.rect(x - 1, y + 1, 3, 1, tones[1]);
-      layer.rect(x - 1, y + 2, 3, 1, tones[1]);
-      for (int row = 0; row < 7; row++) {
-        layer.rect(x - 1, y + 3 + row, 3, 1, row % 4 < 2 ? rgb("fff4e0") : tones[1]);
-        layer.px(x + 1, y + 3 + row, row % 4 < 2 ? rgb("c8b8c8") : tones[0]);
-      }
       if (stick > 0) {
-        layer.rect(x, y + 10, 1, stick, rgb("a8743c"));
+        layer.rect(x, y + 13, 1, stick, rgb("e0b070"));
+        layer.rect(x + 1, y + 14, 1, stick - 1, rgb("8c5830"));
+      }
+      int[] cone = {0, 1, 1, 2};
+      for (int row = 0; row < cone.length; row++) {
+        layer.rect(x - cone[row], y + row, cone[row] * 2 + 1, 1, tones[1]);
+        layer.px(x - cone[row], y + row, tones[3]);
+        layer.px(x + cone[row], y + row, tones[row == 0 ? 3 : 0]);
+      }
+      for (int row = 5; row < 12; row++) {
+        for (int dx = -2; dx <= 2; dx++) {
+          boolean stripe = Math.floorMod(row + dx, 6) < 3;
+          int light = rgb(dx == 2 ? "c4b0c8" : dx == -2 ? "ffffff" : "fff0dc");
+          layer.px(x + dx, y + row, stripe ? tones[dx == -2 ? 2 : dx == 2 ? 0 : 1] : light);
+        }
+      }
+      for (int row : new int[] {4, 12}) {
+        layer.rect(x - 2, y + row, 5, 1, GOLD[2]);
+        layer.px(x - 2, y + row, GOLD[3]);
+        layer.px(x + 2, y + row, GOLD[0]);
+      }
+      for (int side : new int[] {-1, 1}) {
+        layer.rect(x + side * 3, y + 10, 1, 4, tones[side < 0 ? 2 : 0]);
+        layer.px(x + side * 2, y + 13, tones[side < 0 ? 1 : 0]);
       }
     });
   }

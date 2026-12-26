@@ -340,7 +340,12 @@
       "ocean": "Bajo el agua",
       "nether": "Nether",
       "the_end": "El End",
-      "fireworks": "Fuegos artificiales"
+      "fireworks": "Fuegos artificiales",
+      "autumn": "Hojas de otoño",
+      "eclipse": "Eclipse",
+      "planets": "Espacio",
+      "sunflower": "Girasoles",
+      "wind": "Aire"
     },
     "badge": {
       "og": {
@@ -544,7 +549,14 @@
       "rockets": "Cohetes",
       "santa": "Gorro de Navidad",
       "party": "Gorro de fiesta",
-      "bunny": "Orejas de conejo"
+      "bunny": "Orejas de conejo",
+      "leafcat": "Gato de hojas",
+      "maple": "Rama de arce",
+      "eclipse": "Eclipse",
+      "planets": "Planetas",
+      "sunflower": "Corona de girasoles",
+      "tulips": "Flores de primavera",
+      "wind": "Remolino de aire"
     },
     "mod": {
       "title": "Moderación",

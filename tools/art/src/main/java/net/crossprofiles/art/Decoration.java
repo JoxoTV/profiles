@@ -46,6 +46,13 @@ abstract class Decoration {
     all.put("santa", new SantaDecoration());
     all.put("bunny", new BunnyDecoration());
     all.put("party", new PartyDecoration());
+    all.put("leafcat", new LeafCatDecoration());
+    all.put("maple", new MapleDecoration());
+    all.put("eclipse", new EclipseDecoration());
+    all.put("planets", new PlanetDecoration());
+    all.put("sunflower", new SunflowerDecoration());
+    all.put("tulips", new TulipDecoration());
+    all.put("wind", new WindDecoration());
     return all;
   }
 

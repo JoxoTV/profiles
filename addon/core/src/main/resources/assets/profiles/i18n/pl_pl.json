@@ -340,7 +340,12 @@
       "ocean": "Pod wodą",
       "nether": "Nether",
       "the_end": "End",
-      "fireworks": "Fajerwerki"
+      "fireworks": "Fajerwerki",
+      "autumn": "Jesienne liście",
+      "eclipse": "Zaćmienie słońca",
+      "planets": "Kosmos",
+      "sunflower": "Słoneczniki",
+      "wind": "Powietrze"
     },
     "badge": {
       "og": {
@@ -544,7 +549,14 @@
       "rockets": "Rakiety",
       "santa": "Czapka Mikołaja",
       "party": "Czapeczka imprezowa",
-      "bunny": "Uszy królika"
+      "bunny": "Uszy królika",
+      "leafcat": "Kot w liściach",
+      "maple": "Gałązka klonu",
+      "eclipse": "Zaćmienie",
+      "planets": "Planety",
+      "sunflower": "Wieniec słoneczników",
+      "tulips": "Wiosenne kwiaty",
+      "wind": "Wir powietrza"
     },
     "mod": {
       "title": "Moderacja",

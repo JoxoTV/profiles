@@ -34,6 +34,7 @@ final class SiteTops {
     all.put("top-nether", warts());
     all.put("top-the-end", bloom());
     all.put("top-fireworks", garland());
+    all.putAll(SeasonTops.all());
     return all;
   }
 

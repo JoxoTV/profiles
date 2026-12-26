@@ -57,6 +57,9 @@ final class CloudDecoration extends Decoration {
     double length = Math.min(17, 5 + frame * 2.4) - burned * 5.6;
     for (int i = (int) length; i > 0; i--) {
       double back = place - i * .0125;
+      if (back < 0) {
+        continue;
+      }
       double fade = i / Math.max(1, length) * 4 + burned;
       c.px(starX(back), starY(back), TAIL[(int) Math.min(5, fade)]);
       if (i < length * .45 && burned == 0) {
@@ -69,7 +72,7 @@ final class CloudDecoration extends Decoration {
   }
 
   private static double starX(double place) {
-    return 88 - 90 * place;
+    return 86 - 88 * place;
   }
 
   private static double starY(double place) {

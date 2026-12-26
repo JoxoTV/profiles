@@ -340,7 +340,12 @@
       "ocean": "Su Altı",
       "nether": "Nether",
       "the_end": "End",
-      "fireworks": "Havai Fişek"
+      "fireworks": "Havai Fişek",
+      "autumn": "Sonbahar Yaprakları",
+      "eclipse": "Güneş Tutulması",
+      "planets": "Uzay",
+      "sunflower": "Ayçiçekleri",
+      "wind": "Hava"
     },
     "badge": {
       "og": {
@@ -544,7 +549,14 @@
       "rockets": "Roketler",
       "santa": "Noel Şapkası",
       "party": "Parti Şapkası",
-      "bunny": "Tavşan Kulakları"
+      "bunny": "Tavşan Kulakları",
+      "leafcat": "Yaprak Kedisi",
+      "maple": "Akçaağaç Dalı",
+      "eclipse": "Tutulma",
+      "planets": "Gezegenler",
+      "sunflower": "Ayçiçeği Çelengi",
+      "tulips": "Bahar Çiçekleri",
+      "wind": "Hava Girdabı"
     },
     "mod": {
       "title": "Moderasyon",

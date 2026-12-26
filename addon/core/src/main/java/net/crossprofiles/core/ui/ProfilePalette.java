@@ -45,6 +45,16 @@ public final class ProfilePalette {
       new Tones(0xFF0E0A18, 0xFF30284A, 0xFF5E5286, 0xFFA090CC), 0xFFA87C2C, 0xFF0A0814, 0xFF3C3260, 0xFFD8CCF4);
   private static final Theme THE_END = new Theme(
       new Tones(0xFF120A18, 0xFF3C2648, 0xFF6E4E7E, 0xFFA886B8), 0xFF6E4E7E, 0xFF100A18, 0xFF442E53, 0xFFD4BCE4);
+  private static final Theme AUTUMN = new Theme(
+      new Tones(0xFF240C08, 0xFF602818, 0xFFB05C34, 0xFFE8A064), 0xFFB0683A, 0xFF24100C, 0xFF6C3822, 0xFFF0CCA0);
+  private static final Theme ECLIPSE = new Theme(
+      new Tones(0xFF08080C, 0xFF26262F, 0xFF54546A, 0xFFA4A4BC), 0xFF5C5C70, 0xFF0A0A10, 0xFF34344A, 0xFFC8C8DC);
+  private static final Theme PLANETS = new Theme(
+      new Tones(0xFF161828, 0xFF44486A, 0xFF868AAC, 0xFFD0D4EC), 0xFF7C82A4, 0xFF12141F, 0xFF3A4060, 0xFFCCD0E8);
+  private static final Theme SUNFLOWER = new Theme(
+      new Tones(0xFF1C2408, 0xFF4C6018, 0xFF8CA438, 0xFFCCDC80), 0xFF8CA040, 0xFF141C0C, 0xFF4A5C24, 0xFFDCE4B0);
+  private static final Theme WIND = new Theme(
+      new Tones(0xFF102C3C, 0xFF2C6078, 0xFF60A0B8, 0xFFB0E0F0), 0xFF6CB4CC, 0xFF0C2230, 0xFF2C5C74, 0xFFC4E4F0);
 
   private ProfilePalette() {
   }
@@ -74,6 +84,11 @@ public final class ProfilePalette {
       case "nether" -> NETHER;
       case "fireworks" -> FIREWORKS;
       case "the_end" -> THE_END;
+      case "autumn" -> AUTUMN;
+      case "eclipse" -> ECLIPSE;
+      case "planets" -> PLANETS;
+      case "sunflower" -> SUNFLOWER;
+      case "wind" -> WIND;
       default -> DEFAULT_GRAY;
     };
   }

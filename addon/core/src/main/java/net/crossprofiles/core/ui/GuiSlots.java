@@ -14,6 +14,8 @@ public final class GuiSlots {
 
   public static final float CANVAS_W = 438.0F;
   public static final float CANVAS_H = 283.0F;
+  /** The picture of a frame reaches this far beyond the card on every side. */
+  public static final float FRAME_ROOM = 6.0F;
   /** Room that the card needs without the things that stick out of its frame. The middle is the same. */
   public static final float BODY_W = 370.0F;
   public static final float BODY_H = 251.0F;

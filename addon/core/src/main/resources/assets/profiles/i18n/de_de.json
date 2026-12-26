@@ -340,7 +340,12 @@
       "ocean": "Unterwasser",
       "nether": "Nether",
       "the_end": "End",
-      "fireworks": "Feuerwerk"
+      "fireworks": "Feuerwerk",
+      "autumn": "Herbstlaub",
+      "eclipse": "Sonnenfinsternis",
+      "planets": "Weltraum",
+      "sunflower": "Sonnenblumen",
+      "wind": "Luft"
     },
     "badge": {
       "og": {
@@ -544,7 +549,14 @@
       "rockets": "Raketen",
       "santa": "Nikolausmütze",
       "party": "Partyhut",
-      "bunny": "Hasenohren"
+      "bunny": "Hasenohren",
+      "leafcat": "Laubkatze",
+      "maple": "Ahornzweig",
+      "eclipse": "Finsternis",
+      "planets": "Planeten",
+      "sunflower": "Sonnenblumenkranz",
+      "tulips": "Frühlingsblumen",
+      "wind": "Luftwirbel"
     },
     "mod": {
       "title": "Moderation",

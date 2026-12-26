@@ -59,7 +59,8 @@ final class AutumnDecoration extends Decoration {
     }
   }
 
-  private static void maple(Canvas c, int x, int y, double angle, int size, int[] tones) {
+  /** Maple leaf around its middle. Tones: dark, base, light, vein. */
+  static void maple(Canvas c, int x, int y, double angle, int size, int[] tones) {
     for (int py = y - size - 1; py <= y + size + 1; py++) {
       for (int px = x - size - 1; px <= x + size + 1; px++) {
         double r = Math.hypot(px - x, py - y);
