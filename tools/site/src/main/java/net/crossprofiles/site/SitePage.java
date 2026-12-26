@@ -82,7 +82,7 @@ final class SitePage {
     String ticket = "<a href=\"" + ProfileLinks.DISCORD + "\">" + this.text("imprint.contactInfo") + "</a>";
     this.fact("contact", mail.isEmpty() ? ticket : mail + ", " + ticket);
     this.add("</span></p>\n</section>\n");
-    for (String topic : List.of("liability", "rights", "scope")) {
+    for (String topic : List.of("why", "liability", "rights", "scope")) {
       this.open("imprint." + topic);
       this.add("</section>\n");
     }

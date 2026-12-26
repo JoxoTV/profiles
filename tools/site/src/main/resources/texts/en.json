@@ -157,6 +157,8 @@
   "imprint.purposeInfo": "Profiles, a free addon for LabyMod",
   "imprint.contact": "Contact",
   "imprint.contactInfo": "Ticket on our Discord",
+  "imprint.why": "Why is there so little here?",
+  "imprint.whyInfo": "Profiles is a *free project*. To protect privacy, there is only a name and a state here. Do you need more details for an *important reason*? Then open a ticket on our Discord.",
   "imprint.liability": "Liability",
   "imprint.liabilityInfo": "We write everything here with care. Still, something can be wrong or out of date. For *other websites* that we link to, their owners are responsible. If something is wrong there, tell us, and we will remove the link.",
   "imprint.rights": "Copyright",

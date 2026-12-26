@@ -9,6 +9,8 @@
 
 Das gilt für dieses Projekt, das Addon Profiles, die Website [profiles-addon.com](https://profiles-addon.com/) und unseren Discord-Server.
 
+**Warum steht hier so wenig?** Profiles ist ein kostenloses Projekt. Zum Schutz der Privatsphäre stehen hier nur Name und Bundesland. Brauchst du aus einem wichtigen Grund mehr Angaben? Dann schreib uns ein Ticket auf Discord.
+
 **Haftung:** Wir schreiben alles hier sorgfältig. Trotzdem kann einmal etwas falsch oder veraltet sein. Für andere Websites, auf die wir verlinken, sind ihre Betreiber verantwortlich.
 
 **Urheberrecht:** Der Code, die Bilder und die Texte gehören Josef Fuchs (JoxoTV). Was du damit machen darfst, steht in der [Lizenz](../LICENSE).
@@ -27,6 +29,8 @@ Das gilt für dieses Projekt, das Addon Profiles, die Website [profiles-addon.co
 | **Contact** | Ticket on our [Discord](https://discord.gg/pgUGFPa7KV) |
 
 This is for this project, the addon Profiles, the website [profiles-addon.com](https://profiles-addon.com/en/), and our Discord server.
+
+**Why is there so little here?** Profiles is a free project. To protect privacy, there is only a name and a state here. Do you need more details for an important reason? Then open a ticket on our Discord.
 
 **Liability:** We write everything here with care. Still, something can be wrong or out of date. For other websites that we link to, their owners are responsible.
 
