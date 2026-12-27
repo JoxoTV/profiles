@@ -38,6 +38,12 @@ final class Canvas {
     return new Canvas(this.width - this.margin * 2, this.height - this.margin * 2, this.margin);
   }
 
+  Canvas copy() {
+    Canvas copy = this.blank();
+    copy.over(this);
+    return copy;
+  }
+
   void px(int x, int y, int color) {
     int column = x + this.margin;
     int row = y + this.margin;

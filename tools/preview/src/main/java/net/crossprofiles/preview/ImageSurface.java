@@ -27,33 +27,35 @@ final class ImageSurface implements Surface {
     g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
   }
 
-  private void image(BufferedImage image, int sx, int sy, int sw, int sh, float x, float y, float w, float h) {
+  private void image(BufferedImage image, int sx, int sy, int sw, int sh, float x, float y, float w, float h, int color) {
+    if (color != 0xFFFFFFFF) {
+      this.image(tinted(image, sx, sy, sw, sh, color), 0, 0, sw, sh, x, y, w, h, 0xFFFFFFFF);
+      return;
+    }
     int left = Math.round(x * this.scale);
     int top = Math.round(y * this.scale);
     this.g.drawImage(image, left, top, left + Math.round(w * this.scale), top + Math.round(h * this.scale), sx, sy, sx + sw, sy + sh, null);
   }
 
-  @Override
-  public void texture(String file, float x, float y, float width, float height) {
-    BufferedImage image = this.assets.texture(file);
-    this.image(image, 0, 0, image.getWidth(), image.getHeight(), x, y, width, height);
+  // Pictures in their own colors, as the pictures for the store need them.
+
+  void texture(String file, float x, float y, float width, float height) {
+    this.texture(file, x, y, width, height, 0xFFFFFFFF);
   }
 
-  @Override
-  public void sprite(String file, int index, int count, int pixels, float x, float y, float width, float height) {
-    BufferedImage image = this.assets.texture(file);
-    this.image(image, index * pixels, 0, pixels, pixels, x, y, width, height);
+  void sprite(String file, int index, int count, int pixels, float x, float y, float width, float height) {
+    this.sprite(file, index, count, pixels, x, y, width, height, 0xFFFFFFFF);
   }
 
-  @Override
-  public void part(String file, int sheetWidth, int sheetHeight, int left, int top, int pixelsWide, int pixelsHigh, float x, float y, float width, float height, int color) {
-    BufferedImage sheet = this.assets.texture(file);
-    if (sheet.getWidth() != sheetWidth || sheet.getHeight() != sheetHeight) {
-      throw new IllegalArgumentException(file + " has " + sheet.getWidth() + "x" + sheet.getHeight() + " pixels, not " + sheetWidth + "x" + sheetHeight);
-    }
-    BufferedImage part = new BufferedImage(pixelsWide, pixelsHigh, BufferedImage.TYPE_INT_ARGB);
-    for (int py = 0; py < pixelsHigh; py++) {
-      for (int px = 0; px < pixelsWide; px++) {
+  void head(String uuid, String username, boolean self, float x, float y, float width, float height) {
+    this.head(uuid, username, self, x, y, width, height, 0xFFFFFFFF);
+  }
+
+  /** Every channel of the picture times the same one of the color. */
+  private static BufferedImage tinted(BufferedImage sheet, int left, int top, int wide, int high, int color) {
+    BufferedImage part = new BufferedImage(wide, high, BufferedImage.TYPE_INT_ARGB);
+    for (int py = 0; py < high; py++) {
+      for (int px = 0; px < wide; px++) {
         int pixel = sheet.getRGB(left + px, top + py);
         int mixed = 0;
         for (int shift = 0; shift < 32; shift += 8) {
@@ -62,14 +64,35 @@ final class ImageSurface implements Surface {
         part.setRGB(px, py, mixed);
       }
     }
-    this.image(part, 0, 0, pixelsWide, pixelsHigh, x, y, width, height);
+    return part;
   }
 
   @Override
-  public void head(String uuid, String username, boolean self, float x, float y, float width, float height) {
+  public void texture(String file, float x, float y, float width, float height, int color) {
+    BufferedImage image = this.assets.texture(file);
+    this.image(image, 0, 0, image.getWidth(), image.getHeight(), x, y, width, height, color);
+  }
+
+  @Override
+  public void sprite(String file, int index, int count, int pixels, float x, float y, float width, float height, int color) {
+    BufferedImage image = this.assets.texture(file);
+    this.image(image, index * pixels, 0, pixels, pixels, x, y, width, height, color);
+  }
+
+  @Override
+  public void part(String file, int sheetWidth, int sheetHeight, int left, int top, int pixelsWide, int pixelsHigh, float x, float y, float width, float height, int color) {
+    BufferedImage sheet = this.assets.texture(file);
+    if (sheet.getWidth() != sheetWidth || sheet.getHeight() != sheetHeight) {
+      throw new IllegalArgumentException(file + " has " + sheet.getWidth() + "x" + sheet.getHeight() + " pixels, not " + sheetWidth + "x" + sheetHeight);
+    }
+    this.image(sheet, left, top, pixelsWide, pixelsHigh, x, y, width, height, color);
+  }
+
+  @Override
+  public void head(String uuid, String username, boolean self, float x, float y, float width, float height, int color) {
     BufferedImage image = this.assets.skin(username);
-    this.image(image, 8, 8, 8, 8, x, y, width, height);
-    this.image(image, 40, 8, 8, 8, x, y, width, height);
+    this.image(image, 8, 8, 8, 8, x, y, width, height, color);
+    this.image(image, 40, 8, 8, 8, x, y, width, height, color);
   }
 
   @Override

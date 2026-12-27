@@ -4,7 +4,6 @@ import net.crossprofiles.core.shared.Extras;
 import net.crossprofiles.core.shared.Festival;
 import net.crossprofiles.core.shared.Garden;
 import net.crossprofiles.core.shared.Pet;
-import net.crossprofiles.core.shared.PetItem;
 import net.crossprofiles.core.shared.PetKind;
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -61,6 +60,7 @@ import net.crossprofiles.core.ui.BioLayout;
 import net.crossprofiles.core.ui.CardSize;
 import net.crossprofiles.core.ui.CommentOrder;
 import net.crossprofiles.core.ui.GuiSlots;
+import net.crossprofiles.core.ui.MenuItem;
 import net.crossprofiles.core.ui.Painter;
 import net.crossprofiles.core.ui.PlayerLookup;
 import net.crossprofiles.core.ui.ProfileEditState;
@@ -105,6 +105,7 @@ public final class ProfilesUnitTests {
     festivals();
     pets();
     gardens();
+    farm();
     extras();
     if (passed < 1) {
       throw new AssertionError("no checks ran");
@@ -158,7 +159,6 @@ public final class ProfilesUnitTests {
     check(extras.act("pet.show", "", turn).ok() && extras.pets.size() == 2, "the card can be without an animal");
     check(extras.act("pet.color", "snail:pink", turn).ok() && "pet_level".equals(extras.act("pet.color", "snail:gold", turn).error()) && "not_owned".equals(extras.act("pet.color", "snail:ice", turn).error()), "colors need their level");
     check(extras.act("pet.item", "snail:bow", turn).ok() && "pet_level".equals(extras.act("pet.item", "snail:crown", turn).error()) && extras.act("pet.item", "snail:", turn).ok(), "things to wear need their level");
-    check(!PetItem.WINGS.fits(PetKind.DRAGON) && PetItem.WINGS.fits(PetKind.CAT), "a dragon does not need more wings");
     check(extras.act("pet.name", "snail:  Turbo   \u00a7c<b>1 ", turn).ok() && "Turbo cb1".equals(snail.name), "names have no formatting: " + snail.name);
     check("insult".equals(extras.act("pet.name", "snail:Hurensohn", turn).error()), "no insults as names");
     extras.act("pet.show", "snail", turn);
@@ -175,33 +175,85 @@ public final class ProfilesUnitTests {
     }
   }
 
-  /** Plants grow while somebody plays, and friends can help. */
+  /** Plants grow all the time, and friends can help. */
   private static void gardens() {
     Extras owner = new Extras();
-    Extras.Turn turn = new Extras.Turn(LocalDate.of(2026, 12, 27), 5L, 0, false);
-    check(owner.act("garden.plant", "0:poppy", turn).ok() && owner.act("garden.plant", "12:oak", turn).ok(), "flowers and trees have places");
-    check("unknown_plant".equals(owner.act("garden.plant", "0:oak", turn).error()) && "unknown_plant".equals(owner.act("garden.plant", "16:oak", turn).error()) && "plant_locked".equals(owner.act("garden.plant", "1:orchid", turn).error()), "wrong places and unknown flowers");
+    LocalDate summer = LocalDate.of(2027, 7, 1);
+    long start = 1_000_000_000L;
+    Extras.Turn turn = new Extras.Turn(summer, start, 0, false);
+    check(owner.act("garden.plant", "0:poppy", turn).ok() && owner.act("garden.plant", "12:oak", turn).ok() && owner.garden.money == 20, "flowers and trees have places, and the first ones are free");
+    check("unknown_plant".equals(owner.act("garden.plant", "1:oak", turn).error()) && "unknown_plant".equals(owner.act("garden.plant", "99:poppy", turn).error()) && "plant_locked".equals(owner.act("garden.plant", "1:orchid", turn).error()), "wrong places and unknown flowers");
+    check("place_closed".equals(owner.act("garden.plant", "4:poppy", turn).error()) && "place_closed".equals(owner.act("garden.plant", "16:poppy", turn).error()) && "place_taken".equals(owner.act("garden.plant", "0:daisy", turn).error()), "a place has to be free and open");
     check(owner.act("garden.water", "0", turn).ok() && "already_watered".equals(owner.act("garden.water", "0", turn).error()) && owner.garden.at(0).growth == 15, "once a day");
     check(owner.act("garden.water", "all", turn).ok() && owner.garden.at(12).growth == 15 && owner.garden.at(0).growth == 15 && "already_watered".equals(owner.act("garden.water", "all", turn).error()), "the can only waters what is dry");
-    owner.play(200);
-    check(owner.garden.at(0).stage() == 4 && owner.garden.at(12).stage() == 2 && owner.garden.at(0).progress() == 1.0D, "a flower blooms after 200 minutes, a tree takes longer");
+    check("not_ripe".equals(owner.act("garden.harvest", "0", turn).error()) && "not_ripe".equals(owner.act("garden.harvest", "all", turn).error()) && "unknown_plant".equals(owner.act("garden.harvest", "1", turn).error()), "nothing is ripe yet");
+    owner.play(45);
+    check(owner.garden.at(0).ripe() && owner.garden.at(12).stage() == 1 && owner.garden.at(0).progress() == 1.0D, "a poppy blooms after an hour, a tree takes longer");
+    owner.live(start + 180 * 360_000L + 5, summer);
+    check(owner.garden.at(12).ripe() && owner.garden.time == start + 180 * 360_000L, "everything also grows while nobody plays");
     Extras friend = new Extras();
-    check(friend.help(owner, "Alex", turn.day()).ok() && "already_watered".equals(friend.help(owner, "Alex", turn.day()).error()) && owner.garden.news, "a friend helps once a day");
+    check(friend.help(owner, "Alex", summer).ok() && "already_watered".equals(friend.help(owner, "Alex", summer).error()) && owner.garden.news && friend.garden.money == 20 + Garden.THANKS, "a friend helps once a day and gets something for it");
     for (int i = 0; i < 4; i++) {
-      check(friend.help(owner, "Freund" + i, turn.day()).ok(), "five friends a day");
+      check(friend.help(owner, "Freund" + i, summer).ok(), "five friends a day");
     }
-    check("garden_wet".equals(friend.help(owner, "Mia", turn.day()).error()) && friend.help(owner, "Mia", turn.day().plusDays(1)).ok(), "too much water is too much");
+    check("garden_wet".equals(friend.help(owner, "Mia", summer).error()) && friend.help(owner, "Mia", summer.plusDays(1)).ok(), "too much water is too much");
     owner.closed = true;
-    check("garden_closed".equals(friend.help(owner, "Zoe", turn.day().plusDays(2)).error()) && owner.visible().garden.plants.isEmpty(), "a closed garden stays private");
+    check("garden_closed".equals(friend.help(owner, "Zoe", summer.plusDays(2)).error()) && owner.visible().garden.plants.isEmpty(), "a closed garden stays private");
     owner.garden.care = 5000;
+    owner.garden.money = 10_000;
     check(owner.gifts().isEmpty() && owner.act("garden.plant", "1:starflower", turn).ok(), "rare flowers");
     owner.play(600);
     check(owner.gifts().equals(List.of("butterflies")), "a rare flower in full bloom brings a decoration");
+    check(owner.act("garden.harvest", "1", turn).ok() && owner.gifts().equals(List.of("butterflies")), "and it stays after the harvest");
     for (Garden.Seed seed : Garden.Seed.values()) {
       check(seed.gives() == null || Catalog.DECORATIONS.find(seed.gives()).grown(), seed + " brings something from the garden");
     }
     check("only_grown".equals(Shop.buy(Catalog.DECORATIONS, List.of(), 99_999, "vines").error()) && Present.of("decorations/vines") == null, "nobody can buy or give what grows");
     check(Catalog.DECORATIONS.forSale(List.of(), turn.day(), null).stream().noneMatch(ShopItem::grown), "and the shop does not show it");
+  }
+
+  /** Harvest, market, and everything that clovers buy. */
+  private static void farm() {
+    Extras farmer = new Extras();
+    LocalDate summer = LocalDate.of(2027, 7, 1);
+    Extras.Turn turn = new Extras.Turn(summer, 1_000L, 0, false);
+    farmer.act("garden.plant", "0:poppy", turn);
+    farmer.act("garden.plant", "1:wheat", turn);
+    farmer.act("garden.plant", "12:oak", turn);
+    farmer.play(240);
+    check(farmer.act("garden.harvest", "all", turn).ok() && farmer.garden.barn.equals(Map.of("poppy", 5, "wheat", 5, "oak", 5)) && farmer.garden.at(0) == null && farmer.garden.at(12).stage() == 3, "everything goes into the barn, and only the tree stays");
+    int before = farmer.garden.money;
+    int worth = Garden.worth(Garden.Seed.POPPY, 5, summer);
+    check(farmer.act("garden.sell", "poppy", turn).ok() && farmer.garden.money == before + worth && worth > 0 && !farmer.garden.barn.containsKey("poppy"), "the market pays with clovers");
+    check(farmer.act("garden.sell", "all", turn).ok() && farmer.garden.barn.isEmpty() && "barn_empty".equals(farmer.act("garden.sell", "all", turn).error()), "and takes everything at once");
+    check(farmer.act("garden.replant", "", turn).ok() && farmer.garden.at(0).seed.equals("poppy") && farmer.garden.at(1).seed.equals("wheat") && "unknown_plant".equals(farmer.act("garden.replant", "", turn).error()), "the same plants once more");
+    farmer.garden.money = 100;
+    check(farmer.garden.placePrice() == 10 && farmer.act("garden.buy", "place:4", turn).ok() && farmer.garden.money == 90 && farmer.garden.placePrice() == 24 && farmer.act("garden.plant", "4:daisy", turn).ok(), "a new bed");
+    check("already_owned".equals(farmer.act("garden.buy", "place:4", turn).error()) && "already_owned".equals(farmer.act("garden.buy", "place:20", turn).error()) && "already_owned".equals(farmer.act("garden.buy", "place:x", turn).error()), "every bed only once, and only in own fields");
+    check("not_enough_clover".equals(farmer.act("garden.buy", "field:", turn).error()) && "not_enough_clover".equals(farmer.act("garden.buy", "can:gold", turn).error()) && "not_owned".equals(farmer.act("garden.can", "gold", turn).error()), "expensive things have to wait");
+    farmer.garden.money = 5_000;
+    check(farmer.act("garden.buy", "field:", turn).ok() && farmer.garden.fields == 2 && farmer.act("garden.plant", "16:daisy", turn).ok() && farmer.garden.fieldPrice() == 4_000, "the greenhouse");
+    check(farmer.act("garden.buy", "can:gold", turn).ok() && farmer.garden.can.equals("gold") && farmer.act("garden.can", "blue", turn).ok() && farmer.garden.can.equals("blue"), "a new can, and the old ones stay");
+    check(farmer.act("garden.buy", "thing:gnome", turn).ok() && farmer.garden.things.equals(List.of("gnome")) && "already_owned".equals(farmer.act("garden.buy", "thing:gnome", turn).error()) && "unknown_action".equals(farmer.act("garden.buy", "quatsch:1", turn).error()), "something nice for the garden");
+    farmer.act("garden.plant", "2:daisy", turn);
+    farmer.live(1_000L, LocalDate.of(2027, 1, 5));
+    farmer.garden.care = 9_999;
+    farmer.garden.money = 9_999;
+    farmer.act("garden.plant", "3:snowdrop", new Extras.Turn(LocalDate.of(2027, 1, 5), 1_000L, 0, false));
+    farmer.play(10);
+    check(farmer.garden.cold && farmer.garden.at(2).growth == 5 && farmer.garden.at(16).growth == 10 && farmer.garden.at(3).growth == 10, "in winter, everything outside is slower, but not in the greenhouse, and not what likes the cold");
+    Set<Integer> rates = new HashSet<>();
+    int last = -1;
+    for (Garden.Seed seed : Garden.Seed.values()) {
+      check(seed.value() * Garden.PIECES * 80 / 100 > seed.price() || seed.tree(), seed + " always brings more than its seeds cost");
+      check(seed.ordinal() == 0 || seed == Garden.Seed.OAK || seed.price() >= last, "later seeds cost more");
+      check(seed.from(4) == seed.time() && seed.from(1) > 0 && seed.time() < 700, seed + " gets ripe");
+      last = seed.price();
+      for (int day = 0; day < 20; day++) {
+        rates.add(Garden.rate(seed, summer.plusDays(day)));
+      }
+    }
+    check(rates.size() == 6 && Garden.Seed.values().length == 68, "the prices change from day to day");
   }
 
   /** The four new badges, the introduction, and the museum. */
@@ -609,7 +661,6 @@ public final class ProfilesUnitTests {
     daily.visit("a");
     daily.visit("b");
     check(daily.done(DailyTask.VISIT) == 2, "every profile counts once a day");
-    noOverlap("name plate", new float[][] {GuiSlots.OWN_TITLE, WindowSlots.CODE_BUTTON, WindowSlots.WISHES_BUTTON, WindowSlots.FRIENDS_BUTTON}, WindowSlots.gear(true));
     for (int i = 0; i < WindowSlots.FRIENDS_PER_PAGE; i++) {
       check(inside(WindowSlots.friendRow(i), WindowSlots.FRIENDS), "every friend sits in the window");
     }
@@ -742,16 +793,52 @@ public final class ProfilesUnitTests {
     check(Painter.fitScale(427.0F, 240.0F, 2.0F, CardSize.SMALL) >= 0.55F, "a small card stays readable");
     for (boolean own : new boolean[] {true, false}) {
       check(inside(WindowSlots.gear(own), own ? GuiSlots.HEADER : GuiSlots.VISITOR_HEADER), "the gear sits on the name plate");
-      for (int row = 0; row < 4; row++) {
-        check(inside(WindowSlots.settingButton(own, row), WindowSlots.settings(own)), "the buttons stay in the settings");
+      for (ProfileEditState.Fold fold : ProfileEditState.Fold.of(own)) {
+        float[] panel = WindowSlots.settings(own, fold, fold, 1.0F);
+        float[] area = WindowSlots.foldArea(own, fold, fold, 1.0F);
+        check(inside(panel, new float[] {49, 30, 340, 222}), "the settings stay on the card, whatever is open");
+        check(inside(area, panel), "the open part stays in the settings");
+        for (ProfileEditState.Fold line : ProfileEditState.Fold.of(own)) {
+          float[] headline = WindowSlots.foldLine(own, line, fold, fold, 1.0F);
+          check(inside(headline, panel), "every headline stays in the settings");
+          noOverlap("open part and headlines", new float[][] {headline}, area);
+          check(inside(WindowSlots.foldLine(own, line, fold, line, .4F), WindowSlots.settings(own, fold, line, .4F)), "also while a part folds out");
+        }
       }
-      check(inside(WindowSlots.pictureButton(own), WindowSlots.settings(own)), "the wide button stays in the settings, too");
+      float[] general = WindowSlots.foldArea(own, ProfileEditState.Fold.GENERAL, ProfileEditState.Fold.GENERAL, 1.0F);
+      for (int row = 0; row < (own ? WindowSlots.SETTING_ROWS : WindowSlots.VISITOR_SETTING_ROWS); row++) {
+        check(inside(WindowSlots.settingButton(own, ProfileEditState.Fold.GENERAL, row), general), "the buttons stay in the settings");
+      }
+      check(inside(WindowSlots.pictureButton(own), general), "the wide button stays in the settings, too");
+      float[] effects = WindowSlots.foldArea(own, ProfileEditState.Fold.EFFECTS, ProfileEditState.Fold.EFFECTS, 1.0F);
+      for (int row = 0; row < WindowSlots.EFFECT_ROWS + (own ? 2 : 0); row++) {
+        check(inside(WindowSlots.settingButton(own, ProfileEditState.Fold.EFFECTS, row), effects), "the effects stay in the settings");
+      }
     }
-    noOverlap("settings", new float[][] {WindowSlots.settingButton(true, 6)}, WindowSlots.pictureButton(true), WindowSlots.deleteDataButton());
-    check(inside(WindowSlots.deleteDataButton(), WindowSlots.settings(true)), "the button that deletes your data stays in the settings");
+    noOverlap("settings", new float[][] {WindowSlots.settingButton(true, ProfileEditState.Fold.GENERAL, 6)}, WindowSlots.introductionButton(), WindowSlots.pictureButton(true), WindowSlots.deleteDataButton());
+    noOverlap("wide buttons", new float[][] {WindowSlots.introductionButton()}, WindowSlots.pictureButton(true), WindowSlots.deleteDataButton());
+    float[] switches = WindowSlots.foldArea(true, ProfileEditState.Fold.BAR, ProfileEditState.Fold.BAR, 1.0F);
+    check(inside(WindowSlots.deleteDataButton(), WindowSlots.foldArea(true, ProfileEditState.Fold.GENERAL, ProfileEditState.Fold.GENERAL, 1.0F)), "the button that deletes your data stays in the settings");
+    check(inside(WindowSlots.barReset(), switches), "the button that brings the usual bar back stays in the settings");
+    for (MenuItem item : MenuItem.values()) {
+      check(inside(WindowSlots.barSwitch(item), switches), "every switch stays in the settings");
+      noOverlap("switches", new float[][] {WindowSlots.barSwitch(item)}, WindowSlots.barReset(), WindowSlots.barGroup(item.group()));
+      for (MenuItem other : MenuItem.values()) {
+        if (other != item) {
+          noOverlap("two switches", new float[][] {WindowSlots.barSwitch(item)}, WindowSlots.barSwitch(other));
+        }
+      }
+    }
+    for (int count = 0; count <= MenuItem.MOST; count++) {
+      for (int i = 0; i < count; i++) {
+        noOverlap("bar", new float[][] {WindowSlots.barButton(i, count)}, WindowSlots.gear(true), WindowSlots.menu(true), WindowSlots.title(true, count));
+        check(i == 0 || WindowSlots.barButton(i, count)[0] > WindowSlots.barButton(i - 1, count)[0], "the bar goes from the left to the right");
+      }
+      check(WindowSlots.title(true, count)[2] > 105, "a name has room next to every bar");
+    }
+    noOverlap("menu of visitors", new float[][] {WindowSlots.menu(false)}, WindowSlots.gear(false), WindowSlots.PROTECT_BUTTON, WindowSlots.GIVE, WindowSlots.title(false, 0));
     noOverlap("question about the server", new float[][] {WindowSlots.CONNECT_MORE}, WindowSlots.CONNECT_NO, WindowSlots.CONNECT_YES);
     check(inside(WindowSlots.CONNECT_YES, WindowSlots.CONNECT) && inside(WindowSlots.CONNECT_MORE, WindowSlots.CONNECT), "the answers stay in the question about the server");
-    noOverlap("name plate", new float[][] {WindowSlots.TOP_BUTTON, WindowSlots.CODE_BUTTON, WindowSlots.WISHES_BUTTON, WindowSlots.FRIENDS_BUTTON}, WindowSlots.gear(true), GuiSlots.OWN_TITLE);
     noOverlap("name plate of others", new float[][] {WindowSlots.PROTECT_BUTTON, WindowSlots.GIVE}, WindowSlots.gear(false));
     for (int row = 0; row < GuiSlots.commentsPerPage(true); row++) {
       noOverlap("buttons of a comment", new float[][] {GuiSlots.replyButton(row), GuiSlots.reportButton(true, row)}, GuiSlots.deleteButton(true, row), GuiSlots.secondButton(true, row));

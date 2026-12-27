@@ -77,6 +77,18 @@
         "online": {
           "name": "En línea"
         }
+      },
+      "intros": {
+        "name": "Mostrar intros",
+        "description": "Una breve animación al abrir una tarjeta."
+      },
+      "depth": {
+        "name": "Profundidad con el ratón",
+        "description": "Los fondos se mueven un poco con el ratón."
+      },
+      "calm": {
+        "name": "Menos animaciones",
+        "description": "Intros más cortas, y tu mascota se queda junto al nombre."
       }
     },
     "commands": {
@@ -348,7 +360,18 @@
       "connectLater": "Te conectarás en cuanto abra el servidor.",
       "links": "Tus enlaces",
       "linksInfo": "Haz clic en una línea para poner tu nombre. Con la marca, todos lo ven.",
-      "linkShown": "Mostrar en mi tarjeta"
+      "linkShown": "Mostrar en mi tarjeta",
+      "fold": {
+        "general": "General",
+        "bar": "Personalizar la barra",
+        "effects": "Intro y efectos"
+      },
+      "introduction": "Introducción",
+      "introOwn": "Tu intro",
+      "introPreview": "Ver la intro",
+      "intros": "Mostrar intros",
+      "depth": "Profundidad",
+      "calm": "Menos animaciones"
     },
     "frame": {
       "default": "Gris estándar",
@@ -678,7 +701,12 @@
       "already_watered": "Ya se ha regado hoy.",
       "garden_wet": "Hoy ya han ayudado bastantes amigos.",
       "garden_closed": "Este jardín es privado ahora.",
-      "only_grown": "Esto no se vende. Crece en el jardín."
+      "only_grown": "Esto no se vende. Crece en el jardín.",
+      "not_enough_clover": "No tienes suficientes tréboles.",
+      "place_closed": "Este sitio aún no es tuyo.",
+      "place_taken": "Aquí ya crece algo.",
+      "not_ripe": "Aún no está maduro.",
+      "barn_empty": "No hay nada que vender."
     },
     "order": {
       "newest": "Más recientes",
@@ -743,6 +771,10 @@
       "3": {
         "title": "Marcos y decoraciones",
         "text": "Aquí compras nuevos estilos. Haz clic en una imagen para probártela."
+      },
+      "4": {
+        "title": "Descubre más",
+        "text": "En el menú hay mascotas, tu jardín, tu museo y eventos. En el engranaje eliges qué sale aquí."
       }
     },
     "audience": {
@@ -866,7 +898,6 @@
       "items": "Accesorios",
       "nothing": "Nada",
       "fromLevel": "Desde el nivel %s",
-      "ownWings": "Ya tiene sus propias alas",
       "color": {
         "brown": "Marrón",
         "pink": "Rosa",
@@ -890,8 +921,7 @@
         "glasses": "Gafas de sol",
         "hat": "Sombrero de copa",
         "santa": "Gorro navideño",
-        "crown": "Corona",
-        "wings": "Alitas"
+        "crown": "Corona"
       },
       "free": "Gratis",
       "take": "Conseguir gratis",
@@ -956,7 +986,20 @@
       "bar": "Personalizar la barra",
       "barInfo": "Arriba caben hasta 5 iconos. El resto está en el menú.",
       "full": "Ya no hay sitio arriba. Quita algo primero.",
-      "reset": "Restaurar"
+      "reset": "Restaurar",
+      "info": {
+        "friends": "Tus amigos de LabyMod",
+        "events": "Navidad, Año Nuevo y Pascua",
+        "news": "Las novedades",
+        "shop": "Comprar marcos y decoraciones",
+        "badges": "Todas las insignias y lo que falta",
+        "wishes": "Lo que deseas",
+        "codes": "Canjear un código",
+        "ranking": "Los mejores jugadores",
+        "pets": "Tu mascota, niveles y colores",
+        "garden": "Plantar, regar y dejar crecer",
+        "museum": "Tus recuerdos en vitrinas"
+      }
     },
     "badges": {
       "count": "%s de %s insignias",
@@ -994,7 +1037,7 @@
       "thanks": "¡Gracias! El jardín de %s crece ahora más rápido.",
       "wet": "Ya regado hoy",
       "dry": "Hoy le vendría bien agua",
-      "brings": "Te ha traído esta decoración: %s",
+      "brings": "Da %s piezas, cada una unos %s tréboles",
       "willBring": "Al final te trae esta decoración: %s",
       "gift": "¡Tu flor rara ha florecido! Nueva decoración: %s",
       "remove": "Desenterrar",
@@ -1020,7 +1063,112 @@
         "jungle": "Árbol tropical",
         "acacia": "Acacia",
         "cherry_tree": "Cerezo",
-        "mangrove": "Mangle"
+        "mangrove": "Mangle",
+        "daisy": "Margarita",
+        "wheat": "Trigo",
+        "snowdrop": "Campanilla blanca",
+        "bluebell": "Campanilla",
+        "strawberry": "Fresa",
+        "carrot": "Zanahoria",
+        "rose": "Rosa",
+        "forget_me_not": "Nomeolvides",
+        "lavender": "Lavanda",
+        "marigold": "Caléndula",
+        "pumpkin": "Calabaza",
+        "pansy": "Pensamiento",
+        "daffodil": "Narciso",
+        "cabbage": "Col",
+        "corn": "Maíz",
+        "hyacinth": "Jacinto",
+        "tomato": "Tomate",
+        "gerbera": "Gerbera",
+        "cactus": "Cactus",
+        "chili": "Guindilla",
+        "mushroom": "Seta roja",
+        "iris": "Iris",
+        "eggplant": "Berenjena",
+        "peony": "Peonía",
+        "bamboo": "Bambú",
+        "hydrangea": "Hortensia",
+        "foxglove": "Dedalera",
+        "melon": "Sandía",
+        "dahlia": "Dalia",
+        "hibiscus": "Hibisco",
+        "blueberry": "Arándano",
+        "paradise": "Ave del paraíso",
+        "raspberry": "Frambuesa",
+        "flytrap": "Venus atrapamoscas",
+        "pineapple": "Piña",
+        "glowshroom": "Seta luminosa",
+        "chrysanthemum": "Crisantemo",
+        "fireflower": "Flor de fuego",
+        "rainbow_rose": "Rosa arcoíris",
+        "apple": "Manzano",
+        "orange": "Naranjo",
+        "lemon": "Limonero",
+        "maple": "Arce",
+        "chestnut": "Castaño",
+        "willow": "Sauce llorón",
+        "palm": "Palmera",
+        "jacaranda": "Jacaranda",
+        "frost_tree": "Árbol de escarcha",
+        "golden_tree": "Árbol dorado",
+        "rainbow_tree": "Árbol arcoíris"
+      },
+      "field": {
+        "0": "Tu jardín",
+        "1": "Invernadero",
+        "2": "Campo del molino",
+        "3": "Granja"
+      },
+      "fieldInfo": {
+        "0": "Aquí empezó todo.",
+        "1": "Aquí todo crece igual de rápido en invierno.",
+        "2": "Mucho sitio junto al viejo molino.",
+        "3": "Una granja entera con estanques y abejas."
+      },
+      "later": "Más tarde",
+      "askPlace": "¿Desbloquear este sitio?",
+      "askPlaceInfo": "Cada sitio nuevo cuesta un poco más.",
+      "saleBed": "Bancal nuevo: %s tréboles",
+      "saleTree": "Sitio para un árbol: %s tréboles",
+      "bought": "¡Ya es tuyo!",
+      "free": "Gratis",
+      "cans": "Elige una regadera",
+      "harvestAll": "Cosechar (%s)",
+      "harvested": "Cosechado: %sx %s",
+      "pieces": "plantas",
+      "replant": "Replantar (%s)",
+      "replantInfo": "Planta lo mismo que la última vez",
+      "replanted": "¡Todo plantado de nuevo!",
+      "ripeHint": "¡Maduro! Haz clic para cosechar",
+      "soon": "Pronto maduro",
+      "hours": "Maduro en unas %s horas",
+      "slow": "en invierno, a la mitad",
+      "winter": "¡Es invierno! Fuera todo crece más lento, en el invernadero no.",
+      "can": {
+        "red": "Regadera roja",
+        "blue": "Regadera gota",
+        "green": "Regadera hoja",
+        "yellow": "Regadera abeja",
+        "pink": "Regadera corazón",
+        "copper": "Regadera de cobre",
+        "night": "Regadera luna",
+        "ice": "Regadera de hielo",
+        "gold": "Regadera de oro",
+        "rainbow": "Regadera arcoíris"
+      },
+      "thing": {
+        "gnome": "Gnomo",
+        "lanterns": "Faroles",
+        "bench": "Banco",
+        "birdhouse": "Casita de pájaros",
+        "scarecrow": "Espantapájaros",
+        "beehive": "Colmena",
+        "flamingo": "Flamenco",
+        "fountain": "Fuente",
+        "arch": "Arco de rosas",
+        "statue": "Gato de oro"
       }
     },
     "museum": {
@@ -1069,6 +1217,30 @@
         "coins_1000": "1.000 coins ahorrados",
         "coins_10000": "10.000 coins ahorrados"
       }
+    },
+    "introStyle": {
+      "pixels": "Píxeles",
+      "classic": "Clásica",
+      "portal": "Portal",
+      "magic": "Magia",
+      "book": "Libro",
+      "dimension": "Dimensión"
+    },
+    "market": {
+      "title": "Mercado",
+      "sell": "Vender",
+      "cans": "Regaderas",
+      "things": "Adornos",
+      "fields": "Campos",
+      "money": "Tréboles: el dinero de tu jardín. No tienen que ver con los coins.",
+      "empty": "Aún no hay nada que vender",
+      "emptyInfo": "Cosecha plantas maduras en tu jardín y llegarán aquí.",
+      "rate": "Precio de hoy: %s por ciento. Haz clic para vender",
+      "sellAll": "Vender todo: %s",
+      "sold": "¡Vendido! Recibes %s tréboles.",
+      "choose": "Usar",
+      "chosen": "Elegida",
+      "owned": "Es tuyo"
     }
   }
 }

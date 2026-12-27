@@ -120,12 +120,9 @@ public final class PetPicture {
     int row = Math.max(0, kind.colors().indexOf(color)) * STAGES + stage.ordinal();
     int[] still = place(kind, stage, Pose.IDLE);
     int[] now = place(kind, stage, pose);
-    boolean shows = item != null && item.fits(kind) && now[4] == 0;
-    if (shows && item == PetItem.WINGS) {
-      wear(p, kind, stage, item, x, y, scale, now[2] - still[2], now[3] - still[3], tint);
-    }
+    boolean shows = item != null && now[4] == 0;
     p.part(SHEETS.get(kind), pose.ordinal(), row, x, y, scale, tint);
-    if (shows && item != PetItem.WINGS) {
+    if (shows) {
       boolean neck = item == PetItem.SCARF;
       wear(p, kind, stage, item, x, y, scale, neck ? now[2] - still[2] : now[0] - still[0], neck ? now[3] - still[3] : now[1] - still[1], tint);
     }

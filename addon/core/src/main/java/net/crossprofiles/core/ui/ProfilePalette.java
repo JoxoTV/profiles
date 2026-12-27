@@ -19,6 +19,7 @@ public final class ProfilePalette {
 
   public static final Tones DANGER = new Tones(0xFF260A0C, 0xFF5E1A1C, 0xFFB04434, 0xFFE07C5A);
   public static final Tones SUCCESS = new Tones(0xFF0C200E, 0xFF1E4A20, 0xFF3C8038, 0xFF86C458);
+  public static final Tones WATER = new Tones(0xFF0A1C2E, 0xFF1C4A74, 0xFF2F7CB4, 0xFF7CC4EC);
   public static final Tones BUY = new Tones(0xFF2A1608, 0xFF7A4412, 0xFFB87A22, 0xFFF2C65A);
 
   private static final Theme DEFAULT_GRAY = new Theme(

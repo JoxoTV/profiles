@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
 import net.crossprofiles.core.client.CommentDate;
@@ -17,6 +18,8 @@ import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.Catalog;
 import net.crossprofiles.core.shared.CommentEconomy;
 import net.crossprofiles.core.shared.EmojiCatalog;
+import net.crossprofiles.core.shared.Pet;
+import net.crossprofiles.core.shared.PetKind;
 import net.crossprofiles.core.shared.Platform;
 import net.crossprofiles.core.shared.Presence;
 import net.crossprofiles.core.shared.Present;
@@ -68,6 +71,17 @@ public final class ProfileView {
     public boolean animations = true;
     public boolean sounds = true;
     public CardSize size = CardSize.NORMAL;
+    /** Buttons that the player has chosen for the top of their card. */
+    public List<MenuItem> bar = MenuItem.usual();
+    /** Everything where something new waits. */
+    public Set<MenuItem> waiting = Set.of();
+    /** How far the open part of the settings has folded out, from 0 to 1. */
+    public float fold = 1.0F;
+    public boolean intros = true;
+    public boolean depth = true;
+    public boolean calm;
+    /** Milliseconds since the card has opened, or -1 while nothing moves. */
+    public long since = -1L;
     /** Name of the chosen language, or an empty text for the one of LabyMod. */
     public String language = "";
     /** What the shops have today. */
@@ -104,6 +118,7 @@ public final class ProfileView {
   private static final int PRESSED = 0x50000000;
   /** Font size of dates and long comments. */
   private static final float SMALL = 0.67F;
+  private static final Painter.Sheet PAW = new Painter.Sheet("icon_pets.png", 1, 1, 24, 24);
   private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd.MM.");
 
   private final NumberFormat numbers = NumberFormat.getIntegerInstance(Locale.GERMANY);
@@ -112,9 +127,16 @@ public final class ProfileView {
   private Painter bioPainter;
   private String bioText;
   private List<String> bioWrapped = List.of();
+  /** Where the animal of the card lives, or null if there is none. */
+  private float[] petSlot;
 
   public ProfileView(Texts texts) {
     this.texts = texts;
+  }
+
+  /** Place of the animal next to the name, or null. */
+  float[] petSlot() {
+    return this.petSlot;
   }
 
   public void draw(Painter painter, Scene scene) {
@@ -175,6 +197,7 @@ public final class ProfileView {
     /** Explains the button under the mouse. */
     private String hint;
     private float[] hintSlot;
+    private float nameMiddle;
     /** A question is open, so nothing behind it reacts to the mouse. */
     private boolean blocked;
     private final ProfileWindows windows;
@@ -220,6 +243,7 @@ public final class ProfileView {
         this.drawCommentBar();
         this.drawTierPopup();
       }
+      this.drawPet();
       this.p.press(this.scene.pressed);
       this.drawWholeComment();
       this.drawEmojiPicker();
@@ -378,19 +402,16 @@ public final class ProfileView {
     }
 
     private void drawTopRows() {
-      String title = ProfileView.this.texts.get("profiles.ui.title", this.scene.username.toUpperCase(Locale.ROOT));
-      this.plateText(this.scene.own ? GuiSlots.OWN_TITLE : GuiSlots.VISITOR_TITLE, title);
+      this.drawName();
       this.hover(GuiSlots.CLOSE);
       this.iconButton(WindowSlots.gear(this.scene.own), this.theme.button(), "icon_gear.png", this.text("settings"));
       if (!this.scene.own && !this.profile.absent) {
         this.iconButton(WindowSlots.PROTECT_BUTTON, this.theme.button(), "icon_shield.png", this.text("protect"));
         this.iconButton(WindowSlots.GIVE, this.theme.button(), "icon_gift.png", this.text("give"));
+        this.iconButton(WindowSlots.menu(false), this.theme.button(), "icon_menu.png", ProfileView.this.texts.get("profiles.menu.title"));
       }
       if (this.scene.own) {
-        this.iconButton(WindowSlots.FRIENDS_BUTTON, this.theme.button(), "icon_friends.png", this.text("friends"));
-        this.iconButton(WindowSlots.WISHES_BUTTON, this.theme.button(), "icon_wish.png", this.text("wishes"));
-        this.iconButton(WindowSlots.CODE_BUTTON, this.theme.button(), "icon_gift.png", this.text("codeEnter"));
-        this.iconButton(WindowSlots.TOP_BUTTON, this.theme.button(), "badge_champion.png", this.text("ranking"));
+        this.drawBar();
         this.hover(GuiSlots.COIN);
         this.stat(GuiSlots.COIN, "icon_coins.png", 14, 14, 9, 0, ProfileView.this.numbers.format(this.scene.coins));
         this.explain(GuiSlots.COIN, "rewards");
@@ -414,6 +435,78 @@ public final class ProfileView {
       this.p.head(this.profile.uuid, this.scene.username, this.scene.own, GuiSlots.PORTRAIT[0] + 8, GuiSlots.PORTRAIT[1] + 8, 48);
       this.decoration(this.shown(Catalog.DECORATIONS), GuiSlots.DECORATION);
       this.drawStatusLine();
+    }
+
+    /** The buttons that the player has chosen, and the one that opens everything else. */
+    private void drawBar() {
+      List<MenuItem> bar = this.scene.bar;
+      boolean hidden = false;
+      for (MenuItem item : this.scene.waiting) {
+        hidden |= !bar.contains(item);
+      }
+      for (int i = 0; i < bar.size(); i++) {
+        float[] slot = WindowSlots.barButton(i, bar.size());
+        this.iconButton(slot, this.theme.button(), bar.get(i).icon(), ProfileView.this.texts.get("profiles.menu.item." + bar.get(i).key()));
+        if (this.scene.waiting.contains(bar.get(i))) {
+          ProfileWindows.dot(this.p, slot[0] + slot[2] - 5, slot[1] - 2, Presence.BUSY);
+        }
+      }
+      float[] menu = WindowSlots.menu(true);
+      this.iconButton(menu, this.theme.button(), "icon_menu.png", ProfileView.this.texts.get("profiles.menu.title"));
+      if (hidden) {
+        ProfileWindows.dot(this.p, menu[0] + menu[2] - 5, menu[1] - 2, Presence.BUSY);
+      }
+    }
+
+    /** The title with the animal. On your own card, it stands right before the name, and on the card of somebody else to the left of everything. */
+    private void drawName() {
+      String name = this.scene.username.toUpperCase(Locale.ROOT);
+      String title = ProfileView.this.texts.get("profiles.ui.title", name);
+      PetKind kind = PetKind.of(this.profile.extras.pet);
+      float[] slot = this.profile.absent ? GuiSlots.VISITOR_TITLE : WindowSlots.title(this.scene.own, this.scene.bar.size());
+      if (kind == null && !this.scene.own || this.profile.absent) {
+        ProfileView.this.petSlot = null;
+        this.plateText(slot, title);
+        return;
+      }
+      int start = this.scene.own ? Math.max(0, title.indexOf(name)) : 0;
+      String before = title.substring(0, start).stripTrailing();
+      String after = title.substring(start);
+      float gap = before.isEmpty() ? 0 : 3;
+      float room = CardPet.SIZE + 2 + gap;
+      float size = this.p.fitText(before + after, slot[2] - 8 - room, 1.0F);
+      float width = this.p.textWidth(before, size) + room + this.p.textWidth(after, size);
+      float x = slot[0] + (slot[2] - width) / 2.0F;
+      this.p.label(before, x, slot[1], slot[3] - 1, WHITE, size);
+      float left = x + this.p.textWidth(before, size) + gap;
+      this.p.label(after, left + CardPet.SIZE + 2, slot[1], slot[3] - 1, WHITE, size);
+      this.nameMiddle = left + CardPet.SIZE + 2 + this.p.textWidth(this.scene.own ? name : title, size) / 2.0F;
+      ProfileView.this.petSlot = new float[] {left, slot[1] + 1, CardPet.SIZE, CardPet.SIZE};
+    }
+
+    /** The animal, or on your own card a paw that leads to the first one. */
+    private void drawPet() {
+      float[] slot = ProfileView.this.petSlot;
+      if (slot == null) {
+        return;
+      }
+      PetKind kind = PetKind.of(this.profile.extras.pet);
+      Pet pet = kind == null ? null : this.profile.extras.pets.get(kind.key());
+      boolean hovered = this.hovered(slot);
+      if (pet == null) {
+        this.p.part(PAW, 0, 0, slot[0] + 2, slot[1] + 2 - (hovered ? 1 : 0), 0.5F, hovered ? WHITE : 0xA0FFFFFF);
+        if (hovered) {
+          this.hint = ProfileView.this.texts.get("profiles.pet.first");
+          this.hintSlot = slot;
+        }
+        return;
+      }
+      CardPet.draw(this.p, kind, pet, slot, this.nameMiddle, hovered, this.scene.animations, this.scene.time, this.scene.calm ? -1L : this.scene.since);
+      if (hovered) {
+        String name = pet.name.isEmpty() ? ProfileView.this.texts.get("profiles.pet.kind." + kind.key()) : pet.name;
+        this.hint = name + " · " + ProfileView.this.texts.get("profiles.pet.level", pet.level());
+        this.hintSlot = slot;
+      }
     }
 
     /** Dot and short text below the head. The whole text shows up under the mouse. */
@@ -968,6 +1061,7 @@ public final class ProfileView {
       float right = GuiSlots.CLOSE[0] + GuiSlots.CLOSE[2];
       float x = Math.min(right - width, (float) Math.floor(this.hintSlot[0] + (this.hintSlot[2] - width) / 2.0F));
       float[] card = {Math.max(GuiSlots.HEADER[0], x), this.hintSlot[1] - 14, width, 13};
+      card[1] = card[1] < 2 ? this.hintSlot[1] + this.hintSlot[3] + 1 : card[1];
       this.p.card(card, this.theme.cardRim(), this.theme.cardFill());
       this.p.centered(this.hint, card, WHITE, 1.0F);
     }

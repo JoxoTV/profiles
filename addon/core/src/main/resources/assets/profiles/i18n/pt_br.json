@@ -77,6 +77,18 @@
         "online": {
           "name": "Online"
         }
+      },
+      "intros": {
+        "name": "Mostrar intros",
+        "description": "Uma animação curta ao abrir um cartão."
+      },
+      "depth": {
+        "name": "Profundidade com o mouse",
+        "description": "Os fundos se movem um pouco com o mouse."
+      },
+      "calm": {
+        "name": "Menos animações",
+        "description": "Intros mais curtas, e o mascote fica ao lado do nome."
       }
     },
     "commands": {
@@ -348,7 +360,18 @@
       "connectLater": "Você será conectado assim que o servidor abrir.",
       "links": "Seus links",
       "linksInfo": "Clique em uma linha para inserir seu nome. Com a marca, todos veem.",
-      "linkShown": "Mostrar no meu cartão"
+      "linkShown": "Mostrar no meu cartão",
+      "fold": {
+        "general": "Geral",
+        "bar": "Personalizar a barra",
+        "effects": "Intro e efeitos"
+      },
+      "introduction": "Introdução",
+      "introOwn": "Sua intro",
+      "introPreview": "Ver a intro",
+      "intros": "Mostrar intros",
+      "depth": "Profundidade",
+      "calm": "Menos animações"
     },
     "frame": {
       "default": "Cinza Padrão",
@@ -678,7 +701,12 @@
       "already_watered": "Aqui já foi regado hoje.",
       "garden_wet": "Já ajudaram amigos suficientes hoje.",
       "garden_closed": "Este jardim está privado agora.",
-      "only_grown": "Isto não está à venda. Cresce no jardim."
+      "only_grown": "Isto não está à venda. Cresce no jardim.",
+      "not_enough_clover": "Você não tem trevos suficientes.",
+      "place_closed": "Este lugar ainda não é seu.",
+      "place_taken": "Já cresce algo aqui.",
+      "not_ripe": "Ainda não está maduro.",
+      "barn_empty": "Não há nada para vender agora."
     },
     "order": {
       "newest": "Mais novos primeiro",
@@ -743,6 +771,10 @@
       "3": {
         "title": "Molduras e decorações",
         "text": "Aqui você compra novos visuais. Clique em uma imagem para provar."
+      },
+      "4": {
+        "title": "Descubra mais",
+        "text": "No menu há mascotes, seu jardim, seu museu e eventos. Na engrenagem você escolhe o que fica aqui."
       }
     },
     "audience": {
@@ -866,7 +898,6 @@
       "items": "Acessórios",
       "nothing": "Nada",
       "fromLevel": "A partir do nível %s",
-      "ownWings": "Já tem as próprias asas",
       "color": {
         "brown": "Marrom",
         "pink": "Rosa",
@@ -890,8 +921,7 @@
         "glasses": "Óculos escuros",
         "hat": "Cartola",
         "santa": "Gorro de Natal",
-        "crown": "Coroa",
-        "wings": "Asinhas"
+        "crown": "Coroa"
       },
       "free": "Grátis",
       "take": "Pegar de graça",
@@ -956,7 +986,20 @@
       "bar": "Personalizar a barra",
       "barInfo": "Cabem até 5 ícones no topo. O resto fica no menu.",
       "full": "Não há mais espaço no topo. Tire algo primeiro.",
-      "reset": "Restaurar padrão"
+      "reset": "Restaurar padrão",
+      "info": {
+        "friends": "Seus amigos do LabyMod",
+        "events": "Natal, Ano Novo e Páscoa",
+        "news": "As novidades",
+        "shop": "Comprar molduras e decorações",
+        "badges": "Todos os emblemas e o que falta",
+        "wishes": "O que você deseja",
+        "codes": "Resgatar um código",
+        "ranking": "Os melhores jogadores",
+        "pets": "Seu mascote, níveis e cores",
+        "garden": "Plantar, regar e deixar crescer",
+        "museum": "Suas memórias em vitrines"
+      }
     },
     "badges": {
       "count": "%s de %s emblemas",
@@ -994,7 +1037,7 @@
       "thanks": "Obrigado! O jardim de %s agora cresce mais rápido.",
       "wet": "Já regado hoje",
       "dry": "Quer um pouco de água hoje",
-      "brings": "Trouxe esta decoração: %s",
+      "brings": "Dá %s unidades, cada uma cerca de %s trevos",
       "willBring": "No fim traz esta decoração: %s",
       "gift": "Sua flor rara floresceu! Nova decoração: %s",
       "remove": "Arrancar",
@@ -1020,7 +1063,112 @@
         "jungle": "Árvore tropical",
         "acacia": "Acácia",
         "cherry_tree": "Cerejeira",
-        "mangrove": "Mangue"
+        "mangrove": "Mangue",
+        "daisy": "Margarida",
+        "wheat": "Trigo",
+        "snowdrop": "Campainha-branca",
+        "bluebell": "Campânula",
+        "strawberry": "Morango",
+        "carrot": "Cenoura",
+        "rose": "Rosa",
+        "forget_me_not": "Não-me-esqueças",
+        "lavender": "Lavanda",
+        "marigold": "Calêndula",
+        "pumpkin": "Abóbora",
+        "pansy": "Amor-perfeito",
+        "daffodil": "Narciso",
+        "cabbage": "Repolho",
+        "corn": "Milho",
+        "hyacinth": "Jacinto",
+        "tomato": "Tomate",
+        "gerbera": "Gérbera",
+        "cactus": "Cacto",
+        "chili": "Pimenta",
+        "mushroom": "Cogumelo vermelho",
+        "iris": "Íris",
+        "eggplant": "Berinjela",
+        "peony": "Peônia",
+        "bamboo": "Bambu",
+        "hydrangea": "Hortênsia",
+        "foxglove": "Dedaleira",
+        "melon": "Melancia",
+        "dahlia": "Dália",
+        "hibiscus": "Hibisco",
+        "blueberry": "Mirtilo",
+        "paradise": "Ave-do-paraíso",
+        "raspberry": "Framboesa",
+        "flytrap": "Dioneia",
+        "pineapple": "Abacaxi",
+        "glowshroom": "Cogumelo brilhante",
+        "chrysanthemum": "Crisântemo",
+        "fireflower": "Flor de fogo",
+        "rainbow_rose": "Rosa arco-íris",
+        "apple": "Macieira",
+        "orange": "Laranjeira",
+        "lemon": "Limoeiro",
+        "maple": "Bordo",
+        "chestnut": "Castanheira",
+        "willow": "Salgueiro-chorão",
+        "palm": "Palmeira",
+        "jacaranda": "Jacarandá",
+        "frost_tree": "Árvore de gelo",
+        "golden_tree": "Árvore dourada",
+        "rainbow_tree": "Árvore arco-íris"
+      },
+      "field": {
+        "0": "Seu jardim",
+        "1": "Estufa",
+        "2": "Campo do moinho",
+        "3": "Fazenda"
+      },
+      "fieldInfo": {
+        "0": "Foi aqui que tudo começou.",
+        "1": "Aqui tudo cresce na mesma velocidade no inverno.",
+        "2": "Muito espaço ao lado do velho moinho.",
+        "3": "Uma fazenda inteira com lagos e abelhas."
+      },
+      "later": "Depois",
+      "askPlace": "Liberar este lugar?",
+      "askPlaceInfo": "Cada novo lugar custa um pouco mais.",
+      "saleBed": "Novo canteiro: %s trevos",
+      "saleTree": "Espaço para uma árvore: %s trevos",
+      "bought": "Agora é seu!",
+      "free": "Grátis",
+      "cans": "Escolher um regador",
+      "harvestAll": "Colher (%s)",
+      "harvested": "Colhido: %sx %s",
+      "pieces": "plantas",
+      "replant": "Replantar (%s)",
+      "replantInfo": "Planta o mesmo da última vez em tudo",
+      "replanted": "Tudo plantado de novo!",
+      "ripeHint": "Maduro! Clique para colher",
+      "soon": "Quase maduro",
+      "hours": "Maduro em cerca de %s horas",
+      "slow": "metade da velocidade no inverno",
+      "winter": "É inverno! Lá fora tudo cresce mais devagar, na estufa não.",
+      "can": {
+        "red": "Regador vermelho",
+        "blue": "Regador gota",
+        "green": "Regador folha",
+        "yellow": "Regador abelha",
+        "pink": "Regador coração",
+        "copper": "Regador de cobre",
+        "night": "Regador Lua",
+        "ice": "Regador de gelo",
+        "gold": "Regador de ouro",
+        "rainbow": "Regador arco-íris"
+      },
+      "thing": {
+        "gnome": "Gnomo",
+        "lanterns": "Lanternas",
+        "bench": "Banco",
+        "birdhouse": "Casa de pássaros",
+        "scarecrow": "Espantalho",
+        "beehive": "Colmeia",
+        "flamingo": "Flamingo",
+        "fountain": "Fonte",
+        "arch": "Arco de rosas",
+        "statue": "Gato de ouro"
       }
     },
     "museum": {
@@ -1069,6 +1217,30 @@
         "coins_1000": "1.000 coins guardados",
         "coins_10000": "10.000 coins guardados"
       }
+    },
+    "introStyle": {
+      "pixels": "Pixels",
+      "classic": "Clássica",
+      "portal": "Portal",
+      "magic": "Magia",
+      "book": "Livro",
+      "dimension": "Dimensão"
+    },
+    "market": {
+      "title": "Mercado",
+      "sell": "Vender",
+      "cans": "Regadores",
+      "things": "Enfeites",
+      "fields": "Campos",
+      "money": "Trevos: o dinheiro do seu jardim. Não têm nada a ver com coins.",
+      "empty": "Nada para vender ainda",
+      "emptyInfo": "Colha plantas maduras no jardim e elas vêm para cá.",
+      "rate": "Preço de hoje: %s por cento. Clique para vender",
+      "sellAll": "Vender tudo: %s",
+      "sold": "Vendido! Você ganha %s trevos.",
+      "choose": "Usar",
+      "chosen": "Escolhido",
+      "owned": "É seu"
     }
   }
 }

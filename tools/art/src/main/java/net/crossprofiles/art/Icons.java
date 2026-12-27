@@ -54,6 +54,9 @@ final class Icons {
     icons.put("icon_shop", bag());
     icons.put("icon_pets", CozyAwards.paw());
     icons.put("icon_garden", pot());
+    icons.put("icon_clover", clover());
+    icons.put("icon_basket", basket());
+    icons.put("icon_market", stall());
     icons.put("icon_museum", temple());
     icons.put("icon_news", newspaper());
     icons.put("icon_events", GoalAwards.calendar());
@@ -385,6 +388,62 @@ final class Icons {
     }
     part(c, GOLD_EDGE, ellipse(11.6, 6, 2.2, 2.2), GOLD, (x, y) -> 4.6 - (x - 11 + y - 6) * .5);
     part(c, rgb("34140c"), roundBox(4.4, 15.4, 19, 18.2, 0).and(polygon(5.8, 18, 17.6, 18, 16.4, 22.6, 7, 22.6)), ramp("7c3420 b0542c d87c48 f4b080"), (x, y) -> y < 18 ? 2.8 - (x - 6) * .06 : 2 - (x - 8) * .12);
+    return c;
+  }
+
+  /** Four leaves in the shape of hearts, the money of the garden. */
+  private static Canvas clover() {
+    Canvas c = new Canvas(SIZE, SIZE);
+    int[] green = ramp("187030 2ca044 50cc5c 98f08c");
+    part(c, rgb("0c3418"), Shape.line(12, 12, 16.4, 21.6, 1.2), green, (x, y) -> 1.2);
+    for (int i = 0; i < 4; i++) {
+      double turn = Math.PI / 4 + i * Math.PI / 2;
+      double px = 11.5 + Math.cos(turn) * 5.6;
+      double py = 10.6 + Math.sin(turn) * 5.6;
+      double side = turn + Math.PI / 2;
+      Shape heart = ellipse(px + Math.cos(side) * 2.4, py + Math.sin(side) * 2.4, 3.3, 3.3).and(ellipse(px - Math.cos(side) * 2.4, py - Math.sin(side) * 2.4, 3.3, 3.3))
+          .and(polygon(11.5, 10.6, px + Math.cos(side) * 4.9, py + Math.sin(side) * 4.9, px + Math.cos(turn) * 1.6, py + Math.sin(turn) * 1.6, px - Math.cos(side) * 4.9, py - Math.sin(side) * 4.9));
+      part(c, rgb("0c3418"), heart, green, (x, y) -> 2.5 - (x - px + y - py) * .26);
+      for (int far = 2; far < 6; far++) {
+        c.px(11.5 + Math.cos(turn) * far, 10.6 + Math.sin(turn) * far, green[3]);
+      }
+    }
+    return c;
+  }
+
+  /** Basket with things from the garden. */
+  private static Canvas basket() {
+    Canvas c = new Canvas(SIZE, SIZE);
+    int edge = rgb("2c140c");
+    part(c, rgb("5c0c14"), ellipse(7.4, 9, 3.6, 3.4), ramp("a81c28 e83c40 ff7c74 ffc0b0"), (x, y) -> 2.4 - (x - 7 + y - 9) * .3);
+    part(c, rgb("6c3404"), ellipse(15.8, 9, 3.6, 3.4), ramp("d0700c f89c24 ffc45c ffe8a8"), (x, y) -> 2.4 - (x - 15 + y - 9) * .3);
+    part(c, rgb("0c3418"), ellipse(11.6, 7, 3.4, 3.4), ramp("207c34 40b04c 80dc70 c8f8b0"), (x, y) -> 2.4 - (x - 11 + y - 7) * .3);
+    part(c, edge, polygon(2, 11, 21.4, 11, 19, 21.6, 4.4, 21.6), ramp("8c5424 b8783c dca45c f8d08c"), (x, y) -> (Math.floorMod(x, 4) < 2 == Math.floorMod(y, 4) < 2 ? 1 : 2) - (x - 6) * .03);
+    part(c, edge, roundBox(1.2, 10, 22, 12.6, 0), ramp("8c5424 b8783c dca45c f8d08c"), (x, y) -> 3 - (x - 4) * .06);
+    return c;
+  }
+
+  /** Stall with a striped roof. */
+  private static Canvas stall() {
+    Canvas c = new Canvas(SIZE, SIZE);
+    int edge = rgb("2c140c");
+    int[] wood = ramp("6c4424 9c6838 c89058 ecc48c");
+    part(c, edge, roundBox(3.4, 8, 5.4, 21.6, 0).and(roundBox(17.6, 8, 19.6, 21.6, 0)), wood, (x, y) -> 1.6);
+    part(c, edge, roundBox(2, 15, 21, 18.4, 0), wood, (x, y) -> y < 16 ? 3 : 1.8);
+    for (int i = 0; i < 4; i++) {
+      double px = 6.6 + i * 3.2;
+      part(c, rgb("5c0c14"), ellipse(px, 13.6, 1.5, 1.5), i % 2 == 0 ? ramp("a81c28 e83c40 ff9c94") : ramp("d0700c f89c24 ffe08c"), (x, y) -> 1.4 - (x - px) * .3);
+    }
+    Decoration.outlined(c, edge, layer -> {
+      for (int x = 1; x < 22; x++) {
+        int stripe = (x - 1) / 3;
+        int[] tones = stripe % 2 == 0 ? ramp("a82030 e04450 ff8c8c") : ramp("c8bca8 f8f0e0 ffffff");
+        int low = 9 + ((x - 1) % 3 == 1 ? 1 : 0);
+        for (int y = 2; y <= low; y++) {
+          layer.px(x, y, tones[y < 4 ? 2 : y > 7 ? 0 : 1]);
+        }
+      }
+    });
     return c;
   }
 

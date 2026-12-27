@@ -77,6 +77,18 @@
         "online": {
           "name": "Online"
         }
+      },
+      "intros": {
+        "name": "Vis introer",
+        "description": "En kort animation, når et kort åbnes."
+      },
+      "depth": {
+        "name": "Dybde med musen",
+        "description": "Baggrundene bevæger sig lidt med musen."
+      },
+      "calm": {
+        "name": "Færre animationer",
+        "description": "Kortere introer, og dyret bliver ved navnet."
       }
     },
     "commands": {
@@ -348,7 +360,18 @@
       "connectLater": "Du bliver forbundet, så snart serveren er åben.",
       "links": "Dine links",
       "linksInfo": "Klik på en linje for at skrive dit navn. Med et flueben kan alle se det.",
-      "linkShown": "Vis det på mit kort"
+      "linkShown": "Vis det på mit kort",
+      "fold": {
+        "general": "Generelt",
+        "bar": "Tilpas menulinjen",
+        "effects": "Intro og effekter"
+      },
+      "introduction": "Introduktion",
+      "introOwn": "Din intro",
+      "introPreview": "Se introen",
+      "intros": "Vis introer",
+      "depth": "Dybde med musen",
+      "calm": "Færre animationer"
     },
     "frame": {
       "default": "Standardgrå",
@@ -678,7 +701,12 @@
       "already_watered": "Her er allerede vandet i dag.",
       "garden_wet": "Der har hjulpet nok venner i dag.",
       "garden_closed": "Denne have er privat lige nu.",
-      "only_grown": "Det er ikke til salg. Det vokser i haven."
+      "only_grown": "Det er ikke til salg. Det vokser i haven.",
+      "not_enough_clover": "Du har ikke nok kløvere.",
+      "place_closed": "Denne plads er ikke din endnu.",
+      "place_taken": "Her vokser der allerede noget.",
+      "not_ripe": "Det er ikke modent endnu.",
+      "barn_empty": "Der er intet at sælge lige nu."
     },
     "order": {
       "newest": "Nyeste først",
@@ -743,6 +771,10 @@
       "3": {
         "title": "Frames og dekorationer",
         "text": "Her køber du nye looks. Klik på et billede for at prøve det."
+      },
+      "4": {
+        "title": "Opdag mere",
+        "text": "I menuen venter kæledyr, have, museum og events. I tandhjulet vælger du, hvad der står her."
       }
     },
     "audience": {
@@ -866,7 +898,6 @@
       "items": "Tilbehør",
       "nothing": "Ingenting",
       "fromLevel": "Fra level %s",
-      "ownWings": "Har allerede egne vinger",
       "color": {
         "brown": "Brun",
         "pink": "Lyserød",
@@ -890,8 +921,7 @@
         "glasses": "Solbriller",
         "hat": "Høj hat",
         "santa": "Nissehue",
-        "crown": "Krone",
-        "wings": "Små vinger"
+        "crown": "Krone"
       },
       "free": "Gratis",
       "take": "Få gratis",
@@ -956,7 +986,20 @@
       "bar": "Tilpas menulinjen",
       "barInfo": "Der er plads til 5 ikoner øverst. Resten er i menuen.",
       "full": "Der er ikke mere plads øverst. Fjern noget først.",
-      "reset": "Gendan standard"
+      "reset": "Gendan standard",
+      "info": {
+        "friends": "Dine venner fra LabyMod",
+        "events": "Jul, nytår og påske",
+        "news": "Hvad der er nyt",
+        "shop": "Køb rammer og pynt",
+        "badges": "Alle badges, og hvad der mangler",
+        "wishes": "Hvad du ønsker dig",
+        "codes": "Indløs en gavekode",
+        "ranking": "De bedste spillere",
+        "pets": "Dit dyr, level og farver",
+        "garden": "Plant, vand og lad det gro",
+        "museum": "Dine minder i montrer"
+      }
     },
     "badges": {
       "count": "%s af %s badges",
@@ -994,7 +1037,7 @@
       "thanks": "Tak! Haven hos %s vokser nu hurtigere.",
       "wet": "Allerede vandet i dag",
       "dry": "Vil gerne have vand i dag",
-      "brings": "Har givet dig dette pynt: %s",
+      "brings": "Giver %s stk., hver cirka %s kløvere",
       "willBring": "Giver dig til sidst dette pynt: %s",
       "gift": "Din sjældne blomst blomstrer! Nyt pynt: %s",
       "remove": "Grav op",
@@ -1020,7 +1063,112 @@
         "jungle": "Jungletræ",
         "acacia": "Akacie",
         "cherry_tree": "Kirsebærtræ",
-        "mangrove": "Mangrove"
+        "mangrove": "Mangrove",
+        "daisy": "Bellis",
+        "wheat": "Hvede",
+        "snowdrop": "Vintergæk",
+        "bluebell": "Klokkeblomst",
+        "strawberry": "Jordbær",
+        "carrot": "Gulerod",
+        "rose": "Rose",
+        "forget_me_not": "Forglemmigej",
+        "lavender": "Lavendel",
+        "marigold": "Morgenfrue",
+        "pumpkin": "Græskar",
+        "pansy": "Stedmoderblomst",
+        "daffodil": "Påskelilje",
+        "cabbage": "Kål",
+        "corn": "Majs",
+        "hyacinth": "Hyacint",
+        "tomato": "Tomat",
+        "gerbera": "Gerbera",
+        "cactus": "Kaktus",
+        "chili": "Chili",
+        "mushroom": "Fluesvamp",
+        "iris": "Iris",
+        "eggplant": "Aubergine",
+        "peony": "Pæon",
+        "bamboo": "Bambus",
+        "hydrangea": "Hortensia",
+        "foxglove": "Fingerbøl",
+        "melon": "Melon",
+        "dahlia": "Dahlia",
+        "hibiscus": "Hibiscus",
+        "blueberry": "Blåbær",
+        "paradise": "Papegøjeblomst",
+        "raspberry": "Hindbær",
+        "flytrap": "Fluefanger",
+        "pineapple": "Ananas",
+        "glowshroom": "Lysende svamp",
+        "chrysanthemum": "Krysantemum",
+        "fireflower": "Ildblomst",
+        "rainbow_rose": "Regnbuerose",
+        "apple": "Æbletræ",
+        "orange": "Appelsintræ",
+        "lemon": "Citrontræ",
+        "maple": "Ahorn",
+        "chestnut": "Kastanje",
+        "willow": "Grædepil",
+        "palm": "Palme",
+        "jacaranda": "Jacaranda",
+        "frost_tree": "Frosttræ",
+        "golden_tree": "Guldtræ",
+        "rainbow_tree": "Regnbuetræ"
+      },
+      "field": {
+        "0": "Din have",
+        "1": "Drivhus",
+        "2": "Møllemarken",
+        "3": "Bondegård"
+      },
+      "fieldInfo": {
+        "0": "Her begyndte det hele.",
+        "1": "Her vokser alt lige så hurtigt om vinteren.",
+        "2": "Masser af plads ved den gamle mølle.",
+        "3": "En hel gård med damme og bier."
+      },
+      "later": "Senere",
+      "askPlace": "Låse denne plads op?",
+      "askPlaceInfo": "Hver ny plads koster lidt mere.",
+      "saleBed": "Nyt bed: %s kløvere",
+      "saleTree": "Plads til et træ: %s kløvere",
+      "bought": "Det er dit nu!",
+      "free": "Gratis",
+      "cans": "Vælg en vandkande",
+      "harvestAll": "Høst (%s)",
+      "harvested": "Høstet: %sx %s",
+      "pieces": "planter",
+      "replant": "Plant igen (%s)",
+      "replantInfo": "Planter det samme som sidst overalt",
+      "replanted": "Alt er plantet igen!",
+      "ripeHint": "Moden! Klik for at høste",
+      "soon": "Snart moden",
+      "hours": "Moden om cirka %s timer",
+      "slow": "halvt så hurtigt om vinteren",
+      "winter": "Det er vinter! Ude vokser alt langsommere, men ikke i drivhuset.",
+      "can": {
+        "red": "Rød kande",
+        "blue": "Dråbekande",
+        "green": "Bladkande",
+        "yellow": "Bikande",
+        "pink": "Hjertekande",
+        "copper": "Kobberkande",
+        "night": "Månekande",
+        "ice": "Iskande",
+        "gold": "Guldkande",
+        "rainbow": "Regnbuekande"
+      },
+      "thing": {
+        "gnome": "Havenisse",
+        "lanterns": "Lanterner",
+        "bench": "Bænk",
+        "birdhouse": "Fuglehus",
+        "scarecrow": "Fugleskræmsel",
+        "beehive": "Bikube",
+        "flamingo": "Flamingo",
+        "fountain": "Springvand",
+        "arch": "Rosenbue",
+        "statue": "Guldkat"
       }
     },
     "museum": {
@@ -1069,6 +1217,30 @@
         "coins_1000": "Sparet 1.000 coins",
         "coins_10000": "Sparet 10.000 coins"
       }
+    },
+    "introStyle": {
+      "pixels": "Pixels",
+      "classic": "Klassisk",
+      "portal": "Portal",
+      "magic": "Magi",
+      "book": "Bog",
+      "dimension": "Dimension"
+    },
+    "market": {
+      "title": "Marked",
+      "sell": "Sælg",
+      "cans": "Vandkander",
+      "things": "Havepynt",
+      "fields": "Marker",
+      "money": "Kløvere: pengene i din have. De har intet med coins at gøre.",
+      "empty": "Intet at sælge endnu",
+      "emptyInfo": "Høst modne planter i din have, så lander de her.",
+      "rate": "Dagens pris: %s procent. Klik for at sælge",
+      "sellAll": "Sælg alt: %s",
+      "sold": "Solgt! Du får %s kløvere.",
+      "choose": "Brug",
+      "chosen": "Valgt",
+      "owned": "Din"
     }
   }
 }

@@ -43,6 +43,7 @@ public abstract class CardPage {
   protected static final int WHITE = 0xFFFFFFFF;
   protected static final int GOLD = 0xFFFFE07A;
   protected static final int GREEN = 0xFF9BE07A;
+  protected static final int RED = 0xFFFF8A78;
   protected static final int MUTED = 0xFFC8D4E8;
   protected static final float SMALL = 0.67F;
   protected static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy");

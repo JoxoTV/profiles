@@ -1,5 +1,6 @@
 package net.crossprofiles.core.ui.page;
 
+import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 import net.crossprofiles.core.ui.MenuItem;
@@ -12,6 +13,10 @@ public final class MenuPage extends CardPage {
   static final Painter.Sheet BALLOONS = new Painter.Sheet("page_balloons.png", 3, 1, 30, 44);
   private static final int COLUMNS = 4;
 
+  /** What a visitor can look at. */
+  private static final List<MenuItem> VISITOR = List.of(MenuItem.BADGES, MenuItem.PETS, MenuItem.GARDEN, MenuItem.MUSEUM);
+
+  private final List<MenuItem> items;
   private final Consumer<MenuItem> opens;
   private final Set<MenuItem> waiting;
 
@@ -21,15 +26,16 @@ public final class MenuPage extends CardPage {
    */
   public MenuPage(PageHost host, Consumer<MenuItem> opens, Set<MenuItem> waiting) {
     super(host, ProfilePalette.of("cherry_blossom"));
+    this.items = host.own() ? List.of(MenuItem.values()) : VISITOR;
     this.opens = opens;
     this.waiting = waiting;
   }
 
-  private static float[] slot(int index) {
+  private float[] slot(int index) {
     int row = index / COLUMNS;
-    int count = Math.min(COLUMNS, MenuItem.values().length - row * COLUMNS);
+    int count = Math.min(COLUMNS, this.items.size() - row * COLUMNS);
     float left = X + (W - count * 82 + 6) / 2.0F;
-    return new float[] {left + index % COLUMNS * 82, Y + 28 + row * 66, 76, 60};
+    return new float[] {left + index % COLUMNS * 82, Y + (this.items.size() > COLUMNS ? 28 : 94) + row * 66, 76, 60};
   }
 
   @Override
@@ -39,11 +45,11 @@ public final class MenuPage extends CardPage {
     this.balloons();
     this.layer("page_menu_middle.png", 3.0F);
     this.layer("page_menu_near.png", 7.0F);
-    for (MenuItem item : MenuItem.values()) {
-      this.tile(item, slot(item.ordinal()));
+    for (int i = 0; i < this.items.size(); i++) {
+      this.tile(this.items.get(i), this.slot(i));
     }
     this.p.popClip();
-    this.border("page_menu.png", this.text("menu.title"), true);
+    this.border("page_menu.png", this.host.own() ? this.text("menu.title") : this.host.name(), this.host.own());
   }
 
   private void balloons() {
@@ -82,9 +88,9 @@ public final class MenuPage extends CardPage {
 
   @Override
   protected void press() {
-    for (MenuItem item : MenuItem.values()) {
-      if (this.clicked(slot(item.ordinal()))) {
-        this.opens.accept(item);
+    for (int i = 0; i < this.items.size(); i++) {
+      if (this.clicked(this.slot(i))) {
+        this.opens.accept(this.items.get(i));
         return;
       }
     }

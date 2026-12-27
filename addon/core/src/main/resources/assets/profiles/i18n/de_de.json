@@ -77,6 +77,18 @@
         "online": {
           "name": "Online"
         }
+      },
+      "intros": {
+        "name": "Intros zeigen",
+        "description": "Beim Öffnen einer Karte läuft eine kurze Animation."
+      },
+      "depth": {
+        "name": "Tiefe mit der Maus",
+        "description": "Die Hintergründe bewegen sich leicht mit der Maus."
+      },
+      "calm": {
+        "name": "Weniger Animationen",
+        "description": "Kürzere Intros, und dein Tier bleibt neben dem Namen."
       }
     },
     "commands": {
@@ -348,7 +360,18 @@
       "connectLater": "Sobald der Server offen ist, bist du verbunden.",
       "links": "Deine Links",
       "linksInfo": "Klick auf eine Zeile, um deinen Namen einzutragen. Mit Häkchen sehen ihn alle.",
-      "linkShown": "Auf meiner Karte zeigen"
+      "linkShown": "Auf meiner Karte zeigen",
+      "fold": {
+        "general": "Allgemein",
+        "bar": "Menüleiste anpassen",
+        "effects": "Intro und Effekte"
+      },
+      "introduction": "Einführung",
+      "introOwn": "Dein Intro",
+      "introPreview": "Intro ansehen",
+      "intros": "Intros zeigen",
+      "depth": "Tiefe mit der Maus",
+      "calm": "Weniger Animationen"
     },
     "frame": {
       "default": "Standard Grau",
@@ -678,7 +701,12 @@
       "already_watered": "Hier wurde heute schon gegossen.",
       "garden_wet": "Heute haben schon genug Freunde geholfen.",
       "garden_closed": "Dieser Garten ist gerade privat.",
-      "only_grown": "Das gibt es nicht im Shop. Es wächst im Garten."
+      "only_grown": "Das gibt es nicht im Shop. Es wächst im Garten.",
+      "not_enough_clover": "Dafür hast du zu wenig Klee.",
+      "place_closed": "Dieser Platz gehört dir noch nicht.",
+      "place_taken": "Hier wächst schon etwas.",
+      "not_ripe": "Das ist noch nicht reif.",
+      "barn_empty": "Es gibt gerade nichts zu verkaufen."
     },
     "order": {
       "newest": "Neueste zuerst",
@@ -743,6 +771,10 @@
       "3": {
         "title": "Frames und Dekos",
         "text": "Hier kaufst du neue Looks. Klick auf ein Bild, um es anzuprobieren."
+      },
+      "4": {
+        "title": "Entdecke mehr",
+        "text": "Im Menü warten Haustiere, dein Garten, dein Museum und Events. Im Zahnrad wählst du, was hier oben steht."
       }
     },
     "audience": {
@@ -866,7 +898,6 @@
       "items": "Accessoires",
       "nothing": "Nichts",
       "fromLevel": "Ab Level %s",
-      "ownWings": "Hat schon eigene Flügel",
       "color": {
         "brown": "Braun",
         "pink": "Rosa",
@@ -890,8 +921,7 @@
         "glasses": "Sonnenbrille",
         "hat": "Zylinder",
         "santa": "Nikolausmütze",
-        "crown": "Krone",
-        "wings": "Kleine Flügel"
+        "crown": "Krone"
       },
       "free": "Gratis",
       "take": "Kostenlos holen",
@@ -956,7 +986,20 @@
       "bar": "Menüleiste anpassen",
       "barInfo": "Bis zu 5 Symbole passen oben hinein. Alles andere findest du im Menü.",
       "full": "Oben ist kein Platz mehr. Nimm zuerst etwas heraus.",
-      "reset": "Standard wiederherstellen"
+      "reset": "Standard wiederherstellen",
+      "info": {
+        "friends": "Deine Freunde aus LabyMod",
+        "events": "Weihnachten, Silvester und Ostern",
+        "news": "Was es Neues gibt",
+        "shop": "Frames und Dekos kaufen",
+        "badges": "Alle Badges und was noch fehlt",
+        "wishes": "Was du dir wünschst",
+        "codes": "Einen Geschenkcode einlösen",
+        "ranking": "Die besten Spieler",
+        "pets": "Dein Tier, Level und Farben",
+        "garden": "Pflanzen, gießen und wachsen lassen",
+        "museum": "Deine Erinnerungen in Vitrinen"
+      }
     },
     "badges": {
       "count": "%s von %s Badges",
@@ -994,7 +1037,7 @@
       "thanks": "Danke! Der Garten von %s wächst jetzt schneller.",
       "wet": "Heute schon gegossen",
       "dry": "Freut sich heute noch über Wasser",
-      "brings": "Hat dir diese Deko gebracht: %s",
+      "brings": "Bringt %s Stück, jedes etwa %s Klee",
       "willBring": "Bringt dir am Ende diese Deko: %s",
       "gift": "Deine seltene Blume blüht! Neue Deko: %s",
       "remove": "Ausgraben",
@@ -1020,7 +1063,112 @@
         "jungle": "Tropenbaum",
         "acacia": "Akazie",
         "cherry_tree": "Kirschbaum",
-        "mangrove": "Mangrove"
+        "mangrove": "Mangrove",
+        "daisy": "Gänseblümchen",
+        "wheat": "Weizen",
+        "snowdrop": "Schneeglöckchen",
+        "bluebell": "Glockenblume",
+        "strawberry": "Erdbeere",
+        "carrot": "Karotte",
+        "rose": "Rose",
+        "forget_me_not": "Vergissmeinnicht",
+        "lavender": "Lavendel",
+        "marigold": "Ringelblume",
+        "pumpkin": "Kürbis",
+        "pansy": "Stiefmütterchen",
+        "daffodil": "Narzisse",
+        "cabbage": "Kohl",
+        "corn": "Mais",
+        "hyacinth": "Hyazinthe",
+        "tomato": "Tomate",
+        "gerbera": "Gerbera",
+        "cactus": "Kaktus",
+        "chili": "Chili",
+        "mushroom": "Fliegenpilz",
+        "iris": "Iris",
+        "eggplant": "Aubergine",
+        "peony": "Pfingstrose",
+        "bamboo": "Bambus",
+        "hydrangea": "Hortensie",
+        "foxglove": "Fingerhut",
+        "melon": "Melone",
+        "dahlia": "Dahlie",
+        "hibiscus": "Hibiskus",
+        "blueberry": "Heidelbeere",
+        "paradise": "Paradiesvogelblume",
+        "raspberry": "Himbeere",
+        "flytrap": "Venusfliegenfalle",
+        "pineapple": "Ananas",
+        "glowshroom": "Leuchtpilz",
+        "chrysanthemum": "Chrysantheme",
+        "fireflower": "Feuerblume",
+        "rainbow_rose": "Regenbogenrose",
+        "apple": "Apfelbaum",
+        "orange": "Orangenbaum",
+        "lemon": "Zitronenbaum",
+        "maple": "Ahorn",
+        "chestnut": "Kastanie",
+        "willow": "Trauerweide",
+        "palm": "Palme",
+        "jacaranda": "Jacaranda",
+        "frost_tree": "Frostbaum",
+        "golden_tree": "Goldbaum",
+        "rainbow_tree": "Regenbogenbaum"
+      },
+      "field": {
+        "0": "Dein Garten",
+        "1": "Gewächshaus",
+        "2": "Windmühlenfeld",
+        "3": "Bauernhof"
+      },
+      "fieldInfo": {
+        "0": "Hier hat alles angefangen.",
+        "1": "Hier wächst alles auch im Winter gleich schnell.",
+        "2": "Viel Platz neben der alten Windmühle.",
+        "3": "Ein ganzer Bauernhof mit Teichen und Bienen."
+      },
+      "later": "Später",
+      "askPlace": "Diesen Platz freischalten?",
+      "askPlaceInfo": "Der nächste Platz kostet jedes Mal etwas mehr.",
+      "saleBed": "Neues Beet: %s Klee",
+      "saleTree": "Platz für einen Baum: %s Klee",
+      "bought": "Gehört jetzt dir!",
+      "free": "Gratis",
+      "cans": "Gießkanne aussuchen",
+      "harvestAll": "Ernten (%s)",
+      "harvested": "Geerntet: %sx %s",
+      "pieces": "Pflanzen",
+      "replant": "Nachpflanzen (%s)",
+      "replantInfo": "Pflanzt überall dasselbe wie beim letzten Mal",
+      "replanted": "Alles ist wieder angepflanzt!",
+      "ripeHint": "Reif! Klick zum Ernten",
+      "soon": "Bald reif",
+      "hours": "Reif in etwa %s Stunden",
+      "slow": "im Winter halb so schnell",
+      "winter": "Es ist Winter! Draußen wächst alles langsamer, im Gewächshaus nicht.",
+      "can": {
+        "red": "Rote Gießkanne",
+        "blue": "Tropfen-Kanne",
+        "green": "Blatt-Kanne",
+        "yellow": "Bienen-Kanne",
+        "pink": "Herz-Kanne",
+        "copper": "Kupferkanne",
+        "night": "Mond-Kanne",
+        "ice": "Eiskanne",
+        "gold": "Goldene Gießkanne",
+        "rainbow": "Regenbogen-Kanne"
+      },
+      "thing": {
+        "gnome": "Gartenzwerg",
+        "lanterns": "Laternen",
+        "bench": "Bank",
+        "birdhouse": "Vogelhaus",
+        "scarecrow": "Vogelscheuche",
+        "beehive": "Bienenstock",
+        "flamingo": "Flamingo",
+        "fountain": "Springbrunnen",
+        "arch": "Rosenbogen",
+        "statue": "Goldene Katze"
       }
     },
     "museum": {
@@ -1069,6 +1217,30 @@
         "coins_1000": "1.000 Coins gespart",
         "coins_10000": "10.000 Coins gespart"
       }
+    },
+    "introStyle": {
+      "pixels": "Pixel-Aufbau",
+      "classic": "Klassisch",
+      "portal": "Portal",
+      "magic": "Magie",
+      "book": "Buch",
+      "dimension": "Dimension"
+    },
+    "market": {
+      "title": "Markt",
+      "sell": "Verkaufen",
+      "cans": "Gießkannen",
+      "things": "Gartendeko",
+      "fields": "Felder",
+      "money": "Klee: das Geld für deinen Garten. Es hat nichts mit Coins zu tun.",
+      "empty": "Noch nichts zu verkaufen",
+      "emptyInfo": "Ernte reife Pflanzen in deinem Garten, dann landen sie hier.",
+      "rate": "Preis heute: %s Prozent. Klick zum Verkaufen",
+      "sellAll": "Alles verkaufen: %s",
+      "sold": "Verkauft! Du bekommst %s Klee.",
+      "choose": "Benutzen",
+      "chosen": "Ausgewählt",
+      "owned": "Gehört dir"
     }
   }
 }

@@ -77,6 +77,18 @@
         "online": {
           "name": "En ligne"
         }
+      },
+      "intros": {
+        "name": "Afficher les intros",
+        "description": "Une courte animation à l'ouverture d'une carte."
+      },
+      "depth": {
+        "name": "Profondeur avec la souris",
+        "description": "Les décors bougent un peu avec la souris."
+      },
+      "calm": {
+        "name": "Moins d'animations",
+        "description": "Intros plus courtes, et l'animal reste près du nom."
       }
     },
     "commands": {
@@ -348,7 +360,18 @@
       "connectLater": "Tu seras connecté dès que le serveur sera ouvert.",
       "links": "Tes liens",
       "linksInfo": "Clique sur une ligne pour écrire ton nom. Coché, tout le monde le voit.",
-      "linkShown": "Afficher sur ma carte"
+      "linkShown": "Afficher sur ma carte",
+      "fold": {
+        "general": "Général",
+        "bar": "Personnaliser la barre",
+        "effects": "Intro et effets"
+      },
+      "introduction": "Présentation",
+      "introOwn": "Ton intro",
+      "introPreview": "Voir l'intro",
+      "intros": "Voir les intros",
+      "depth": "Profondeur souris",
+      "calm": "Moins d'animations"
     },
     "frame": {
       "default": "Gris standard",
@@ -678,7 +701,12 @@
       "already_watered": "C'est déjà arrosé aujourd'hui.",
       "garden_wet": "Assez d'amis ont aidé aujourd'hui.",
       "garden_closed": "Ce jardin est privé pour l'instant.",
-      "only_grown": "Ce n'est pas en vente. Ça pousse au jardin."
+      "only_grown": "Ce n'est pas en vente. Ça pousse au jardin.",
+      "not_enough_clover": "Tu n'as pas assez de trèfles.",
+      "place_closed": "Cette place n'est pas encore à toi.",
+      "place_taken": "Quelque chose pousse déjà ici.",
+      "not_ripe": "Ce n'est pas encore mûr.",
+      "barn_empty": "Il n'y a rien à vendre."
     },
     "order": {
       "newest": "Les plus récents",
@@ -743,6 +771,10 @@
       "3": {
         "title": "Cadres et décos",
         "text": "Ici, tu achètes de nouveaux looks. Clique sur une image pour l'essayer."
+      },
+      "4": {
+        "title": "Découvre plus",
+        "text": "Le menu contient animaux, jardin, musée et événements. L'engrenage choisit ce qui est ici."
       }
     },
     "audience": {
@@ -866,7 +898,6 @@
       "items": "Accessoires",
       "nothing": "Rien",
       "fromLevel": "Dès le niveau %s",
-      "ownWings": "A déjà ses propres ailes",
       "color": {
         "brown": "Marron",
         "pink": "Rose",
@@ -890,8 +921,7 @@
         "glasses": "Lunettes de soleil",
         "hat": "Haut-de-forme",
         "santa": "Bonnet de Noël",
-        "crown": "Couronne",
-        "wings": "Petites ailes"
+        "crown": "Couronne"
       },
       "free": "Gratuit",
       "take": "Prendre gratuitement",
@@ -956,7 +986,20 @@
       "bar": "Personnaliser la barre",
       "barInfo": "Jusqu'à 5 icônes tiennent en haut. Le reste est dans le menu.",
       "full": "Plus de place en haut. Retire d'abord quelque chose.",
-      "reset": "Rétablir par défaut"
+      "reset": "Rétablir par défaut",
+      "info": {
+        "friends": "Tes amis de LabyMod",
+        "events": "Noël, Nouvel An et Pâques",
+        "news": "Les nouveautés",
+        "shop": "Acheter cadres et décos",
+        "badges": "Tous les badges et ce qui manque",
+        "wishes": "Ce que tu souhaites",
+        "codes": "Utiliser un code cadeau",
+        "ranking": "Les meilleurs joueurs",
+        "pets": "Ton animal, niveaux et couleurs",
+        "garden": "Planter, arroser et faire pousser",
+        "museum": "Tes souvenirs en vitrine"
+      }
     },
     "badges": {
       "count": "%s badges sur %s",
@@ -994,7 +1037,7 @@
       "thanks": "Merci ! Le jardin de %s pousse plus vite.",
       "wet": "Déjà arrosé aujourd'hui",
       "dry": "Aimerait un peu d'eau aujourd'hui",
-      "brings": "T'a apporté cette déco : %s",
+      "brings": "Donne %s pièces, environ %s trèfles chacune",
       "willBring": "T'apportera cette déco : %s",
       "gift": "Ta fleur rare fleurit ! Nouvelle déco : %s",
       "remove": "Déterrer",
@@ -1020,7 +1063,112 @@
         "jungle": "Arbre tropical",
         "acacia": "Acacia",
         "cherry_tree": "Cerisier",
-        "mangrove": "Palétuvier"
+        "mangrove": "Palétuvier",
+        "daisy": "Pâquerette",
+        "wheat": "Blé",
+        "snowdrop": "Perce-neige",
+        "bluebell": "Campanule",
+        "strawberry": "Fraise",
+        "carrot": "Carotte",
+        "rose": "Rose",
+        "forget_me_not": "Myosotis",
+        "lavender": "Lavande",
+        "marigold": "Souci",
+        "pumpkin": "Citrouille",
+        "pansy": "Pensée",
+        "daffodil": "Jonquille",
+        "cabbage": "Chou",
+        "corn": "Maïs",
+        "hyacinth": "Jacinthe",
+        "tomato": "Tomate",
+        "gerbera": "Gerbera",
+        "cactus": "Cactus",
+        "chili": "Piment",
+        "mushroom": "Amanite",
+        "iris": "Iris",
+        "eggplant": "Aubergine",
+        "peony": "Pivoine",
+        "bamboo": "Bambou",
+        "hydrangea": "Hortensia",
+        "foxglove": "Digitale",
+        "melon": "Pastèque",
+        "dahlia": "Dahlia",
+        "hibiscus": "Hibiscus",
+        "blueberry": "Myrtille",
+        "paradise": "Oiseau de paradis",
+        "raspberry": "Framboise",
+        "flytrap": "Dionée",
+        "pineapple": "Ananas",
+        "glowshroom": "Champignon lumineux",
+        "chrysanthemum": "Chrysanthème",
+        "fireflower": "Fleur de feu",
+        "rainbow_rose": "Rose arc-en-ciel",
+        "apple": "Pommier",
+        "orange": "Oranger",
+        "lemon": "Citronnier",
+        "maple": "Érable",
+        "chestnut": "Châtaignier",
+        "willow": "Saule pleureur",
+        "palm": "Palmier",
+        "jacaranda": "Jacaranda",
+        "frost_tree": "Arbre de givre",
+        "golden_tree": "Arbre doré",
+        "rainbow_tree": "Arbre arc-en-ciel"
+      },
+      "field": {
+        "0": "Ton jardin",
+        "1": "Serre",
+        "2": "Champ du moulin",
+        "3": "Ferme"
+      },
+      "fieldInfo": {
+        "0": "C'est ici que tout a commencé.",
+        "1": "Ici, tout pousse aussi vite en hiver.",
+        "2": "Beaucoup de place près du vieux moulin.",
+        "3": "Une ferme entière avec étangs et abeilles."
+      },
+      "later": "Plus tard",
+      "askPlace": "Débloquer cette place ?",
+      "askPlaceInfo": "Chaque nouvelle place coûte un peu plus.",
+      "saleBed": "Nouveau parterre : %s trèfles",
+      "saleTree": "Place pour un arbre : %s trèfles",
+      "bought": "C'est à toi maintenant !",
+      "free": "Gratuit",
+      "cans": "Choisir un arrosoir",
+      "harvestAll": "Récolter (%s)",
+      "harvested": "Récolté : %sx %s",
+      "pieces": "plantes",
+      "replant": "Replanter (%s)",
+      "replantInfo": "Replante partout la même chose",
+      "replanted": "Tout est replanté !",
+      "ripeHint": "Mûr ! Clique pour récolter",
+      "soon": "Bientôt mûr",
+      "hours": "Mûr dans environ %s heures",
+      "slow": "deux fois moins vite en hiver",
+      "winter": "C'est l'hiver ! Dehors tout pousse moins vite, sauf dans la serre.",
+      "can": {
+        "red": "Arrosoir rouge",
+        "blue": "Arrosoir goutte",
+        "green": "Arrosoir feuille",
+        "yellow": "Arrosoir abeille",
+        "pink": "Arrosoir cœur",
+        "copper": "Arrosoir en cuivre",
+        "night": "Arrosoir lune",
+        "ice": "Arrosoir de glace",
+        "gold": "Arrosoir en or",
+        "rainbow": "Arrosoir arc-en-ciel"
+      },
+      "thing": {
+        "gnome": "Nain de jardin",
+        "lanterns": "Lanternes",
+        "bench": "Banc",
+        "birdhouse": "Nichoir",
+        "scarecrow": "Épouvantail",
+        "beehive": "Ruche",
+        "flamingo": "Flamant rose",
+        "fountain": "Fontaine",
+        "arch": "Arche de roses",
+        "statue": "Chat en or"
       }
     },
     "museum": {
@@ -1069,6 +1217,30 @@
         "coins_1000": "1 000 coins épargnés",
         "coins_10000": "10 000 coins épargnés"
       }
+    },
+    "introStyle": {
+      "pixels": "Pixels",
+      "classic": "Classique",
+      "portal": "Portail",
+      "magic": "Magie",
+      "book": "Livre",
+      "dimension": "Dimension"
+    },
+    "market": {
+      "title": "Marché",
+      "sell": "Vendre",
+      "cans": "Arrosoirs",
+      "things": "Déco",
+      "fields": "Champs",
+      "money": "Trèfles : l'argent de ton jardin. Rien à voir avec les coins.",
+      "empty": "Rien à vendre pour l'instant",
+      "emptyInfo": "Récolte les plantes mûres de ton jardin, elles arrivent ici.",
+      "rate": "Prix du jour : %s pour cent. Clique pour vendre",
+      "sellAll": "Tout vendre : %s",
+      "sold": "Vendu ! Tu gagnes %s trèfles.",
+      "choose": "Utiliser",
+      "chosen": "Choisi",
+      "owned": "À toi"
     }
   }
 }

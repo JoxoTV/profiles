@@ -7,10 +7,11 @@ package net.crossprofiles.core.ui;
  */
 public interface Surface {
 
-  void texture(String file, float x, float y, float width, float height);
+  /** @param color tone that the picture is multiplied with, and how solid it is */
+  void texture(String file, float x, float y, float width, float height, int color);
 
   /** One picture of a sheet with {@code count} square pictures side by side, each {@code pixels} wide. */
-  void sprite(String file, int index, int count, int pixels, float x, float y, float width, float height);
+  void sprite(String file, int index, int count, int pixels, float x, float y, float width, float height, int color);
 
   /**
    * Any part of a picture.
@@ -19,7 +20,7 @@ public interface Surface {
    */
   void part(String file, int sheetWidth, int sheetHeight, int left, int top, int pixelsWide, int pixelsHigh, float x, float y, float width, float height, int color);
 
-  void head(String uuid, String username, boolean self, float x, float y, float width, float height);
+  void head(String uuid, String username, boolean self, float x, float y, float width, float height, int color);
 
   void rect(float x, float y, float width, float height, int color);
 

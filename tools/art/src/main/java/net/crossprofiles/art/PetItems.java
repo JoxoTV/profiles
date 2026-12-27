@@ -1,14 +1,153 @@
 package net.crossprofiles.art;
 
+import static net.crossprofiles.art.Palette.key;
 import static net.crossprofiles.art.Palette.ramp;
 import static net.crossprofiles.art.Palette.rgb;
 
-/** Things that the animals wear. Every one is drawn for every animal, so it fits. */
+import java.util.Map;
+
+/** Things that the animals wear. They are set pixel by pixel in two sizes, one for young animals and small heads, and one for all others. */
 final class PetItems {
 
-  static final int COUNT = 8;
-  private static final int[] GOLD = ramp("5c3408 b87818 f0b838 ffe080 ffffff");
-  private static final int[] RED = ramp("4c0810 a81c2c e03c48 ff7c80 ffc4c0");
+  static final int COUNT = 7;
+
+  private static final Map<Character, Integer> SATIN = key("kdrRW", "5c0c2c b01c50 e83c74 ff7ca4 ffd4e4");
+  private static final String[] BOW = {"""
+      .kkk.........kkk.
+      kRRrkk.....kkrRRk
+      kRWRrrkkkkkrrRWRk
+      kRRRrddRWRddrRRRk
+      krRrrdkrRrkdrrRrk
+      krrrddkdrdkddrrrk
+      .krrkkrkkkrkkrrk.
+      ..kk.kRrkrRk.kk..
+      ....kRrk.krRk....
+      ....krk...krk....
+      .....k.....k.....
+      """, """
+      .kk.....kk.
+      kRRkkkkkRRk
+      kRWrdRdrWRk
+      krrddrddrrk
+      .kkkrkrkkk.
+      ...kRkRk...
+      ....k.k....
+      """};
+
+  private static final Map<Character, Integer> SHADES = key("kvpoyw", "14101e 34185c 9038a8 ff7c54 ffd078 ffffff");
+  private static final String[] LENS = {"""
+      kkkkkkkkk
+      kvwwvvvvk
+      kvwvvvvpk
+      kppppppok
+      kpppooook
+      .koooyyk.
+      ..kkkkk..
+      """, """
+      kkkkkk
+      kvwvvk
+      kpwppk
+      kpoook
+      .kkkk.
+      """};
+
+  private static final Map<Character, Integer> FELT = key("kabcCwdrRWgGY", "14101e 2a2244 3c3260 56488a 8070bc c4b4f4 6c1024 b01c38 e8405c ff9cac b87818 f0b838 ffe898");
+  private static final String[] HAT = {"""
+      ....kkkkkkkkkkk....
+      ...kcCCccccccbbk...
+      ...kcCwccccbbbak...
+      ...kbCwccccbbbak...
+      ....kCwcccbbbak....
+      ....kbCccccbbak....
+      ....krRWGYGrrdk....
+      ....kRWRGkGrrdk....
+      ....krRRGYGrddk....
+      .kkkkaaaaaaaaakkkk.
+      kCCCcccccccbbbbbaak
+      .kkaabbbbbbbbaaakk.
+      ...kkkkkkkkkkkkk...
+      """, """
+      ...kkkkkkk...
+      ..kcCcccbak..
+      ..kcwcccbak..
+      ...kCccbak...
+      ...kRYGrrk...
+      ...krGgrdk...
+      .kkkaaaaakkk.
+      kCCcccbbbbaak
+      .kkkkkkkkkkk.
+      """};
+
+  private static final Map<Character, Integer> WOOL = key("krRLgfF", "4c0810 a01828 e03c48 ff8488 7484ac ccd8f0 ffffff");
+  private static final String[] SANTA = {"""
+      .......kkkkkkk........
+      .....kkLLRRRRRkk......
+      ....kLLLRRRRRRRRkk....
+      ...kLLRRRRRRRRRRRRk...
+      ...kLRRRRRRkkrRRRRRk..
+      ..kLLRRRRRRRkkrRRRRk..
+      ..kLRRRRRRRRrkkrRRRk..
+      .kLLRRRRRRRRrrk.krRRk.
+      .kLRRRRRRRRRrrk.ggggg.
+      .kLRRRRRRRRRrrkgFFFFfg
+      .ggggggggggggggFFFFFfg
+      gFFFFFFfFFFFFffgFFFffg
+      gFFfFFFFFFfFFFfgfffffg
+      gfFFFFfFFFFFfffg.gggg.
+      .gggggggggggggg.......
+      """, """
+      ....kkkkk.....
+      ..kkLLRRRkk...
+      .kLLRRRRRRRk..
+      .kLRRRkkrRRRk.
+      kLRRRRRrkkrRk.
+      kLRRRRRrrkggg.
+      ggggggggggFFfg
+      gFFFfFFFfgFFfg
+      gfFFFFfFfg.gg.
+      .gggggggg.....
+      """};
+
+  private static final Map<Character, Integer> JEWELS = key("kdgGWRrBbNn", "5c3408 b87010 f0b030 ffe078 ffffff ff6c88 c01c44 7cb8ff 2c68d8 6cf0a0 1c9c5c");
+  private static final String[] CROWN = {"""
+      ........k........
+      .kk....kWk....kk.
+      kWWk...kGk...kWWk
+      .kGk..kGGgk..kGk.
+      .kGgk.kGggk.kGgk.
+      .kGggkGGggdkGggk.
+      .kGggGGgggggggddk
+      .kGgRrgGbBggNngdk
+      .kGgrrggbbggnngdk
+      .kggggggggggggddk
+      .kGWGGGGGGGGGGggk
+      .kddddddddddddddk
+      ..kkkkkkkkkkkkkk.
+      """, """
+      .k...k...k.
+      kWk.kWk.kWk
+      kGkkGgkkGgk
+      kGggGggggdk
+      kGRrgBbgNdk
+      kggggggggdk
+      kGWGGGGGggk
+      .kkkkkkkkk.
+      """};
+
+  /** Small blossoms for a wreath: petal, shaded petal, and the heart. */
+  private static final String[] BLOSSOM = {"""
+      .PWP.
+      WPyPP
+      PyYyP
+      PPyPD
+      .DDP.
+      """, """
+      .WP.
+      WYyP
+      PyYD
+      .PD.
+      """};
+  private static final String[] PETALS = {"ff94bc d84888 ffd8e8 f8b028 fff0a0", "f4f4ff b0b8dc ffffff f0a020 ffe060", "8c9cff 4c54cc d0d8ff ffd040 fff4b0", "ffd048 dc8c10 fff0a8 a85414 dc8c3c"};
 
   private PetItems() {
   }
@@ -18,22 +157,55 @@ final class PetItems {
     Canvas c = new Canvas(PetRig.SIZE, PetRig.SIZE);
     int[] at = rig.places();
     double s = rig.scale;
-    int x = at[0];
-    int y = at[1];
     double head = width(kind) * s * rig.head();
-    // The ghost nearly fills its picture, so high hats sit deeper on it.
-    double deep = y + (kind.equals("ghost") ? 4.4 * s : 0);
+    // Small heads get the small version.
+    int size = head > 8.2 ? 0 : 1;
+    boolean frog = kind.equals("frog");
+    boolean snail = kind.equals("snail");
+    double middle = at[0];
+    double top = at[1];
+    double looks = top + eyes(kind) * s * rig.head();
+    double apart = 5.2 * s * rig.head();
+    if (frog || snail) {
+      // Their eyes stand above the head, so everything rests on them.
+      double left = rig.x(frog ? -7 * rig.head() : -17.4);
+      double right = rig.x(frog ? 7 * rig.head() : -9);
+      double height = frog ? 23.4 + (rig.head() - 1) * 5 : 25.5 + (rig.head() - 1) * 3;
+      middle = (left + right) / 2;
+      apart = (right - left) / 2;
+      looks = rig.y(height);
+      top = rig.y(height + (frog ? 4.9 * rig.head() : 2.7));
+    } else if (kind.equals("ghost")) {
+      // It nearly fills its picture, so hats sit deeper on it.
+      top += 5.4 * s;
+    } else if (kind.equals("turtle")) {
+      apart = 3 * s * rig.head();
+      middle -= 1;
+    }
+    int x = (int) Math.round(middle + (snail ? .4 : 0));
+    int y = (int) Math.round(top) - (frog ? 2 : snail ? 1 : 0);
     switch (item) {
-      case 0 -> bow(c, x + head * .62, y + 2.4 * s, s, RED);
-      case 1 -> scarf(c, at[2], at[3], neck(kind) * s, s);
-      case 2 -> flowers(c, x, y + 1, head, s);
-      case 3 -> glasses(c, kind.equals("turtle") ? x - 1.2 * s : x, y + eyes(kind) * s * rig.head(), kind, s, rig.head());
-      case 4 -> topHat(c, x, deep + 1.6 * s, s);
-      case 5 -> santa(c, x, deep + .4 * s, head * .68, s);
-      case 6 -> crown(c, x, deep + 1.4 * s, s);
-      default -> wings(c, back(kind) ? rig.x(3) : at[2], back(kind) ? rig.y(19) : at[3] - 3 * s, back(kind) ? s * .86 : s);
+      case 0 -> {
+        if (snail) {
+          put(c, BOW[1], SATIN, at[2], at[3] + 5);
+        } else {
+          put(c, BOW[size], SATIN, x, frog ? y + 5 : at[1] + (size == 0 ? 6 : 4));
+        }
+      }
+      case 1 -> scarf(c, at[2] + (snail ? 1 : 0), snail ? at[3] + 1 : at[3], neck(kind) * s + 1, s);
+      case 2 -> wreath(c, x, snail ? at[1] - 2 : frog ? y + 1 : at[1] + 1, snail ? head + 1 : head, size);
+      case 3 -> glasses(c, middle, looks, apart, size);
+      case 4 -> put(c, HAT[size], FELT, x, y + (frog || size == 1 ? 3 : 4));
+      case 5 -> put(c, SANTA[size], WOOL, x + (size == 0 ? 3 : 2), y + (frog || size == 1 ? 3 : 5));
+      default -> put(c, CROWN[size], JEWELS, x, y + (size == 0 ? 3 : 2));
     }
     return c;
+  }
+
+  /** @param middle where the middle of the picture stands, and {@code bottom} is its lower edge */
+  private static void put(Canvas c, String art, Map<Character, Integer> key, int middle, int bottom) {
+    Canvas picture = Canvas.of(art, key);
+    c.over(picture, middle - picture.width / 2, Math.max(0, bottom - picture.height));
   }
 
   /** Half of the width of a head. */
@@ -44,11 +216,6 @@ final class PetItems {
       case "bat" -> 9;
       default -> 11;
     };
-  }
-
-  /** These animals carry their wings on the shell. */
-  private static boolean back(String kind) {
-    return kind.equals("turtle") || kind.equals("snail");
   }
 
   private static double neck(String kind) {
@@ -65,9 +232,7 @@ final class PetItems {
   /** How far the eyes are below the top of the head. */
   private static double eyes(String kind) {
     return switch (kind) {
-      case "frog" -> .2;
       case "turtle" -> 5.4;
-      case "snail" -> 1;
       case "octopus" -> 12.4;
       case "ghost" -> 11.4;
       case "fox" -> 7;
@@ -75,106 +240,82 @@ final class PetItems {
     };
   }
 
-  private static void part(Canvas c, int[] tones, Shape shape, double cx, double cy, double r) {
-    Decoration.outlined(c, tones[0], layer -> Shape.smooth(layer, shape, tones, (px, py) -> Math.max(1, 2.5 - ((px - cx) * .6 + (py - cy)) / Math.max(2, r) * .9)));
-  }
-
-  private static void bow(Canvas c, double x, double y, double s, int[] tones) {
-    double r = Math.max(2.6, 4.4 * s);
-    for (int side : new int[] {-1, 1}) {
-      part(c, tones, Shape.polygon(x, y, x + side * r * 1.35, y - r * .9, x + side * r * 1.35, y + r * .8), x, y, r);
-    }
-    part(c, tones, Shape.ellipse(x, y, r * .42, r * .5), x, y, r);
-  }
-
+  /** Knitted scarf with stripes. Its end hangs down in front and has a fringe. */
   private static void scarf(Canvas c, double x, double y, double half, double s) {
-    double thick = Math.max(1.4, 2.4 * s);
-    part(c, RED, Shape.roundBox(x + half * .3, y, x + half * .3 + 4.4 * s, y + 9 * s, 1), x, y + 4, 6);
-    for (int i = 0; i < 2; i++) {
-      c.rect((int) Math.round(x + half * .3 + .4), (int) Math.round(y + 5 * s + i * 2.6 * s), (int) Math.max(2, Math.round(4 * s)), 1, rgb("fff4e0"));
-    }
-    part(c, RED, Shape.ellipse(x, y, half, thick), x, y, thick * 2);
-    for (int i = -2; i <= 2; i++) {
-      c.rect((int) Math.round(x + i * half * .4), (int) Math.round(y - thick * .4), 1, (int) Math.max(1, Math.round(thick)), rgb("fff4e0"));
-    }
-  }
-
-  private static void flowers(Canvas c, double x, double y, double half, double s) {
-    int[] green = ramp("0c3018 2c7834 54b04c 8cdc70 d0f8a8");
-    int[][] petals = {ramp("5c1838 e0608c ff98b8 ffc8d8 ffffff"), ramp("4c3404 f0b020 ffd84c fff094 ffffff"), ramp("28305c 6c8cf0 a4bcff dce8ff ffffff")};
-    int count = half > 7 ? 5 : 3;
-    for (int i = 0; i < count; i++) {
-      double at = (i - (count - 1) / 2.0) / ((count - 1) / 2.0);
-      double fx = x + at * half * .82;
-      double fy = y + at * at * half * .34;
-      part(c, green, Shape.ellipse(fx + 1.4, fy + 1, 2 * s + .4, 1.2 * s + .4), fx, fy, 2);
-      int[] tones = petals[i % 3];
-      Decoration.outlined(c, tones[0], layer -> {
-        double r = Math.max(1.6, 2.5 * s);
-        Skies.dot(layer, fx, fy, r, tones[2]);
-        layer.px((int) Math.round(fx) - 1, (int) Math.round(fy) - 1, tones[4]);
-        layer.px((int) Math.round(fx), (int) Math.round(fy), rgb("fff4a0"));
-      });
-    }
-  }
-
-  private static void glasses(Canvas c, double x, double y, String kind, double s, double head) {
-    double apart = switch (kind) {
-      case "frog" -> 7;
-      case "turtle" -> 3;
-      case "snail" -> 4.2;
-      default -> 5.2;
-    } * s * head;
-    int dark = rgb("0c0c14");
-    double w = Math.max(2.4, Math.min(apart * .86, 3.9 * s));
-    double h = Math.max(2, 2.9 * s);
-    for (int side : new int[] {-1, 1}) {
-      int left = (int) Math.round(x + side * apart - w);
-      int top = (int) Math.round(y - h + .5);
-      int wide = (int) Math.round(w * 2);
-      int high = (int) Math.round(h * 2) - 1;
-      c.notched(left - 1, top - 1, wide + 2, high + 2, 1, dark);
-      c.notched(left, top, wide, high, 1, rgb("24243c"));
-      c.rect(left + 1, top + 1, 2, 1, rgb("9cc4ff"));
-      c.rect(left + wide - 2, top + high - 2, 1, 1, rgb("545c8c"));
-    }
-    c.rect((int) Math.round(x - apart + w), (int) Math.round(y - 1), (int) Math.max(1, Math.round((apart - w) * 2)), 1, dark);
-  }
-
-  private static void topHat(Canvas c, double x, double y, double s) {
-    int[] felt = ramp("08080e 24243a 3c3c58 5c5c80 9090b8");
-    part(c, felt, Shape.roundBox(x - 5.6 * s, y - 11 * s, x + 5.6 * s, y, 1), x, y - 6 * s, 8 * s);
-    c.rect((int) Math.round(x - 5.6 * s), (int) Math.round(y - 3.6 * s), (int) Math.round(11.2 * s), (int) Math.max(1, Math.round(2.2 * s)), RED[2]);
-    part(c, felt, Shape.roundBox(x - 9 * s, y - 1.6 * s, x + 9 * s, y + .8, 1), x, y, 4);
-  }
-
-  private static void santa(Canvas c, double x, double y, double half, double s) {
-    double wide = Math.max(4, half);
-    part(c, RED, Shape.polygon(x - wide, y, x - wide * .3, y - 9 * s, x + wide * .7, y - 11.4 * s, x + wide * 1.5, y - 5 * s, x + wide * .9, y - 5.6 * s, x + wide, y), x, y - 6 * s, 9 * s);
-    int[] fluff = ramp("7c88a8 ccd4ec f4f8ff ffffff ffffff");
-    part(c, fluff, Shape.ellipse(x + wide * 1.5, y - 4.6 * s, Math.max(1.6, 2.4 * s), Math.max(1.6, 2.4 * s)), x + wide * 1.5, y - 4.6 * s, 2);
-    part(c, fluff, Shape.ellipse(x, y, wide + 1.4, Math.max(1.5, 2.1 * s)), x, y, 3);
-  }
-
-  private static void crown(Canvas c, double x, double y, double s) {
-    double w = 6.4 * s;
-    double h = 7.6 * s;
-    part(c, GOLD, Shape.polygon(x - w, y, x - w * 1.1, y - h, x - w * .5, y - h * .5, x, y - h * 1.15, x + w * .5, y - h * .5, x + w * 1.1, y - h, x + w, y), x, y - h * .5, h);
-    c.rect((int) Math.round(x - w + 1), (int) Math.round(y - 1), (int) Math.round(w * 2 - 2), 1, GOLD[1]);
-    c.px((int) Math.round(x), (int) Math.round(y - 2.4 * s), rgb("ff4860"));
-    c.px((int) Math.round(x - w * .6), (int) Math.round(y - 2.2 * s), rgb("58b8ff"));
-    c.px((int) Math.round(x + w * .6), (int) Math.round(y - 2.2 * s), rgb("6ce08c"));
-  }
-
-  /** Small white wings that peek out behind the back. */
-  private static void wings(Canvas c, double x, double y, double s) {
-    int[] white = ramp("5c6c9c c4d0ec f0f4ff ffffff ffffff");
-    for (int side : new int[] {-1, 1}) {
-      for (int feather = 2; feather >= 0; feather--) {
-        double fx = x + side * (12.6 + feather * 2.6) * s;
-        double fy = y + (feather * 3.4 - 4) * s;
-        part(c, white, Shape.ellipse(fx, fy, (6.4 - feather) * s, 2.8 * s), fx, fy, 3);
+    int[] red = ramp("8c1424 c42c3c ec5058 ff9490");
+    int[] cream = ramp("b08c6c e4c8a0 fff0d4 ffffff");
+    int edge = rgb("4c0810");
+    int thick = s > .85 ? 5 : 4;
+    int middle = (int) Math.round(x);
+    int top = (int) Math.round(y) - thick / 2;
+    int reach = (int) Math.round(half);
+    int wide = s > .85 ? 5 : 4;
+    int left = middle + Math.max(1, reach / 3);
+    int length = (int) Math.round(9 * s);
+    Decoration.outlined(c, edge, layer -> {
+      for (int row = 0; row < length; row++) {
+        for (int dx = 0; dx < wide; dx++) {
+          int[] tones = (row + 1) % 4 < 2 ? red : cream;
+          layer.px(left + dx + (row > length / 2 ? 1 : 0), top + thick + row - 1, tones[dx == 0 ? 3 : dx == wide - 1 ? 0 : 2 - (row % 2 == 0 ? 0 : 1)]);
+        }
       }
-    }
+      for (int dx = 0; dx < wide; dx += 2) {
+        layer.px(left + dx + 1, top + thick + length - 1, cream[2]);
+        layer.px(left + dx + 1, top + thick + length, cream[1]);
+      }
+    });
+    Decoration.outlined(c, edge, layer -> {
+      for (int dx = -reach; dx <= reach; dx++) {
+        double side = (double) dx / reach;
+        int sag = (int) Math.round((1 - side * side) * 1.8 * s);
+        for (int row = 0; row < thick; row++) {
+          boolean striped = Math.floorMod(dx + row / 2 + 60, 6) < 3;
+          int light = row == 0 ? 3 : row >= thick - 1 ? 0 : Math.abs(side) > .8 ? 1 : 2 - (Math.floorMod(dx + row, 3) == 0 ? 1 : 0);
+          layer.px(middle + dx, top + sag + row, (striped ? red : cream)[light]);
+        }
+      }
+    });
+    // The knot over the hanging end.
+    Decoration.outlined(c, edge, layer -> {
+      layer.rect(left, top + 1, wide, thick, red[1]);
+      layer.rect(left, top + 1, wide - 1, 2, red[2]);
+      layer.rect(left, top + 1, 2, 1, red[3]);
+    });
+  }
+
+  /** Blossoms next to each other over the forehead, with leaves between them. */
+  private static void wreath(Canvas c, double x, double y, double half, int size) {
+    int count = size == 0 ? 5 : 3;
+    int[] green = ramp("2c7834 54b04c 98e070");
+    int wide = size == 0 ? 5 : 4;
+    Decoration.outlined(c, rgb("143018"), layer -> {
+      double reach = half * .9;
+      for (int i = 0; i <= count; i++) {
+        double at = (i - count / 2.0) / (count / 2.0);
+        int lx = (int) Math.round(x + at * reach);
+        int ly = (int) Math.round(y + at * at * half * .34 + (i % 2 == 0 ? -1 : 2));
+        layer.rect(lx - 1, ly, 3, 2, green[1]);
+        layer.px(lx, ly - 1, green[2]);
+        layer.px(lx + 1, ly + 2, green[0]);
+      }
+      for (int i : size == 0 ? new int[] {0, 4, 1, 3, 2} : new int[] {0, 2, 1}) {
+        double at = (i - (count - 1) / 2.0) / ((count - 1) / 2.0);
+        int fx = (int) Math.round(x + at * reach * .84 - (wide - 1) / 2.0);
+        int fy = (int) Math.round(y + at * at * half * .3 - (wide - 1) / 2.0);
+        layer.over(Canvas.of(BLOSSOM[size], key("PDWyY", PETALS[i % PETALS.length])), fx, fy);
+      }
+    });
+  }
+
+  /** Sunglasses with a sunset in them. */
+  private static void glasses(Canvas c, double x, double y, double apart, int size) {
+    Canvas lens = Canvas.of(LENS[size], SHADES);
+    int middle = (int) Math.round(x);
+    int half = Math.max(lens.width / 2, (int) Math.round(apart));
+    int top = (int) Math.round(y) - lens.height / 2;
+    c.rect(middle - half - lens.width / 2 - 1, top + 1, half * 2 + lens.width + 2, size == 0 ? 2 : 1, rgb("14101e"));
+    c.rect(middle - half - lens.width / 2 - 1, top + 1, half * 2 + lens.width + 2, 1, rgb("4c4468"));
+    c.over(lens, middle - half - lens.width / 2, top);
+    c.over(lens, middle + half - (lens.width - 1) / 2, top);
   }
 }

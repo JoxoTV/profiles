@@ -77,6 +77,18 @@
         "online": {
           "name": "Online"
         }
+      },
+      "intros": {
+        "name": "Pokazuj intra",
+        "description": "Przy otwieraniu karty gra krótka animacja."
+      },
+      "depth": {
+        "name": "Głębia z myszką",
+        "description": "Tła lekko poruszają się z myszką."
+      },
+      "calm": {
+        "name": "Mniej animacji",
+        "description": "Krótsze intra, a zwierzak zostaje obok nazwy."
       }
     },
     "commands": {
@@ -348,7 +360,18 @@
       "connectLater": "Połączymy cię, gdy serwer będzie otwarty.",
       "links": "Twoje linki",
       "linksInfo": "Kliknij wiersz, aby wpisać nazwę. Z ptaszkiem widzą ją wszyscy.",
-      "linkShown": "Pokazuj na mojej karcie"
+      "linkShown": "Pokazuj na mojej karcie",
+      "fold": {
+        "general": "Ogólne",
+        "bar": "Dostosuj pasek menu",
+        "effects": "Intro i efekty"
+      },
+      "introduction": "Wprowadzenie",
+      "introOwn": "Twoje intro",
+      "introPreview": "Zobacz intro",
+      "intros": "Pokazuj intra",
+      "depth": "Głębia z myszką",
+      "calm": "Mniej animacji"
     },
     "frame": {
       "default": "Standardowa szarość",
@@ -678,7 +701,12 @@
       "already_watered": "Tu już dziś podlano.",
       "garden_wet": "Dziś pomogło już dość znajomych.",
       "garden_closed": "Ten ogród jest teraz prywatny.",
-      "only_grown": "Tego nie ma w sklepie. Rośnie w ogrodzie."
+      "only_grown": "Tego nie ma w sklepie. Rośnie w ogrodzie.",
+      "not_enough_clover": "Masz za mało koniczynek.",
+      "place_closed": "To miejsce nie jest jeszcze twoje.",
+      "place_taken": "Tu już coś rośnie.",
+      "not_ripe": "To jeszcze nie dojrzało.",
+      "barn_empty": "Nie ma teraz nic na sprzedaż."
     },
     "order": {
       "newest": "Najnowsze",
@@ -743,6 +771,10 @@
       "3": {
         "title": "Ramki i dekoracje",
         "text": "Tutaj kupisz nowe wyglądy. Kliknij obrazek, aby przymierzyć."
+      },
+      "4": {
+        "title": "Odkryj więcej",
+        "text": "W menu czekają zwierzaki, ogród, muzeum i wydarzenia. W zębatce wybierzesz, co stoi na górze."
       }
     },
     "audience": {
@@ -866,7 +898,6 @@
       "items": "Dodatki",
       "nothing": "Nic",
       "fromLevel": "Od poziomu %s",
-      "ownWings": "Ma już własne skrzydła",
       "color": {
         "brown": "Brązowy",
         "pink": "Różowy",
@@ -890,8 +921,7 @@
         "glasses": "Okulary",
         "hat": "Cylinder",
         "santa": "Czapka Mikołaja",
-        "crown": "Korona",
-        "wings": "Małe skrzydła"
+        "crown": "Korona"
       },
       "free": "Gratis",
       "take": "Weź za darmo",
@@ -956,7 +986,20 @@
       "bar": "Dostosuj pasek",
       "barInfo": "Na górze mieści się do 5 ikon. Reszta jest w menu.",
       "full": "Na górze nie ma miejsca. Najpierw coś usuń.",
-      "reset": "Przywróć domyślne"
+      "reset": "Przywróć domyślne",
+      "info": {
+        "friends": "Twoi znajomi z LabyMod",
+        "events": "Boże Narodzenie, Sylwester i Wielkanoc",
+        "news": "Co nowego",
+        "shop": "Kup ramki i ozdoby",
+        "badges": "Wszystkie odznaki i czego brakuje",
+        "wishes": "Czego sobie życzysz",
+        "codes": "Zrealizuj kod prezentowy",
+        "ranking": "Najlepsi gracze",
+        "pets": "Twój zwierzak, poziomy i kolory",
+        "garden": "Sadź, podlewaj i patrz, jak rośnie",
+        "museum": "Twoje wspomnienia w gablotach"
+      }
     },
     "badges": {
       "count": "%s z %s odznak",
@@ -994,7 +1037,7 @@
       "thanks": "Dzięki! Ogród gracza %s rośnie teraz szybciej.",
       "wet": "Dziś już podlane",
       "dry": "Chętnie napije się dziś wody",
-      "brings": "Przyniósł ci ozdobę: %s",
+      "brings": "Daje %s sztuk, każda po około %s koniczynek",
       "willBring": "Na końcu przyniesie ozdobę: %s",
       "gift": "Twój rzadki kwiat zakwitł! Nowa ozdoba: %s",
       "remove": "Wykop",
@@ -1020,7 +1063,112 @@
         "jungle": "Drzewo tropikalne",
         "acacia": "Akacja",
         "cherry_tree": "Wiśnia",
-        "mangrove": "Namorzyn"
+        "mangrove": "Namorzyn",
+        "daisy": "Stokrotka",
+        "wheat": "Pszenica",
+        "snowdrop": "Przebiśnieg",
+        "bluebell": "Dzwonek",
+        "strawberry": "Truskawka",
+        "carrot": "Marchewka",
+        "rose": "Róża",
+        "forget_me_not": "Niezapominajka",
+        "lavender": "Lawenda",
+        "marigold": "Nagietek",
+        "pumpkin": "Dynia",
+        "pansy": "Bratek",
+        "daffodil": "Żonkil",
+        "cabbage": "Kapusta",
+        "corn": "Kukurydza",
+        "hyacinth": "Hiacynt",
+        "tomato": "Pomidor",
+        "gerbera": "Gerbera",
+        "cactus": "Kaktus",
+        "chili": "Chili",
+        "mushroom": "Muchomor",
+        "iris": "Irys",
+        "eggplant": "Bakłażan",
+        "peony": "Piwonia",
+        "bamboo": "Bambus",
+        "hydrangea": "Hortensja",
+        "foxglove": "Naparstnica",
+        "melon": "Arbuz",
+        "dahlia": "Dalia",
+        "hibiscus": "Hibiskus",
+        "blueberry": "Borówka",
+        "paradise": "Strelicja",
+        "raspberry": "Malina",
+        "flytrap": "Muchołówka",
+        "pineapple": "Ananas",
+        "glowshroom": "Świecący grzyb",
+        "chrysanthemum": "Chryzantema",
+        "fireflower": "Ognisty kwiat",
+        "rainbow_rose": "Tęczowa róża",
+        "apple": "Jabłoń",
+        "orange": "Drzewo pomarańczowe",
+        "lemon": "Drzewo cytrynowe",
+        "maple": "Klon",
+        "chestnut": "Kasztanowiec",
+        "willow": "Wierzba płacząca",
+        "palm": "Palma",
+        "jacaranda": "Jakaranda",
+        "frost_tree": "Mroźne drzewo",
+        "golden_tree": "Złote drzewo",
+        "rainbow_tree": "Tęczowe drzewo"
+      },
+      "field": {
+        "0": "Twój ogród",
+        "1": "Szklarnia",
+        "2": "Pole z wiatrakiem",
+        "3": "Gospodarstwo"
+      },
+      "fieldInfo": {
+        "0": "Tu wszystko się zaczęło.",
+        "1": "Tu wszystko rośnie tak samo szybko także zimą.",
+        "2": "Dużo miejsca obok starego wiatraka.",
+        "3": "Całe gospodarstwo ze stawami i pszczołami."
+      },
+      "later": "Później",
+      "askPlace": "Odblokować to miejsce?",
+      "askPlaceInfo": "Każde kolejne miejsce kosztuje trochę więcej.",
+      "saleBed": "Nowa grządka: %s koniczynek",
+      "saleTree": "Miejsce na drzewo: %s koniczynek",
+      "bought": "Teraz jest twoje!",
+      "free": "Gratis",
+      "cans": "Wybierz konewkę",
+      "harvestAll": "Zbierz (%s)",
+      "harvested": "Zebrano: %sx %s",
+      "pieces": "rośliny",
+      "replant": "Posadź znów (%s)",
+      "replantInfo": "Sadzi wszędzie to samo co ostatnio",
+      "replanted": "Wszystko znów posadzone!",
+      "ripeHint": "Dojrzałe! Kliknij, aby zebrać",
+      "soon": "Wkrótce dojrzałe",
+      "hours": "Dojrzałe za około %s godz.",
+      "slow": "zimą o połowę wolniej",
+      "winter": "Jest zima! Na dworze wszystko rośnie wolniej, ale nie w szklarni.",
+      "can": {
+        "red": "Czerwona konewka",
+        "blue": "Konewka z kroplą",
+        "green": "Konewka z liściem",
+        "yellow": "Konewka z pszczołą",
+        "pink": "Konewka z sercem",
+        "copper": "Miedziana konewka",
+        "night": "Konewka z księżycem",
+        "ice": "Lodowa konewka",
+        "gold": "Złota konewka",
+        "rainbow": "Tęczowa konewka"
+      },
+      "thing": {
+        "gnome": "Krasnal",
+        "lanterns": "Latarnie",
+        "bench": "Ławka",
+        "birdhouse": "Domek dla ptaków",
+        "scarecrow": "Strach na wróble",
+        "beehive": "Ul",
+        "flamingo": "Flaming",
+        "fountain": "Fontanna",
+        "arch": "Łuk z różami",
+        "statue": "Złoty kot"
       }
     },
     "museum": {
@@ -1069,6 +1217,30 @@
         "coins_1000": "1000 zebranych coinów",
         "coins_10000": "10 000 zebranych coinów"
       }
+    },
+    "introStyle": {
+      "pixels": "Piksele",
+      "classic": "Klasyczne",
+      "portal": "Portal",
+      "magic": "Magia",
+      "book": "Książka",
+      "dimension": "Wymiar"
+    },
+    "market": {
+      "title": "Targ",
+      "sell": "Sprzedaj",
+      "cans": "Konewki",
+      "things": "Ozdoby",
+      "fields": "Pola",
+      "money": "Koniczynki: pieniądze twojego ogrodu. Nie mają nic wspólnego z coinami.",
+      "empty": "Nie ma jeszcze nic na sprzedaż",
+      "emptyInfo": "Zbierz dojrzałe rośliny w ogrodzie, a trafią tutaj.",
+      "rate": "Dzisiejsza cena: %s procent. Kliknij, aby sprzedać",
+      "sellAll": "Sprzedaj wszystko: %s",
+      "sold": "Sprzedane! Dostajesz %s koniczynek.",
+      "choose": "Użyj",
+      "chosen": "Wybrana",
+      "owned": "Twoje"
     }
   }
 }

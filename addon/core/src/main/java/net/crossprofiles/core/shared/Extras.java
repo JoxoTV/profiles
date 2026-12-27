@@ -135,15 +135,20 @@ public final class Extras {
     }
   }
 
+  /** Lets the plants grow until now. Everybody who reads or changes a garden calls this first. */
+  public void live(long now, LocalDate today) {
+    this.garden.live(now, this.festivalDay(today));
+  }
+
   /** The player was on a server for some minutes. */
   public void play(int minutes) {
-    this.garden.grow(minutes);
+    this.garden.tend(minutes);
     this.learn(minutes);
   }
 
   /** The player has finished a task. */
   public void finishTask() {
-    this.garden.grow(TASK_POINTS);
+    this.garden.tend(TASK_POINTS);
     this.learn(TASK_POINTS);
   }
 
@@ -196,6 +201,7 @@ public final class Extras {
     int colon = typed.indexOf(':');
     String first = colon < 0 ? typed : typed.substring(0, colon);
     String second = colon < 0 ? "" : typed.substring(colon + 1);
+    this.live(turn.now(), turn.day());
     return switch (action == null ? "" : action) {
       case "festival" -> this.celebrate(Festival.of(first), number(second), turn);
       case "pet.get" -> this.getPet(PetKind.of(first), turn);
@@ -207,6 +213,11 @@ public final class Extras {
       case "garden.plant" -> garden(this.garden.plant(number(first), Garden.Seed.of(second)));
       case "garden.remove" -> garden(this.garden.remove(number(first)));
       case "garden.water" -> first.equals("all") ? this.waterAll(turn.day()) : this.water(number(first), turn.day());
+      case "garden.harvest" -> garden(first.equals("all") ? this.garden.harvestAll() : this.garden.harvest(number(first)));
+      case "garden.replant" -> garden(this.garden.replant());
+      case "garden.sell" -> garden(this.garden.sell(first, turn.day()));
+      case "garden.buy" -> garden(this.garden.buy(first, second));
+      case "garden.can" -> garden(this.garden.choose(Garden.Can.of(first)));
       case "garden.seen" -> {
         this.garden.news = false;
         yield Result.DONE;
@@ -313,7 +324,7 @@ public final class Extras {
   private Result dressPet(String key, String typed, boolean founder) {
     Pet pet = this.pets.get(key);
     PetItem item = PetItem.of(typed);
-    if (pet == null || item == null && !typed.isEmpty() || item != null && !item.fits(PetKind.of(key))) {
+    if (pet == null || item == null && !typed.isEmpty()) {
       return Result.failed("not_owned");
     }
     if (item != null && !founder && pet.level() < item.level()) {
@@ -343,7 +354,7 @@ public final class Extras {
   /** Waters every plant that is still dry today. */
   private Result waterAll(LocalDate day) {
     Result result = garden(this.garden.plants.isEmpty() ? "unknown_plant" : "already_watered");
-    for (int place = 0; place < Garden.BEDS + Garden.TREES; place++) {
+    for (int place = 0; place < Garden.FIELDS * Garden.PLACES; place++) {
       result = this.garden.at(place) != null && this.water(place, day).ok() ? Result.DONE : result;
     }
     return result;
@@ -382,12 +393,16 @@ public final class Extras {
     return Result.DONE;
   }
 
-  /** Waters the garden of another player. */
+  /** Waters the garden of another player, who says thank you with some clovers. */
   public Result help(Extras owner, String name, LocalDate day) {
     if (owner.closed) {
       return Result.failed("garden_closed");
     }
-    return garden(owner.garden.help(name, day));
+    Result result = garden(owner.garden.help(name, day));
+    if (result.ok()) {
+      this.garden.money += Garden.THANKS;
+    }
+    return result;
   }
 
   /** Only the animal on the card. It comes along when the player visits somebody. */
@@ -425,6 +440,7 @@ public final class Extras {
   public static Extras clean(Extras stored) {
     Extras extras = stored == null ? new Extras() : stored;
     extras.garden = extras.garden == null ? new Garden() : extras.garden;
+    extras.garden.clean();
     extras.intro = INTROS.contains(extras.intro) ? extras.intro : INTROS.get(0);
     if (!extras.pet.isEmpty() && !extras.pets.containsKey(extras.pet)) {
       extras.pet = "";

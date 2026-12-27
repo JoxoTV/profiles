@@ -44,6 +44,15 @@ public class ProfilesConfiguration extends AddonConfig {
   @DropdownSetting
   private final ConfigProperty<CardSize> cardSize = new ConfigProperty<>(CardSize.NORMAL);
 
+  @SwitchSetting
+  private final ConfigProperty<Boolean> intros = new ConfigProperty<>(true);
+
+  @SwitchSetting
+  private final ConfigProperty<Boolean> depth = new ConfigProperty<>(true);
+
+  @SwitchSetting
+  private final ConfigProperty<Boolean> calm = new ConfigProperty<>(false);
+
   /** Whether the player has already answered the question about the server. It has no field in the settings. */
   private final ConfigProperty<Boolean> askedOnline = new ConfigProperty<>(false);
   /** The last version whose news the player has seen. */
@@ -51,6 +60,9 @@ public class ProfilesConfiguration extends AddonConfig {
   /** The last birthdays on which the player got the message in the chat and the window with the cake. */
   private final ConfigProperty<String> wishedOn = new ConfigProperty<>("");
   private final ConfigProperty<String> celebratedOn = new ConfigProperty<>("");
+
+  /** Buttons at the top of the own card, as {@code MenuItem} reads them. */
+  private final ConfigProperty<String> menuBar = new ConfigProperty<>("usual");
 
   /** Small things that the pages have to know again the next time, for example which stage of an animal the player has already seen. */
   private final ConfigProperty<String> memory = new ConfigProperty<>("");
@@ -91,6 +103,25 @@ public class ProfilesConfiguration extends AddonConfig {
 
   public ConfigProperty<CardSize> cardSize() {
     return this.cardSize;
+  }
+
+  /** Short animations while a card opens. */
+  public ConfigProperty<Boolean> intros() {
+    return this.intros;
+  }
+
+  /** Backgrounds move a little with the mouse. */
+  public ConfigProperty<Boolean> depth() {
+    return this.depth;
+  }
+
+  /** Fewer things that fly around, and shorter intros. */
+  public ConfigProperty<Boolean> calm() {
+    return this.calm;
+  }
+
+  public ConfigProperty<String> menuBar() {
+    return this.menuBar;
   }
 
   public ConfigProperty<Boolean> online() {

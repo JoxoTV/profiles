@@ -10,8 +10,7 @@ public enum PetItem {
   GLASSES(18),
   HAT(24),
   SANTA(28),
-  CROWN(35),
-  WINGS(45);
+  CROWN(40);
 
   private final int level;
   private final String key = this.name().toLowerCase(Locale.ROOT);
@@ -26,11 +25,6 @@ public enum PetItem {
 
   public String key() {
     return this.key;
-  }
-
-  /** Whether an animal of this kind can wear it at all. */
-  public boolean fits(PetKind kind) {
-    return this != WINGS || !kind.winged();
   }
 
   /** The thing with this key, or null. */

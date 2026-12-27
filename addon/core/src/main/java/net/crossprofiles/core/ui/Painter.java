@@ -22,6 +22,7 @@ public final class Painter {
   private static final float DOTTED_HEIGHT = 15.0F;
   private static final float DOTTED_SCALE = 0.67F;
   private static final float MIN_TEXT_SCALE = 0.5F;
+  private static final int WHITE = 0xFFFFFFFF;
   /** Pixels of the monitor that stay free next to a large card, both sides together. */
   private static final float LARGE_GAP = 16.0F;
   /** Part of the free room that the normal card uses. */
@@ -36,6 +37,10 @@ public final class Painter {
   private final float originY;
   private final float scale;
   private final float guiScale;
+  /** Everything moves by this much and gets this solid, while a card opens. */
+  private float moveX;
+  private float moveY;
+  private float solid = 1.0F;
   private float[] pressed;
   /** The pressed button after it has been drawn. */
   private float[] sunken;
@@ -91,6 +96,21 @@ public final class Painter {
     return -this.originY / this.scale;
   }
 
+  /**
+   * Moves and fades everything that is drawn from now on.
+   *
+   * @param solid 1 is normal, and 0 is invisible
+   */
+  public void drift(float x, float y, float solid) {
+    this.moveX = x;
+    this.moveY = y;
+    this.solid = Math.max(0.0F, Math.min(1.0F, solid));
+  }
+
+  private int faded(int color) {
+    return this.solid >= 1.0F ? color : Math.round((color >>> 24) * this.solid) << 24 | color & 0xFFFFFF;
+  }
+
   // --- the button that somebody presses ---
 
   /** Tells which button goes down, or null. Whatever lies on top of the last buttons calls it again, so it does not move with them. */
@@ -113,17 +133,17 @@ public final class Painter {
   }
 
   public void texture(String file, float x, float y, float width, float height) {
-    this.surface.texture(file, this.x(x), this.y(y + this.down(x, y)), width * this.scale, height * this.scale);
+    this.surface.texture(file, this.x(x), this.y(y + this.down(x, y)), width * this.scale, height * this.scale, this.faded(WHITE));
   }
 
   public void sprite(String file, int index, int count, int pixels, float x, float y, float size) {
-    this.surface.sprite(file, index, count, pixels, this.x(x), this.y(y + this.down(x, y)), size * this.scale, size * this.scale);
+    this.surface.sprite(file, index, count, pixels, this.x(x), this.y(y + this.down(x, y)), size * this.scale, size * this.scale, this.faded(WHITE));
   }
 
   /** One picture of a sheet with rows and columns. */
   public void part(Sheet sheet, int column, int row, float x, float y, float scale, int color) {
     this.surface.part(sheet.file(), sheet.width() * sheet.columns(), sheet.height() * sheet.rows(), column * sheet.width(), row * sheet.height(), sheet.width(), sheet.height(),
-        this.x(x), this.y(y + this.down(x, y)), sheet.width() * scale * this.scale, sheet.height() * scale * this.scale, color);
+        this.x(x), this.y(y + this.down(x, y)), sheet.width() * scale * this.scale, sheet.height() * scale * this.scale, this.faded(color));
   }
 
   public void part(Sheet sheet, int column, int row, float x, float y) {
@@ -148,12 +168,12 @@ public final class Painter {
   }
 
   public void head(String uuid, String username, boolean self, float x, float y, float size) {
-    this.surface.head(uuid, username, self, this.x(x), this.y(y), size * this.scale, size * this.scale);
+    this.surface.head(uuid, username, self, this.x(x), this.y(y), size * this.scale, size * this.scale, this.faded(WHITE));
   }
 
   public void rect(float x, float y, float width, float height, int color) {
     if (width > 0.0F && height > 0.0F) {
-      this.surface.rect(this.x(x), this.y(y), width * this.scale, height * this.scale, color);
+      this.surface.rect(this.x(x), this.y(y), width * this.scale, height * this.scale, this.faded(color));
     }
   }
 
@@ -210,8 +230,9 @@ public final class Painter {
   }
 
   private void plain(String text, float x, float top, int color, float size) {
-    if (!text.isEmpty()) {
-      this.surface.text(text, this.x(x), this.y(top), color, size * this.scale);
+    // The font draws a color that is nearly invisible as if it was solid.
+    if (!text.isEmpty() && this.solid > 0.05F) {
+      this.surface.text(text, this.x(x), this.y(top), this.faded(color), size * this.scale);
     }
   }
 
@@ -246,7 +267,12 @@ public final class Painter {
   }
 
   private static boolean dotted(String text) {
-    return text != null && text.chars().anyMatch(letter -> DOTTED_LETTERS.indexOf(letter) >= 0);
+    for (int i = 0; text != null && i < text.length(); i++) {
+      if (DOTTED_LETTERS.indexOf(text.charAt(i)) >= 0) {
+        return true;
+      }
+    }
+    return false;
   }
 
   public void centered(String text, float[] slot, int color, float textScale) {
@@ -283,11 +309,11 @@ public final class Painter {
   }
 
   private float x(float local) {
-    return this.snap(this.originX + local * this.scale);
+    return this.snap(this.originX + (local + this.moveX) * this.scale);
   }
 
   private float y(float local) {
-    return this.snap(this.originY + local * this.scale);
+    return this.snap(this.originY + (local + this.moveY) * this.scale);
   }
 
   private float snap(float value) {

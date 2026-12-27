@@ -7,8 +7,11 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import net.crossprofiles.core.CrossProfilesAddon;
@@ -32,19 +35,25 @@ import net.crossprofiles.core.shared.PlayerNames;
 import net.crossprofiles.core.shared.Presence;
 import net.crossprofiles.core.shared.Present;
 import net.crossprofiles.core.shared.ProfileLinks;
-import net.crossprofiles.core.shared.ProfileModels;
 import net.crossprofiles.core.shared.ProfileModels.ActionResult;
 import net.crossprofiles.core.shared.ProfileModels.Comment;
 import net.crossprofiles.core.shared.ProfileModels.Place;
 import net.crossprofiles.core.shared.ProfileModels.Profile;
 import net.crossprofiles.core.shared.ProfileModels.Wardrobe;
+import net.crossprofiles.core.shared.ProfileModels;
 import net.crossprofiles.core.shared.Shop;
 import net.crossprofiles.core.shared.ShopItem;
+import net.crossprofiles.core.ui.page.BadgesPage;
 import net.crossprofiles.core.ui.page.CardPage;
 import net.crossprofiles.core.ui.page.ChristmasPage;
 import net.crossprofiles.core.ui.page.EasterPage;
+import net.crossprofiles.core.ui.page.EventsPage;
+import net.crossprofiles.core.ui.page.GardenPage;
+import net.crossprofiles.core.ui.page.MenuPage;
+import net.crossprofiles.core.ui.page.MuseumPage;
 import net.crossprofiles.core.ui.page.NewYearPage;
 import net.crossprofiles.core.ui.page.PageHost;
+import net.crossprofiles.core.ui.page.PetPage;
 import net.labymod.api.Laby;
 import net.labymod.api.client.gui.mouse.MutableMouse;
 import net.labymod.api.client.gui.screen.Parent;
@@ -54,6 +63,7 @@ import net.labymod.api.client.gui.screen.activity.types.SimpleActivity;
 import net.labymod.api.client.gui.screen.key.InputType;
 import net.labymod.api.client.gui.screen.key.Key;
 import net.labymod.api.client.gui.screen.key.MouseButton;
+import net.labymod.api.configuration.loader.property.ConfigProperty;
 
 /**
  * Profile screen: loads data and handles clicks, typing, and saving.
@@ -64,6 +74,8 @@ public class ProfileActivity extends SimpleActivity {
 
   private static final float[] CANVAS = {0.0F, 0.0F, GuiSlots.CANVAS_W, GuiSlots.CANVAS_H};
   private static final long STATUS_VISIBLE_MS = 4_000L;
+  /** A part of the settings needs this long to fold out. */
+  private static final float FOLD_MS = 190.0F;
   /** How long a clicked button stays down. */
   private static final long PRESS_MS = 130L;
   /** Moment that everything shows while the animations are switched off. */
@@ -77,6 +89,10 @@ public class ProfileActivity extends SimpleActivity {
   /** The days of the server begin at midnight in Germany. */
   private static final ZoneId DAYS = ZoneId.of("Europe/Berlin");
   /** Shared by all profile screens, so names are only looked up once per game session. */
+  private static final ProfileEditState.Fold GENERAL = ProfileEditState.Fold.GENERAL;
+  /** Parts of the addon that the server already knows about, since the game has started. */
+  private static final Set<String> BEEN = new HashSet<>();
+
   private static final PlayerLookup LOOKUP = new PlayerLookup(new LabyNetSource());
 
   private final CrossProfilesAddon addon;
@@ -123,6 +139,9 @@ public class ProfileActivity extends SimpleActivity {
   /** Pages that led to the open one, so the button back finds its way. */
   private final Deque<CardPage> before = new ArrayDeque<>();
   private final PageHost pages = new Host();
+  private boolean toldTutorial;
+  /** When the card itself showed up, so its animal knows when to go on a trip. */
+  private long shownAt = System.currentTimeMillis();
 
   public ProfileActivity(CrossProfilesAddon addon, String targetId, String displayName) {
     this.addon = addon;
@@ -130,6 +149,7 @@ public class ProfileActivity extends SimpleActivity {
     this.sounds = new ProfileSounds(addon);
     this.targetId = PlayerNames.lookupName(targetId);
     String cleanedDisplay = PlayerNames.lookupName(displayName);
+    this.scene.bar = MenuItem.bar(addon.configuration().menuBar().get());
     this.displayName = cleanedDisplay.isEmpty() ? PlayerNames.PLACEHOLDER : cleanedDisplay;
     this.scene.manageable = this::canManage;
     this.scene.version = addon.addonInfo().getVersion();
@@ -212,6 +232,7 @@ public class ProfileActivity extends SimpleActivity {
     if (!this.loadedLive) {
       this.loadedLive = true;
       this.refreshLive();
+      this.been(this.isOwnProfile() ? "profile" : "visit");
     }
   }
 
@@ -301,6 +322,11 @@ public class ProfileActivity extends SimpleActivity {
     scene.language = language == ProfilesLanguage.AUTO ? "" : language.title();
     scene.size = this.addon.configuration().cardSize().get();
     scene.time = scene.animations ? System.currentTimeMillis() : STILL_TIME;
+    scene.intros = this.addon.configuration().intros().get();
+    scene.depth = this.addon.configuration().depth().get();
+    scene.calm = this.addon.configuration().calm().get();
+    scene.since = scene.animations && this.pictureIn == 0 ? System.currentTimeMillis() - this.shownAt : -1L;
+    scene.fold = scene.animations ? Math.min(1.0F, (System.currentTimeMillis() - this.edit.foldedAt) / FOLD_MS) : 1.0F;
     scene.status = this.pictureIn == 0 && System.currentTimeMillis() < this.statusUntil ? this.status : "";
     scene.statusBad = this.statusBad;
     if (this.pressedSlot != null && System.currentTimeMillis() >= this.pressedUntil) {
@@ -561,6 +587,18 @@ public class ProfileActivity extends SimpleActivity {
     if (this.clicked(WindowSlots.gear(this.isOwnProfile()))) {
       this.edit.stopEditing();
       this.edit.window = ProfileEditState.Window.SETTINGS;
+      this.been("settings");
+      return true;
+    }
+    if (this.view.petSlot() != null && this.hovering(this.view.petSlot())) {
+      // The paw leads right to all animals, so the first one can move in.
+      this.sounds.page(PageHost.Sound.PET);
+      this.openItem(MenuItem.PETS);
+      return true;
+    }
+    if (!this.profile.absent && this.clicked(WindowSlots.menu(this.isOwnProfile()))) {
+      this.been("menu");
+      this.pages.open(new MenuPage(this.pages, this::openItem, this.scene.waiting));
       return true;
     }
     if (!this.edit.editingBio && this.handleLinkClick()) {
@@ -599,6 +637,7 @@ public class ProfileActivity extends SimpleActivity {
   private boolean handleEmojiClick(boolean comment) {
     if (this.clicked(comment ? GuiSlots.COMMENT_EMOJI : GuiSlots.EMOJI_BUTTON)) {
       this.edit.toggleEmojis();
+      this.been("emojis");
       return true;
     }
     int rows = this.edit.visibleEmojiRows();
@@ -627,34 +666,15 @@ public class ProfileActivity extends SimpleActivity {
   }
 
   private boolean handleOwnClick() {
-    if (this.clicked(WindowSlots.FRIENDS_BUTTON)) {
-      this.edit.stopEditing();
-      this.edit.friendPage = 0;
-      this.scene.friends = FriendList.known() ? FriendList.all() : null;
-      this.edit.window = ProfileEditState.Window.FRIENDS;
-      return true;
-    }
-    if (this.clicked(WindowSlots.CODE_BUTTON)) {
-      if (this.connected()) {
-        this.edit.startCode();
+    List<MenuItem> bar = this.scene.bar;
+    for (int i = 0; i < bar.size(); i++) {
+      if (this.clicked(WindowSlots.barButton(i, bar.size()))) {
+        this.openItem(bar.get(i));
+        return true;
       }
-      return true;
-    }
-    if (this.clicked(WindowSlots.WISHES_BUTTON)) {
-      if (this.connected()) {
-        this.openPresents();
-      }
-      return true;
-    }
-    if (this.clicked(WindowSlots.TOP_BUTTON)) {
-      if (this.connected()) {
-        this.edit.stopEditing();
-        this.edit.window = ProfileEditState.Window.TOP;
-        this.addon.profiles().loadRanking(this.whileOpen(ranking -> this.scene.ranking = ranking));
-      }
-      return true;
     }
     if (this.clicked(GuiSlots.COIN)) {
+      this.been("rewards");
       this.edit.stopEditing();
       this.edit.window = ProfileEditState.Window.REWARDS;
       return true;
@@ -680,10 +700,12 @@ public class ProfileActivity extends SimpleActivity {
       return true;
     }
     if (this.clicked(GuiSlots.FRAMES_TAB)) {
+      this.been("frames");
       this.edit.openTab(ProfileEditState.Tab.FRAMES);
       return true;
     }
     if (this.clicked(GuiSlots.DECO_TAB)) {
+      this.been("decorations");
       this.edit.openTab(ProfileEditState.Tab.DECORATIONS);
       return true;
     }
@@ -896,6 +918,9 @@ public class ProfileActivity extends SimpleActivity {
         if (this.clicked(WindowSlots.introNext(this.edit.introStep)) && ++this.edit.introStep == WindowSlots.STEPS) {
           this.edit.introStep = 0;
           this.edit.closeWindow();
+          // Whoever closes the window before the last step has skipped it.
+          this.pages.remember("tutorial", "yes");
+          this.finishTutorial();
           this.askToConnect();
         }
       }
@@ -913,6 +938,7 @@ public class ProfileActivity extends SimpleActivity {
       case DELETE -> {
         if (this.clicked(WindowSlots.DELETE_YES)) {
           this.edit.closeWindow();
+          BEEN.clear();
           this.addon.profiles().deleteMe(this.whileOpen(result -> this.finish(result, "profiles.ui.deleted")));
         } else if (this.clicked(WindowSlots.DELETE_NO)) {
           this.edit.closeWindow();
@@ -1171,37 +1197,194 @@ public class ProfileActivity extends SimpleActivity {
   /** A click next to the open settings closes them. */
   private void handleSettingsClick() {
     boolean own = this.isOwnProfile();
+    ProfileEditState.Fold open = this.edit.fold;
+    for (ProfileEditState.Fold line : ProfileEditState.Fold.of(own)) {
+      if (this.clicked(WindowSlots.foldLine(own, line, open, open, 1.0F))) {
+        this.edit.folded = open;
+        this.edit.fold = line;
+        this.edit.foldedAt = line == open ? 0L : System.currentTimeMillis();
+        return;
+      }
+    }
+    if (!this.hovering(WindowSlots.settings(own, open, open, 1.0F))) {
+      this.edit.closeWindow();
+      return;
+    }
+    switch (open) {
+      case GENERAL -> this.handleGeneralClick(own);
+      case BAR -> this.handleBarClick();
+      case EFFECTS -> this.handleEffectClick(own);
+    }
+    this.addon.saveConfiguration();
+  }
+
+  /** Puts something into the bar or takes it out. */
+  private void handleBarClick() {
+    ConfigProperty<String> stored = this.addon.configuration().menuBar();
+    if (this.clicked(WindowSlots.barReset())) {
+      stored.set("usual");
+    }
+    for (MenuItem item : MenuItem.values()) {
+      if (this.clicked(WindowSlots.barSwitch(item))) {
+        String next = MenuItem.toggled(this.scene.bar, item);
+        if (next == null) {
+          this.showError("profiles.menu.full");
+        } else {
+          stored.set(next);
+        }
+      }
+    }
+    this.scene.bar = MenuItem.bar(stored.get());
+  }
+
+  private void handleEffectClick(boolean own) {
     ProfilesConfiguration settings = this.addon.configuration();
-    if (this.clicked(WindowSlots.settingButton(own, 0))) {
+    ProfileEditState.Fold fold = ProfileEditState.Fold.EFFECTS;
+    int row = own ? 2 : 0;
+    if (own && this.clicked(WindowSlots.settingButton(true, fold, 0))) {
+      String next = Extras.INTROS.get((Extras.INTROS.indexOf(this.profile.extras.intro) + 1) % Extras.INTROS.size());
+      this.pages.act("intro", next, result -> {
+        if (!result.ok) {
+          this.show(this.errorText(result), true);
+        }
+      });
+    } else if (own && this.clicked(WindowSlots.wideButton(true, fold, 1, 0, 1))) {
+      this.edit.closeWindow();
+      this.playIntro();
+    } else if (this.clicked(WindowSlots.settingButton(own, fold, row))) {
+      settings.intros().set(!settings.intros().get());
+    } else if (this.clicked(WindowSlots.settingButton(own, fold, row + 1))) {
+      settings.depth().set(!settings.depth().get());
+    } else if (this.clicked(WindowSlots.settingButton(own, fold, row + 2))) {
+      settings.calm().set(!settings.calm().get());
+    }
+  }
+
+  private void handleGeneralClick(boolean own) {
+    ProfilesConfiguration settings = this.addon.configuration();
+    if (this.clicked(WindowSlots.settingButton(own, GENERAL, 0))) {
       settings.language().set(settings.language().get().next());
-    } else if (this.clicked(WindowSlots.settingButton(own, 1))) {
+    } else if (this.clicked(WindowSlots.settingButton(own, GENERAL, 1))) {
       settings.animations().set(!settings.animations().get());
-    } else if (this.hovering(WindowSlots.settingButton(own, 2))) {
+    } else if (this.hovering(WindowSlots.settingButton(own, GENERAL, 2))) {
       settings.sounds().set(!settings.sounds().get());
       this.clickSound();
-    } else if (this.clicked(WindowSlots.settingButton(own, 3))) {
+    } else if (this.clicked(WindowSlots.settingButton(own, GENERAL, 3))) {
       settings.cardSize().set(settings.cardSize().get().next());
-    } else if (own && this.clicked(WindowSlots.settingButton(own, 4))) {
+    } else if (own && this.clicked(WindowSlots.settingButton(own, GENERAL, 4))) {
       this.edit.startBirthday(Birthday.typed(this.profile.birthday));
-    } else if (own && this.clicked(WindowSlots.settingButton(true, 5))) {
+    } else if (own && this.clicked(WindowSlots.settingButton(true, GENERAL, 5))) {
       this.edit.closeWindow();
       if (settings.online().get()) {
         this.setOnline(false);
       } else {
         this.edit.window = ProfileEditState.Window.CONNECT;
       }
-    } else if (own && this.clicked(WindowSlots.settingButton(true, 6))) {
+    } else if (own && this.clicked(WindowSlots.settingButton(true, GENERAL, 6))) {
       Audience next = Audience.of(this.profile.commentsFrom).next();
       this.addon.profiles().setCommentsFrom(next, this.whileOpen(result -> this.finish(result, "profiles.ui.saved")));
     } else if (own && this.clicked(WindowSlots.deleteDataButton())) {
       this.edit.window = ProfileEditState.Window.DELETE;
+    } else if (own && this.clicked(WindowSlots.introductionButton())) {
+      this.replayIntroduction();
     } else if (this.clicked(WindowSlots.pictureButton(own))) {
       this.edit.closeWindow();
       this.pictureIn = 3;
-    } else if (!this.hovering(WindowSlots.settings(own))) {
-      this.edit.closeWindow();
     }
-    this.addon.saveConfiguration();
+  }
+
+  // --- everything behind the bar and the menu ---
+
+  /** Opens a part of the addon. Some of them are pages, and the others are windows on the card. */
+  private void openItem(MenuItem item) {
+    this.been(item == MenuItem.EVENTS || item == MenuItem.SHOP ? "" : item.key());
+    switch (item) {
+      case FRIENDS -> {
+        this.pages.open(null);
+        this.edit.friendPage = 0;
+        this.scene.friends = FriendList.known() ? FriendList.all() : null;
+        this.edit.window = ProfileEditState.Window.FRIENDS;
+      }
+      case EVENTS -> this.pages.open(new EventsPage(this.pages, festival -> this.pages.open(this.pageOf(festival))));
+      case NEWS -> {
+        this.pages.open(null);
+        this.edit.window = ProfileEditState.Window.NEWS;
+      }
+      case SHOP -> {
+        this.pages.open(null);
+        this.been("frames");
+        this.edit.openTab(ProfileEditState.Tab.FRAMES);
+      }
+      case BADGES -> this.pages.open(new BadgesPage(this.pages));
+      case WISHES -> {
+        this.pages.open(null);
+        if (this.connected()) {
+          this.openPresents();
+        }
+      }
+      case CODES -> {
+        this.pages.open(null);
+        if (this.connected()) {
+          this.edit.startCode();
+        }
+      }
+      case RANKING -> {
+        this.pages.open(null);
+        if (this.connected()) {
+          this.edit.window = ProfileEditState.Window.TOP;
+          this.addon.profiles().loadRanking(this.whileOpen(ranking -> this.scene.ranking = ranking));
+        }
+      }
+      case PETS -> this.pages.open(new PetPage(this.pages));
+      case GARDEN -> this.pages.open(new GardenPage(this.pages, LocalDateTime::now));
+      case MUSEUM -> this.pages.open(new MuseumPage(this.pages));
+    }
+  }
+
+  /** Everything where something new waits, so the bar can show a dot. */
+  private Set<MenuItem> waiting() {
+    Set<MenuItem> waiting = EnumSet.noneOf(MenuItem.class);
+    if (!this.isOwnProfile()) {
+      return waiting;
+    }
+    Extras extras = this.profile.extras;
+    LocalDate day = extras.festivalDay(LocalDate.now(DAYS));
+    for (Festival festival : Festival.values()) {
+      if (festival.waits(extras.festivals, day, extras.trying())) {
+        waiting.add(MenuItem.EVENTS);
+      }
+    }
+    if (extras.garden.news) {
+      waiting.add(MenuItem.GARDEN);
+    }
+    return waiting;
+  }
+
+  /** Writes down once that the player has been in a part of the addon. Whoever has seen all of them gets a badge. */
+  private void been(String place) {
+    if (!Extras.PLACES.contains(place) || this.isOwnProfile() && this.profile.extras.places.contains(place) || !BEEN.add(place)) {
+      return;
+    }
+    this.addon.profiles().extra("place", place, this.whileOpen(result -> {
+      if (!result.ok) {
+        BEEN.remove(place);
+      } else if (result.extras != null && this.isOwnProfile()) {
+        this.profile.extras = result.extras;
+      }
+    }));
+  }
+
+  /** The server hears about the introduction as soon as the player is connected. */
+  private void finishTutorial() {
+    if (this.isOwnProfile() && !this.profile.extras.tutorial && !this.toldTutorial && this.pages.recall("tutorial").equals("yes") && this.addon.profiles().online()) {
+      this.toldTutorial = true;
+      this.addon.profiles().extra("tutorial", "", this.whileOpen(result -> this.refreshLive()));
+    }
+  }
+
+  /** Shows the intro of this card once more. */
+  private void playIntro() {
+    this.shownAt = System.currentTimeMillis();
   }
 
   /** Minecraft takes a screenshot, and {@link ProfilePicture} cuts out the card before it is saved. */
@@ -1501,6 +1684,8 @@ public class ProfileActivity extends SimpleActivity {
     }
     // Your own list keeps its order, so nothing jumps away below the mouse.
     this.scene.presents = Present.offered(this.isOwnProfile() ? List.of() : loaded.wishes, loaded, LocalDate.now(), this.addon.profiles().economy().seasons);
+    this.scene.waiting = this.waiting();
+    this.finishTutorial();
     this.celebrate();
     if (this.edit.window == null && this.isOwnProfile() && !loaded.gifts.isEmpty()) {
       this.edit.window = ProfileEditState.Window.UNPACK;

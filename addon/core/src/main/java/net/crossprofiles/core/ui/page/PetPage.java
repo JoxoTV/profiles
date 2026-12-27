@@ -407,15 +407,14 @@ public final class PetPage extends CardPage {
     for (int i = 0; i <= PetItem.values().length; i++) {
       PetItem item = i == 0 ? null : PetItem.values()[i - 1];
       float[] slot = this.itemSlot(i);
-      boolean fits = item == null || item.fits(this.shown);
-      boolean open = fits && (item == null || level >= item.level());
+      boolean open = item == null || level >= item.level();
       String key = item == null ? "" : item.key();
       this.choice(slot, key.equals(pet.item), open);
       PetPicture.draw(this.p, this.shown, pet.stage(), pet.color, item, PetPicture.Pose.IDLE, slot[0] + 10, slot[1] + 1, 2.0F / 3.0F, open ? WHITE : 0xFF585868);
       if (!open) {
         this.p.texture("icon_lock.png", slot[0] + slot[2] - 10, slot[1] + 2, 8, 8);
       }
-      this.explain(slot, this.text(item == null ? "pet.nothing" : "pet.item." + key) + (open ? "" : "\n" + (fits ? this.text("pet.fromLevel", item.level()) : this.text("pet.ownWings"))));
+      this.explain(slot, this.text(item == null ? "pet.nothing" : "pet.item." + key) + (open ? "" : "\n" + this.text("pet.fromLevel", item.level())));
     }
   }
 
@@ -595,9 +594,7 @@ public final class PetPage extends CardPage {
     for (int i = 0; i <= PetItem.values().length; i++) {
       if (this.clicked(this.itemSlot(i))) {
         PetItem item = i == 0 ? null : PetItem.values()[i - 1];
-        if (item != null && !item.fits(this.shown)) {
-          this.host.say(this.text("pet.ownWings"), true);
-        } else if (item != null && level < item.level()) {
+        if (item != null && level < item.level()) {
           this.host.say(this.text("pet.fromLevel", item.level()), true);
         } else {
           this.change("pet.item", item == null ? "" : item.key());

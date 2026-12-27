@@ -77,6 +77,18 @@
         "online": {
           "name": "Online"
         }
+      },
+      "intros": {
+        "name": "Visa intron",
+        "description": "En kort animation när ett kort öppnas."
+      },
+      "depth": {
+        "name": "Djup med musen",
+        "description": "Bakgrunderna rör sig lite med musen."
+      },
+      "calm": {
+        "name": "Färre animationer",
+        "description": "Kortare intron, och djuret stannar vid namnet."
       }
     },
     "commands": {
@@ -348,7 +360,18 @@
       "connectLater": "Du ansluts så snart servern är öppen.",
       "links": "Dina länkar",
       "linksInfo": "Klicka på en rad för att skriva ditt namn. Med en bock ser alla det.",
-      "linkShown": "Visa det på mitt kort"
+      "linkShown": "Visa det på mitt kort",
+      "fold": {
+        "general": "Allmänt",
+        "bar": "Anpassa menyraden",
+        "effects": "Intro och effekter"
+      },
+      "introduction": "Introduktion",
+      "introOwn": "Ditt intro",
+      "introPreview": "Se introt",
+      "intros": "Visa intron",
+      "depth": "Djup med musen",
+      "calm": "Färre animationer"
     },
     "frame": {
       "default": "Standardgrå",
@@ -678,7 +701,12 @@
       "already_watered": "Här är det redan vattnat idag.",
       "garden_wet": "Tillräckligt många vänner har hjälpt idag.",
       "garden_closed": "Den här trädgården är privat just nu.",
-      "only_grown": "Det går inte att köpa. Det växer i trädgården."
+      "only_grown": "Det går inte att köpa. Det växer i trädgården.",
+      "not_enough_clover": "Du har inte tillräckligt med klöver.",
+      "place_closed": "Den här platsen är inte din än.",
+      "place_taken": "Här växer det redan något.",
+      "not_ripe": "Det är inte moget än.",
+      "barn_empty": "Det finns inget att sälja just nu."
     },
     "order": {
       "newest": "Nyaste först",
@@ -743,6 +771,10 @@
       "3": {
         "title": "Ramar och dekorationer",
         "text": "Här köper du nya looks. Klicka på en bild för att prova den."
+      },
+      "4": {
+        "title": "Upptäck mer",
+        "text": "I menyn finns husdjur, trädgård, museum och event. I kugghjulet väljer du vad som syns här."
       }
     },
     "audience": {
@@ -866,7 +898,6 @@
       "items": "Accessoarer",
       "nothing": "Inget",
       "fromLevel": "Från nivå %s",
-      "ownWings": "Har redan egna vingar",
       "color": {
         "brown": "Brun",
         "pink": "Rosa",
@@ -890,8 +921,7 @@
         "glasses": "Solglasögon",
         "hat": "Hög hatt",
         "santa": "Tomteluva",
-        "crown": "Krona",
-        "wings": "Små vingar"
+        "crown": "Krona"
       },
       "free": "Gratis",
       "take": "Hämta gratis",
@@ -956,7 +986,20 @@
       "bar": "Anpassa menyraden",
       "barInfo": "Upp till 5 ikoner får plats. Resten finns i menyn.",
       "full": "Det finns ingen plats kvar. Ta bort något först.",
-      "reset": "Återställ"
+      "reset": "Återställ",
+      "info": {
+        "friends": "Dina vänner från LabyMod",
+        "events": "Jul, nyår och påsk",
+        "news": "Vad som är nytt",
+        "shop": "Köp ramar och dekorationer",
+        "badges": "Alla märken och vad som saknas",
+        "wishes": "Vad du önskar dig",
+        "codes": "Lös in en presentkod",
+        "ranking": "De bästa spelarna",
+        "pets": "Ditt djur, nivåer och färger",
+        "garden": "Plantera, vattna och låt växa",
+        "museum": "Dina minnen i montrar"
+      }
     },
     "badges": {
       "count": "%s av %s märken",
@@ -994,7 +1037,7 @@
       "thanks": "Tack! Trädgården hos %s växer nu snabbare.",
       "wet": "Redan vattnad idag",
       "dry": "Vill gärna ha vatten idag",
-      "brings": "Har gett dig dekorationen: %s",
+      "brings": "Ger %s stycken, var och en cirka %s klöver",
       "willBring": "Ger dig till slut dekorationen: %s",
       "gift": "Din sällsynta blomma blommar! Ny dekoration: %s",
       "remove": "Gräv upp",
@@ -1020,7 +1063,112 @@
         "jungle": "Djungelträd",
         "acacia": "Akacia",
         "cherry_tree": "Körsbärsträd",
-        "mangrove": "Mangrove"
+        "mangrove": "Mangrove",
+        "daisy": "Tusensköna",
+        "wheat": "Vete",
+        "snowdrop": "Snödroppe",
+        "bluebell": "Blåklocka",
+        "strawberry": "Jordgubbe",
+        "carrot": "Morot",
+        "rose": "Ros",
+        "forget_me_not": "Förgätmigej",
+        "lavender": "Lavendel",
+        "marigold": "Ringblomma",
+        "pumpkin": "Pumpa",
+        "pansy": "Pensé",
+        "daffodil": "Påsklilja",
+        "cabbage": "Kål",
+        "corn": "Majs",
+        "hyacinth": "Hyacint",
+        "tomato": "Tomat",
+        "gerbera": "Gerbera",
+        "cactus": "Kaktus",
+        "chili": "Chili",
+        "mushroom": "Flugsvamp",
+        "iris": "Iris",
+        "eggplant": "Aubergine",
+        "peony": "Pion",
+        "bamboo": "Bambu",
+        "hydrangea": "Hortensia",
+        "foxglove": "Fingerborgsblomma",
+        "melon": "Melon",
+        "dahlia": "Dahlia",
+        "hibiscus": "Hibiskus",
+        "blueberry": "Blåbär",
+        "paradise": "Paradisfågelblomma",
+        "raspberry": "Hallon",
+        "flytrap": "Venusflugfälla",
+        "pineapple": "Ananas",
+        "glowshroom": "Lysande svamp",
+        "chrysanthemum": "Krysantemum",
+        "fireflower": "Eldblomma",
+        "rainbow_rose": "Regnbågsros",
+        "apple": "Äppelträd",
+        "orange": "Apelsinträd",
+        "lemon": "Citronträd",
+        "maple": "Lönn",
+        "chestnut": "Kastanj",
+        "willow": "Tårpil",
+        "palm": "Palm",
+        "jacaranda": "Jakaranda",
+        "frost_tree": "Frostträd",
+        "golden_tree": "Guldträd",
+        "rainbow_tree": "Regnbågsträd"
+      },
+      "field": {
+        "0": "Din trädgård",
+        "1": "Växthus",
+        "2": "Kvarnåkern",
+        "3": "Bondgård"
+      },
+      "fieldInfo": {
+        "0": "Här började allt.",
+        "1": "Här växer allt lika fort på vintern.",
+        "2": "Gott om plats vid den gamla kvarnen.",
+        "3": "En hel gård med dammar och bin."
+      },
+      "later": "Senare",
+      "askPlace": "Låsa upp den här platsen?",
+      "askPlaceInfo": "Varje ny plats kostar lite mer.",
+      "saleBed": "Ny rabatt: %s klöver",
+      "saleTree": "Plats för ett träd: %s klöver",
+      "bought": "Det är ditt nu!",
+      "free": "Gratis",
+      "cans": "Välj en vattenkanna",
+      "harvestAll": "Skörda (%s)",
+      "harvested": "Skördat: %sx %s",
+      "pieces": "växter",
+      "replant": "Plantera om (%s)",
+      "replantInfo": "Planterar samma som sist överallt",
+      "replanted": "Allt är planterat igen!",
+      "ripeHint": "Moget! Klicka för att skörda",
+      "soon": "Snart moget",
+      "hours": "Moget om cirka %s timmar",
+      "slow": "hälften så fort på vintern",
+      "winter": "Det är vinter! Ute växer allt långsammare, men inte i växthuset.",
+      "can": {
+        "red": "Röd kanna",
+        "blue": "Droppkanna",
+        "green": "Bladkanna",
+        "yellow": "Bikanna",
+        "pink": "Hjärtkanna",
+        "copper": "Kopparkanna",
+        "night": "Månkanna",
+        "ice": "Iskanna",
+        "gold": "Guldkanna",
+        "rainbow": "Regnbågskanna"
+      },
+      "thing": {
+        "gnome": "Trädgårdstomte",
+        "lanterns": "Lyktor",
+        "bench": "Bänk",
+        "birdhouse": "Fågelholk",
+        "scarecrow": "Fågelskrämma",
+        "beehive": "Bikupa",
+        "flamingo": "Flamingo",
+        "fountain": "Fontän",
+        "arch": "Rosbåge",
+        "statue": "Guldkatt"
       }
     },
     "museum": {
@@ -1069,6 +1217,30 @@
         "coins_1000": "Sparat 1 000 coins",
         "coins_10000": "Sparat 10 000 coins"
       }
+    },
+    "introStyle": {
+      "pixels": "Pixlar",
+      "classic": "Klassiskt",
+      "portal": "Portal",
+      "magic": "Magi",
+      "book": "Bok",
+      "dimension": "Dimension"
+    },
+    "market": {
+      "title": "Marknad",
+      "sell": "Sälj",
+      "cans": "Vattenkannor",
+      "things": "Pynt",
+      "fields": "Åkrar",
+      "money": "Klöver: pengarna i din trädgård. De har inget med coins att göra.",
+      "empty": "Inget att sälja än",
+      "emptyInfo": "Skörda mogna växter i din trädgård, så hamnar de här.",
+      "rate": "Dagens pris: %s procent. Klicka för att sälja",
+      "sellAll": "Sälj allt: %s",
+      "sold": "Sålt! Du får %s klöver.",
+      "choose": "Använd",
+      "chosen": "Vald",
+      "owned": "Din"
     }
   }
 }

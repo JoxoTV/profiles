@@ -77,6 +77,18 @@
         "online": {
           "name": "Online"
         }
+      },
+      "intros": {
+        "name": "Show intros",
+        "description": "A short animation plays when a card opens."
+      },
+      "depth": {
+        "name": "Depth with the mouse",
+        "description": "The backgrounds move a little with the mouse."
+      },
+      "calm": {
+        "name": "Fewer animations",
+        "description": "Shorter intros, and your pet stays next to the name."
       }
     },
     "commands": {
@@ -348,7 +360,18 @@
       "connectLater": "You are connected as soon as the server is open.",
       "links": "Your links",
       "linksInfo": "Click a line to enter your name. With a check mark, everybody sees it.",
-      "linkShown": "Show it on my card"
+      "linkShown": "Show it on my card",
+      "fold": {
+        "general": "General",
+        "bar": "Customize menu bar",
+        "effects": "Intro and effects"
+      },
+      "introduction": "Introduction",
+      "introOwn": "Your intro",
+      "introPreview": "Watch the intro",
+      "intros": "Show intros",
+      "depth": "Depth with the mouse",
+      "calm": "Fewer animations"
     },
     "frame": {
       "default": "Standard Gray",
@@ -678,7 +701,12 @@
       "already_watered": "This was already watered today.",
       "garden_wet": "Enough friends have helped today.",
       "garden_closed": "This garden is private right now.",
-      "only_grown": "This is not for sale. It grows in the garden."
+      "only_grown": "This is not for sale. It grows in the garden.",
+      "not_enough_clover": "You do not have enough clovers.",
+      "place_closed": "This place is not yours yet.",
+      "place_taken": "Something already grows here.",
+      "not_ripe": "This is not ripe yet.",
+      "barn_empty": "There is nothing to sell right now."
     },
     "order": {
       "newest": "Newest first",
@@ -743,6 +771,10 @@
       "3": {
         "title": "Frames and decorations",
         "text": "Here you buy new looks. Click a picture to try it on."
+      },
+      "4": {
+        "title": "Discover more",
+        "text": "The menu has pets, your garden, your museum, and events. The gear decides what stands up here."
       }
     },
     "audience": {
@@ -866,7 +898,6 @@
       "items": "Accessories",
       "nothing": "Nothing",
       "fromLevel": "From level %s",
-      "ownWings": "Has wings of its own",
       "color": {
         "brown": "Brown",
         "pink": "Pink",
@@ -890,8 +921,7 @@
         "glasses": "Sunglasses",
         "hat": "Top Hat",
         "santa": "Santa Hat",
-        "crown": "Crown",
-        "wings": "Little Wings"
+        "crown": "Crown"
       },
       "free": "Free",
       "take": "Get it for free",
@@ -956,7 +986,20 @@
       "bar": "Customize the bar",
       "barInfo": "Up to 5 icons fit at the top. Everything else is in the menu.",
       "full": "There is no more room at the top. Take something out first.",
-      "reset": "Restore the defaults"
+      "reset": "Restore the defaults",
+      "info": {
+        "friends": "Your friends from LabyMod",
+        "events": "Christmas, New Year, and Easter",
+        "news": "What is new",
+        "shop": "Buy frames and decorations",
+        "badges": "All badges and what is missing",
+        "wishes": "What you wish for",
+        "codes": "Redeem a gift code",
+        "ranking": "The best players",
+        "pets": "Your pet, levels, and colors",
+        "garden": "Plant, water, and let it grow",
+        "museum": "Your memories in glass cases"
+      }
     },
     "badges": {
       "count": "%s of %s badges",
@@ -994,7 +1037,7 @@
       "thanks": "Thank you! The garden of %s grows faster now.",
       "wet": "Already watered today",
       "dry": "Would like some water today",
-      "brings": "Has brought you this decoration: %s",
+      "brings": "Brings %s pieces, each about %s clovers",
       "willBring": "Brings you this decoration in the end: %s",
       "gift": "Your rare flower blooms! New decoration: %s",
       "remove": "Dig up",
@@ -1020,7 +1063,112 @@
         "jungle": "Jungle Tree",
         "acacia": "Acacia",
         "cherry_tree": "Cherry Tree",
-        "mangrove": "Mangrove"
+        "mangrove": "Mangrove",
+        "daisy": "Daisy",
+        "wheat": "Wheat",
+        "snowdrop": "Snowdrop",
+        "bluebell": "Bluebell",
+        "strawberry": "Strawberry",
+        "carrot": "Carrot",
+        "rose": "Rose",
+        "forget_me_not": "Forget-me-not",
+        "lavender": "Lavender",
+        "marigold": "Marigold",
+        "pumpkin": "Pumpkin",
+        "pansy": "Pansy",
+        "daffodil": "Daffodil",
+        "cabbage": "Cabbage",
+        "corn": "Corn",
+        "hyacinth": "Hyacinth",
+        "tomato": "Tomato",
+        "gerbera": "Gerbera",
+        "cactus": "Cactus",
+        "chili": "Chili",
+        "mushroom": "Red Mushroom",
+        "iris": "Iris",
+        "eggplant": "Eggplant",
+        "peony": "Peony",
+        "bamboo": "Bamboo",
+        "hydrangea": "Hydrangea",
+        "foxglove": "Foxglove",
+        "melon": "Melon",
+        "dahlia": "Dahlia",
+        "hibiscus": "Hibiscus",
+        "blueberry": "Blueberry",
+        "paradise": "Bird of Paradise",
+        "raspberry": "Raspberry",
+        "flytrap": "Venus Flytrap",
+        "pineapple": "Pineapple",
+        "glowshroom": "Glowing Mushroom",
+        "chrysanthemum": "Chrysanthemum",
+        "fireflower": "Fire Flower",
+        "rainbow_rose": "Rainbow Rose",
+        "apple": "Apple Tree",
+        "orange": "Orange Tree",
+        "lemon": "Lemon Tree",
+        "maple": "Maple",
+        "chestnut": "Chestnut",
+        "willow": "Weeping Willow",
+        "palm": "Palm Tree",
+        "jacaranda": "Jacaranda",
+        "frost_tree": "Frost Tree",
+        "golden_tree": "Golden Tree",
+        "rainbow_tree": "Rainbow Tree"
+      },
+      "field": {
+        "0": "Your garden",
+        "1": "Greenhouse",
+        "2": "Windmill Field",
+        "3": "Farm"
+      },
+      "fieldInfo": {
+        "0": "This is where everything began.",
+        "1": "Everything grows here just as fast in winter.",
+        "2": "Plenty of room next to the old windmill.",
+        "3": "A whole farm with ponds and bees."
+      },
+      "later": "Later",
+      "askPlace": "Unlock this place?",
+      "askPlaceInfo": "Every new place costs a little more.",
+      "saleBed": "New bed: %s clovers",
+      "saleTree": "Room for a tree: %s clovers",
+      "bought": "It is yours now!",
+      "free": "Free",
+      "cans": "Choose a watering can",
+      "harvestAll": "Harvest (%s)",
+      "harvested": "Harvested: %sx %s",
+      "pieces": "plants",
+      "replant": "Replant (%s)",
+      "replantInfo": "Plants the same as last time everywhere",
+      "replanted": "Everything is planted again!",
+      "ripeHint": "Ripe! Click to harvest",
+      "soon": "Ripe soon",
+      "hours": "Ripe in about %s hours",
+      "slow": "half as fast in winter",
+      "winter": "It is winter! Everything outside grows slower, but not in the greenhouse.",
+      "can": {
+        "red": "Red Can",
+        "blue": "Droplet Can",
+        "green": "Leaf Can",
+        "yellow": "Bee Can",
+        "pink": "Heart Can",
+        "copper": "Copper Can",
+        "night": "Moon Can",
+        "ice": "Ice Can",
+        "gold": "Golden Can",
+        "rainbow": "Rainbow Can"
+      },
+      "thing": {
+        "gnome": "Garden Gnome",
+        "lanterns": "Lanterns",
+        "bench": "Bench",
+        "birdhouse": "Birdhouse",
+        "scarecrow": "Scarecrow",
+        "beehive": "Beehive",
+        "flamingo": "Flamingo",
+        "fountain": "Fountain",
+        "arch": "Rose Arch",
+        "statue": "Golden Cat"
       }
     },
     "museum": {
@@ -1069,6 +1217,30 @@
         "coins_1000": "Saved 1,000 coins",
         "coins_10000": "Saved 10,000 coins"
       }
+    },
+    "introStyle": {
+      "pixels": "Pixel Build",
+      "classic": "Classic",
+      "portal": "Portal",
+      "magic": "Magic",
+      "book": "Book",
+      "dimension": "Dimension"
+    },
+    "market": {
+      "title": "Market",
+      "sell": "Sell",
+      "cans": "Cans",
+      "things": "Decor",
+      "fields": "Fields",
+      "money": "Clovers: the money for your garden. They have nothing to do with coins.",
+      "empty": "Nothing to sell yet",
+      "emptyInfo": "Harvest ripe plants in your garden, and they end up here.",
+      "rate": "Price today: %s percent. Click to sell",
+      "sellAll": "Sell everything: %s",
+      "sold": "Sold! You get %s clovers.",
+      "choose": "Use",
+      "chosen": "In use",
+      "owned": "Yours"
     }
   }
 }

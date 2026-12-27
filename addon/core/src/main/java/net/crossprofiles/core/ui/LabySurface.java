@@ -43,34 +43,32 @@ final class LabySurface implements Surface {
   }
 
   @Override
-  public void texture(String file, float x, float y, float width, float height) {
-    this.icon(GuiTextures.icon(file), x, y, width, height);
+  public void texture(String file, float x, float y, float width, float height, int color) {
+    this.icon(GuiTextures.icon(file), x, y, width, height, color);
   }
 
   @Override
-  public void sprite(String file, int index, int count, int pixels, float x, float y, float width, float height) {
-    this.icon(GuiTextures.sprite(file, index, count, pixels), x, y, width, height);
+  public void sprite(String file, int index, int count, int pixels, float x, float y, float width, float height, int color) {
+    this.icon(GuiTextures.sprite(file, index, count, pixels), x, y, width, height, color);
   }
 
   @Override
   public void part(String file, int sheetWidth, int sheetHeight, int left, int top, int pixelsWide, int pixelsHigh, float x, float y, float width, float height, int color) {
-    Icon icon = GuiTextures.part(file, sheetWidth, sheetHeight, left, top, pixelsWide, pixelsHigh);
-    icon.setHoverOffset(0, 0);
-    this.context.canvas().submitIcon(icon, x, y, width, height, false, color);
+    this.icon(GuiTextures.part(file, sheetWidth, sheetHeight, left, top, pixelsWide, pixelsHigh), x, y, width, height, color);
   }
 
   @Override
-  public void head(String uuid, String username, boolean self, float x, float y, float width, float height) {
-    this.icon(this.heads.icon(uuid, username, self), x, y, width, height);
+  public void head(String uuid, String username, boolean self, float x, float y, float width, float height, int color) {
+    this.icon(this.heads.icon(uuid, username, self), x, y, width, height, color);
   }
 
-  private void icon(Icon icon, float x, float y, float width, float height) {
+  private void icon(Icon icon, float x, float y, float width, float height, int color) {
     if (icon == null) {
       return;
     }
     // hovered=false and no hover offset: a mouse-over must never swap the texture.
     icon.setHoverOffset(0, 0);
-    this.context.canvas().submitIcon(icon, x, y, width, height, false, 0xFFFFFFFF);
+    this.context.canvas().submitIcon(icon, x, y, width, height, false, color);
   }
 
   @Override

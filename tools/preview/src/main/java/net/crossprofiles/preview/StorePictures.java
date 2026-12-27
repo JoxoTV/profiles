@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import javax.imageio.ImageIO;
+import net.crossprofiles.core.shared.Extras;
 import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.Catalog;
 import net.crossprofiles.core.shared.Daily;
@@ -476,6 +477,7 @@ public final class StorePictures {
 
   private static ProfileView.Scene scene(String username, String frame, String decoration) {
     Profile profile = new Profile();
+    profile.extras = new Extras();
     profile.uuid = "0";
     profile.username = username;
     profile.equippedFrame = frame;

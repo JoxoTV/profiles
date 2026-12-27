@@ -626,6 +626,7 @@ public final class LocalProfileStore implements ProfileGateway {
     player.rank = RankCatalog.canonical(player.rank, player.username);
     boolean fresh = player.extras == null && player.playtimeSeconds == 0L;
     player.extras = Extras.clean(player.extras);
+    player.extras.live(System.currentTimeMillis(), LocalDate.now());
     for (String gift : player.extras.gifts()) {
       if (!player.ownedDecorations.contains(gift)) {
         player.ownedDecorations.add(gift);

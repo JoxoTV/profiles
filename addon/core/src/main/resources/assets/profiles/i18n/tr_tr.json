@@ -77,6 +77,18 @@
         "online": {
           "name": "Çevrimiçi"
         }
+      },
+      "intros": {
+        "name": "Girişleri göster",
+        "description": "Kart açılırken kısa bir animasyon oynar."
+      },
+      "depth": {
+        "name": "Fareyle derinlik",
+        "description": "Arka planlar fareyle hafifçe hareket eder."
+      },
+      "calm": {
+        "name": "Daha az animasyon",
+        "description": "Daha kısa girişler ve hayvanın ismin yanında kalır."
       }
     },
     "commands": {
@@ -348,7 +360,18 @@
       "connectLater": "Sunucu açılınca bağlanacaksın.",
       "links": "Bağlantıların",
       "linksInfo": "Adını yazmak için bir satıra tıkla. İşaretliyse herkes görür.",
-      "linkShown": "Kartımda göster"
+      "linkShown": "Kartımda göster",
+      "fold": {
+        "general": "Genel",
+        "bar": "Menü çubuğunu düzenle",
+        "effects": "Giriş ve efektler"
+      },
+      "introduction": "Tanıtım",
+      "introOwn": "Girişin",
+      "introPreview": "Girişi izle",
+      "intros": "Girişleri göster",
+      "depth": "Fareyle derinlik",
+      "calm": "Daha az animasyon"
     },
     "frame": {
       "default": "Standart Gri",
@@ -678,7 +701,12 @@
       "already_watered": "Burası bugün zaten sulandı.",
       "garden_wet": "Bugün yeterince arkadaş yardım etti.",
       "garden_closed": "Bu bahçe şu anda gizli.",
-      "only_grown": "Bu satılık değil. Bahçede yetişir."
+      "only_grown": "Bu satılık değil. Bahçede yetişir.",
+      "not_enough_clover": "Yeterli yoncan yok.",
+      "place_closed": "Bu yer henüz senin değil.",
+      "place_taken": "Burada zaten bir şey büyüyor.",
+      "not_ripe": "Bu henüz olgun değil.",
+      "barn_empty": "Şu anda satacak bir şey yok."
     },
     "order": {
       "newest": "Önce en yeniler",
@@ -743,6 +771,10 @@
       "3": {
         "title": "Çerçeveler ve süsler",
         "text": "Buradan yeni görünümler alırsın. Denemek için bir resme tıkla."
+      },
+      "4": {
+        "title": "Daha fazlasını keşfet",
+        "text": "Menüde hayvanlar, bahçen, müzen ve etkinlikler var. Burada ne duracağını çarktan seçersin."
       }
     },
     "audience": {
@@ -866,7 +898,6 @@
       "items": "Aksesuarlar",
       "nothing": "Hiçbir şey",
       "fromLevel": "Seviye %s ile",
-      "ownWings": "Kendi kanatları var",
       "color": {
         "brown": "Kahverengi",
         "pink": "Pembe",
@@ -890,8 +921,7 @@
         "glasses": "Güneş Gözlüğü",
         "hat": "Silindir Şapka",
         "santa": "Noel Şapkası",
-        "crown": "Taç",
-        "wings": "Küçük Kanatlar"
+        "crown": "Taç"
       },
       "free": "Ücretsiz",
       "take": "Ücretsiz al",
@@ -956,7 +986,20 @@
       "bar": "Menü çubuğunu ayarla",
       "barInfo": "Üste en fazla 5 simge sığar. Diğerleri menüde.",
       "full": "Üstte yer kalmadı. Önce bir şey çıkar.",
-      "reset": "Varsayılana dön"
+      "reset": "Varsayılana dön",
+      "info": {
+        "friends": "LabyMod arkadaşların",
+        "events": "Noel, Yılbaşı ve Paskalya",
+        "news": "Yenilikler",
+        "shop": "Çerçeve ve süs satın al",
+        "badges": "Tüm rozetler ve eksikler",
+        "wishes": "Dileklerin",
+        "codes": "Hediye kodu kullan",
+        "ranking": "En iyi oyuncular",
+        "pets": "Hayvanın, seviyeler ve renkler",
+        "garden": "Ek, sula ve büyüt",
+        "museum": "Vitrinlerde anıların"
+      }
     },
     "badges": {
       "count": "%s / %s rozet",
@@ -994,7 +1037,7 @@
       "thanks": "Teşekkürler! %s oyuncusunun bahçesi artık daha hızlı büyüyor.",
       "wet": "Bugün sulandı",
       "dry": "Bugün su istiyor",
-      "brings": "Sana bu süsü getirdi: %s",
+      "brings": "%s adet verir, her biri yaklaşık %s yonca",
       "willBring": "Sonunda bu süsü getirir: %s",
       "gift": "Nadir çiçeğin açtı! Yeni süs: %s",
       "remove": "Sök",
@@ -1020,7 +1063,112 @@
         "jungle": "Orman Ağacı",
         "acacia": "Akasya",
         "cherry_tree": "Kiraz Ağacı",
-        "mangrove": "Mangrov"
+        "mangrove": "Mangrov",
+        "daisy": "Papatya",
+        "wheat": "Buğday",
+        "snowdrop": "Kardelen",
+        "bluebell": "Çan Çiçeği",
+        "strawberry": "Çilek",
+        "carrot": "Havuç",
+        "rose": "Gül",
+        "forget_me_not": "Unutma Beni",
+        "lavender": "Lavanta",
+        "marigold": "Kadife Çiçeği",
+        "pumpkin": "Balkabağı",
+        "pansy": "Hercai Menekşe",
+        "daffodil": "Nergis",
+        "cabbage": "Lahana",
+        "corn": "Mısır",
+        "hyacinth": "Sümbül",
+        "tomato": "Domates",
+        "gerbera": "Gerbera",
+        "cactus": "Kaktüs",
+        "chili": "Acı Biber",
+        "mushroom": "Kırmızı Mantar",
+        "iris": "Süsen",
+        "eggplant": "Patlıcan",
+        "peony": "Şakayık",
+        "bamboo": "Bambu",
+        "hydrangea": "Ortanca",
+        "foxglove": "Yüksük Otu",
+        "melon": "Karpuz",
+        "dahlia": "Dalya",
+        "hibiscus": "Hibiskus",
+        "blueberry": "Yaban Mersini",
+        "paradise": "Cennet Kuşu Çiçeği",
+        "raspberry": "Ahududu",
+        "flytrap": "Sinekkapan",
+        "pineapple": "Ananas",
+        "glowshroom": "Işıldayan Mantar",
+        "chrysanthemum": "Kasımpatı",
+        "fireflower": "Ateş Çiçeği",
+        "rainbow_rose": "Gökkuşağı Gülü",
+        "apple": "Elma Ağacı",
+        "orange": "Portakal Ağacı",
+        "lemon": "Limon Ağacı",
+        "maple": "Akçaağaç",
+        "chestnut": "Kestane",
+        "willow": "Salkım Söğüt",
+        "palm": "Palmiye",
+        "jacaranda": "Jakaranda",
+        "frost_tree": "Buz Ağacı",
+        "golden_tree": "Altın Ağaç",
+        "rainbow_tree": "Gökkuşağı Ağacı"
+      },
+      "field": {
+        "0": "Bahçen",
+        "1": "Sera",
+        "2": "Yel Değirmeni Tarlası",
+        "3": "Çiftlik"
+      },
+      "fieldInfo": {
+        "0": "Her şey burada başladı.",
+        "1": "Burada her şey kışın da aynı hızda büyür.",
+        "2": "Eski yel değirmeninin yanında bol yer.",
+        "3": "Göletleri ve arılarıyla koca bir çiftlik."
+      },
+      "later": "Sonra",
+      "askPlace": "Bu yeri açmak ister misin?",
+      "askPlaceInfo": "Her yeni yer biraz daha pahalıdır.",
+      "saleBed": "Yeni tarh: %s yonca",
+      "saleTree": "Ağaç yeri: %s yonca",
+      "bought": "Artık senin!",
+      "free": "Bedava",
+      "cans": "Sulama kabı seç",
+      "harvestAll": "Topla (%s)",
+      "harvested": "Toplandı: %sx %s",
+      "pieces": "bitki",
+      "replant": "Yeniden ek (%s)",
+      "replantInfo": "Her yere son ekileni eker",
+      "replanted": "Her şey yeniden ekildi!",
+      "ripeHint": "Olgun! Toplamak için tıkla",
+      "soon": "Yakında olgun",
+      "hours": "Yaklaşık %s saatte olgun",
+      "slow": "kışın yarı hızda",
+      "winter": "Kış geldi! Dışarıda her şey yavaş büyür, serada yavaşlamaz.",
+      "can": {
+        "red": "Kırmızı Kap",
+        "blue": "Damla Kabı",
+        "green": "Yaprak Kabı",
+        "yellow": "Arı Kabı",
+        "pink": "Kalp Kabı",
+        "copper": "Bakır Kap",
+        "night": "Ay Kabı",
+        "ice": "Buz Kabı",
+        "gold": "Altın Kap",
+        "rainbow": "Gökkuşağı Kabı"
+      },
+      "thing": {
+        "gnome": "Bahçe Cücesi",
+        "lanterns": "Fenerler",
+        "bench": "Bank",
+        "birdhouse": "Kuş Evi",
+        "scarecrow": "Korkuluk",
+        "beehive": "Arı Kovanı",
+        "flamingo": "Flamingo",
+        "fountain": "Fıskiye",
+        "arch": "Gül Kemeri",
+        "statue": "Altın Kedi"
       }
     },
     "museum": {
@@ -1069,6 +1217,30 @@
         "coins_1000": "1.000 coin biriktirdi",
         "coins_10000": "10.000 coin biriktirdi"
       }
+    },
+    "introStyle": {
+      "pixels": "Piksel",
+      "classic": "Klasik",
+      "portal": "Portal",
+      "magic": "Sihir",
+      "book": "Kitap",
+      "dimension": "Boyut"
+    },
+    "market": {
+      "title": "Pazar",
+      "sell": "Sat",
+      "cans": "Sulama Kapları",
+      "things": "Süsler",
+      "fields": "Tarlalar",
+      "money": "Yonca: bahçenin parası. Coin ile ilgisi yoktur.",
+      "empty": "Henüz satacak bir şey yok",
+      "emptyInfo": "Bahçendeki olgun bitkileri topla, buraya gelirler.",
+      "rate": "Bugünkü fiyat: yüzde %s. Satmak için tıkla",
+      "sellAll": "Hepsini sat: %s",
+      "sold": "Satıldı! %s yonca kazandın.",
+      "choose": "Kullan",
+      "chosen": "Seçili",
+      "owned": "Senin"
     }
   }
 }

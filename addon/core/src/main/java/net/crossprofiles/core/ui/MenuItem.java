@@ -55,6 +55,17 @@ public enum MenuItem {
     return this.key;
   }
 
+  /** Everything below one headline. */
+  public static List<MenuItem> of(Group group) {
+    List<MenuItem> items = new ArrayList<>();
+    for (MenuItem item : values()) {
+      if (item.group == group) {
+        items.add(item);
+      }
+    }
+    return items;
+  }
+
   /** What stands in the bar for somebody who has never changed it. */
   public static List<MenuItem> usual() {
     List<MenuItem> usual = new ArrayList<>();

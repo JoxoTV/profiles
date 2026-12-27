@@ -29,6 +29,8 @@ final class PageFrames {
     all.put("page_easter", frame("easter", ramp("3c2010 7c5030 a87848 d0a470 f4d4a4"), ramp("6c2040 b84c78 ec88ac ffc0d4 fff0f4"), PageFrames::easter));
     all.put("page_pets", frame("pets", ramp("2c140a 5c3418 8c5428 b87c44 e4b078"), ramp("0c3c40 1c7478 38acac 78dcd4 d0fcf4"), PageFrames::pets));
     all.put("page_garden", frame("garden", ramp("2c1a0c 5c3c20 8c6034 bc8c54 e8c48c"), ramp("143c18 2c6c2c 4c9c40 84c864 ccf49c"), PageFrames::garden));
+    all.put("page_market", frame("market", ramp("2c140c 5c341c 84502c a87040 cc9860"), GOLD, c -> {
+    }));
     all.put("page_museum", frame("museum", ramp("1c1a24 3c3a48 5c5a70 84829a b8b6c8"), GOLD, c -> {
     }));
     all.put("page_menu", frame("menu", ramp("1c1024 44284c 6c4470 9c6c98 d0a8c4"), GOLD, c -> {

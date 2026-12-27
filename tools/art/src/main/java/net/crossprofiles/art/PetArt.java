@@ -106,6 +106,11 @@ final class PetArt {
     }
   }
 
+  /** The cat as a statue, in the colors of its rig. */
+  static void sculpture(PetRig rig) {
+    cat(rig);
+  }
+
   // --- animals that sit on their hind legs ---
 
   private static void cat(PetRig r) {
@@ -675,6 +680,8 @@ final class PetArt {
       r.mouth(-14 - reach, y - 1, r.is(PetRig.HAPPY));
       r.cheeks(-17 - reach, -9.8 - reach, y - .4);
       r.anchors(-13 - reach, y + 4.8 * h, -12 - reach, y - 4.6);
+      // Its eyes are in, so nothing can rest on them.
+      r.bare = shy;
     } else {
       r.anchors(4, 27, 4, 8);
       r.bare = true;

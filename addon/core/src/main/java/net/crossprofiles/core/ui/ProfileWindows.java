@@ -43,6 +43,9 @@ final class ProfileWindows {
   private final NumberFormat numbers;
   private final Map<String, Paragraph> wrapped = new HashMap<>();
   private ProfilePalette.Theme theme;
+  /** Explains the switch under the mouse. */
+  private String tip;
+  private float[] tipSlot;
 
   ProfileWindows(Painter painter, ProfileView.Scene scene, ProfileView.Texts texts, NumberFormat numbers) {
     this.p = painter;
@@ -121,8 +124,105 @@ final class ProfileWindows {
 
   // --- windows ---
 
+  /** Three parts below each other. A click on a headline folds that part out and the one before it in. */
   private void settings() {
-    this.panel(WindowSlots.settings(this.scene.own));
+    boolean own = this.scene.own;
+    ProfileEditState edit = this.scene.edit;
+    float open = this.scene.fold;
+    this.panel(WindowSlots.settings(own, edit.fold, edit.folded, open));
+    for (ProfileEditState.Fold line : ProfileEditState.Fold.of(own)) {
+      float[] slot = WindowSlots.foldLine(own, line, edit.fold, edit.folded, open);
+      boolean shown = line == edit.fold;
+      this.p.rect(slot[0], slot[1], slot[2], slot[3], this.hovered(slot) ? this.theme.button().base() : shown ? this.theme.divider() : 0x28FFFFFF);
+      this.arrow(slot[0] + 5, slot[1] + 4, shown);
+      this.p.left(this.text("fold." + line.name().toLowerCase(Locale.ROOT)), slot[0] + 16, slot[1], slot[3], shown ? GOLD : WHITE, 1.0F);
+    }
+    if (open < 1.0F && edit.folded != edit.fold) {
+      this.fold(edit.folded, edit.fold, 1.0F - open);
+    }
+    this.fold(edit.fold, edit.folded, open);
+    this.drawTip();
+  }
+
+  /** The visible piece of a part that folds out or in. */
+  private void fold(ProfileEditState.Fold fold, ProfileEditState.Fold other, float open) {
+    boolean own = this.scene.own;
+    float[] area = WindowSlots.foldArea(own, fold, other, open);
+    this.p.pushClip(area[0], area[1], area[2], area[3]);
+    this.p.drift(0.0F, area[1] - WindowSlots.foldArea(own, fold, fold, 1.0F)[1], 1.0F);
+    this.tip = null;
+    switch (fold) {
+      case GENERAL -> this.general();
+      case BAR -> this.barSwitches();
+      case EFFECTS -> this.effects();
+    }
+    this.p.drift(0.0F, 0.0F, 1.0F);
+    this.p.popClip();
+  }
+
+  /** Points to the right while a part is closed, and down while it is open. */
+  private void arrow(float x, float y, boolean open) {
+    for (int i = 0; i < 4; i++) {
+      this.p.rect(x + i, open ? y + 1 + i : y + i, open ? 7 - i * 2 : 1, open ? 1 : 7 - i * 2, GOLD);
+    }
+  }
+
+  /** What belongs into the bar at the top of the card. The bar changes at once. */
+  private void barSwitches() {
+    for (MenuItem.Group group : MenuItem.Group.values()) {
+      float[] headline = WindowSlots.barGroup(group);
+      this.p.left(this.texts.get("profiles.menu.group." + group.key()), headline[0], headline[1], headline[3], this.theme.mutedText(), 0.67F);
+      for (MenuItem item : MenuItem.of(group)) {
+        float[] slot = WindowSlots.barSwitch(item);
+        boolean on = this.scene.bar.contains(item);
+        boolean full = !on && this.scene.bar.size() >= MenuItem.MOST;
+        boolean hovered = this.hovered(slot);
+        this.p.card(slot, hovered ? GOLD : this.theme.divider(), hovered ? 0xFF24242C : 0xFF17171C);
+        this.p.texture(item.icon(), slot[0] + 3, slot[1] + 3, 9, 9);
+        String name = this.texts.get("profiles.menu.item." + item.key());
+        this.p.left(name, slot[0] + 15, slot[1], slot[3], full ? this.theme.mutedText() : WHITE, this.p.fitText(name, slot[2] - 37, 1.0F));
+        this.toggle(slot[0] + slot[2] - 20, slot[1] + 3, on, full);
+        if (hovered) {
+          this.tip = this.texts.get(full ? "profiles.menu.full" : "profiles.menu.info." + item.key());
+          this.tipSlot = slot;
+        }
+      }
+    }
+    this.button(WindowSlots.barReset(), this.theme.button(), this.texts.get("profiles.menu.reset"));
+  }
+
+  private void toggle(float x, float y, boolean on, boolean off) {
+    this.p.card(new float[] {x, y, 17, 9}, on ? 0xFF9BE07A : 0xFF5C5A68, on ? 0xFF3C8A34 : 0xFF2A2932);
+    this.p.rect(x + (on ? 10 : 2), y + 2, 5, 5, off ? 0xFF5C5A68 : WHITE);
+  }
+
+  /** The own intro, and what moves on this computer. */
+  private void effects() {
+    boolean own = this.scene.own;
+    ProfileEditState.Fold fold = ProfileEditState.Fold.EFFECTS;
+    int row = 0;
+    if (own) {
+      this.setting(fold, row++, "introOwn", this.texts.get("profiles.introStyle." + this.scene.profile.extras.intro), false);
+      this.button(WindowSlots.wideButton(true, fold, row++, 0, 1), ProfilePalette.BUY, this.text("introPreview"));
+    }
+    this.setting(fold, row++, "intros", this.text(this.scene.intros ? "on" : "off"), this.scene.intros);
+    this.setting(fold, row++, "depth", this.text(this.scene.depth ? "on" : "off"), this.scene.depth);
+    this.setting(fold, row, "calm", this.text(this.scene.calm ? "on" : "off"), this.scene.calm);
+  }
+
+  /** One line about whatever the mouse points at. */
+  private void drawTip() {
+    if (this.tip == null) {
+      return;
+    }
+    float width = Math.min(GuiSlots.OWN_LIST[2], this.p.textWidth(this.tip, 1.0F) + 12);
+    float x = Math.max(GuiSlots.HEADER[0], Math.min(GuiSlots.CLOSE[0] + GuiSlots.CLOSE[2] - width, this.tipSlot[0] + (this.tipSlot[2] - width) / 2.0F));
+    float[] card = {x, this.tipSlot[1] - 15, width, 14};
+    this.p.card(card, GOLD, 0xFF14141C);
+    this.p.centered(this.tip, card, WHITE, 1.0F);
+  }
+
+  private void general() {
     this.setting(0, "language", this.scene.language.isEmpty() ? this.texts.get("profiles.settings.language.entries.auto") : this.scene.language, false);
     this.setting(1, "animations", this.text(this.scene.animations ? "on" : "off"), this.scene.animations);
     this.setting(2, "sounds", this.text(this.scene.sounds ? "on" : "off"), this.scene.sounds);
@@ -132,14 +232,21 @@ final class ProfileWindows {
       this.setting(4, "birthday", birthday.isEmpty() ? this.text("enter") : birthday, false);
       this.setting(5, "connected", this.text(this.scene.connected ? "on" : "off"), this.scene.connected);
       this.setting(6, "commentsFrom", this.texts.get("profiles.audience." + Audience.of(this.scene.profile.commentsFrom).key()), false);
+      this.button(WindowSlots.introductionButton(), this.theme.button(), this.text("introduction"));
       this.button(WindowSlots.deleteDataButton(), ProfilePalette.DANGER, this.text("deleteData"));
     }
     this.button(WindowSlots.pictureButton(this.scene.own), this.theme.button(), this.text("savePicture"));
   }
 
   private void setting(int row, String name, String value, boolean on) {
-    float[] button = WindowSlots.settingButton(this.scene.own, row);
-    this.p.left(this.text(name), WindowSlots.settings(this.scene.own)[0] + 8, button[1], button[3], WHITE, 1.0F);
+    this.setting(ProfileEditState.Fold.GENERAL, row, name, value, on);
+  }
+
+  private void setting(ProfileEditState.Fold fold, int row, String name, String value, boolean on) {
+    float[] button = WindowSlots.settingButton(this.scene.own, fold, row);
+    float left = WindowSlots.wideButton(this.scene.own, fold, row, 0, 1)[0] + 2;
+    String label = this.text(name);
+    this.p.left(label, left, button[1], button[3], WHITE, this.p.fitText(label, button[0] - left - 3, 1.0F));
     this.button(button, on ? ProfilePalette.SUCCESS : this.theme.button(), value);
   }
 

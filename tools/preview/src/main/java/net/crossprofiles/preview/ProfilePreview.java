@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import javax.imageio.ImageIO;
+import net.crossprofiles.core.shared.Extras;
 import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.EmojiCatalog;
 import net.crossprofiles.core.shared.Catalog;
@@ -383,7 +384,7 @@ public final class ProfilePreview {
     row.animations = false;
     this.save(row, new File(out, "badges_arrows.png"));
     this.save(row, new File(out, "size_large.png"), 1.25F);
-    row.pressed = WindowSlots.WISHES_BUTTON;
+    row.pressed = WindowSlots.menu(true);
     this.save(row, new File(out, "pressed_wishes.png"));
     row.pressed = GuiSlots.BIO_EDIT;
     this.save(row, new File(out, "pressed_edit.png"));
@@ -468,6 +469,7 @@ public final class ProfilePreview {
   private static ProfileView.Scene scene(String frame, boolean own, String rank) {
     ProfileView.Scene scene = new ProfileView.Scene();
     Profile profile = new Profile();
+    profile.extras = new Extras();
     profile.uuid = "0";
     profile.username = own ? "JoxoTV" : "Alex";
     profile.rank = rank;

@@ -28,6 +28,7 @@ import net.crossprofiles.core.ui.page.ChristmasPage;
 import net.crossprofiles.core.ui.page.EasterPage;
 import net.crossprofiles.core.ui.page.EventsPage;
 import net.crossprofiles.core.ui.page.GardenPage;
+import net.crossprofiles.core.ui.page.MarketPage;
 import net.crossprofiles.core.ui.page.MenuPage;
 import net.crossprofiles.core.ui.page.MuseumPage;
 import net.crossprofiles.core.ui.page.NewYearPage;
@@ -181,33 +182,75 @@ public final class PagePreview {
   }
 
   private void garden(boolean all) throws IOException {
+    Host fresh = new Host(LocalDate.of(2027, 5, 12));
+    this.save(new GardenPage(fresh, () -> LocalDateTime.of(2027, 5, 12, 14, 0)), "garden_new", START, 0, 0);
     Host host = new Host(LocalDate.of(2027, 5, 12));
-    host.extras.garden.care = 5_000;
-    String[] seeds = {"poppy", "dandelion", "cornflower", "tulip", "sunflower", "lily", "orchid", "cherry", "moonflower", "starflower", "crystalflower", null, "oak", "cherry_tree", "birch", "acacia"};
+    host.extras.garden.care = 7_000;
+    host.extras.garden.money = 99_999;
+    host.extras.garden.fields = 4;
+    for (int place = 0; place < 64; place++) {
+      if (!host.extras.garden.open(place) && place != 11 && place != 27) {
+        host.extras.garden.open.add(place);
+      }
+    }
+    String[] seeds = {"rose", "lavender", "strawberry", "daffodil", "sunflower", "hydrangea", "orchid", "pumpkin", "moonflower", "starflower", "rainbow_rose", null, "apple", "cherry_tree", "birch", "willow",
+        "tomato", "pineapple", "melon", "cactus", "bamboo", "hibiscus", "eggplant", "chili", "paradise", "flytrap", "raspberry", null, "palm", "orange", "lemon", "jungle",
+        "wheat", "wheat", "corn", "corn", "wheat", "wheat", "cabbage", "carrot", "cabbage", "carrot", "cabbage", "carrot", "maple", "chestnut", "golden_tree", "apple",
+        "tulip", "tulip", "poppy", "daisy", "peony", "dahlia", "iris", "lily", "gerbera", "cornflower", "marigold", "pansy", "frost_tree", "jacaranda", "rainbow_tree", "acacia"};
     for (int i = 0; i < seeds.length; i++) {
       if (seeds[i] != null) {
         host.act("garden.plant", i + ":" + seeds[i], result -> {
         });
-        host.extras.garden.at(i).growth = i == 0 ? 0 : i == 1 ? 25 : i == 2 ? 70 : i == 3 ? 130 : i == 14 ? 200 : 9_000;
+        host.extras.garden.at(i).growth = i == 2 ? 20 : i == 3 ? 100 : i == 14 ? 150 : 9_000;
       }
     }
     host.act("pet.get", "cat", result -> {
     });
+    host.extras.garden.money = 1_240;
+    host.extras.garden.things.addAll(List.of("gnome", "lanterns", "bench", "birdhouse", "flamingo", "beehive", "fountain"));
     host.memory.putAll(Map.of("grown.vines", "yes", "grown.butterflies", "yes", "grown.blossoms", "yes"));
     GardenPage page = new GardenPage(host, () -> LocalDateTime.of(2027, 5, 12, 14, 0));
     this.save(page, "garden", START, 0, 0);
+    page.click(384, 145);
+    this.save(page, "garden_glass", START, 0, 0);
+    page.click(384, 145);
+    this.save(page, "garden_mill", START, 0, 0);
+    page.click(384, 145);
+    this.save(page, "garden_farm", START, 0, 0);
+    this.market(host);
+    page = new GardenPage(host, () -> LocalDateTime.of(2027, 5, 12, 14, 0));
+    host.extras.garden.fields = 1;
     page.click(358, 230);
+    this.save(page, "garden_place", START, 0, 0);
+    page.click(5, 5);
+    host.extras.garden.plants.remove("0");
     host.extras.garden.care = 420;
+    page.click(75, 186);
     this.save(page, "garden_seeds", START, 230, 130);
+    page.scroll(3);
+    this.save(page, "garden_seeds_more", START, 0, 0);
     page.click(5, 5);
     page.click(190, 186);
     this.save(page, "garden_plant", START, 0, 0);
+    page.click(5, 5);
+    page.click(384, 145);
+    this.save(page, "garden_offer", START, 0, 0);
     if (!all) {
       return;
     }
-    page.click(5, 5);
+    page.click(270, 155);
     page.click(100, 57);
-    this.save(page, "garden_water", START + 500, 0, 0);
+    this.save(page, "garden_water", START + 1_100, 0, 0);
+    page.click(180, 57);
+    this.save(page, "garden_harvest", START + 9_000, 0, 0);
+    this.draw(page, START + 9_300, 0, 0);
+    this.save(page, "garden_replant", START + 9_500, 0, 0);
+    page.click(180, 57);
+    for (int i = 0; i < 16; i++) {
+      if (host.extras.garden.at(i) != null) {
+        host.extras.garden.at(i).growth = 9_000;
+      }
+    }
     int month = 0;
     for (LocalDate day : List.of(LocalDate.of(2027, 7, 12), LocalDate.of(2026, 10, 12), LocalDate.of(2027, 1, 12))) {
       Host later = new Host(day);
@@ -215,9 +258,21 @@ public final class PagePreview {
       later.extras.pets.putAll(host.extras.pets);
       later.extras.pet = "cat";
       later.memory.putAll(host.memory);
+      later.memory.put("frost", "x");
       int hour = month == 0 ? 22 : 12;
       this.save(new GardenPage(later, () -> LocalDateTime.of(2027, 7, 12, hour, 0)), "garden_" + new String[] {"night", "autumn", "winter"}[month++], START, 0, 0);
     }
+  }
+
+  private void market(Host host) throws IOException {
+    this.save(new MarketPage(host, MarketPage.Tab.SELL), "market_empty", START, 0, 0);
+    host.extras.garden.barn.putAll(Map.of("rose", 15, "apple", 5, "lavender", 10, "pumpkin", 5, "sunflower", 25, "rainbow_rose", 5, "wheat", 40));
+    this.save(new MarketPage(host, MarketPage.Tab.SELL), "market", START, 90, 120);
+    this.save(new MarketPage(host, MarketPage.Tab.CANS), "market_cans", START, 0, 0);
+    this.save(new MarketPage(host, MarketPage.Tab.THINGS), "market_things", START, 0, 0);
+    host.extras.garden.fields = 2;
+    this.save(new MarketPage(host, MarketPage.Tab.FIELDS), "market_fields", START, 0, 0);
+    host.extras.garden.fields = 4;
   }
 
   private void museum() throws IOException {

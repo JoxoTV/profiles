@@ -77,6 +77,18 @@ public final class ProfileEditState {
     TOP
   }
 
+  /** Parts of the settings. One of them is open, and the others only show their headline. */
+  public enum Fold {
+    GENERAL,
+    BAR,
+    EFFECTS;
+
+    /** Only your own card has a bar. */
+    public static List<Fold> of(boolean ownProfile) {
+      return ownProfile ? List.of(values()) : List.of(GENERAL, EFFECTS);
+    }
+  }
+
   /**
    * One row of the open picker.
    *
@@ -114,6 +126,10 @@ public final class ProfileEditState {
   /** The open window, or null. */
   public Window window;
   public int introStep;
+  /** Open part of the settings, the one before it, and when it opened. */
+  public Fold fold = Fold.GENERAL;
+  public Fold folded = Fold.GENERAL;
+  public long foldedAt;
   /** Open page of the list of friends. */
   public int friendPage;
   public int presentPage;

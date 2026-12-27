@@ -77,6 +77,18 @@
         "online": {
           "name": "Online"
         }
+      },
+      "intros": {
+        "name": "Intro's tonen",
+        "description": "Een korte animatie bij het openen van een kaart."
+      },
+      "depth": {
+        "name": "Diepte met de muis",
+        "description": "De achtergronden bewegen licht mee met de muis."
+      },
+      "calm": {
+        "name": "Minder animaties",
+        "description": "Kortere intro's, en je dier blijft naast de naam."
       }
     },
     "commands": {
@@ -348,7 +360,18 @@
       "connectLater": "Je wordt verbonden zodra de server open is.",
       "links": "Je links",
       "linksInfo": "Klik op een regel om je naam in te vullen. Met een vinkje ziet iedereen het.",
-      "linkShown": "Op mijn kaart tonen"
+      "linkShown": "Op mijn kaart tonen",
+      "fold": {
+        "general": "Algemeen",
+        "bar": "Menubalk aanpassen",
+        "effects": "Intro en effecten"
+      },
+      "introduction": "Uitleg",
+      "introOwn": "Jouw intro",
+      "introPreview": "Intro bekijken",
+      "intros": "Intro's tonen",
+      "depth": "Diepte met de muis",
+      "calm": "Minder animaties"
     },
     "frame": {
       "default": "Standaard Grijs",
@@ -678,7 +701,12 @@
       "already_watered": "Hier is vandaag al water gegeven.",
       "garden_wet": "Er hebben vandaag genoeg vrienden geholpen.",
       "garden_closed": "Deze tuin is nu privé.",
-      "only_grown": "Dit is niet te koop. Het groeit in de tuin."
+      "only_grown": "Dit is niet te koop. Het groeit in de tuin.",
+      "not_enough_clover": "Je hebt niet genoeg klavers.",
+      "place_closed": "Deze plek is nog niet van jou.",
+      "place_taken": "Hier groeit al iets.",
+      "not_ripe": "Dit is nog niet rijp.",
+      "barn_empty": "Er is nu niets te verkopen."
     },
     "order": {
       "newest": "Nieuwste eerst",
@@ -743,6 +771,10 @@
       "3": {
         "title": "Frames en decoraties",
         "text": "Hier koop je nieuwe looks. Klik op een plaatje om het te passen."
+      },
+      "4": {
+        "title": "Ontdek meer",
+        "text": "In het menu vind je huisdieren, je tuin, je museum en events. Met het tandwiel kies je wat hier staat."
       }
     },
     "audience": {
@@ -866,7 +898,6 @@
       "items": "Accessoires",
       "nothing": "Niets",
       "fromLevel": "Vanaf level %s",
-      "ownWings": "Heeft al eigen vleugels",
       "color": {
         "brown": "Bruin",
         "pink": "Roze",
@@ -890,8 +921,7 @@
         "glasses": "Zonnebril",
         "hat": "Hoge hoed",
         "santa": "Kerstmuts",
-        "crown": "Kroon",
-        "wings": "Kleine vleugels"
+        "crown": "Kroon"
       },
       "free": "Gratis",
       "take": "Gratis nemen",
@@ -956,7 +986,20 @@
       "bar": "Menubalk aanpassen",
       "barInfo": "Bovenaan passen tot 5 iconen. De rest staat in het menu.",
       "full": "Bovenaan is geen plek meer. Haal eerst iets weg.",
-      "reset": "Standaard herstellen"
+      "reset": "Standaard herstellen",
+      "info": {
+        "friends": "Je vrienden uit LabyMod",
+        "events": "Kerst, oud en nieuw en Pasen",
+        "news": "Wat er nieuw is",
+        "shop": "Frames en decoraties kopen",
+        "badges": "Alle badges en wat er nog mist",
+        "wishes": "Wat je graag wilt",
+        "codes": "Een cadeaucode inwisselen",
+        "ranking": "De beste spelers",
+        "pets": "Je dier, levels en kleuren",
+        "garden": "Planten, water geven en laten groeien",
+        "museum": "Je herinneringen in vitrines"
+      }
     },
     "badges": {
       "count": "%s van %s badges",
@@ -994,7 +1037,7 @@
       "thanks": "Bedankt! De tuin van %s groeit nu sneller.",
       "wet": "Vandaag al water gehad",
       "dry": "Wil vandaag graag water",
-      "brings": "Bracht je deze decoratie: %s",
+      "brings": "Geeft %s stuks, elk ongeveer %s klavers",
       "willBring": "Brengt je op het eind deze decoratie: %s",
       "gift": "Je zeldzame bloem bloeit! Nieuwe decoratie: %s",
       "remove": "Uitgraven",
@@ -1020,7 +1063,112 @@
         "jungle": "Jungleboom",
         "acacia": "Acacia",
         "cherry_tree": "Kersenboom",
-        "mangrove": "Mangrove"
+        "mangrove": "Mangrove",
+        "daisy": "Madeliefje",
+        "wheat": "Tarwe",
+        "snowdrop": "Sneeuwklokje",
+        "bluebell": "Klokjesbloem",
+        "strawberry": "Aardbei",
+        "carrot": "Wortel",
+        "rose": "Roos",
+        "forget_me_not": "Vergeet-mij-nietje",
+        "lavender": "Lavendel",
+        "marigold": "Goudsbloem",
+        "pumpkin": "Pompoen",
+        "pansy": "Viooltje",
+        "daffodil": "Narcis",
+        "cabbage": "Kool",
+        "corn": "Maïs",
+        "hyacinth": "Hyacint",
+        "tomato": "Tomaat",
+        "gerbera": "Gerbera",
+        "cactus": "Cactus",
+        "chili": "Chilipeper",
+        "mushroom": "Vliegenzwam",
+        "iris": "Iris",
+        "eggplant": "Aubergine",
+        "peony": "Pioenroos",
+        "bamboo": "Bamboe",
+        "hydrangea": "Hortensia",
+        "foxglove": "Vingerhoedskruid",
+        "melon": "Meloen",
+        "dahlia": "Dahlia",
+        "hibiscus": "Hibiscus",
+        "blueberry": "Blauwe bes",
+        "paradise": "Paradijsvogelbloem",
+        "raspberry": "Framboos",
+        "flytrap": "Venusvliegenval",
+        "pineapple": "Ananas",
+        "glowshroom": "Lichtgevende paddenstoel",
+        "chrysanthemum": "Chrysant",
+        "fireflower": "Vuurbloem",
+        "rainbow_rose": "Regenboogroos",
+        "apple": "Appelboom",
+        "orange": "Sinaasappelboom",
+        "lemon": "Citroenboom",
+        "maple": "Esdoorn",
+        "chestnut": "Kastanje",
+        "willow": "Treurwilg",
+        "palm": "Palmboom",
+        "jacaranda": "Jacaranda",
+        "frost_tree": "Vorstboom",
+        "golden_tree": "Gouden boom",
+        "rainbow_tree": "Regenboogboom"
+      },
+      "field": {
+        "0": "Jouw tuin",
+        "1": "Kas",
+        "2": "Molenveld",
+        "3": "Boerderij"
+      },
+      "fieldInfo": {
+        "0": "Hier is alles begonnen.",
+        "1": "Hier groeit alles ook in de winter even snel.",
+        "2": "Veel ruimte naast de oude molen.",
+        "3": "Een hele boerderij met vijvers en bijen."
+      },
+      "later": "Later",
+      "askPlace": "Deze plek vrijmaken?",
+      "askPlaceInfo": "Elke nieuwe plek kost iets meer.",
+      "saleBed": "Nieuw perk: %s klavers",
+      "saleTree": "Plek voor een boom: %s klavers",
+      "bought": "Nu is het van jou!",
+      "free": "Gratis",
+      "cans": "Kies een gieter",
+      "harvestAll": "Oogsten (%s)",
+      "harvested": "Geoogst: %sx %s",
+      "pieces": "planten",
+      "replant": "Herplanten (%s)",
+      "replantInfo": "Plant overal hetzelfde als vorige keer",
+      "replanted": "Alles is weer geplant!",
+      "ripeHint": "Rijp! Klik om te oogsten",
+      "soon": "Bijna rijp",
+      "hours": "Rijp over ongeveer %s uur",
+      "slow": "in de winter half zo snel",
+      "winter": "Het is winter! Buiten groeit alles langzamer, in de kas niet.",
+      "can": {
+        "red": "Rode gieter",
+        "blue": "Druppelgieter",
+        "green": "Bladgieter",
+        "yellow": "Bijengieter",
+        "pink": "Hartjesgieter",
+        "copper": "Koperen gieter",
+        "night": "Maangieter",
+        "ice": "IJsgieter",
+        "gold": "Gouden gieter",
+        "rainbow": "Regenbooggieter"
+      },
+      "thing": {
+        "gnome": "Tuinkabouter",
+        "lanterns": "Lantaarns",
+        "bench": "Bankje",
+        "birdhouse": "Vogelhuisje",
+        "scarecrow": "Vogelverschrikker",
+        "beehive": "Bijenkorf",
+        "flamingo": "Flamingo",
+        "fountain": "Fontein",
+        "arch": "Rozenboog",
+        "statue": "Gouden kat"
       }
     },
     "museum": {
@@ -1069,6 +1217,30 @@
         "coins_1000": "1.000 coins gespaard",
         "coins_10000": "10.000 coins gespaard"
       }
+    },
+    "introStyle": {
+      "pixels": "Pixels",
+      "classic": "Klassiek",
+      "portal": "Portaal",
+      "magic": "Magie",
+      "book": "Boek",
+      "dimension": "Dimensie"
+    },
+    "market": {
+      "title": "Markt",
+      "sell": "Verkopen",
+      "cans": "Gieters",
+      "things": "Tuindeco",
+      "fields": "Velden",
+      "money": "Klavers: het geld van je tuin. Ze hebben niets met coins te maken.",
+      "empty": "Nog niets te verkopen",
+      "emptyInfo": "Oogst rijpe planten in je tuin, dan komen ze hier.",
+      "rate": "Prijs vandaag: %s procent. Klik om te verkopen",
+      "sellAll": "Alles verkopen: %s",
+      "sold": "Verkocht! Je krijgt %s klavers.",
+      "choose": "Gebruiken",
+      "chosen": "Gekozen",
+      "owned": "Van jou"
     }
   }
 }

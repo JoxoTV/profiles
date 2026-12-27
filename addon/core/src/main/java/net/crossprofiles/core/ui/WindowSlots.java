@@ -10,13 +10,11 @@ public final class WindowSlots {
   /** Opens the settings of the card. It sits at the right end of the name plate. */
   private static final float[] GEAR = plateButton(268);
   private static final float[] VISITOR_GEAR = plateButton(342);
-  /** Opens the list of friends. */
-  public static final float[] FRIENDS_BUTTON = plateButton(250);
-  /** Your own wishes and the field for codes. */
-  public static final float[] WISHES_BUTTON = plateButton(232);
-  public static final float[] CODE_BUTTON = plateButton(214);
-  /** Opens the best players. */
-  public static final float[] TOP_BUTTON = plateButton(196);
+  /** Opens the page with everything in the addon, next to the gear. */
+  private static final float[] MENU = plateButton(250);
+  private static final float[] VISITOR_MENU = plateButton(288);
+  /** Buttons that the player can choose, from the right to the left. */
+  private static final float[][] BAR = GuiSlots.each(MenuItem.MOST, i -> plateButton(232 - i * 18));
   /** On other profiles: reports the player or blocks them. */
   public static final float[] PROTECT_BUTTON = plateButton(306);
   public static final float[] FRIENDS = {62, 52, 314, 150};
@@ -26,17 +24,20 @@ public final class WindowSlots {
   public static final float[] FRIENDS_PAGE = {330, 56, 26, 13};
   public static final float[] FRIENDS_NEXT = {356, 56, 14, 13};
 
-  private static final float[] SETTINGS = {121, 52, 168, 160};
-  private static final float[] VISITOR_SETTINGS = {195, 52, 168, 92};
+  /** The settings hang below the gear. */
+  private static final float SETTINGS_W = 190.0F;
+  private static final float SETTINGS_Y = 48.0F;
+  /** Height of a headline and of a row in the settings. */
+  private static final float FOLD_H = 16.0F;
+  private static final float SETTING_H = 16.0F;
   /**
    * Rows with a value: language, animations, sounds, size, and only on your own profile your birthday, the connection, and who
-   * may write comments.
+   * may write comments. Below them are the buttons for the introduction, a picture, and your data.
    */
-  private static final int SETTING_ROWS = 7;
-  private static final int VISITOR_SETTING_ROWS = 4;
-  /** Below them are the buttons that save a picture and delete your data. */
-  private static final float[][] SETTING_BUTTONS = settingButtons(SETTINGS, SETTING_ROWS, SETTING_ROWS + 2);
-  private static final float[][] VISITOR_SETTING_BUTTONS = settingButtons(VISITOR_SETTINGS, VISITOR_SETTING_ROWS, VISITOR_SETTING_ROWS + 1);
+  public static final int SETTING_ROWS = 7;
+  public static final int VISITOR_SETTING_ROWS = 4;
+  /** Rows of the last part: whether intros play, depth, and fewer animations. On your own card, there are the own intro and its preview, too. */
+  public static final int EFFECT_ROWS = 3;
   public static final float[] DELETE = {99, 92, 240, 80};
   public static final float[] DELETE_YES = {107, 148, 110, 16};
   public static final float[] DELETE_NO = {221, 148, 110, 16};
@@ -126,11 +127,11 @@ public final class WindowSlots {
   public static final float[] NEWS_CLOSE = {169, 182, 100, 16};
 
   /** Steps of the introduction: where its text stands, and what it explains. */
-  public static final int STEPS = 3;
-  private static final float[][] INTRO = {{113, 152, 212, 76}, {177, 54, 212, 76}, {113, 74, 212, 76}};
+  public static final int STEPS = 4;
+  private static final float[][] INTRO = {{113, 152, 212, 76}, {177, 54, 212, 76}, {113, 74, 212, 76}, {113, 62, 212, 76}};
   private static final float[][] EXPLAINED = {GuiSlots.BIO, GuiSlots.COIN, {
       GuiSlots.FRAMES_TAB[0], GuiSlots.FRAMES_TAB[1], GuiSlots.DECO_TAB[0] + GuiSlots.DECO_TAB[2] - GuiSlots.FRAMES_TAB[0], GuiSlots.FRAMES_TAB[3]
-  }};
+  }, {MENU[0] - 1, MENU[1] - 1, GEAR[0] + GEAR[2] - MENU[0] + 2, MENU[3] + 2}};
   private static final float[][] INTRO_NEXT = GuiSlots.each(STEPS, i -> new float[] {INTRO[i][0] + INTRO[i][2] - 76, INTRO[i][1] + INTRO[i][3] - 21, 70, 15});
 
   private WindowSlots() {
@@ -145,22 +146,118 @@ public final class WindowSlots {
     return ownProfile ? GEAR : VISITOR_GEAR;
   }
 
-  public static float[] settings(boolean ownProfile) {
-    return ownProfile ? SETTINGS : VISITOR_SETTINGS;
+  public static float[] menu(boolean ownProfile) {
+    return ownProfile ? MENU : VISITOR_MENU;
   }
 
-  /** Button at the right end of a row. */
-  public static float[] settingButton(boolean ownProfile, int row) {
-    return (ownProfile ? SETTING_BUTTONS : VISITOR_SETTING_BUTTONS)[row];
+  /** @param index place in the bar from the left */
+  public static float[] barButton(int index, int count) {
+    return BAR[count - 1 - index];
+  }
+
+  /** Place for the title, which ends at the first button. */
+  public static float[] title(boolean ownProfile, int buttons) {
+    float right = ownProfile ? buttons == 0 ? MENU[0] : BAR[buttons - 1][0] : VISITOR_MENU[0];
+    return new float[] {GuiSlots.OWN_TITLE[0], GuiSlots.OWN_TITLE[1], right - GuiSlots.OWN_TITLE[0] - 1, GuiSlots.OWN_TITLE[3]};
+  }
+
+  // --- settings ---
+
+  /** Height of an open part below its headline. */
+  private static float foldHeight(boolean ownProfile, ProfileEditState.Fold fold) {
+    return switch (fold) {
+      case GENERAL -> (ownProfile ? SETTING_ROWS + 2 : VISITOR_SETTING_ROWS + 1) * SETTING_H;
+      case BAR -> barRow(MenuItem.Group.values().length) + 18;
+      case EFFECTS -> (ownProfile ? EFFECT_ROWS + 2 : EFFECT_ROWS) * SETTING_H;
+    } + 3;
+  }
+
+  /**
+   * The settings while one part closes and another one opens.
+   *
+   * @param open how far the new part is open, from 0 to 1
+   */
+  public static float[] settings(boolean ownProfile, ProfileEditState.Fold fold, ProfileEditState.Fold before, float open) {
+    float height = 8 + ProfileEditState.Fold.of(ownProfile).size() * FOLD_H;
+    height += foldHeight(ownProfile, fold) * open + (before == fold ? 0 : foldHeight(ownProfile, before) * (1 - open));
+    return new float[] {gear(ownProfile)[0] + 21 - SETTINGS_W, SETTINGS_Y, SETTINGS_W, (float) Math.floor(height)};
+  }
+
+  /** Headline of a part. */
+  public static float[] foldLine(boolean ownProfile, ProfileEditState.Fold line, ProfileEditState.Fold fold, ProfileEditState.Fold before, float open) {
+    float[] panel = settings(ownProfile, fold, before, open);
+    float y = panel[1] + 4;
+    for (ProfileEditState.Fold above : ProfileEditState.Fold.of(ownProfile)) {
+      if (above == line) {
+        break;
+      }
+      y += FOLD_H + (above == fold ? foldHeight(ownProfile, fold) * open : above == before ? foldHeight(ownProfile, before) * (1 - open) : 0);
+    }
+    return new float[] {panel[0] + 4, (float) Math.floor(y), panel[2] - 8, FOLD_H - 1};
+  }
+
+  /** What is visible of an open part. */
+  public static float[] foldArea(boolean ownProfile, ProfileEditState.Fold fold, ProfileEditState.Fold before, float open) {
+    float[] line = foldLine(ownProfile, fold, fold, before, open);
+    return new float[] {line[0], line[1] + FOLD_H, line[2], (float) Math.floor(foldHeight(ownProfile, fold) * open)};
+  }
+
+  private static float inside(boolean ownProfile, ProfileEditState.Fold fold) {
+    return foldLine(ownProfile, fold, fold, fold, 1.0F)[1] + FOLD_H + 1;
+  }
+
+  /** Button at the right end of a row in one part of the settings. */
+  public static float[] settingButton(boolean ownProfile, ProfileEditState.Fold fold, int row) {
+    float right = gear(ownProfile)[0] + 21 - 8;
+    return new float[] {right - 66, inside(ownProfile, fold) + row * SETTING_H, 66, 14};
+  }
+
+  /** Buttons over the whole width, two of them side by side. */
+  public static float[] wideButton(boolean ownProfile, ProfileEditState.Fold fold, int row, int column, int columns) {
+    float left = gear(ownProfile)[0] + 21 - SETTINGS_W + 8;
+    float width = (SETTINGS_W - 16 - (columns - 1) * 4) / columns;
+    return new float[] {left + column * (width + 4), inside(ownProfile, fold) + row * SETTING_H, width, 14};
+  }
+
+  /** Runs the introduction once more. */
+  public static float[] introductionButton() {
+    return wideButton(true, ProfileEditState.Fold.GENERAL, SETTING_ROWS, 0, 2);
   }
 
   public static float[] pictureButton(boolean ownProfile) {
-    return settingButton(ownProfile, ownProfile ? SETTING_ROWS : VISITOR_SETTING_ROWS);
+    return ownProfile ? wideButton(true, ProfileEditState.Fold.GENERAL, SETTING_ROWS, 1, 2) : wideButton(false, ProfileEditState.Fold.GENERAL, VISITOR_SETTING_ROWS, 0, 1);
   }
 
   /** Only on your own profile. */
   public static float[] deleteDataButton() {
-    return settingButton(true, SETTING_ROWS + 1);
+    return wideButton(true, ProfileEditState.Fold.GENERAL, SETTING_ROWS + 1, 0, 1);
+  }
+
+  /** Upper edge of a group of switches, measured from the first one. */
+  private static float barRow(int group) {
+    float y = 0;
+    for (int i = 0; i < group; i++) {
+      y += 10 + (MenuItem.of(MenuItem.Group.values()[i]).size() + 1) / 2 * 16;
+    }
+    return y;
+  }
+
+  /** Headline of a group. */
+  public static float[] barGroup(MenuItem.Group group) {
+    return new float[] {gear(true)[0] + 21 - SETTINGS_W + 9, inside(true, ProfileEditState.Fold.BAR) + barRow(group.ordinal()), SETTINGS_W - 18, 10};
+  }
+
+  /** Switch that puts something into the bar. */
+  public static float[] barSwitch(MenuItem item) {
+    float[] headline = barGroup(item.group());
+    int place = MenuItem.of(item.group()).indexOf(item);
+    float width = (SETTINGS_W - 20) / 2;
+    return new float[] {headline[0] - 1 + place % 2 * (width + 4), headline[1] + 10 + place / 2 * 16, width, 15};
+  }
+
+  public static float[] barReset() {
+    float[] area = barGroup(MenuItem.Group.PROFILE);
+    return new float[] {area[0] - 1, area[1] + barRow(MenuItem.Group.values().length) + 2, SETTINGS_W - 16, 14};
   }
 
   /** Everything that somebody can choose. Nobody can say that they are offline. */
@@ -228,12 +325,5 @@ public final class WindowSlots {
 
   public static float[] introNext(int step) {
     return INTRO_NEXT[step];
-  }
-
-  /** Buttons after the rows with values are as wide as the panel. */
-  private static float[][] settingButtons(float[] panel, int values, int rows) {
-    return GuiSlots.each(rows, i -> i >= values
-        ? new float[] {panel[0] + 6.0F, panel[1] + 6.0F + i * 17.0F, panel[2] - 12.0F, 14.0F}
-        : new float[] {panel[0] + panel[2] - 60.0F, panel[1] + 5.0F + i * 17.0F, 54.0F, 14.0F});
   }
 }
