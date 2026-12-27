@@ -1270,9 +1270,35 @@
       "skip": "Geç",
       "done": "Başlayalım!",
       "again": "Kısa anlatım",
+      "garden": {
+        "1": {
+          "title": "Bahçene hoş geldin!",
+          "text": "Burada eker, biçer ve satarsın. Sana hemen göstereyim."
+        },
+        "2": {
+          "title": "Ekmek",
+          "text": "Boş bir yatağa tıkla ve bir şey seç. Ağaçlar arkadaki yuvarlak çukurlara gider."
+        },
+        "3": {
+          "title": "Sulamak",
+          "text": "Her gün sula, her şey daha hızlı büyür. Ziyaretçiler yardım eder. Yanında sulama kabını seçersin."
+        },
+        "4": {
+          "title": "Hasat",
+          "text": "Olgun bitkiler parlar. Üzerine tıkla ya da yukarıdan hepsini birden topla."
+        },
+        "5": {
+          "title": "Pazar ve yoncalar",
+          "text": "Hasadını yoncaya sat. Onunla yatak, tarla, sulama kabı ve parkına süs alırsın."
+        },
+        "6": {
+          "title": "Tarlalar ve puanlar",
+          "text": "Oklar parkına ve yeni tarlalara götürür. Bakım puanları yeni bitkiler açar. İyi eğlenceler!"
+        }
+      },
       "pets": {
         "1": {
-          "title": "Merhaba, ben bir evcil hayvanım!",
+          "title": "Hayvanlara hoş geldin!",
           "text": "Hayvanlar burada yaşar ve kartında gezer. İlki bedava."
         },
         "2": {
@@ -1294,6 +1320,28 @@
         "6": {
           "title": "Başarılar",
           "text": "Her hayvanın kendi küçük hedefleri var. Seninkinin neler başardığına bak. İyi eğlenceler!"
+        }
+      },
+      "museum": {
+        "1": {
+          "title": "Müzeye hoş geldin!",
+          "text": "Profiles'taki en güzel anıların burada durur. Kendiliğinden gelirler."
+        },
+        "2": {
+          "title": "Vitrinler",
+          "text": "Her vitrinde özel bir şey var, örneğin ilk rozetin. Tıklayınca daha fazlasını görürsün."
+        },
+        "3": {
+          "title": "En sevdiğin süs",
+          "text": "Bu vitrin senin: tıkla ve içinde ne duracağını seç."
+        },
+        "4": {
+          "title": "Diğer odalar",
+          "text": "Oklarla devam et: ilk kartına, etkinlik eşyalarına ve özel anlara."
+        },
+        "5": {
+          "title": "Ziyaretçiler",
+          "text": "Seni ziyaret edenler de müzeni gezebilir. İyi toplamalar!"
         }
       }
     }

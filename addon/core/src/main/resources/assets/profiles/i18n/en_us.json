@@ -1270,9 +1270,35 @@
       "skip": "Skip",
       "done": "Let's go!",
       "again": "Quick guide",
+      "garden": {
+        "1": {
+          "title": "Welcome to your garden!",
+          "text": "Here you plant, harvest, and sell. I will quickly show you how."
+        },
+        "2": {
+          "title": "Planting",
+          "text": "Click an empty bed and choose something. Trees go into the round holes behind it."
+        },
+        "3": {
+          "title": "Watering",
+          "text": "Water every day, and everything grows faster. Visitors can help. Next to it, you choose your can."
+        },
+        "4": {
+          "title": "Harvesting",
+          "text": "Ripe plants glitter. Click them, or harvest everything at once with the button above."
+        },
+        "5": {
+          "title": "Market and clovers",
+          "text": "Sell your harvest for clovers. With them, you buy beds, fields, cans, and decorations for your park."
+        },
+        "6": {
+          "title": "Fields and points",
+          "text": "The arrows lead to your park and to new fields. Care points unlock new plants. Have fun!"
+        }
+      },
       "pets": {
         "1": {
-          "title": "Hello, I am a pet!",
+          "title": "Welcome to the pets!",
           "text": "Pets live here and walk over your card. Your first one is free."
         },
         "2": {
@@ -1294,6 +1320,28 @@
         "6": {
           "title": "Feats",
           "text": "Every pet has small goals of its own. See what yours has already done. Have fun!"
+        }
+      },
+      "museum": {
+        "1": {
+          "title": "Welcome to the museum!",
+          "text": "Your best memories of Profiles stand here. They come all by themselves."
+        },
+        "2": {
+          "title": "Display cases",
+          "text": "Every case holds something special, for example your first badge. A click tells you more."
+        },
+        "3": {
+          "title": "Your favorite decoration",
+          "text": "This case is yours: click it and choose what stands in it."
+        },
+        "4": {
+          "title": "More rooms",
+          "text": "The arrows lead on: to your first card, to things from events, and to special moments."
+        },
+        "5": {
+          "title": "Visitors",
+          "text": "Others can look at your museum when they visit you. Have fun collecting!"
         }
       }
     }

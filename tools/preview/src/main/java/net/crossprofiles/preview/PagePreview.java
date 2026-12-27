@@ -283,17 +283,20 @@ public final class PagePreview {
     host.extras.garden.fields = 4;
   }
 
-  /** Every step that explains the animals. */
+  /** Every step that explains the garden, the animals, and the museum. */
   private void tours() throws IOException {
-    Host host = new Host(LocalDate.of(2027, 5, 12));
-    host.memory.remove("tour.pets");
-    host.act("pet.get", "cat", result -> {
-    });
-    PetPage page = new PetPage(host);
-    for (int step = 1; step <= 6; step++) {
-      this.draw(page, START + step * 10_000L, 0, 0);
-      this.save(page, "tour_pets" + step, START + step * 10_000L + 900, 0, 0);
-      page.goesOn();
+    for (String key : List.of("garden", "pets", "museum")) {
+      Host host = new Host(LocalDate.of(2027, 5, 12));
+      host.memory.remove("tour." + key);
+      host.act("pet.get", "cat", result -> {
+      });
+      CardPage page = key.equals("garden") ? new GardenPage(host, () -> LocalDateTime.of(2027, 5, 12, 14, 0)) : key.equals("pets") ? new PetPage(host) : new MuseumPage(host);
+      int step = 0;
+      do {
+        step++;
+        this.draw(page, START + step * 10_000L, 0, 0);
+        this.save(page, "tour_" + key + step, START + step * 10_000L + 900, 0, 0);
+      } while (page.goesOn() && step < (key.equals("museum") ? 5 : 6));
     }
   }
 
@@ -379,7 +382,7 @@ public final class PagePreview {
     private final LocalDate day;
     private int coins = 1_250;
     private boolean own = true;
-    private final Map<String, String> memory = new HashMap<>(Map.of("tour.pets", "yes"));
+    private final Map<String, String> memory = new HashMap<>(Map.of("tour.garden", "yes", "tour.pets", "yes", "tour.museum", "yes"));
 
     private Host(LocalDate day) {
       this.day = day;

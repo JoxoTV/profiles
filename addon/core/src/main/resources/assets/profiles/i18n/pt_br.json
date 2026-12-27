@@ -1270,9 +1270,35 @@
       "skip": "Pular",
       "done": "Vamos lá!",
       "again": "Guia rápido",
+      "garden": {
+        "1": {
+          "title": "Boas-vindas ao jardim!",
+          "text": "Aqui você planta, colhe e vende. Eu mostro rapidinho."
+        },
+        "2": {
+          "title": "Plantar",
+          "text": "Clique em um canteiro vazio e escolha algo. As árvores vão nos buracos redondos atrás."
+        },
+        "3": {
+          "title": "Regar",
+          "text": "Regue todo dia e tudo cresce mais rápido. Visitantes ajudam. Ao lado, você escolhe o regador."
+        },
+        "4": {
+          "title": "Colher",
+          "text": "O que está maduro brilha. Clique, ou colha tudo de uma vez lá em cima."
+        },
+        "5": {
+          "title": "Mercado e trevos",
+          "text": "Venda sua colheita por trevos. Com eles você compra canteiros, campos, regadores e enfeites para o parque."
+        },
+        "6": {
+          "title": "Campos e pontos",
+          "text": "As setas levam ao seu parque e a novos campos. Pontos de cuidado liberam plantas. Divirta-se!"
+        }
+      },
       "pets": {
         "1": {
-          "title": "Oi, eu sou um bichinho!",
+          "title": "Boas-vindas aos bichinhos!",
           "text": "Os bichinhos moram aqui e passeiam pelo seu cartão. O primeiro é grátis."
         },
         "2": {
@@ -1294,6 +1320,28 @@
         "6": {
           "title": "Conquistas",
           "text": "Cada bichinho tem pequenas metas. Veja o que o seu já conseguiu. Divirta-se!"
+        }
+      },
+      "museum": {
+        "1": {
+          "title": "Boas-vindas ao museu!",
+          "text": "Aqui ficam suas melhores lembranças do Profiles. Elas chegam sozinhas."
+        },
+        "2": {
+          "title": "Vitrines",
+          "text": "Cada vitrine guarda algo especial, como seu primeiro emblema. Um clique mostra mais."
+        },
+        "3": {
+          "title": "Seu enfeite favorito",
+          "text": "Esta vitrine é sua: clique e escolha o que fica nela."
+        },
+        "4": {
+          "title": "Mais salas",
+          "text": "As setas levam adiante: ao seu primeiro cartão, a coisas de eventos e a momentos especiais."
+        },
+        "5": {
+          "title": "Visitantes",
+          "text": "Outros também podem ver seu museu quando visitam você. Divirta-se colecionando!"
         }
       }
     }

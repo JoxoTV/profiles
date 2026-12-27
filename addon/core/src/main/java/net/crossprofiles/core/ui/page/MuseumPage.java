@@ -49,6 +49,7 @@ public final class MuseumPage extends CardPage {
 
   public MuseumPage(PageHost host) {
     super(host, ProfilePalette.of("stone"));
+    this.explains("museum", null, new float[] {X + 44, Y + 112, 74, 92}, new float[] {X + 232, Y + 112, 74, 92}, NEXT, null);
   }
 
   private static String date(long at) {

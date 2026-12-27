@@ -1,16 +1,14 @@
 package net.crossprofiles.core.ui.page;
 
-import net.crossprofiles.core.shared.Pet;
-import net.crossprofiles.core.shared.PetKind;
 import net.crossprofiles.core.ui.GuiSlots;
 import net.crossprofiles.core.ui.Painter;
 import net.crossprofiles.core.ui.ProfilePalette;
 import net.crossprofiles.core.ui.TextWrap;
 
-/** Explains a page in a few steps. Everything gets dark except for the part that a step is about, and a cat tells what it does. */
+/** Explains a page in a few steps. Everything gets dark except for the part that a step is about, and a small box tells what it does. */
 final class Tour {
 
-  private static final float WIDE = 214.0F;
+  private static final float WIDE = 188.0F;
   private static final float TEXT = 7.0F;
   private static final int SHADE = 0xB4060812;
   private static final int GOLD = 0xFFFFE07A;
@@ -42,7 +40,7 @@ final class Tour {
       this.ring(p, spot[0] - 3 - wave, spot[1] - 3 - wave, spot[2] + 6 + wave * 2, spot[3] + 6 + wave * 2);
     }
     String name = "profiles.tour." + this.key + "." + (this.step + 1);
-    String[] lines = TextWrap.wrap(host.text(name + ".text"), WIDE - 62, piece -> p.textWidth(piece, 1.0F)).toArray(new String[0]);
+    String[] lines = TextWrap.wrap(host.text(name + ".text"), WIDE - 18, piece -> p.textWidth(piece, 1.0F)).toArray(new String[0]);
     float high = 40 + lines.length * 10;
     float x = CardPage.X + (CardPage.W - WIDE) / 2;
     float y = this.place(spot, high);
@@ -51,17 +49,14 @@ final class Tour {
     y += (1 - in) * (1 - in) * 10;
     p.rect(x + 2, y + 3, WIDE, high, 0x70000000);
     p.card(new float[] {x, y, WIDE, high}, GOLD, 0xFF1C2140);
-    p.rect(x + 1, y + 1, 45, high - 2, 0xFF2A3160);
-    PetPicture.Pose pose = host.moving() && time / 420 % 6 == 5 ? PetPicture.Pose.BREATH : PetPicture.Pose.IDLE;
-    PetPicture.draw(p, PetKind.CAT, Pet.Stage.values()[2], PetKind.CAT.colors().get(0), null, pose, x - 1, y + high / 2 - 28, 1.0F, WHITE);
-    p.text(host.text(name + ".title"), x + 52, y + TEXT, GOLD, p.fitText(host.text(name + ".title"), WIDE - 84, 1.0F));
+    p.text(host.text(name + ".title"), x + 8, y + TEXT, GOLD, p.fitText(host.text(name + ".title"), WIDE - 40, 1.0F));
     String count = (this.step + 1) + "/" + this.spots.length;
     p.text(count, x + WIDE - 7 - p.textWidth(count, 1.0F), y + TEXT, 0xFFA8B4E0, 1.0F);
     for (int i = 0; i < lines.length; i++) {
-      p.text(lines[i], x + 52, y + 20 + i * 10, WHITE, 1.0F);
+      p.text(lines[i], x + 8, y + 20 + i * 10, WHITE, 1.0F);
     }
     this.next = new float[] {x + WIDE - 79, y + high - 18, 74, 14};
-    this.skip = new float[] {x + 52, y + high - 18, 78, 14};
+    this.skip = new float[] {x + 8, y + high - 18, 78, 14};
     this.button(p, this.next, ProfilePalette.SUCCESS, host.text(this.last() ? "profiles.tour.done" : "profiles.tour.next"), mouseX, mouseY);
     if (!this.last()) {
       this.button(p, this.skip, ProfilePalette.of("starry_sky").button(), host.text("profiles.tour.skip"), mouseX, mouseY);

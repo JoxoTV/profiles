@@ -1270,9 +1270,35 @@
       "skip": "Saltar",
       "done": "¡Vamos!",
       "again": "Guía rápida",
+      "garden": {
+        "1": {
+          "title": "¡Bienvenido al jardín!",
+          "text": "Aquí plantas, cosechas y vendes. Te enseño rápido cómo."
+        },
+        "2": {
+          "title": "Plantar",
+          "text": "Haz clic en un bancal vacío y elige algo. Los árboles van en los hoyos de detrás."
+        },
+        "3": {
+          "title": "Regar",
+          "text": "Riega cada día y todo crece más rápido. Las visitas te ayudan. Al lado eliges tu regadera."
+        },
+        "4": {
+          "title": "Cosechar",
+          "text": "Lo maduro brilla. Haz clic en ello o coséchalo todo a la vez arriba."
+        },
+        "5": {
+          "title": "Mercado y tréboles",
+          "text": "Vende tu cosecha por tréboles. Con ellos compras bancales, campos, regaderas y adornos para tu parque."
+        },
+        "6": {
+          "title": "Campos y puntos",
+          "text": "Las flechas llevan a tu parque y a campos nuevos. Los puntos de cuidado desbloquean plantas. ¡Diviértete!"
+        }
+      },
       "pets": {
         "1": {
-          "title": "¡Hola, soy una mascota!",
+          "title": "¡Bienvenido a las mascotas!",
           "text": "Las mascotas viven aquí y pasean por tu tarjeta. La primera es gratis."
         },
         "2": {
@@ -1294,6 +1320,28 @@
         "6": {
           "title": "Logros",
           "text": "Cada mascota tiene sus pequeñas metas. Mira qué ha logrado ya la tuya. ¡Diviértete!"
+        }
+      },
+      "museum": {
+        "1": {
+          "title": "¡Bienvenido al museo!",
+          "text": "Aquí están tus mejores recuerdos de Profiles. Llegan solos."
+        },
+        "2": {
+          "title": "Vitrinas",
+          "text": "Cada vitrina guarda algo especial, por ejemplo tu primera insignia. Haz clic para saber más."
+        },
+        "3": {
+          "title": "Tu adorno favorito",
+          "text": "Esta vitrina es tuya: haz clic y elige qué hay dentro."
+        },
+        "4": {
+          "title": "Más salas",
+          "text": "Con las flechas sigues: tu primera tarjeta, cosas de eventos y momentos especiales."
+        },
+        "5": {
+          "title": "Visitas",
+          "text": "Otros también pueden ver tu museo cuando te visitan. ¡Diviértete coleccionando!"
         }
       }
     }

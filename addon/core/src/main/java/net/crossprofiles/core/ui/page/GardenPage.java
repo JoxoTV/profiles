@@ -103,6 +103,8 @@ public final class GardenPage extends CardPage {
   public GardenPage(PageHost host, Supplier<LocalDateTime> clock) {
     super(host, ProfilePalette.of("mossy_forest"));
     this.clock = clock;
+    this.explains("garden", null, new float[] {X + BEDS[0] - 26, Y + BED_GROUND[0] - 30, 52, 36}, new float[] {WATER[0], WATER[1], CANS[0] + CANS[2] - WATER[0], WATER[3]},
+        new float[] {X + BEDS[0] - 26, Y + BED_GROUND[0] - 30, BEDS[5] - BEDS[0] + 52, 36}, MARKET, new float[] {LEFT[0], SIGN[1], RIGHT[0] + RIGHT[2] - LEFT[0], 34});
   }
 
   private Garden garden() {

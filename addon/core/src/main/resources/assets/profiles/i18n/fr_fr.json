@@ -1270,9 +1270,35 @@
       "skip": "Passer",
       "done": "C'est parti !",
       "again": "Petit guide",
+      "garden": {
+        "1": {
+          "title": "Bienvenue au jardin !",
+          "text": "Ici tu plantes, tu récoltes et tu vends. Je te montre vite."
+        },
+        "2": {
+          "title": "Planter",
+          "text": "Clique sur un carré vide et choisis. Les arbres vont dans les trous ronds derrière."
+        },
+        "3": {
+          "title": "Arroser",
+          "text": "Arrose chaque jour, tout pousse plus vite. Les visiteurs t'aident. À côté, choisis ton arrosoir."
+        },
+        "4": {
+          "title": "Récolter",
+          "text": "Ce qui est mûr brille. Clique dessus, ou récolte tout d'un coup en haut."
+        },
+        "5": {
+          "title": "Marché et trèfles",
+          "text": "Vends ta récolte contre des trèfles. Avec, tu achètes des carrés, des champs, des arrosoirs et des décos pour ton parc."
+        },
+        "6": {
+          "title": "Champs et points",
+          "text": "Les flèches mènent à ton parc et à de nouveaux champs. Les points de soin débloquent des plantes. Amuse-toi bien !"
+        }
+      },
       "pets": {
         "1": {
-          "title": "Bonjour, je suis un animal !",
+          "title": "Bienvenue chez les animaux !",
           "text": "Les animaux vivent ici et se promènent sur ta carte. Le premier est gratuit."
         },
         "2": {
@@ -1294,6 +1320,28 @@
         "6": {
           "title": "Succès",
           "text": "Chaque animal a ses petits objectifs. Regarde ce que le tien a déjà réussi. Amuse-toi bien !"
+        }
+      },
+      "museum": {
+        "1": {
+          "title": "Bienvenue au musée !",
+          "text": "Tes plus beaux souvenirs de Profiles sont ici. Ils arrivent tout seuls."
+        },
+        "2": {
+          "title": "Vitrines",
+          "text": "Chaque vitrine contient un objet spécial, par exemple ton premier badge. Clique pour en savoir plus."
+        },
+        "3": {
+          "title": "Ta déco préférée",
+          "text": "Cette vitrine est à toi : clique et choisis ce qu'elle montre."
+        },
+        "4": {
+          "title": "Autres salles",
+          "text": "Les flèches mènent plus loin : à ta première carte, aux objets d'événements et aux grands moments."
+        },
+        "5": {
+          "title": "Visiteurs",
+          "text": "Les autres peuvent aussi voir ton musée en te rendant visite. Bonne collection !"
         }
       }
     }

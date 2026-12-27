@@ -1270,9 +1270,35 @@
       "skip": "Pomiń",
       "done": "Do dzieła!",
       "again": "Krótki przewodnik",
+      "garden": {
+        "1": {
+          "title": "Witaj w ogrodzie!",
+          "text": "Tu sadzisz, zbierasz i sprzedajesz. Szybko ci pokażę jak."
+        },
+        "2": {
+          "title": "Sadzenie",
+          "text": "Kliknij pustą grządkę i wybierz coś. Drzewa sadzisz w okrągłych dołkach z tyłu."
+        },
+        "3": {
+          "title": "Podlewanie",
+          "text": "Podlewaj codziennie, a wszystko rośnie szybciej. Goście pomagają. Obok wybierasz konewkę."
+        },
+        "4": {
+          "title": "Zbiory",
+          "text": "Dojrzałe rośliny błyszczą. Kliknij je albo zbierz wszystko naraz przyciskiem u góry."
+        },
+        "5": {
+          "title": "Targ i koniczynki",
+          "text": "Sprzedawaj zbiory za koniczynki. Za nie kupisz grządki, pola, konewki i ozdoby do parku."
+        },
+        "6": {
+          "title": "Pola i punkty",
+          "text": "Strzałki prowadzą do parku i nowych pól. Punkty opieki odblokowują rośliny. Miłej zabawy!"
+        }
+      },
       "pets": {
         "1": {
-          "title": "Cześć, jestem zwierzakiem!",
+          "title": "Witaj u zwierzaków!",
           "text": "Zwierzaki mieszkają tutaj i spacerują po twojej karcie. Pierwszy jest za darmo."
         },
         "2": {
@@ -1294,6 +1320,28 @@
         "6": {
           "title": "Osiągnięcia",
           "text": "Każdy zwierzak ma swoje małe cele. Zobacz, co twój już osiągnął. Miłej zabawy!"
+        }
+      },
+      "museum": {
+        "1": {
+          "title": "Witaj w muzeum!",
+          "text": "Tu stoją twoje najlepsze wspomnienia z Profiles. Pojawiają się same."
+        },
+        "2": {
+          "title": "Gabloty",
+          "text": "W każdej gablocie jest coś wyjątkowego, na przykład twoja pierwsza odznaka. Kliknij, aby zobaczyć więcej."
+        },
+        "3": {
+          "title": "Twoja ulubiona dekoracja",
+          "text": "Ta gablota jest twoja: kliknij i wybierz, co w niej stoi."
+        },
+        "4": {
+          "title": "Kolejne sale",
+          "text": "Strzałki prowadzą dalej: do twojej pierwszej karty, rzeczy z eventów i wyjątkowych chwil."
+        },
+        "5": {
+          "title": "Goście",
+          "text": "Inni też mogą obejrzeć twoje muzeum, gdy cię odwiedzą. Miłego zbierania!"
         }
       }
     }
