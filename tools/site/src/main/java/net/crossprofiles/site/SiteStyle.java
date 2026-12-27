@@ -17,7 +17,7 @@ final class SiteStyle {
   /**
    * Colors of a frame, and what moves in the sky.
    *
-   * @param motion fall, rise, fly, or shine
+   * @param motion fall, sail, rise, fly, or shine
    * @param horizon color of the sky behind the mountains
    * @param meadow color of the land below the picture, for the moments when somebody scrolls very fast
    */
@@ -37,7 +37,7 @@ final class SiteStyle {
       new Theme("nether", "#ffe0d2", "#eca68c", "#a82c10", "#5c1006", "ember", 4, 4, "rise", "#ec7830", "#2e1f27"),
       new Theme("fireworks", "#ece6ff", "#bcaef0", "#8a2cb4", "#3c1460", "glow", 4, 4, "shine", "#74406c", "#223c46"),
       new Theme("the-end", "#f2e6fc", "#ccb0e4", "#7a3cac", "#431a64", "spark", 7, 7, "shine", "#54446e", "#563784"),
-      new Theme("autumn", "#ffe8cc", "#f0b888", "#a8420c", "#5c2008", "maple", 12, 12, "fall", "#ffecc4", "#847430"),
+      new Theme("autumn", "#ffe8cc", "#f0b888", "#a8420c", "#5c2008", "maple", 23, 23, "sail", "#ffecc4", "#847430"),
       new Theme("eclipse", "#e6e6f0", "#b4b4c8", "#44445e", "#1e1e2c", "silver", 7, 7, "shine", "#585872", "#1e1e2a"),
       new Theme("planets", "#e4e8fa", "#b4bce0", "#4c5a9c", "#262e58", "saturn", 15, 15, "shine", "#8486ac", "#9094b4"),
       new Theme("sunflower", "#fff0b4", "#ecca60", "#8a5c00", "#4c3204", "ray", 5, 5, "fall", "#fdf6d8", "#5c9434"),
@@ -114,6 +114,8 @@ final class SiteStyle {
       @keyframes arrive { from { opacity: 0; transform: translateX(-36px); } }
       @keyframes drift { from { transform: translateX(-260px); } to { transform: translateX(104vw); } }
       @keyframes fall { from { transform: translate(0, -40px); } 50% { transform: translate(46px, 50vh); } to { transform: translate(-12px, 104vh); } }
+      @keyframes sail { from { transform: translate(-20px, -60px); } 18% { transform: translate(58px, 14vh); } 36% { transform: translate(-26px, 32vh); } 54% { transform: translate(64px, 52vh); } 72% { transform: translate(-18px, 70vh); } 88% { transform: translate(48px, 90vh); } to { transform: translate(10px, 106vh); } }
+      @keyframes tumble { from { background-position-x: 0; } to { background-position-x: 100%; } }
       @keyframes rise { from { transform: translate(0, 104vh); } 50% { transform: translate(30px, 50vh); } to { transform: translate(-10px, -40px); } }
       @keyframes fly { from { transform: translate(-60px, 0); } 25% { transform: translate(26vw, -34px); } 50% { transform: translate(52vw, 10px); } 75% { transform: translate(78vw, -28px); } to { transform: translate(106vw, 0); } }
       @keyframes shine { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
@@ -471,7 +473,7 @@ final class SiteStyle {
     StringBuilder css = new StringBuilder(".mote { top: 0; animation: var(--motion) 14s linear infinite; background-image: var(--mote); width: var(--mote-width); height: var(--mote-height); }\n");
     for (int i = 0; i < 16; i++) {
       // The places are spread evenly, but not in order. Bees use the height, and everything else the width.
-      css.append(line(".mote:nth-of-type(%d) { --place: %d; --height: %d; animation-duration: calc(%ds * var(--speed, 1)); animation-delay: -%ds; }", 8 + i, (i * 37 + 11) % 97, (i * 61 + 7) % 90, 11 + i * 5 % 9, i * 7 % 19));
+      css.append(line(".mote:nth-of-type(%d) { --place: %d; --height: %d; animation-duration: calc(%ds * var(--speed, 1)), %.1fs; animation-delay: -%ds, -%.1fs; }", 8 + i, (i * 37 + 11) % 97, (i * 61 + 7) % 90, 11 + i * 5 % 9, 1.7 + i * 7 % 10 * .12, i * 7 % 19, i * .37));
     }
     return css.toString();
   }
@@ -482,8 +484,13 @@ final class SiteStyle {
       boolean first = theme.frame.equals("mossy-forest");
       String body = first ? ":root" : "body:has(#frame-" + theme.frame + ":checked)";
       css.append(line("%s { --sky: %s; --edge: %s; --accent: %s; --dark: %s; --mote: url(\"img/site-%s.png\"); --mote-width: %dpx; --mote-height: %dpx; --motion: %s; --speed: %s; --horizon: %s; --meadow: %s;%s }",
-          body, theme.sky, theme.edge, theme.accent, theme.dark, theme.mote, theme.moteWidth * 3, theme.moteHeight * 3, theme.motion, theme.motion.equals("shine") ? ".3" : theme.motion.equals("fly") ? "1.7" : "1",
+          body, theme.sky, theme.edge, theme.accent, theme.dark, theme.mote, theme.moteWidth * 3, theme.moteHeight * 3, theme.motion, theme.motion.equals("shine") ? ".3" : theme.motion.equals("fly") ? "1.7" : theme.motion.equals("sail") ? "1.3" : "1",
           theme.horizon, theme.meadow, pictures(theme.frame)));
+      if (theme.motion.equals("sail")) {
+        // Every third one is another leaf, and all of them turn over while they sail down.
+        css.append(line("%1$s .mote { background-size: 1200%% 300%%; animation-name: sail, tumble; animation-timing-function: ease-in-out, steps(12, jump-none); }", body));
+        css.append(line("%1$s .mote:nth-of-type(3n) { background-position-y: 50%%; }\n%1$s .mote:nth-of-type(3n+1) { background-position-y: 100%%; }", body));
+      }
       if (theme.motion.equals("fly") || theme.motion.equals("shine")) {
         // A few bees are enough. More of them would hide the texts.
         if (theme.motion.equals("fly")) {

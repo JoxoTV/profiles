@@ -233,38 +233,137 @@ final class Props {
     });
   }
 
-  /** Man out of straw who watches over the field. */
-  static void scarecrow(Canvas c, int x, int ground) {
-    int[] straw = ramp("8a5a18 b88428 dcac40 f4d068 fff0a4");
-    Decoration.outlined(c, rgb("34180a"), layer -> {
-      layer.rect(x - 1, ground - 40, 3, 41, rgb("744824"));
-      layer.rect(x - 18, ground - 34, 37, 3, rgb("8c5c30"));
-      for (int row = 0; row < 16; row++) {
-        int half = 7 + row / 5;
-        for (int dx = -half; dx <= half; dx++) {
-          layer.px(x + dx, ground - 36 + row, rgb(dx == 0 && row % 4 == 1 ? "ffd860" : Math.floorMod(dx, 5) == 0 || row % 5 == 3 ? "842c28" : dx < 2 ? "cc4c3c" : "a83830"));
-        }
-      }
+  /** Wooden bench that looks at the water. */
+  static void bench(Canvas c, int x, int ground, int[] wood) {
+    Decoration.outlined(c, wood[0], layer -> {
       for (int side : new int[] {-1, 1}) {
-        layer.rect(side < 0 ? x - 15 : x + 8, ground - 36, 8, 7, rgb(side < 0 ? "cc4c3c" : "a83830"));
-        for (int i = 0; i < 4; i++) {
-          layer.rect(side < 0 ? x - 19 + i : x + 16 + i, ground - 35 + i * 2, 3, 1, straw[2 + i % 3]);
+        layer.rect(x + side * 17 - 1, ground - 22, 3, 22, wood[2]);
+        layer.rect(x + side * 17 - 1, ground - 22, 1, 22, wood[3]);
+      }
+      for (int board : new int[] {21, 15}) {
+        layer.rect(x - 20, ground - board, 41, 4, wood[3]);
+        layer.rect(x - 20, ground - board, 41, 1, wood[4]);
+        layer.rect(x - 20, ground - board + 3, 41, 1, wood[2]);
+      }
+      layer.rect(x - 22, ground - 9, 45, 4, wood[3]);
+      layer.rect(x - 22, ground - 9, 45, 1, wood[4]);
+      layer.rect(x - 22, ground - 6, 45, 1, wood[1]);
+    });
+  }
+
+  private static final String CROW = """
+      ..kkk......
+      .kkwkk.....
+      ookkkkk....
+      ..kkbkkkk..
+      ..kkbbkkkkk
+      ...kkkkkk.k
+      ....l.l....
+      """;
+
+  /** Friendly scarecrow with a floppy hat, a checked shirt, and blue trousers. A crow sits on its arm. */
+  static void scarecrow(Canvas c, int x, int ground) {
+    int[] straw = ramp("9c6818 c8942c ecbc48 fcdc74 fff4b4");
+    int[] red = ramp("7c1c20 a8302c d04c3c ec7458");
+    int[] blue = ramp("20345c 30508c 4874b8 7ca4dc");
+    int[] sack = ramp("a47438 cc9c58 ecc888 fce8b8");
+    int[] felt = ramp("5c3414 84501c ac7430 d49c50");
+    int edge = rgb("2c1608");
+    Decoration.outlined(c, edge, layer -> {
+      layer.rect(x - 1, ground - 20, 3, 21, felt[1]);
+      layer.rect(x - 1, ground - 20, 1, 21, felt[2]);
+    });
+    // Straw sticks out of the sleeves and the trousers.
+    for (int side : new int[] {-1, 1}) {
+      for (int i = 0; i < 6; i++) {
+        Plants.branch(c, x + side * 21, ground - 38, x + side * 24, ground - 39 + i, x + side * (27 - i % 2 * 2), ground - 42 + i * 2, 1, 1, new int[] {straw[1 + i % 3], straw[2 + i % 3], straw[2 + i % 3]});
+        Plants.branch(c, x + side * 5, ground - 16, x + side * 5, ground - 13, x + side * 2 + i * side * 2, ground - 9 - i % 2 * 2, 1, 1, new int[] {straw[1 + i % 3], straw[2 + i % 3], straw[2 + i % 3]});
+      }
+    }
+    Decoration.outlined(c, edge, layer -> {
+      for (int side : new int[] {-1, 1}) {
+        for (int i = 0; i < 17; i++) {
+          int middle = ground - 40 + i * i / 90;
+          for (int row = -4; row <= 3; row++) {
+            layer.px(x + side * (6 + i), middle + row, plaid(red, x + side * (6 + i), middle + row, row < -1 ? 1 : row > 1 ? -1 : 0));
+          }
         }
       }
-      for (int dx = -8; dx <= 8; dx += 2) {
-        layer.rect(x + dx, ground - 20, 1, 3 + Math.floorMod(dx, 3), straw[2 + Math.floorMod(dx, 3)]);
+      for (int row = 0; row < 14; row++) {
+        for (int dx = -8; dx <= 8; dx++) {
+          layer.px(x + dx, ground - 45 + row, plaid(red, x + dx, ground - 45 + row, dx < -4 ? 1 : dx > 4 ? -1 : 0));
+        }
       }
-      Shape.fill(layer, Shape.ellipse(x, ground - 43, 7, 6.5), straw, (px, py) -> 3.2 - (px - x + py - ground + 43) * .16);
-      layer.rect(x - 11, ground - 50, 23, 2, straw[1]);
-      layer.rect(x - 11, ground - 50, 23, 1, straw[3]);
-      layer.rect(x - 6, ground - 56, 13, 6, straw[2]);
-      layer.rect(x - 6, ground - 56, 8, 1, straw[4]);
-      layer.rect(x - 6, ground - 52, 13, 2, rgb("4c78b0"));
     });
-    for (int eye : new int[] {-4, 2}) {
-      c.rect(x + eye, ground - 45, 2, 2, rgb("34180a"));
+    Decoration.outlined(c, edge, layer -> {
+      for (int row = 0; row < 21; row++) {
+        for (int dx = -9; dx <= 9; dx++) {
+          boolean bib = row < 6 ? Math.abs(dx) < 6 : Math.abs(dx) < (row < 14 ? 9 : 10);
+          boolean gap = row > 13 && Math.abs(dx) < 2;
+          boolean torn = row > 18 && Math.floorMod(dx * 3, 5) < 2;
+          if (bib && !gap && !torn) {
+            layer.px(x + dx, ground - 36 + row, blue[dx < -3 ? 3 : dx > 4 || row > 17 ? 1 : 2]);
+          }
+        }
+      }
+    });
+    for (int side : new int[] {-1, 1}) {
+      c.rect(x + side * 5 - (side > 0 ? 1 : 0), ground - 45, 2, 10, blue[1]);
+      c.rect(x + side * 5 - (side > 0 ? 1 : 0), ground - 36, 2, 2, straw[4]);
     }
-    c.rect(x - 3, ground - 40, 6, 1, rgb("6c3414"));
+    c.rect(x - 3, ground - 33, 7, 1, blue[0]);
+    c.rect(x + 3, ground - 26, 5, 5, red[2]);
+    c.rect(x + 4, ground - 25, 3, 3, red[3]);
+    // Scarf, head, and hair out of straw.
+    for (int i = 0; i < 9; i++) {
+      for (int side : new int[] {-1, 1}) {
+        Plants.branch(c, x + side * 6, ground - 58, x + side * (9 + i % 3), ground - 55 + i / 2, x + side * (8 + i % 4), ground - 51 + i % 5, 1, 1, new int[] {straw[1 + i % 3], straw[2 + i % 2], straw[3]});
+      }
+    }
+    Decoration.outlined(c, edge, layer -> Shape.fill(layer, Shape.ellipse(x, ground - 53, 8.4, 7.6), sack, (px, py) -> 2.5 - (px - x + py - ground + 53) * .13));
+    Decoration.outlined(c, edge, layer -> {
+      layer.rect(x - 7, ground - 47, 15, 3, rgb("e8a424"));
+      layer.rect(x - 7, ground - 47, 15, 1, rgb("fcd060"));
+      layer.rect(x + 3, ground - 45, 4, 7, rgb("e8a424"));
+      layer.rect(x + 3, ground - 45, 1, 7, rgb("fcd060"));
+    });
+    for (int eye : new int[] {-4, 3}) {
+      c.rect(x + eye - 1, ground - 55, 3, 3, edge);
+      c.px(x + eye - 1, ground - 55, rgb("ffffff"));
+      c.rect(x + eye - 1, ground - 51, 2, 1, rgb("f09c7c"));
+    }
+    c.rect(x, ground - 53, 1, 2, rgb("e87420"));
+    c.px(x + 1, ground - 52, rgb("e87420"));
+    c.rect(x - 3, ground - 50, 7, 1, edge);
+    for (int stitch = -3; stitch <= 3; stitch += 2) {
+      c.px(x + stitch, ground - 51, edge);
+      c.px(x + stitch, ground - 49, edge);
+    }
+    // The hat has a wide brim and hangs over to one side.
+    Decoration.outlined(c, edge, layer -> {
+      for (int row = 0; row < 14; row++) {
+        int half = 7 - row / 3;
+        int shift = row * row / 34;
+        for (int dx = -half; dx <= half; dx++) {
+          layer.px(x + dx + shift, ground - 60 - row, felt[dx < -half + 3 ? 3 : dx > half - 3 ? 1 : 2]);
+        }
+      }
+      for (int dx = -15; dx <= 15; dx++) {
+        int down = dx * dx / 90;
+        layer.rect(x + dx, ground - 60 + down, 1, 3, felt[dx < -4 ? 3 : dx > 6 ? 1 : 2]);
+        layer.px(x + dx, ground - 58 + down, felt[1]);
+      }
+    });
+    c.rect(x - 7, ground - 62, 15, 3, rgb("a8302c"));
+    c.rect(x - 7, ground - 62, 15, 1, rgb("d85c48"));
+    Blooms.sunflower(c, x + 5, ground - 62, 4.4, 10);
+    c.stamp(CROW, Map.of('k', rgb("1c1c28"), 'w', rgb("ffffff"), 'b', rgb("44485c"), 'o', rgb("f0a030"), 'l', rgb("c87820")), x - 24, ground - 51);
+  }
+
+  private static int plaid(int[] tones, int x, int y, int light) {
+    boolean across = Math.floorMod(y, 5) == 0;
+    boolean down = Math.floorMod(x, 5) == 0;
+    return across && down ? tones[0] : across || down ? tones[1] : tones[Math.max(1, Math.min(3, 2 + light))];
   }
 
   /** Toy windmill on a stick. */

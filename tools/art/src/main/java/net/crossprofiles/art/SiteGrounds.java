@@ -495,27 +495,25 @@ final class SiteGrounds {
     return this;
   }
 
-  /** Heaps of leaves between colorful trees, and a black cat that looks out of one of them. */
+  /** Colorful trees and bushes with mushrooms and pumpkins between them. */
   private SiteGrounds autumn() {
     int[] trunk = ramp("34180e 5c3420 8c5834");
     int[][] crowns = {ramp("6c1410 a42c18 d8502c f4804c ffb888"), ramp("803008 b85010 e87c20 fca84c ffd890"), ramp("845008 b87c10 e8ac28 fcd058 fff0a4")};
     for (int[] at : new int[][] {{34, 32, 1}, {196, 29, 0}, {330, 32, 2}, {446, 28, 1}}) {
       Scenery.tree(this.c, this.random, EDGE + at[0], line(at[0]) + 4, at[1], trunk, crowns[at[2]]);
     }
-    int cat = line(110) + 6;
-    Foliage.stamp(this.c, Foliage.TAIL, EDGE + 130, cat - 30);
-    Foliage.stamp(this.c, Foliage.HEAD, EDGE + 92, cat - 33);
     int[] cap = ramp("6c1414 a02c20 d04830 f07850 ffb088");
     for (int[] at : new int[][] {{70, 18}, {240, 22}, {260, 14}, {388, 20}}) {
       Scenery.mushroom(this.c, this.random, EDGE + at[0], line(at[0]) + 5, at[1], cap, false);
     }
+    int[][] bushes = {{112, 0}, {136, 1}, {286, 2}, {306, 0}, {468, 1}};
+    for (int[] at : bushes) {
+      Scenery.bush(this.c, this.random, EDGE + at[0], line(at[0]) + 6, 12, crowns[at[1]]);
+    }
     int[] grass = ramp("54501c 746828 988434 b8a048 d4bc60");
     this.land(grass, 9, ramp("6c4c38 8c6850 ac8868"));
     this.grass(5, 11, grass);
-    for (int[] at : new int[][] {{110, 38, 14}, {288, 26, 9}, {474, 20, 8}}) {
-      Foliage.pile(this.c, this.random, 1.1, Foliage.MIXED, Plants.blob(EDGE + at[0], line(at[0]) + 4, at[1], at[2]));
-    }
-    for (int[] at : new int[][] {{164, 10, 1}, {182, 7, 0}, {362, 10, 0}, {420, 8, 0}}) {
+    for (int[] at : new int[][] {{164, 9, 0}, {180, 6, 0}, {366, 9, 0}}) {
       Props.pumpkin(this.c, EDGE + at[0], line(at[0]) + 6, at[1], at[2] == 1);
     }
     for (int i = 0; i < 90; i++) {

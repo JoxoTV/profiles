@@ -28,7 +28,7 @@ final class SiteSeasons extends Landscape {
 
   // --- landscapes ---
 
-  /** Colorful forest at a lake in the evening light, with a cabin, heaps of leaves, and a black cat in one of them. */
+  /** Colorful forest at a lake in the evening light, with a cabin, a bench, and pumpkins. */
   private void autumn() {
     this.sky("6c7cb4 9c90bc c8a4b4 ecb89c fccc94 ffdca4 ffecc4", false);
     this.sun("ffb860 ffe098 fffae0");
@@ -70,7 +70,7 @@ final class SiteSeasons extends Landscape {
     int[] planks = ramp("34180e 5c3420 84502c b07c48 dcb078");
     Props.jetty(middle, EDGE + 548, EDGE + 622, 216, planks);
     Props.boat(middle, EDGE + 654, 240, planks);
-    Props.boat(middle, EDGE + 268, 262, planks);
+    Props.boat(middle, EDGE + 250, 246, planks);
     this.fallen(middle, x -> 214, 150, 60);
     this.save("middle", middle);
 
@@ -85,16 +85,15 @@ final class SiteSeasons extends Landscape {
     for (int[] at : new int[][] {{196, 30}, {222, 20}, {520, 26}, {764, 34}, {790, 20}}) {
       Scenery.mushroom(near, this.random, EDGE + at[0], line.at(at[0]) + 6, at[1], cap, false);
     }
-    for (int[] at : new int[][] {{250, 12, 0}, {274, 8, 0}, {560, 14, 1}, {586, 9, 0}, {818, 11, 0}, {30, 13, 1}, {8, 8, 0}}) {
+    for (int[] at : new int[][] {{560, 13, 0}, {584, 9, 0}, {822, 10, 0}}) {
       Props.pumpkin(near, EDGE + at[0], line.at(at[0]) + 9, at[1], at[2] == 1);
     }
-    for (int[] at : new int[][] {{140, 32, 12}, {430, 44, 18}, {700, 30, 12}, {940, 28, 10}}) {
-      int y = line.at(at[0]) + 8;
-      if (at[0] == 430) {
-        Foliage.stamp(near, Foliage.TAIL, EDGE + 452, y - 34);
-        Foliage.stamp(near, Foliage.HEAD, EDGE + 412, y - 37);
-      }
-      Foliage.pile(near, this.random, 1.1, Foliage.MIXED, Plants.blob(EDGE + at[0], y, at[1], at[2]));
+    this.bushes(near, line, new int[] {146, 470, 940}, 17, red);
+    this.bushes(near, line, new int[] {178, 706}, 14, gold);
+    this.bushes(near, line, new int[] {500, 736, 6}, 13, orange);
+    Props.bench(near, EDGE + 418, line.at(418) + 10, ramp("34180e 5c3420 84502c b07c48 dcb078"));
+    for (int x : new int[] {376, 610}) {
+      Monuments.lampPost(near, EDGE + x, line.at(x) + 6, 46, ramp("1c1410 34261c 544030 7c6450 ac9478"), ramp("7c4c1c f8a838 ffd868 fffbe0"));
     }
     this.fallen(near, x -> line.at(x) + 6, 260, 60);
     this.save("near", near);

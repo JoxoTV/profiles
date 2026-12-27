@@ -13,18 +13,26 @@ final class SeasonGrowths {
 
   // --- autumn ---
 
+  /** Twig with big leaves of different colors. */
   static void leaves(Canvas c, ArtRandom random, Side side) {
     int y = side.y();
-    Foliage.pile(c, random, 1.5, Foliage.MIXED, Plants.blob(side.x(13), y + 2, 9, 6), Plants.blob(side.x(27), y, 11, 4), Plants.blob(side.x(40), y + 1, 7, 3), Plants.blob(side.x(11), y + 9, 4, 5));
-    Foliage.maple(c, side.x(16), y - 1, side.right() ? 25 : -25, 11, Foliage.GOLD);
+    int way = side.right() ? 1 : -1;
+    Decoration.outlined(c, rgb("2a100a"), layer -> Plants.branch(layer, side.x(9), y + 9, side.x(16), y - 1, side.x(52), y + 1, 2.4, 1, ramp("5a2814 844020 ac5e2e")));
+    Foliage.maple(c, side.x(46), y, way * 70, 8, Foliage.RED);
+    Foliage.maple(c, side.x(37), y + 3, way * -30, 9, Foliage.GOLD);
+    Foliage.maple(c, side.x(28), y - 1, way * 40, 10, Foliage.ORANGE);
+    Foliage.maple(c, side.x(10), y + 10, way * 100, 9, Foliage.GOLD);
+    Foliage.maple(c, side.x(17), y + 2, way * -15, 13, Foliage.RED);
   }
 
   static void forest(Canvas c, ArtRandom random, Side side) {
     int y = side.y();
+    int way = side.right() ? 1 : -1;
     int[] cap = ramp("6c1414 a02c20 d04830 f07850 ffb088");
     Scenery.mushroom(c, random, side.x(30), y + 2, 17, cap, false);
     Scenery.mushroom(c, random, side.x(42), y + 2, 11, cap, false);
-    Foliage.pile(c, random, 1.5, Foliage.MIXED, Plants.blob(side.x(14), y + 2, 9, 5), Plants.blob(side.x(30), y + 2, 10, 2));
+    Foliage.maple(c, side.x(51), y + 1, way * 80, 7, Foliage.GOLD);
+    Foliage.maple(c, side.x(17), y, way * 30, 11, Foliage.ORANGE);
   }
 
   static void maples(Canvas c, ArtRandom random, Side side) {

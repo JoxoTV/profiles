@@ -116,7 +116,7 @@ public final class SitePictures {
     all.put("ember", Canvas.of(EMBER, key("oyW", "f87c18 ffc83c fff8c8")).image());
     all.put("glow", Canvas.of(EMBER, key("oyW", "e8a828 ffe068 fffce0")).image());
     all.put("spark", Canvas.of(STAR, key("yW", "c07cf0 fce8ff")).image());
-    all.put("maple", mote(12, c -> Foliage.maple(c, 6, 5, 200, 9, Foliage.ORANGE)));
+    all.put("maple", FallingLeaves.sheet());
     all.put("silver", Canvas.of(STAR, key("yW", "9c9cc0 ffffff")).image());
     all.put("saturn", mote(15, c -> {
       Skies.ring(c, 7, 7, 4.6, 7, .34, -18, ramp("7c7ea0 a8aac8 d0d2e8 f4f4ff"), false);
