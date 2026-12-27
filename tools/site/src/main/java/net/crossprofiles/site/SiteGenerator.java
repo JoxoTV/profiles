@@ -22,6 +22,8 @@ public final class SiteGenerator {
 
   private static final String PRIVACY = "privacy/";
   private static final String IMPRINT = "imprint/";
+  private static final String EVENTS = "events/";
+  private static final String NEWS = "news/";
 
   private SiteGenerator() {
   }
@@ -70,6 +72,10 @@ public final class SiteGenerator {
       Files.writeString(folder.resolve("index.html"), fresh(new SitePage(texts, languages, words, team, "", hasImprint).html(), version));
       Path privacy = Files.createDirectories(folder.resolve(PRIVACY));
       Files.writeString(privacy.resolve("index.html"), fresh(new SitePage(texts, languages, words, team, PRIVACY, hasImprint).privacy(), version));
+      Path events = Files.createDirectories(folder.resolve(EVENTS));
+      Files.writeString(events.resolve("index.html"), fresh(new SitePage(texts, languages, words, team, EVENTS, hasImprint).events(), version));
+      Path news = Files.createDirectories(folder.resolve(NEWS));
+      Files.writeString(news.resolve("index.html"), fresh(new SitePage(texts, languages, words, team, NEWS, hasImprint).news(), version));
       if (hasImprint) {
         Path imprint = Files.createDirectories(folder.resolve(IMPRINT));
         Files.writeString(imprint.resolve("index.html"), fresh(new SitePage(texts, languages, words, team, IMPRINT, true).imprint(contact), version));

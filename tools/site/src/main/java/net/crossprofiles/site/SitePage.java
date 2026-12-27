@@ -24,8 +24,8 @@ final class SitePage {
   /** Leaves, petals, bees, or stars. The chosen frame decides which ones. */
   private static final int MOTES = 16;
   /** The emoji on the board of a section. It moves when somebody points at it. */
-  private static final Map<String, String> MARKS = Map.of("about", "wave", "badges", "trophy", "ranks", "crown", "apply", "rocket", "commands", "robot", "install", "gift",
-      "privacy.start", "wave", "privacy.delete", "robot", "privacy.questions", "heart");
+  private static final Map<String, String> MARKS = Map.ofEntries(Map.entry("about", "wave"), Map.entry("badges", "trophy"), Map.entry("ranks", "crown"), Map.entry("apply", "rocket"), Map.entry("commands", "robot"), Map.entry("install", "gift"), Map.entry("world", "heart"), Map.entry("calendar", "gift"), Map.entry("news", "rocket"),
+      Map.entry("privacy.start", "wave"), Map.entry("privacy.delete", "robot"), Map.entry("privacy.questions", "heart"));
   /** Width of the card, so a browser takes the picture whose pixels fit best. */
   private static final String CARD_SIZES = "(min-width: 1400px) and (min-height: 820px) 908px, (min-width: 901px) 690px, 100vw";
 
@@ -112,10 +112,26 @@ final class SitePage {
     this.add("<li class=\"note\"><div><h3>%s</h3><p>%s</p>%s</div></li>\n", this.text("imprint." + name), this.golden("imprint." + name + "Info"), more.isEmpty() ? "" : "<p>" + more + "</p>");
   }
 
+  /** The calendar with all events. */
+  String events() {
+    this.head();
+    new SiteEvents(this).write();
+    this.foot();
+    return this.html.toString();
+  }
+
+  String news() {
+    this.head();
+    new SiteNews(this).write();
+    this.foot();
+    return this.html.toString();
+  }
+
   String html() {
     this.head();
     this.hero();
     this.about();
+    this.world();
     this.coins();
     this.badges();
     this.ranks();
@@ -160,8 +176,11 @@ final class SitePage {
       this.add("<i class=\"mote\"></i>");
     }
     this.add("<b class=\"dark\"></b>\n</div>\n<div class=\"front\" aria-hidden=\"true\"><i></i><i></i><i></i></div>\n<b class=\"top\" aria-hidden=\"true\"></b>\n<header>\n<div class=\"bar\">\n<a class=\"brand\" href=\"%s#top\"><img src=\"%simg/logo.png\" alt=\"\" width=\"48\" height=\"48\">Profiles</a>\n<nav>\n", this.home(), this.root);
-    for (String section : List.of("about", "badges", "ranks", "emojis", "team", "apply", "commands", "install")) {
-      this.add("<a href=\"%s#%s\">%s</a>\n", this.home(), section, this.text(section.equals("install") ? "installShort" : section));
+    for (String section : List.of("about", "world", "badges", "ranks", "team", "commands", "install")) {
+      this.add("<a href=\"%s#%s\">%s</a>\n", this.home(), section, this.text(section.equals("install") || section.equals("world") ? section + "Short" : section));
+    }
+    for (List<String> page : List.of(List.of("events/", "calendarShort"), List.of("news/", "news"))) {
+      this.add("<a class=\"page\" href=\"%s%s\"%s>%s</a>\n", this.home(), page.get(0), this.folder.equals(page.get(0)) ? " aria-current=\"page\"" : "", this.text(page.get(1)));
     }
     this.add("</nav>\n<span class=\"press\"><a class=\"button\" href=\"%s\"><img src=\"%simg/site-discord.png\" alt=\"\">Discord</a></span>\n", ProfileLinks.DISCORD, this.root);
     this.languages();
@@ -473,7 +492,7 @@ final class SitePage {
   }
 
   /** A small frame, or a head that wears the same moving picture as the big card. */
-  private String picture(ShopItem item, Catalog catalog) {
+  String picture(ShopItem item, Catalog catalog) {
     if (catalog == Catalog.FRAMES) {
       return "<img src=\"" + this.root + "img/thumb_" + item.id() + ".png\" alt=\"\">";
     }
@@ -494,7 +513,7 @@ final class SitePage {
   // --- sections ---
 
   /** Title of a section, and below it a board with an emoji and a text. */
-  private void open(String id) {
+  void open(String id) {
     this.add("<section id=\"%s\">\n", id);
     this.signs(id);
   }
@@ -524,6 +543,16 @@ final class SitePage {
           this.root, part.get(1), this.text("about." + part.get(0)), this.text("about." + part.get(0) + "Info"));
     }
     this.add("</ul>\n</section>\n");
+  }
+
+  /** Everything that opens from the menu of the card. */
+  private void world() {
+    this.open("world");
+    this.add("<ul class=\"grid about\">\n");
+    for (List<String> part : List.of(List.of("pets", "pets"), List.of("garden", "garden"), List.of("park", "park"), List.of("museum", "museum"), List.of("events", "christmas"), List.of("menu", "menu"))) {
+      this.add("<li><img loading=\"lazy\" src=\"%simg/page-%s.png\" alt=\"\" width=\"1158\" height=\"801\"><h3>%s</h3><p>%s</p></li>\n", this.root, part.get(1), this.text("world." + part.get(0)), this.text("world." + part.get(0) + "Info"));
+    }
+    this.add("</ul>\n<p class=\"buttons\"><a class=\"button\" href=\"%sevents/\">%s</a><a class=\"button quiet\" href=\"%snews/\">%s</a></p>\n</section>\n", this.home(), this.text("event.all"), this.home(), this.text("news"));
   }
 
   private void coins() {
@@ -625,6 +654,10 @@ final class SitePage {
     this.command(" " + this.site.get("word.apply"), "apply");
     this.command(" " + this.site.get("word.report") + " <" + this.site.get("word.name") + ">", "report");
     this.command(" " + this.site.get("word.birthday") + " <" + this.site.get("word.date") + ">", "birthday");
+    for (String festival : List.of("christmas", "new_year", "easter")) {
+      String word = this.addon("commands.words." + festival);
+      this.add("<li><button class=\"type\" type=\"button\" data-name=\"/profile %1$s\"><code>/profile <b>%1$s</b></code></button><span>%2$s</span></li>\n", word, this.addon("commands.help." + festival));
+    }
     this.command(" bug", "bug");
     this.command(" github", "github");
     this.command(" tutorial", "tutorial");
@@ -663,11 +696,11 @@ final class SitePage {
     return this.text(key).replaceAll("\\*(.+?)\\*", "<b>$1</b>");
   }
 
-  private String text(String key) {
+  String text(String key) {
     return escape(this.site.get(key));
   }
 
-  private String addon(String key) {
+  String addon(String key) {
     String text = this.addon.get("profiles." + key);
     if (text == null) {
       throw new IllegalArgumentException("missing text of the addon " + key);
@@ -688,7 +721,30 @@ final class SitePage {
     return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
   }
 
-  private void add(String text, Object... values) {
+  /** Some texts as an object for a script. */
+  String words(String... keys) {
+    StringBuilder json = new StringBuilder("{");
+    for (String key : keys) {
+      json.append(json.length() > 1 ? "," : "").append('"').append(key).append("\":\"").append(this.site.get(key).replace("\\", "\\\\").replace("\"", "\\\"").replace("<", "\\u003c")).append('"');
+    }
+    return json.append('}').toString();
+  }
+
+  /** Way from this page to the main folder. */
+  String root() {
+    return this.root;
+  }
+
+  String language() {
+    return this.site.language();
+  }
+
+  /** Adds a text as it is, for example a script with signs that have a meaning in {@link String#format}. */
+  void raw(String text) {
+    this.html.append(text);
+  }
+
+  void add(String text, Object... values) {
     this.html.append(values.length == 0 ? text : String.format(Locale.ROOT, text, values));
   }
 }

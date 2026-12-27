@@ -375,11 +375,44 @@ final class SiteStyle {
       .legal a { display: inline; font-size: 1.1rem; color: #d8cdbf; }
       .soil a:hover { color: #ffe07a; }
 
+      /* events and news */
+      [hidden] { display: none !important; }
+      nav .page { color: var(--accent); } nav [aria-current] { box-shadow: 0 4px 0 0 var(--accent); }
+      button.button { border: 0; cursor: pointer; font-family: var(--pixel); }
+      .state { padding: 1px 10px 3px; color: #fff; font: 400 1.2rem/1.2 var(--pixel); white-space: nowrap; background: #5c6680; } .state.now { background: #2a7f27; } .state.soon { background: #1a6bb8; }
+      .almanac { padding: 18px 22px; }
+      .turn { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; } .turn h3 { min-width: 11ch; text-align: center; font-size: 2.2rem; } .turn p { margin: 0 0 0 auto; } .turn .button { font-size: 1.35rem; padding: 5px 14px 8px; }
+      .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; font-family: var(--pixel); }
+      .days > b { color: var(--quiet); font-weight: 400; text-align: center; }
+      .sheet { margin: 18px 0 14px; } .month .days > :is(span, button) { min-height: 62px; padding: 4px 9px; font: 400 1.5rem/1.1 var(--pixel); text-align: left; }
+      .days > :is(span, button) { border: 0; background: rgb(0 0 0 / .05); color: var(--ink); font: 400 1rem/1.5 var(--pixel); padding: 0; text-align: center; vertical-align: top; }
+      .days .event { color: #fff; cursor: pointer; text-shadow: 0 2px 0 rgb(0 0 0 / .35); box-shadow: inset 0 -4px 0 rgb(0 0 0 / .2); } .days .event:hover { filter: brightness(1.12); }
+      .christmas:is(.event, i) { background: #c8323c; } .new_year:is(.event, i) { background: #6a48d8; } .easter:is(.event, i) { background: #3f9a3c; }
+      .days .today { outline: 4px solid #f0a820; outline-offset: -1px; }
+      .sheet.year { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 20px 24px; } .year .days { gap: 2px; } .year .days .today { outline-width: 2px; }
+      .small .month { display: block; width: 100%; margin: 0 0 4px; padding: 0; border: 0; background: none; color: var(--accent); cursor: pointer; font: 400 1.5rem/1.2 var(--pixel); text-align: left; }
+      .legend { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; } .legend .line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; width: 100%; padding: 7px 10px; border: 0; background: rgb(0 0 0 / .05); color: var(--ink); cursor: pointer; font: 400 1.4rem/1.2 var(--pixel); text-align: left; }
+      .legend .line:hover { background: rgb(0 0 0 / .1); } .legend i { width: 20px; height: 20px; } .legend strong { font-weight: 400; } .legend .state { margin-left: auto; } .zone { margin: 12px 0 0; color: var(--quiet); font-size: .92rem; }
+      .festivals { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 34px 0 0; padding: 0; list-style: none; } .festivals > li { padding: 12px 14px 18px; border: 18px solid transparent; border-image: var(--frame-a) 60 120 / 60px 120px / 14px round; background: var(--plate) var(--paper) 0 0 / 480px 240px; background-clip: padding-box; }
+      .festivals .open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; } .festivals .open img, .wide, .post img, .story > img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+      .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin: 14px 0 4px; } .festivals p { margin: 0 0 8px; } .coins { display: flex; align-items: center; gap: 8px; } .coins img { width: 26px; image-rendering: pixelated; }
+      .count { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; font-family: var(--pixel); } .count small { flex-basis: 100%; color: var(--quiet); font-size: 1.2rem; } .count span { flex: 1; min-width: 50px; padding: 4px 2px 6px; background: var(--dark); color: #fff; text-align: center; } .count b { display: block; font-size: 2rem; font-weight: 400; line-height: 1; } .count span i { font-style: normal; font-size: 1rem; }
+      .festivals .buttons { margin: 14px 0 0; }
+      .detail { width: min(760px, calc(100vw - 24px)); max-height: calc(100vh - 24px); padding: 0; border: 0; background: none; color: var(--ink); overflow-y: auto; } .detail::backdrop { background: rgb(8 10 24 / .72); } .detail .plate { opacity: 1; transform: none; padding: 14px 22px 22px; } .detail h4, .story h4 { margin: 22px 0 8px; font: 400 1.7rem/1.1 var(--pixel); }
+      .detail dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 20px; margin: 0; } .detail dt { color: var(--quiet); } .detail dd { margin: 0; }
+      .things { display: flex; flex-wrap: wrap; gap: 14px 24px; margin: 0; padding: 0; list-style: none; } .things li { display: grid; justify-items: center; gap: 4px; } .things img { image-rendering: pixelated; }
+      .sieve { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 12px 18px; } .kinds { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; flex: 1 1 520px; } .kinds .button { display: flex; align-items: center; gap: 8px; padding: 5px 12px 8px; font-size: 1.3rem; } .kinds img { width: 24px; height: 24px; image-rendering: pixelated; }
+      .sieve input { flex: 1 1 220px; min-width: 0; padding: 9px 14px 11px; border: 3px solid var(--dark); border-radius: 0; background: #fff; color: var(--ink); font: 400 1.35rem/1 var(--pixel); }
+      .posts { display: grid; gap: 26px; margin-top: 30px; } .more { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 26px; } .posts .plate { opacity: 1; transform: none; padding: 14px 16px 18px; } .posts h3 { margin: 12px 0 6px; font-size: 1.9rem; } .posts h3 a { color: inherit; text-decoration: none; } .posts h3 a:hover { color: var(--accent); }
+      .post { display: flex; flex-direction: column; } .post > div { display: flex; flex-direction: column; flex: 1; } .post p { margin: 0 0 8px; } .post .buttons { margin: auto 0 0; padding-top: 8px; } .posts .about { display: flex; align-items: center; gap: 8px; color: var(--quiet); font-size: .95rem; } .posts .about img { flex: none; width: 24px; height: 24px; margin: 0; }
+      .post.big { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 4fr); gap: 26px; align-items: center; } .post.big h3 { font-size: 2.6rem; } .latest { width: fit-content; padding: 1px 12px 4px; background: var(--dark); color: #fff; font: 400 1.35rem/1.2 var(--pixel); }
+      .story { width: 100%; max-width: 820px; margin: 0 auto; } .story h3 { font-size: 2.8rem; } .story p, .story li { font-size: 1.12rem; overflow-wrap: anywhere; } .story ul { margin: 0 0 14px; padding-left: 24px; list-style: square; } .calm { text-align: center; font: 400 1.5rem/1.3 var(--pixel); }
+      @media (max-width: 900px) { .festivals, .post.big { grid-template-columns: minmax(0, 1fr); } .month .days > :is(span, button) { min-height: 42px; padding: 2px 5px; font-size: 1.25rem; } .days { gap: 3px; } .turn p { margin: 0; } .almanac { padding: 10px 6px; } .legend .state { margin-left: 34px; } .turn h3 { flex: 1; font-size: 1.8rem; } }
       @media (min-width: 1400px) {
-        nav a { padding: 5px 12px 7px; }
+        nav a { margin: 4px 1px; padding: 5px 6px 7px; }
       }
       /* Not enough room for one line: the links get a line of their own. */
-      @media (max-width: 1279px) {
+      @media (max-width: 1399px) {
         .bar { flex-wrap: wrap; gap: 2px 16px; }
         .brand { margin-right: auto; }
         nav { order: 5; width: 100%; justify-content: center; }
