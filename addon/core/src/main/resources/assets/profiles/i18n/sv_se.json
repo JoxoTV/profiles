@@ -1186,7 +1186,11 @@
         "fountain": "Fontän",
         "arch": "Rosbåge",
         "statue": "Guldkatt"
-      }
+      },
+      "park": "Din park",
+      "parkOf": "Park: %s",
+      "parkBuy": "Köp dekor",
+      "parkEmpty": "Köp dekor på marknaden, så står den här."
     },
     "museum": {
       "title": "Ditt museum",

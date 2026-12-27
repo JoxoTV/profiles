@@ -181,7 +181,7 @@ public abstract class CardPage {
 
   protected void buttons(String title, boolean coins) {
     this.p.button(BACK, this.theme.button(), this.hovered(BACK));
-    this.p.texture("icon_back.png", BACK[0] + 6, BACK[1] + 3, 8, 8);
+    this.p.texture("icon_back.png", BACK[0] + 4, BACK[1] + 1, 12, 12);
     this.p.button(CLOSE, ProfilePalette.DANGER, this.hovered(CLOSE));
     this.p.centered("x", CLOSE[0], CLOSE[1] - 1, CLOSE[2], CLOSE[3], WHITE, 1.0F);
     if (coins) {

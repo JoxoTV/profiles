@@ -1186,7 +1186,11 @@
         "fountain": "Fontein",
         "arch": "Rozenboog",
         "statue": "Gouden kat"
-      }
+      },
+      "park": "Jouw park",
+      "parkOf": "Park van %s",
+      "parkBuy": "Decoratie kopen",
+      "parkEmpty": "Koop decoratie op de markt, dan staat die hier."
     },
     "museum": {
       "title": "Jouw museum",

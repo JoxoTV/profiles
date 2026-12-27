@@ -1186,7 +1186,11 @@
         "fountain": "Springbrunnen",
         "arch": "Rosenbogen",
         "statue": "Goldene Katze"
-      }
+      },
+      "park": "Dein Park",
+      "parkOf": "Park von %s",
+      "parkBuy": "Deko kaufen",
+      "parkEmpty": "Kauf auf dem Markt Deko, dann steht sie hier."
     },
     "museum": {
       "title": "Dein Museum",

@@ -58,11 +58,16 @@ final class GardenScene extends PageScene {
     this.layer("middle", this.field(0, grass));
     this.layer("middle_3", this.field(2, grass));
     this.layer("middle_4", this.field(3, grass));
+    this.layer("park", this.park(grass));
     this.near(grass);
   }
 
-  /** @param field 0 with a house, 2 with a windmill, and 3 with a barn. Number 1 is the greenhouse, which has its own scene */
-  private Canvas field(int field, int[] grass) {
+  private Line line() {
+    return x -> DOWN + 108 + (int) Math.round(Math.sin(x / 70.0 + 2) * 2);
+  }
+
+  /** Trees, a fence, and the meadow in front of it. */
+  private Canvas meadow(int[] grass) {
     boolean winter = this.season == 3;
     Canvas middle = canvas();
     Line back = x -> DOWN + 92 + (int) Math.round(Math.sin(x / 44.0 + .6) * 6 + Math.sin(x / 19.0) * 1.5);
@@ -78,30 +83,27 @@ final class GardenScene extends PageScene {
         Scenery.tree(middle, this.random, EDGE + x, back.at(x) + 4, 24 + i * 5 % 11, trunk, crowns[i % 2]);
       }
     }
-    Line line = x -> DOWN + 108 + (int) Math.round(Math.sin(x / 70.0 + 2) * 2);
+    Line line = this.line();
     this.hill(middle, x -> line.at(Math.min(x, WIDE)), new int[] {grass[1], grass[2], grass[3], grass[4], grass[5]}, .04, !winter);
     int[] planks = winter ? ramp("5c4c44 8c7868 bca894 e8dccc") : ramp("6c4c34 9c7450 c8a074 ecd0a4");
     Buildings.fence(middle, EDGE + 2, EDGE + 366, x -> line.at(x - EDGE) + 6, planks);
+    return middle;
+  }
+
+  /** @param field 0 with a house, 2 with a windmill, and 3 with a barn. Number 1 is the greenhouse, which has its own scene */
+  private Canvas field(int field, int[] grass) {
+    boolean winter = this.season == 3;
+    Canvas middle = this.meadow(grass);
+    Line line = this.line();
     int[] snow = winter ? ramp("a4bce0 e0ecfc ffffff") : null;
     if (field == 0) {
       Buildings.house(middle, EDGE + 172, DOWN + 118, 34, 18, new Buildings.Style(ramp("6c2c1c 9c4830 cc6c48"), ramp("5c4028 846040 b08c60 dcbc8c"), snow, true));
     } else if (field == 2) {
       Buildings.windmill(middle, EDGE + 183, DOWN + 114, 40, ramp("7c6c5c a89880 d4c4a8 f0e4cc"), winter ? ramp("a4bce0 c4d8f0 f0f6ff ffffff") : ramp("6c2418 9c3c28 cc6444 ec9470"));
-      Props.bale(middle, EDGE + 92, DOWN + 124, 8);
-      Props.bale(middle, EDGE + 272, DOWN + 124, 8);
     } else {
       Buildings.house(middle, EDGE + 158, DOWN + 118, 56, 24, new Buildings.Style(ramp("3c3c48 5c5c6c 8c8c9c"), ramp("6c1414 9c2420 c83c30 e86c54"), snow, false));
-      Buildings.hive(middle, EDGE + 270, DOWN + 118);
-      Props.pumpkin(middle, EDGE + 104, DOWN + 124, 7, false);
-      Props.pumpkin(middle, EDGE + 90, DOWN + 126, 5, false);
     }
     this.path(middle);
-    this.pond(middle, 345, 128, winter);
-    if (field == 2) {
-      this.well(middle, 10, 130, winter);
-    } else if (field == 3) {
-      this.pond(middle, 1, 128, winter);
-    }
     for (int x : TREES) {
       this.hole(middle, x, TREE_GROUND, grass);
     }
@@ -121,6 +123,68 @@ final class GardenScene extends PageScene {
       }
     }
     return middle;
+  }
+
+  /** The park has a hedge, paths out of gravel, a round place in the middle, and a pond. The nice things of the player stand on it. */
+  private Canvas park(int[] grass) {
+    boolean winter = this.season == 3;
+    Canvas middle = this.meadow(grass);
+    Line line = this.line();
+    int[] leaf = this.pick("14401c 206030 34843c 58a848 90d468", "10381c 1c5828 2c7434 4c983c 84c454", "5c2c10 8c4818 b86c24 d89438 f4c868", "5c78a8 84a0cc b0c8e8 dcecfc ffffff");
+    for (int x = 0; x < WIDE; x++) {
+      if (Math.abs(x - 183) < 13) {
+        continue;
+      }
+      int top = line.at(x) - 9 + (int) Math.round(Noise.line(x / 3.1) * 2.6);
+      int low = line.at(x) + 6;
+      for (int y = top; y <= low; y++) {
+        double light = 3.4 - (y - top) * .2 + (this.noise.at(x, y, 5, 4) - .5) * 3 + (threshold(x, y) - .5) * .6;
+        middle.px(EDGE + x, y, y == low ? leaf[0] : tone(leaf, light));
+      }
+      if (!winter && this.season != 2 && x % 9 == 4) {
+        this.blossom(middle, x, line.at(x) - 4 + x * 7 % 6, x / 9 % 3);
+      }
+    }
+    int[] gravel = winter ? ramp("90a4c8 b0c4e0 cddcf0 e8f2ff ffffff") : ramp("8c7450 b0946c ccb48c e4d2ac f6ead0");
+    int[] edge = winter ? ramp("6c80a8 a8bcdc") : ramp("5c4c38 9c8864");
+    for (int y = 104; y < HIGH; y++) {
+      for (int x = 0; x < WIDE; x++) {
+        double way = Math.abs(x - 183 - Math.sin(y / 15.0) * 1.5) - (y < 190 ? 10 + (y - 110) * .06 : 17 + (y - 190) * .16);
+        double cross = Math.abs(y - 163 - Math.sin(x / 38.0) * 2.5) - 6.4;
+        double place = (Math.hypot((x - 183) / 50.0, (y - 206) / 18.0) - 1) * 18;
+        double slab = Math.min((Math.hypot((x - 58) / 32.0, (y - 215) / 7.0) - 1) * 7, (Math.hypot((x - 251) / 25.0, (y - 215) / 6.0) - 1) * 6);
+        double far = Math.min(Math.min(way, cross), Math.min(place, slab)) + (Noise.line(x / 4.0 + y / 7.0) - .5) * 1.6;
+        if (far < 0) {
+          double grain = Noise.line(x * 1.9 + y * 7.3);
+          middle.px(EDGE + x, DOWN + y, tone(gravel, 2.3 + (grain - .5) * 1.7 + (threshold(x, y) - .5) * .5));
+        } else if (far < 1.5) {
+          middle.px(EDGE + x, DOWN + y, edge[(x + y) / 3 % 2]);
+        }
+      }
+    }
+    this.pond(middle, 346, 208, 38, 18, winter);
+    if (!winter) {
+      this.meadow(middle, line);
+      // Small flowers around the round place and in front of the hedge.
+      for (int i = 0; i < 30; i++) {
+        double turn = i * Math.TAU / 30;
+        int x = (int) Math.round(183 + Math.cos(turn) * 57);
+        int y = (int) Math.round(206 + Math.sin(turn) * 23);
+        if (Math.abs(x - 183) > 24 && y < HIGH - 6) {
+          this.blossom(middle, x, DOWN + y, i % 3);
+        }
+      }
+    }
+    return middle;
+  }
+
+  /** One small flower with a leaf. */
+  private void blossom(Canvas c, int x, int y, int kind) {
+    int petal = rgb(this.season == 2 ? new String[] {"f08c28", "e8c040", "c84c2c"}[kind] : new String[] {"ff8cc0", "ffffff", "b48cf8"}[kind]);
+    c.rect(EDGE + x - 1, y + 2, 3, 1, rgb("24602c"));
+    c.rect(EDGE + x - 1, y, 3, 1, petal);
+    c.rect(EDGE + x, y - 1, 1, 3, petal);
+    c.px(EDGE + x, y, rgb("ffd84c"));
   }
 
   private void near(int[] grass) {
@@ -265,14 +329,14 @@ final class GardenScene extends PageScene {
     }
   }
 
-  private void pond(Canvas c, int x, int y, boolean winter) {
+  private void pond(Canvas c, int x, int y, int half, int deep, boolean winter) {
     int[] water = winter ? ramp("8cb4dc b4d4f0 d4ecfc f4fcff ffffff") : ramp("3c84c8 5ca4e4 84c4f8 b8e4ff f0fcff");
     int[] stone = ramp("5c5c64 84848c a8a8b0 ccccd4 ececf0");
-    for (int dy = -11; dy <= 11; dy++) {
-      for (int dx = -26; dx <= 26; dx++) {
-        double far = Math.hypot(dx / 26.0, dy / 11.0);
+    for (int dy = -deep; dy <= deep; dy++) {
+      for (int dx = -half; dx <= half; dx++) {
+        double far = Math.hypot((double) dx / half, (double) dy / deep);
         if (far <= 1) {
-          int color = far > .84 ? stone[Math.floorMod((int) (Math.atan2(dy, dx) * 6), 2) + (dy < 0 ? 2 : 1)] : tone(water, (this.noise.at(x + dx, y + dy, 12, 2) + this.noise.at(x + dx, y + dy, 5, 1) - 1) * 4 + 1.6);
+          int color = far > .88 ? stone[Math.floorMod((int) (Math.atan2(dy, dx) * 6), 2) + (dy < 0 ? 2 : 1)] : tone(water, (this.noise.at(x + dx, y + dy, 12, 2) + this.noise.at(x + dx, y + dy, 5, 1) - 1) * 4 + 1.6);
           c.px(EDGE + x + dx, DOWN + y + dy, color);
         }
       }
@@ -285,30 +349,6 @@ final class GardenScene extends PageScene {
       c.rect(EDGE + x - 10, DOWN + y, 3, 2, rgb("ffb0d0"));
       c.px(EDGE + x - 9, DOWN + y - 1, rgb("ffffff"));
     }
-  }
-
-  private void well(Canvas c, int x, int ground, boolean winter) {
-    int[] stone = ramp("4c4c5c 74748c a0a0b4 c8c8d8 f0f0f8");
-    int[] wood = ramp("3c2010 6c4424 9c6c3c c89c60");
-    int left = EDGE + x - 12;
-    int low = DOWN + ground;
-    Decoration.outlined(c, wood[0], layer -> {
-      layer.rect(left + 2, low - 30, 2, 20, wood[2]);
-      layer.rect(left + 20, low - 30, 2, 20, wood[1]);
-      for (int row = 0; row < 9; row++) {
-        layer.rect(left + 11 - row * 3 / 2 - 1, low - 39 + row, row * 3 + 3, 1, winter && row < 7 ? rgb("f0f6ff") : ramp("6c2c1c 9c4830 cc6c48")[row % 3 == 2 ? 0 : row % 2 + 1]);
-      }
-      layer.rect(left + 10, low - 28, 3, 9, rgb("c8b48c"));
-    });
-    Decoration.outlined(c, stone[0], layer -> {
-      for (int yy = 0; yy < 12; yy++) {
-        for (int xx = 0; xx < 24; xx++) {
-          boolean gap = yy % 4 == 0 || Math.floorMod(xx + yy / 4 * 4, 8) == 0;
-          layer.px(left + xx, low - 11 + yy, stone[gap ? 1 : xx < 9 ? 3 : 2]);
-        }
-      }
-      layer.rect(left - 1, low - 13, 26, 3, stone[4]);
-    });
   }
 
   /** Round place with earth for a tree. */

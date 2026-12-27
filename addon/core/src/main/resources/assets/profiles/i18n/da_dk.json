@@ -1186,7 +1186,11 @@
         "fountain": "Springvand",
         "arch": "Rosenbue",
         "statue": "Guldkat"
-      }
+      },
+      "park": "Din park",
+      "parkOf": "Park: %s",
+      "parkBuy": "Køb pynt",
+      "parkEmpty": "Køb pynt på markedet, så står det her."
     },
     "museum": {
       "title": "Dit museum",

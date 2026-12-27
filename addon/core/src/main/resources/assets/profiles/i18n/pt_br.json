@@ -1186,7 +1186,11 @@
         "fountain": "Fonte",
         "arch": "Arco de rosas",
         "statue": "Gato de ouro"
-      }
+      },
+      "park": "Seu parque",
+      "parkOf": "Parque de %s",
+      "parkBuy": "Comprar enfeites",
+      "parkEmpty": "Compre enfeites no mercado e eles ficam aqui."
     },
     "museum": {
       "title": "Seu museu",

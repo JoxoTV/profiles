@@ -34,17 +34,21 @@ public final class GardenPage extends CardPage {
    * that they need.
    */
   private static final int[][] WILD = {
-      {1, 14, 116, 0}, {3, 62, 116, 0}, {4, 64, 129, 0}, {0, 110, 116, 0}, {3, 152, 117, 0}, {14, 232, 115, 0}, {5, 246, 129, 0}, {3, 284, 116, 0}, {1, 338, 114, 0}, {6, 322, 119, 0},
-      {5, 88, 130, 40}, {4, 270, 130, 80}, {9, 112, 128, 120}, {11, 160, 122, 170}, {13, 86, 115, 230}, {4, 154, 130, 300}, {2, 256, 115, 380}, {9, 288, 129, 470}, {12, 204, 124, 680},
-      {10, 18, 129, 800}, {15, 306, 114, 950}, {7, 28, 112, 1_550}, {13, 268, 116, 1_800}, {7, 218, 112, 2_500}, {2, 132, 113, 3_000}, {14, 46, 113, 4_300}
+      {1, 14, 115, 0}, {0, 92, 115, 0}, {3, 240, 115, 0}, {2, 334, 115, 0}, {4, 68, 130, 0}, {5, 248, 130, 0},
+      {3, 62, 115, 40}, {9, 280, 130, 120}, {11, 163, 125, 230}, {10, 99, 130, 470}, {14, 270, 115, 800}, {12, 201, 125, 1_550}
   };
+  /** The page to the left of the garden: a park with everything nice from the market. */
+  private static final int PARK = -1;
   /** Everything on the meadow stands between these two lines, so the beds never hide it. */
   private static final int MEADOW_FROM = 110;
-  private static final int MEADOW_TO = 131;
-  /** Line of the animal. It walks in front of everything on the meadow. */
-  private static final int WALKS_AT = 131;
-  /** Where the nice things stand in the first field, and how far they reach to both sides, in the order of the list. */
-  private static final int[][] THINGS = {{145, 127, 10}, {73, 125, 25}, {73, 128, 25}, {296, 121, 14}, {22, 128, 24}, {119, 127, 18}, {326, 128, 16}, {256, 129, 29}, {182, 128, 29}, {182, 127, 20}};
+  private static final int MEADOW_TO = 134;
+  private static final int PARK_FROM = 128;
+  private static final int PARK_TO = 214;
+  /** Line of the animal, in the garden and in the park. */
+  private static final int WALKS_AT = 134;
+  private static final int WALKS_IN_PARK = 163;
+  /** Where the nice things stand in the park, and half of the width of their shadow, in the order of the list. */
+  private static final int[][] THINGS = {{98, 211, 9}, {112, 133, 23}, {50, 212, 24}, {298, 133, 8}, {42, 133, 10}, {243, 212, 17}, {288, 206, 9}, {175, 208, 25}, {175, 131, 24}, {240, 133, 18}};
   private static final int WINTER = 3;
   /** The leaves get darker in autumn. */
   private static final int[] TREE_TINTS = {WHITE, WHITE, 0xFFFFC48C, WHITE};
@@ -59,11 +63,13 @@ public final class GardenPage extends CardPage {
   private static final Painter.Sheet SNOWY_WILD = new Painter.Sheet("garden_wild_snow.png", 16, 1, 32, 32);
   /** The can from upright to pouring, and where the water leaves it in every picture. */
   private static final Painter.Sheet CAN = new Painter.Sheet("garden_can.png", 4, Garden.Can.values().length, 48, 48);
+  private static final Painter.Sheet CAN_ICONS = new Painter.Sheet("garden_can_icons.png", Garden.Can.values().length, 1, 24, 24);
   private static final float[] SPRAY = {2, 25};
   private static final float[] WATER = {48, 50, 76, 15};
   private static final float[] CANS = {126, 50, 18, 15};
   private static final float[] HARVEST = {146, 50, 86, 15};
   private static final float[] MARKET = {290, 50, 80, 15};
+  private static final float[] NICE = {48, 50, 130, 15};
   private static final float[] CLOSED = {372, 50, 18, 15};
   private static final float[] LEFT = {106, 31, 16, 15};
   private static final float[] RIGHT = {317, 31, 16, 15};
@@ -109,6 +115,10 @@ public final class GardenPage extends CardPage {
 
   private static int season(LocalDate day) {
     return (day.getMonthValue() + 9) % 12 / 3;
+  }
+
+  private boolean park() {
+    return this.field == PARK;
   }
 
   private boolean glass() {
@@ -163,10 +173,14 @@ public final class GardenPage extends CardPage {
     if (!this.glass()) {
       this.birds(season);
     }
-    this.layer(layers + (this.field > Garden.GLASS ? "_middle_" + (this.field + 1) : "_middle") + ".png", 3.0F);
+    this.layer(layers + (this.park() ? "_park" : this.field > Garden.GLASS ? "_middle_" + (this.field + 1) : "_middle") + ".png", 3.0F);
     boolean grows = !this.closed() && this.ours();
-    this.meadow(season, grows);
-    if (grows) {
+    if (this.park()) {
+      this.nice();
+    } else {
+      this.meadow(season, grows);
+    }
+    if (grows && !this.park()) {
       for (int row = 0; row < BED_GROUND.length; row++) {
         for (int column = 0; column < BEDS.length; column++) {
           this.back(this.place(row * BEDS.length + column));
@@ -243,7 +257,7 @@ public final class GardenPage extends CardPage {
 
   private void sign() {
     Garden garden = this.garden();
-    String title = !this.host.own() ? this.text("garden.titleOf", this.host.name()) : this.text(this.field == 0 ? "garden.title" : "garden.field." + this.field);
+    String title = !this.host.own() ? this.text(this.park() ? "garden.parkOf" : "garden.titleOf", this.host.name()) : this.field == 0 ? this.text("garden.title") : this.fieldName(this.field);
     this.p.centered(title, SIGN[0] + 6, SIGN[1] + 4, SIGN[2] - 12, 10, GOLD, 1.0F);
     float y = SIGN[1] + 15;
     if (!this.host.own()) {
@@ -282,11 +296,8 @@ public final class GardenPage extends CardPage {
           this.drawPlace(this.place(local));
         }
       }
-      if (this.field == 0) {
-        this.things(line);
-        if (line == WALKS_AT) {
-          this.walker();
-        }
+      if (this.field == 0 && line == WALKS_AT) {
+        this.walker(line);
       }
     }
   }
@@ -346,15 +357,11 @@ public final class GardenPage extends CardPage {
       this.stems(place, plant, AT_THE_BACK, IN_A_BED.length);
     }
     if (plant.ripe()) {
-      for (int i = 0; i < 4 && this.host.moving(); i++) {
+      // Everything that is ripe glitters.
+      for (int i = 0; i < 6 && this.host.moving(); i++) {
         float part = (this.time / 16 + i * 43) % 170 / 170.0F;
-        this.p.rect(middle - 18 + i * 12, ground - 20 - part * 22, 1, 1, alpha(seed.gives() == null ? 0xFFF0A0 : 0xFFFFFF, 1.0F - part));
-      }
-      if (this.host.own() && over) {
-        // A small basket hops over what somebody can harvest here.
-        float hop = this.host.moving() ? (float) Math.abs(Math.sin(this.time / 300.0 + place)) * 3 : 0;
-        float y = tree ? ground - 58 : ground - 44;
-        this.p.texture("icon_basket.png", middle - 5, y - hop, 10, 10);
+        float size = i % 3 == 0 ? 2 : 1;
+        this.p.rect(middle - 20 + i * 8, ground - 16 - part * (tree ? 52 : 28), size, size, alpha(seed.gives() == null ? 0xFFF0A0 : 0xFFFFFF, 1.0F - part));
       }
     }
     if (over) {
@@ -382,27 +389,35 @@ public final class GardenPage extends CardPage {
     }
   }
 
-  private void things(int line) {
-    for (Garden.Thing thing : Garden.Thing.values()) {
-      int[] at = THINGS[thing.ordinal()];
-      if (at[1] == line && this.garden().things.contains(thing.key())) {
-        this.p.part(THING_SHEET, thing.ordinal(), 0, X + at[0] - 32 + this.shift(3.0F), Y + at[1] - 68 + this.shiftY(3.0F));
+  /** Everything from the market that the player owns, and the animal between it. */
+  private void nice() {
+    if (this.closed()) {
+      return;
+    }
+    for (int line = PARK_FROM; line <= PARK_TO; line++) {
+      if (line == WALKS_IN_PARK) {
+        this.walker(line);
+      }
+      for (Garden.Thing thing : Garden.Thing.values()) {
+        int[] at = THINGS[thing.ordinal()];
+        if (at[1] == line && this.garden().things.contains(thing.key())) {
+          float x = X + at[0] + this.shift(3.0F);
+          float y = Y + at[1] + this.shiftY(3.0F);
+          this.shadow(x, y, at[2]);
+          this.p.part(THING_SHEET, thing.ordinal(), 0, x - 32, y - 68);
+          if (this.hovered(new float[] {x - at[2], y - 30, at[2] * 2, 32})) {
+            this.explain(new float[] {x - at[2], y - 30, at[2] * 2, 32}, this.text("garden.thing." + thing.key()));
+          }
+        }
       }
     }
   }
 
-  /** Whether a nice thing already stands where a wild plant of the front row would be. */
-  private boolean taken(int[] plant) {
-    if (this.field != 0 || plant[2] < 118 || this.closed()) {
-      return false;
-    }
-    for (Garden.Thing thing : Garden.Thing.values()) {
-      int[] at = THINGS[thing.ordinal()];
-      if (this.garden().things.contains(thing.key()) && Math.abs(at[0] - plant[1]) < at[2] + 9) {
-        return true;
-      }
-    }
-    return false;
+  /** Soft shadow on the ground, so nothing floats. */
+  private void shadow(float x, float y, float half) {
+    this.p.rect(x - half + 2, y - 1, half * 2 - 4, 1, 0x38081404);
+    this.p.rect(x - half, y, half * 2, 2, 0x48081404);
+    this.p.rect(x - half + 3, y + 2, half * 2 - 6, 1, 0x30081404);
   }
 
   private boolean wet(Garden.Plant plant) {
@@ -414,15 +429,16 @@ public final class GardenPage extends CardPage {
     int tint = season == 2 ? 0xFFFFD8A0 : WHITE;
     for (int i = 0; i < WILD.length; i++) {
       int[] plant = WILD[i];
-      if (plant[2] == line && this.garden().care >= plant[3] && !this.taken(plant)) {
+      if (plant[2] == line && this.garden().care >= plant[3]) {
         float bend = this.host.moving() && this.time / 800 % 2 == i % 2 ? 0.34F : 0;
+        this.shadow(X + plant[1] + this.shift(3.0F), Y + plant[2] + this.shiftY(3.0F), 12);
         this.p.part(season == WINTER ? SNOWY_WILD : WILD_PLANTS, plant[0], 0, X + plant[1] - 16 + this.shift(3.0F) + bend, Y + plant[2] - 29 + this.shiftY(3.0F), 1.0F, tint);
       }
     }
   }
 
   /** The animal of the owner walks over the meadow. */
-  private void walker() {
+  private void walker(int line) {
     PetKind kind = PetKind.of(this.extras().pet);
     Pet pet = kind == null ? null : this.extras().pets.get(kind.key());
     if (pet == null) {
@@ -438,7 +454,7 @@ public final class GardenPage extends CardPage {
     boolean flies = kind.winged() || kind == PetKind.GHOST;
     float up = flies ? 16 + (float) Math.sin(now / 380.0) * 4 : rests ? 0 : (float) Math.abs(Math.sin(now / 190.0)) * 3;
     PetPicture.Pose pose = rests ? PetPicture.pose(kind, pet.mood, now) : now / 190 % 2 == 0 ? PetPicture.Pose.IDLE : PetPicture.Pose.BREATH;
-    PetPicture.draw(this.p, kind, pet, pose, X + 62 + along * 200 + this.shift(3.0F), Y + 100 - up + this.shiftY(3.0F), 2.0F / 3.0F);
+    PetPicture.draw(this.p, kind, pet, pose, X + (this.park() ? 10 : 62) + along * 200 + this.shift(3.0F), Y + line - 31 - up + this.shiftY(3.0F), 2.0F / 3.0F);
   }
 
   private void birds(int season) {
@@ -574,17 +590,18 @@ public final class GardenPage extends CardPage {
   /** Leads to the other fields. */
   private void arrows() {
     for (int side : new int[] {-1, 1}) {
-      if (this.field + side < 0 || this.field + side >= Math.min(Garden.FIELDS, this.garden().fields + (this.host.own() ? 1 : 0))) {
+      if (this.field + side < PARK || this.field + side >= Math.min(Garden.FIELDS, this.garden().fields + (this.host.own() ? 1 : 0))) {
         continue;
       }
       float[] slot = side < 0 ? LEFT : RIGHT;
       this.button(slot, this.theme.button(), null);
-      for (int i = 0; i < 5; i++) {
-        this.p.rect(slot[0] + (side < 0 ? 9 - i : 6 + i), slot[1] + 3 + i, 1, 9 - i * 2, WHITE);
-      }
-      int to = this.field + side;
-      this.explain(slot, to == 0 ? this.text("garden.field.0") : this.text("garden.field." + to));
+      this.p.texture(side < 0 ? "icon_left.png" : "icon_right.png", slot[0] + 2, slot[1] + 1, 12, 12);
+      this.explain(slot, this.fieldName(this.field + side));
     }
+  }
+
+  private String fieldName(int field) {
+    return this.text(field == PARK ? "garden.park" : "garden.field." + field);
   }
 
   /** The next field is for sale. */
@@ -628,12 +645,23 @@ public final class GardenPage extends CardPage {
 
   private void buttons() {
     boolean own = this.host.own();
+    if (this.park()) {
+      if (own) {
+        this.button(NICE, ProfilePalette.BUY, this.text("garden.parkBuy"));
+        if (this.garden().things.isEmpty()) {
+          float[] hint = {104, 150, 230, 26};
+          this.panel(hint);
+          this.p.centered(this.text("garden.parkEmpty"), hint[0] + 5, hint[1], hint[2] - 10, hint[3], WHITE, this.p.fitText(this.text("garden.parkEmpty"), hint[2] - 12, 1.0F));
+        }
+      }
+      return;
+    }
     this.button(WATER, ProfilePalette.WATER, this.text(own ? "garden.waterAll" : "garden.help"));
     if (!own) {
       return;
     }
     this.button(CANS, this.theme.button(), null);
-    this.p.part(CAN, 0, this.can().ordinal(), CANS[0] + 1, CANS[1] - 1.5F, 1.0F / 3.0F, WHITE);
+    this.p.part(CAN_ICONS, this.can().ordinal(), 0, CANS[0] + 2.5F, CANS[1] + 1, 13.0F / 24.0F, WHITE);
     this.explain(CANS, this.text("garden.cans"));
     int ripe = this.ripe();
     int again = this.again();
@@ -814,7 +842,7 @@ public final class GardenPage extends CardPage {
     }
     boolean own = this.host.own();
     int fields = Math.min(Garden.FIELDS, this.garden().fields + (own ? 1 : 0));
-    if (this.field > 0 && this.clicked(LEFT)) {
+    if (this.field > PARK && this.clicked(LEFT)) {
       this.field--;
       return;
     }
@@ -827,6 +855,12 @@ public final class GardenPage extends CardPage {
         this.buy("field:", "garden.bought");
       } else if (this.clicked(NO)) {
         this.field = 0;
+      }
+      return;
+    }
+    if (this.park()) {
+      if (own && this.clicked(NICE)) {
+        this.host.open(new MarketPage(this.host, MarketPage.Tab.THINGS));
       }
       return;
     }

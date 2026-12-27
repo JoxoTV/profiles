@@ -215,6 +215,9 @@ public final class PagePreview {
     host.memory.putAll(Map.of("grown.vines", "yes", "grown.butterflies", "yes", "grown.blossoms", "yes"));
     GardenPage page = new GardenPage(host, () -> LocalDateTime.of(2027, 5, 12, 14, 0));
     this.save(page, "garden", START, 0, 0);
+    page.click(114, 38);
+    this.save(page, "garden_park", START, 0, 0);
+    page.click(324, 38);
     page.click(324, 38);
     this.save(page, "garden_glass", START, 0, 0);
     page.click(324, 38);

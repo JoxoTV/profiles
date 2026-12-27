@@ -2,6 +2,7 @@ package net.crossprofiles.art;
 
 import static net.crossprofiles.art.Palette.ramp;
 import static net.crossprofiles.art.Palette.rgb;
+import static net.crossprofiles.art.Scenery.tone;
 
 import java.awt.image.BufferedImage;
 import java.util.Map;
@@ -18,6 +19,8 @@ final class GardenTools {
   /** Kinds of wild plants, each in a square of this size. */
   static final int WILD = 16;
   static final int WILD_SIZE = 32;
+  /** Size of one can as an icon. */
+  private static final int ICON = 24;
   private static final int[] GREEN = ramp("0c3018 1c5c28 34883c 60b450 a0dc78");
 
   private GardenTools() {
@@ -36,6 +39,11 @@ final class GardenTools {
       wild.over(wild(i), i * WILD_SIZE, 0);
     }
     all.put("garden_wild", wild.image());
+    Canvas signs = new Canvas(ICON * CANS.length, ICON);
+    for (int kind = 0; kind < CANS.length; kind++) {
+      signs.over(sign(CANS[kind]).centered(), kind * ICON, 0);
+    }
+    all.put("garden_can_icons", signs.image());
   }
 
   /** Something of the can in its own upright measures. The color is 0 where there is nothing. */
@@ -43,18 +51,21 @@ final class GardenTools {
     int color(double x, double y);
   }
 
-  /** Can with two rings, a picture on its belly, and handles out of metal. It leans to the left by some degrees. */
-  private static Canvas can(String kind, double degrees) {
-    Canvas c = new Canvas(CAN, CAN);
+  /** The metal of the handle and the mouth. */
+  private static int[] brass(String kind) {
     int[] silver = ramp("28304c 6c7c9c a8b8d4 dce8f8 ffffff");
     int[] gold = ramp("4c2c08 a86c18 e4a838 ffdc78 fff8d0");
-    int[] brass = switch (kind) {
+    return switch (kind) {
       case "blue", "night", "gold", "rainbow" -> silver;
       case "ice" -> ramp("1c4c7c 60a8dc a8e0fc e0f8ff ffffff");
       case "copper" -> ramp("2c1c14 5c4030 8c6850 c09878 e8ccb0");
       default -> gold;
     };
-    int[] tin = switch (kind) {
+  }
+
+  /** The metal of the can itself. */
+  private static int[] tin(String kind) {
+    return switch (kind) {
       case "blue" -> ramp("0c1c4c 1c4ca4 3c84e0 78b8fc c4e4ff");
       case "green" -> ramp("0c3418 1c7034 3cac50 7cdc78 ccf8b4");
       case "yellow" -> ramp("5c3404 d0900c fcc82c ffe870 fffac8");
@@ -66,6 +77,39 @@ final class GardenTools {
       case "rainbow" -> ramp("34204c 985ce8 409cf0 80e080 fff068");
       default -> ramp("4c0c1c 9c1c30 d83c44 f86c60 ffb09c");
     };
+  }
+
+  /** The can as an icon for a button: only its shape and its colors. */
+  private static Canvas sign(String kind) {
+    Canvas c = new Canvas(ICON, ICON);
+    int[] tin = tin(kind);
+    int[] brass = brass(kind);
+    int dark = Palette.mix(tin[0], 0, .35);
+    int[] rainbow = {rgb("f05060"), rgb("f8a030"), rgb("f8e050"), rgb("50c868"), rgb("409cf0"), rgb("985ce8")};
+    Shape back = (x, y) -> Math.abs(Math.hypot((x - 17.4) / .9, y - 14) - 5) < 1.5 && x > 17;
+    Shape top = (x, y) -> Math.abs(Math.hypot((x - 13) / 1.05, (y - 9.6) / 1.35) - 4.8) < 1.3 && y < 9.6;
+    Decoration.outlined(c, Palette.mix(brass[0], 0, .3), layer -> Shape.smooth(layer, back.and(top), brass, (x, y) -> y < 8 ? 3.4 : 2.6));
+    Decoration.outlined(c, dark, layer -> {
+      Shape.smooth(layer, Shape.line(3.6, 7.6, 10, 17.4, 3), tin, (x, y) -> 2.8);
+      Shape.smooth(layer, Shape.line(1.4, 8.8, 6, 4.8, 3.4), brass, (x, y) -> 3.4);
+      for (int y = 9; y < 22; y++) {
+        int half = y == 9 || y == 21 ? 5 : 6;
+        for (int dx = -half; dx <= half; dx++) {
+          double light = dx < -3 ? 3.6 : dx < 2 ? 3 : dx < 4 ? 2 : 1.4;
+          layer.px(13 + dx, y, kind.equals("rainbow") ? rainbow[Math.min(5, (y - 9) / 2)] : tone(tin, y == 9 ? 4 : light));
+        }
+      }
+    });
+    c.rect(8, 18, 11, 1, brass[3]);
+    c.rect(8, 11, 2, 5, Palette.mix(tin[4], 0xFFFFFFFF, .4));
+    return c;
+  }
+
+  /** Can with two rings, a picture on its belly, and handles out of metal. It leans to the left by some degrees. */
+  private static Canvas can(String kind, double degrees) {
+    Canvas c = new Canvas(CAN, CAN);
+    int[] brass = brass(kind);
+    int[] tin = tin(kind);
     int[] cream = switch (kind) {
       case "blue", "ice", "rainbow" -> ramp("4c6c9c b8d0f0 f0f8ff ffffff");
       case "night" -> ramp("5c5c94 b8b8f0 e8e8ff ffffff");
@@ -235,7 +279,7 @@ final class GardenTools {
           Blooms.leaf(c, x, ground, -90 + i * 19, 14 - Math.abs(i) * .7, 2.6, leaf);
         }
       }
-      case 1 -> Decoration.outlined(c, GREEN[0], layer -> Scenery.bush(layer, random, x, ground, 15, GREEN));
+      case 1 -> Decoration.outlined(c, GREEN[0], layer -> Scenery.bush(layer, random, x, ground, 13, GREEN));
       case 2 -> {
         Decoration.outlined(c, GREEN[0], layer -> Scenery.bush(layer, random, x, ground, 14, ramp("14401c 246c2c 409840 74c058 b0e480")));
         dots(c, random, x, ground - 7, 10, 6, 9, "6c0c1c e83048 ff9ca0");
@@ -274,26 +318,36 @@ final class GardenTools {
       case 11 -> pot(c, x, ground, "f04858 ff98a0", "fff0a0", leaf);
       case 12 -> pot(c, x, ground, "8c78f0 c8bcff", "ffe070", leaf);
       case 13 -> {
-        for (int i = -4; i <= 4; i++) {
-          int tip = x + i * 3;
-          int high = 15 - Math.abs(i);
-          Decoration.outlined(c, rgb("2c1c50"), layer -> {
-            for (int row = 0; row < high; row++) {
-              layer.px(tip, ground - row, row < high - 6 ? GREEN[2 + row % 2] : rgb(row % 2 == 0 ? "a478ec" : "7848c4"));
-              if (row >= high - 6 && row % 2 == 0) {
-                layer.px(tip + 1, ground - row, rgb("d0b4ff"));
-              }
+        // Lavender grows out of one round cushion, and its tips lean to all sides.
+        tuft(c, x, ground, 9, 9, ramp("243c34 3c6450 5c8c6c 8cb890 c4e0b8"), null);
+        for (int i : new int[] {-4, 4, -3, 3, -2, 2, -1, 1, 0}) {
+          double tall = 17 - Math.abs(i) * 1.5;
+          double tipX = x + i * 2.9;
+          Decoration.outlined(c, rgb("34205c"), layer -> {
+            for (int row = 0; row < 7; row++) {
+              double px = tipX - i * .12 * row;
+              layer.px(px, ground - tall + row, rgb(row % 3 == 2 ? "7848c4" : "a478ec"));
+              layer.px(px + (row % 2 == 0 ? 1 : -1), ground - tall + row, rgb(row % 2 == 0 ? "d0b4ff" : "8c5cd8"));
             }
           });
         }
       }
       case 14 -> {
-        Decoration.outlined(c, GREEN[0], layer -> Scenery.bush(layer, random, x, ground, 15, GREEN));
+        Decoration.outlined(c, GREEN[0], layer -> Scenery.bush(layer, random, x, ground, 13, GREEN));
         dots(c, random, x, ground - 8, 10, 7, 10, "5c1c5c d868d8 ffc0ff");
       }
       default -> {
-        Decoration.outlined(c, GREEN[0], layer -> Scenery.bush(layer, random, x, ground, 15, ramp("1c4c1c 347c28 54a438 88cc54 c4f08c")));
+        Decoration.outlined(c, GREEN[0], layer -> Scenery.bush(layer, random, x, ground, 13, ramp("1c4c1c 347c28 54a438 88cc54 c4f08c")));
         dots(c, random, x, ground - 8, 10, 7, 10, "7c5404 ffc828 fff4a0");
+      }
+    }
+    if (kind != 11 && kind != 12) {
+      // Grass at its foot, so it grows out of the meadow and does not only stand on it.
+      for (int dx = -11; dx <= 11; dx++) {
+        int high = 1 + (int) Math.round(Noise.line(dx * 1.7 + kind * 9) * 3 - Math.abs(dx) * .08);
+        for (int row = 0; row < high; row++) {
+          c.px(x + dx, ground + 1 - row, GREEN[row == high - 1 ? 4 : 3]);
+        }
       }
     }
     return c;

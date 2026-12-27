@@ -1186,7 +1186,11 @@
         "fountain": "Fontanna",
         "arch": "Łuk z różami",
         "statue": "Złoty kot"
-      }
+      },
+      "park": "Twój park",
+      "parkOf": "Park gracza %s",
+      "parkBuy": "Kup dekoracje",
+      "parkEmpty": "Kup dekoracje na targu, a staną tutaj."
     },
     "museum": {
       "title": "Twoje muzeum",

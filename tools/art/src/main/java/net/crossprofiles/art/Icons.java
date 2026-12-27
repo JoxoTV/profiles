@@ -66,6 +66,8 @@ final class Icons {
     icons.put("icon_behind", PlayerAwards.clapperboard());
     icons.put("icon_badges", rosette());
     icons.put("icon_check", check());
+    icons.put("icon_left", turn(false));
+    icons.put("icon_right", turn(true));
     icons.put("icon_more_left", arrow(false));
     icons.put("icon_more_right", arrow(true));
     // So they also stand in the middle of their buttons.
@@ -415,7 +417,7 @@ final class Icons {
     return c;
   }
 
-  /** Basket with things from the garden. */
+  /** Crate with a carrot, an apple, and a salad. */
   private static Canvas basket() {
     Canvas c = new Canvas(SIZE, SIZE);
     int edge = rgb("2c140c");
@@ -525,8 +527,8 @@ final class Icons {
   /** Arrow with a shaft that leads back. */
   private static Canvas back() {
     Canvas c = new Canvas(SIZE, SIZE);
-    Shape arrow = polygon(1.5, 11.5, 11.5, 1.5, 11.5, 7.4, 22, 7.4, 22, 15.6, 11.5, 15.6, 11.5, 21.5);
-    part(c, DARK, arrow, ramp("7c86a4 b0bad0 dce2f0 f6f9ff ffffff"), (x, y) -> 3.6 - (y - 4) * .16);
+    Shape arrow = line(4.6, 11.5, 11.4, 4.7, 5).and(line(4.6, 11.5, 11.4, 18.3, 5)).and(line(5, 11.5, 19.6, 11.5, 5));
+    part(c, GOLD_EDGE, arrow, GOLD, (x, y) -> 5.2 - (y - 3) * .24);
     return c;
   }
 
@@ -549,6 +551,14 @@ final class Icons {
         }
       }
     }
+    return c;
+  }
+
+  /** Two thick strokes that lead to the next page. */
+  private static Canvas turn(boolean right) {
+    Canvas c = new Canvas(SIZE, SIZE);
+    Shape left = line(7.4, 11.5, 15, 3.9, 5.4).and(line(7.4, 11.5, 15, 19.1, 5.4));
+    part(c, rgb("2c140c"), right ? (x, y) -> left.contains(SIZE - 1 - x, y) : left, ramp("c8a878 e8d0a0 fcecc8 fffaf0"), (x, y) -> 3.4 - (y - 3) * .14);
     return c;
   }
 }

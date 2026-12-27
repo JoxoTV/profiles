@@ -1186,7 +1186,11 @@
         "fountain": "Fıskiye",
         "arch": "Gül Kemeri",
         "statue": "Altın Kedi"
-      }
+      },
+      "park": "Parkın",
+      "parkOf": "%s: park",
+      "parkBuy": "Süs satın al",
+      "parkEmpty": "Pazardan süs al, burada dursun."
     },
     "museum": {
       "title": "Müzen",
