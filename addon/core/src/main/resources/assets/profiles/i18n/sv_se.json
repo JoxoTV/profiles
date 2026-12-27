@@ -89,6 +89,10 @@
       "calm": {
         "name": "Färre animationer",
         "description": "Kortare intron, och djuret stannar vid namnet."
+      },
+      "paw": {
+        "name": "Visa tassen",
+        "description": "Ditt djur eller tassen till vänster om titeln."
       }
     },
     "commands": {
@@ -372,7 +376,8 @@
       "intros": "Visa intron",
       "depth": "Djup med musen",
       "calm": "Färre animationer",
-      "introInfo": "Andra ser det när de öppnar din profil."
+      "introInfo": "Andra ser det när de öppnar din profil.",
+      "paw": "Visa tassen"
     },
     "frame": {
       "default": "Standardgrå",

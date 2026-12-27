@@ -89,6 +89,10 @@
       "calm": {
         "name": "Færre animationer",
         "description": "Kortere introer, og dyret bliver ved navnet."
+      },
+      "paw": {
+        "name": "Vis poten",
+        "description": "Dit dyr eller poten til venstre for titlen."
       }
     },
     "commands": {
@@ -372,7 +376,8 @@
       "intros": "Vis introer",
       "depth": "Dybde med musen",
       "calm": "Færre animationer",
-      "introInfo": "Andre ser den, når de åbner din profil."
+      "introInfo": "Andre ser den, når de åbner din profil.",
+      "paw": "Vis poten"
     },
     "frame": {
       "default": "Standardgrå",

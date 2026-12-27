@@ -89,6 +89,10 @@
       "calm": {
         "name": "Menos animações",
         "description": "Intros mais curtas, e o mascote fica ao lado do nome."
+      },
+      "paw": {
+        "name": "Mostrar a pata",
+        "description": "Seu bichinho ou a pata à esquerda do título."
       }
     },
     "commands": {
@@ -372,7 +376,8 @@
       "intros": "Mostrar intros",
       "depth": "Profundidade",
       "calm": "Menos animações",
-      "introInfo": "Os outros veem isto ao abrir seu perfil."
+      "introInfo": "Os outros veem isto ao abrir seu perfil.",
+      "paw": "Mostrar a pata"
     },
     "frame": {
       "default": "Cinza Padrão",

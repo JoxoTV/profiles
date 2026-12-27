@@ -346,6 +346,7 @@ public class ProfileActivity extends SimpleActivity {
     scene.intros = this.addon.configuration().intros().get();
     scene.depth = this.addon.configuration().depth().get();
     scene.calm = this.addon.configuration().calm().get();
+    scene.paw = this.addon.configuration().paw().get();
     scene.since = scene.animations && this.pictureIn == 0 ? System.currentTimeMillis() - this.shownAt : -1L;
     scene.intro = this.page == null && this.pictureIn == 0 ? this.intro() : 1.0F;
     scene.introStyle = this.introStyle;
@@ -1287,6 +1288,8 @@ public class ProfileActivity extends SimpleActivity {
       settings.depth().set(!settings.depth().get());
     } else if (this.clicked(WindowSlots.settingButton(own, fold, row + 2))) {
       settings.calm().set(!settings.calm().get());
+    } else if (this.clicked(WindowSlots.settingButton(own, fold, row + 3))) {
+      settings.paw().set(!settings.paw().get());
     }
   }
 

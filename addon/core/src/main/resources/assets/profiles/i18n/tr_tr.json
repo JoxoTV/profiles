@@ -89,6 +89,10 @@
       "calm": {
         "name": "Daha az animasyon",
         "description": "Daha kısa girişler ve hayvanın ismin yanında kalır."
+      },
+      "paw": {
+        "name": "Patiyi göster",
+        "description": "Başlığın solundaki hayvanın ya da pati."
       }
     },
     "commands": {
@@ -372,7 +376,8 @@
       "intros": "Girişleri göster",
       "depth": "Fareyle derinlik",
       "calm": "Daha az animasyon",
-      "introInfo": "Başkaları profilini açınca bunu görür."
+      "introInfo": "Başkaları profilini açınca bunu görür.",
+      "paw": "Patiyi göster"
     },
     "frame": {
       "default": "Standart Gri",

@@ -80,6 +80,8 @@ public final class ProfileView {
     public boolean intros = true;
     public boolean depth = true;
     public boolean calm;
+    /** Whether the animal, or the paw that leads to the first one, stands next to the title. */
+    public boolean paw = true;
     /** Milliseconds since the card has opened, or -1 while nothing moves. */
     public long since = -1L;
     /** How much of the intro is over, or 1 if there is none. */
@@ -491,29 +493,23 @@ public final class ProfileView {
       }
     }
 
-    /** The title with the animal. On your own card, it stands right before the name, and on the card of somebody else to the left of everything. */
+    /** The title with the animal to the left of it. */
     private void drawName() {
       String name = this.scene.username.toUpperCase(Locale.ROOT);
       String title = ProfileView.this.texts.get("profiles.ui.title", name);
       PetKind kind = PetKind.of(this.profile.extras.pet);
       float[] slot = this.profile.absent ? GuiSlots.VISITOR_TITLE : WindowSlots.title(this.scene.own, this.scene.bar.size());
-      if (kind == null && !this.scene.own || this.profile.absent) {
+      if (kind == null && !this.scene.own || this.profile.absent || !this.scene.paw) {
         ProfileView.this.petSlot = null;
         this.plateText(slot, title);
         return;
       }
-      int start = this.scene.own ? Math.max(0, title.indexOf(name)) : 0;
-      String before = title.substring(0, start).stripTrailing();
-      String after = title.substring(start);
-      float gap = before.isEmpty() ? 0 : 3;
-      float room = CardPet.SIZE + 2 + gap;
-      float size = this.p.fitText(before + after, slot[2] - 8 - room, 1.0F);
-      float width = this.p.textWidth(before, size) + room + this.p.textWidth(after, size);
-      float x = slot[0] + (slot[2] - width) / 2.0F;
-      this.p.label(before, x, slot[1], slot[3] - 1, WHITE, size);
-      float left = x + this.p.textWidth(before, size) + gap;
-      this.p.label(after, left + CardPet.SIZE + 2, slot[1], slot[3] - 1, WHITE, size);
-      this.nameMiddle = left + CardPet.SIZE + 2 + this.p.textWidth(this.scene.own ? name : title, size) / 2.0F;
+      float room = CardPet.SIZE + 3;
+      float size = this.p.fitText(title, slot[2] - 8 - room, 1.0F);
+      float width = this.p.textWidth(title, size);
+      float left = slot[0] + (slot[2] - width - room) / 2.0F;
+      this.p.label(title, left + room, slot[1], slot[3] - 1, WHITE, size);
+      this.nameMiddle = left + room + width / 2.0F;
       ProfileView.this.petSlot = new float[] {left, slot[1] + 1, CardPet.SIZE, CardPet.SIZE};
     }
 
@@ -527,7 +523,7 @@ public final class ProfileView {
       Pet pet = kind == null ? null : this.profile.extras.pets.get(kind.key());
       boolean hovered = this.hovered(slot);
       if (pet == null) {
-        this.p.part(PAW, 0, 0, slot[0] + 2, slot[1] + 2 - (hovered ? 1 : 0), 0.5F, hovered ? WHITE : 0xA0FFFFFF);
+        this.p.part(PAW, 0, 0, slot[0] + 2, slot[1] + 2 - (hovered ? 1 : 0), 0.5F, WHITE);
         if (hovered) {
           this.hint = ProfileView.this.texts.get("profiles.pet.first");
           this.hintSlot = slot;

@@ -89,6 +89,10 @@
       "calm": {
         "name": "Moins d'animations",
         "description": "Intros plus courtes, et l'animal reste près du nom."
+      },
+      "paw": {
+        "name": "Afficher la patte",
+        "description": "Ton animal ou la patte à gauche du titre."
       }
     },
     "commands": {
@@ -372,7 +376,8 @@
       "intros": "Voir les intros",
       "depth": "Profondeur souris",
       "calm": "Moins d'animations",
-      "introInfo": "Les autres le voient en ouvrant ton profil."
+      "introInfo": "Les autres le voient en ouvrant ton profil.",
+      "paw": "Afficher la patte"
     },
     "frame": {
       "default": "Gris standard",

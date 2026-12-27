@@ -37,7 +37,7 @@ public final class WindowSlots {
   public static final int SETTING_ROWS = 7;
   public static final int VISITOR_SETTING_ROWS = 4;
   /** Rows of the last part: whether intros play, depth, and fewer animations. On your own card, there are the own intro and its preview, too. */
-  public static final int EFFECT_ROWS = 3;
+  public static final int EFFECT_ROWS = 4;
   public static final float[] DELETE = {99, 92, 240, 80};
   public static final float[] DELETE_YES = {107, 148, 110, 16};
   public static final float[] DELETE_NO = {221, 148, 110, 16};

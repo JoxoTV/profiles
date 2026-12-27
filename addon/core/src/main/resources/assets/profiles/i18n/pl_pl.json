@@ -89,6 +89,10 @@
       "calm": {
         "name": "Mniej animacji",
         "description": "Krótsze intra, a zwierzak zostaje obok nazwy."
+      },
+      "paw": {
+        "name": "Pokaż łapkę",
+        "description": "Zwierzak lub łapka po lewej stronie tytułu."
       }
     },
     "commands": {
@@ -372,7 +376,8 @@
       "intros": "Pokazuj intra",
       "depth": "Głębia z myszką",
       "calm": "Mniej animacji",
-      "introInfo": "Inni widzą to, gdy otwierają twój profil."
+      "introInfo": "Inni widzą to, gdy otwierają twój profil.",
+      "paw": "Pokaż łapkę"
     },
     "frame": {
       "default": "Standardowa szarość",

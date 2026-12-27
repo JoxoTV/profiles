@@ -89,6 +89,10 @@
       "calm": {
         "name": "Weniger Animationen",
         "description": "Kürzere Intros, und dein Tier bleibt neben dem Namen."
+      },
+      "paw": {
+        "name": "Pfote anzeigen",
+        "description": "Dein Tier oder die Pfote links neben dem Titel."
       }
     },
     "commands": {
@@ -372,7 +376,8 @@
       "intros": "Intros zeigen",
       "depth": "Tiefe mit der Maus",
       "calm": "Weniger Animationen",
-      "introInfo": "Das sehen andere, wenn sie dein Profil öffnen."
+      "introInfo": "Das sehen andere, wenn sie dein Profil öffnen.",
+      "paw": "Pfote anzeigen"
     },
     "frame": {
       "default": "Standard Grau",

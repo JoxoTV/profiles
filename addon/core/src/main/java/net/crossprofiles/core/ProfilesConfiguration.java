@@ -53,6 +53,9 @@ public class ProfilesConfiguration extends AddonConfig {
   @SwitchSetting
   private final ConfigProperty<Boolean> calm = new ConfigProperty<>(false);
 
+  @SwitchSetting
+  private final ConfigProperty<Boolean> paw = new ConfigProperty<>(true);
+
   /** Whether the player has already answered the question about the server. It has no field in the settings. */
   private final ConfigProperty<Boolean> askedOnline = new ConfigProperty<>(false);
   /** The last version whose news the player has seen. */
@@ -118,6 +121,10 @@ public class ProfilesConfiguration extends AddonConfig {
   /** Fewer things that fly around, and shorter intros. */
   public ConfigProperty<Boolean> calm() {
     return this.calm;
+  }
+
+  public ConfigProperty<Boolean> paw() {
+    return this.paw;
   }
 
   public ConfigProperty<String> menuBar() {

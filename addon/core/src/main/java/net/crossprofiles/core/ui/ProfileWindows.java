@@ -212,7 +212,8 @@ final class ProfileWindows {
     }
     this.setting(fold, row++, "intros", this.text(this.scene.intros ? "on" : "off"), this.scene.intros);
     this.setting(fold, row++, "depth", this.text(this.scene.depth ? "on" : "off"), this.scene.depth);
-    this.setting(fold, row, "calm", this.text(this.scene.calm ? "on" : "off"), this.scene.calm);
+    this.setting(fold, row++, "calm", this.text(this.scene.calm ? "on" : "off"), this.scene.calm);
+    this.setting(fold, row, "paw", this.text(this.scene.paw ? "on" : "off"), this.scene.paw);
   }
 
   /** One line about whatever the mouse points at. */

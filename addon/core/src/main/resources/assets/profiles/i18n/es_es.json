@@ -89,6 +89,10 @@
       "calm": {
         "name": "Menos animaciones",
         "description": "Intros más cortas, y tu mascota se queda junto al nombre."
+      },
+      "paw": {
+        "name": "Mostrar la huella",
+        "description": "Tu mascota o la huella a la izquierda del título."
       }
     },
     "commands": {
@@ -372,7 +376,8 @@
       "intros": "Mostrar intros",
       "depth": "Profundidad",
       "calm": "Menos animaciones",
-      "introInfo": "Otros la ven al abrir tu perfil."
+      "introInfo": "Otros la ven al abrir tu perfil.",
+      "paw": "Mostrar la huella"
     },
     "frame": {
       "default": "Gris estándar",

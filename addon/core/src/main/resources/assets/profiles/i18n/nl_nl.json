@@ -89,6 +89,10 @@
       "calm": {
         "name": "Minder animaties",
         "description": "Kortere intro's, en je dier blijft naast de naam."
+      },
+      "paw": {
+        "name": "Toon het pootje",
+        "description": "Je dier of het pootje links naast de titel."
       }
     },
     "commands": {
@@ -372,7 +376,8 @@
       "intros": "Intro's tonen",
       "depth": "Diepte met de muis",
       "calm": "Minder animaties",
-      "introInfo": "Anderen zien dit als ze je profiel openen."
+      "introInfo": "Anderen zien dit als ze je profiel openen.",
+      "paw": "Toon het pootje"
     },
     "frame": {
       "default": "Standaard Grijs",

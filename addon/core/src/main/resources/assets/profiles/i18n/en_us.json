@@ -89,6 +89,10 @@
       "calm": {
         "name": "Fewer animations",
         "description": "Shorter intros, and your pet stays next to the name."
+      },
+      "paw": {
+        "name": "Show the paw",
+        "description": "Your pet or the paw to the left of the title."
       }
     },
     "commands": {
@@ -372,7 +376,8 @@
       "intros": "Show intros",
       "depth": "Depth with the mouse",
       "calm": "Fewer animations",
-      "introInfo": "Others see this when they open your profile."
+      "introInfo": "Others see this when they open your profile.",
+      "paw": "Show the paw"
     },
     "frame": {
       "default": "Standard Gray",
