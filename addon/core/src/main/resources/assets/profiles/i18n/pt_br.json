@@ -783,7 +783,12 @@
         "reward": "Você ganha %s coins! Achados: %s de 5",
         "all": "Todos os ovos achados! São %s coins."
       },
-      "trial": "Prévia: só você vê isto"
+      "trial": "Prévia: só você vê isto",
+      "running": "Mais %s dias",
+      "lastDay": "Hoje é o último dia!",
+      "upTo": "Até %s coins",
+      "open": "Abrir",
+      "look": "Ver"
     },
     "pet": {
       "title": "Mascotes",
@@ -921,6 +926,38 @@
           "info": "Alcance o nível 50"
         }
       }
+    },
+    "menu": {
+      "title": "Menu",
+      "item": {
+        "friends": "Amigos",
+        "events": "Eventos",
+        "news": "Notícias",
+        "shop": "Loja",
+        "badges": "Emblemas",
+        "wishes": "Desejos",
+        "codes": "Códigos",
+        "ranking": "Ranking",
+        "pets": "Mascotes",
+        "garden": "Jardim",
+        "museum": "Museu"
+      },
+      "group": {
+        "profile": "Seu perfil",
+        "together": "Comunidade",
+        "discover": "Descobrir"
+      },
+      "bar": "Personalizar a barra",
+      "barInfo": "Cabem até 5 ícones no topo. O resto fica no menu.",
+      "full": "Não há mais espaço no topo. Tire algo primeiro.",
+      "reset": "Restaurar padrão"
+    },
+    "badges": {
+      "count": "%s de %s emblemas",
+      "yours": "Você tem",
+      "since": "Seu desde %s",
+      "byItself": "Vem sozinho quando você conseguir.",
+      "given": "O JoxoTV dá este emblema."
     }
   }
 }

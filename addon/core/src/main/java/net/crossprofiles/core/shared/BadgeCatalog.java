@@ -2,6 +2,7 @@ package net.crossprofiles.core.shared;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -397,6 +398,45 @@ public final class BadgeCatalog {
       return new Step(UNSTOPPABLE, "days", Math.min(profile.streak, UNSTOPPABLE_DAYS), UNSTOPPABLE_DAYS, FLAME_DAYS, List.of(FLAME, UNSTOPPABLE), 1);
     }
     return null;
+  }
+
+  /** @param reached never more than the goal */
+  public record Progress(int reached, int goal) {
+  }
+
+  /** How far a player is on the way to a badge, or null if there is nothing to count or if nobody knows the number. */
+  public static Progress progress(String id, ProfileModels.Profile profile, LocalDate today) {
+    Extras extras = Extras.clean(profile.extras);
+    long hours = profile.playtimeSeconds / 3600L;
+    return switch (id) {
+      case COMPASS -> counted(extras.places.size(), Extras.PLACES.size());
+      case PET_FRIEND -> counted(extras.met.size(), MET_PETS);
+      case FROZEN -> counted(extras.lookDays(today), SAME_LOOK_DAYS);
+      case COZY -> counted(extras.tutorial ? 1 : 0, 1);
+      case FLAME -> counted(profile.streak, FLAME_DAYS);
+      case UNSTOPPABLE -> counted(profile.streak, UNSTOPPABLE_DAYS);
+      case FAMOUS -> counted(profile.visitors, VISITORS);
+      case SAVER -> profile.coins == null ? null : counted(profile.coins, SAVED_COINS);
+      case ANNIVERSARY -> profile.since <= 0L ? null : counted(ChronoUnit.DAYS.between(Instant.ofEpochMilli(profile.since), Instant.now()), ANNIVERSARY_DAYS);
+      default -> {
+        int level = id.isEmpty() ? 0 : Character.digit(id.charAt(id.length() - 1), 10);
+        if (level < 1) {
+          yield null;
+        }
+        String row = id.substring(0, id.length() - 1);
+        yield switch (row) {
+          case FAVORITE -> counted(profile.rep, FAVORITE_LEVELS[level - 1]);
+          case VETERAN -> counted(hours, VETERAN_LEVELS[level - 1]);
+          case GENEROUS -> profile.given < 0 ? null : counted(profile.given, GENEROUS_LEVELS[level - 1]);
+          case BUG_HUNTER -> counted(profile.bugs, BUG_HUNTER_LEVELS[level - 1]);
+          default -> null;
+        };
+      }
+    };
+  }
+
+  private static Progress counted(long reached, int goal) {
+    return new Progress((int) Math.max(0L, Math.min(reached, goal)), goal);
   }
 
   /** @param worn badge that the player wears. JoxoTV can give a level earlier, and then the next one after it counts */

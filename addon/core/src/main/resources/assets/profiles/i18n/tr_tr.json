@@ -783,7 +783,12 @@
         "reward": "%s coin kazandın! Bulunan: %s / 5",
         "all": "Tüm yumurtaları buldun! Toplam %s coin."
       },
-      "trial": "Önizleme: bunu sadece sen görüyorsun"
+      "trial": "Önizleme: bunu sadece sen görüyorsun",
+      "running": "%s gün daha sürüyor",
+      "lastDay": "Bugün son gün!",
+      "upTo": "En fazla %s coin",
+      "open": "Aç",
+      "look": "Göz at"
     },
     "pet": {
       "title": "Evcil Hayvanlar",
@@ -921,6 +926,38 @@
           "info": "Seviye 50'ye ulaş"
         }
       }
+    },
+    "menu": {
+      "title": "Menü",
+      "item": {
+        "friends": "Arkadaşlar",
+        "events": "Etkinlikler",
+        "news": "Haberler",
+        "shop": "Mağaza",
+        "badges": "Rozetler",
+        "wishes": "İstek Listesi",
+        "codes": "Kodlar",
+        "ranking": "Sıralama",
+        "pets": "Hayvanlar",
+        "garden": "Bahçe",
+        "museum": "Müze"
+      },
+      "group": {
+        "profile": "Profilin",
+        "together": "Topluluk",
+        "discover": "Keşfet"
+      },
+      "bar": "Menü çubuğunu ayarla",
+      "barInfo": "Üste en fazla 5 simge sığar. Diğerleri menüde.",
+      "full": "Üstte yer kalmadı. Önce bir şey çıkar.",
+      "reset": "Varsayılana dön"
+    },
+    "badges": {
+      "count": "%s / %s rozet",
+      "yours": "Sende var",
+      "since": "%s tarihinden beri",
+      "byItself": "Bunu başarınca kendiliğinden gelir.",
+      "given": "Bu rozeti JoxoTV verir."
     }
   }
 }

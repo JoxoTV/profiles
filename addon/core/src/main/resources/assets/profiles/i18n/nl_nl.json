@@ -783,7 +783,12 @@
         "reward": "Je krijgt %s coins! Gevonden: %s van 5",
         "all": "Alle eieren gevonden! Dat is samen %s coins."
       },
-      "trial": "Voorbeeld: alleen jij ziet dit"
+      "trial": "Voorbeeld: alleen jij ziet dit",
+      "running": "Nog %s dagen bezig",
+      "lastDay": "Vandaag is de laatste dag!",
+      "upTo": "Tot %s coins",
+      "open": "Openen",
+      "look": "Bekijken"
     },
     "pet": {
       "title": "Huisdieren",
@@ -921,6 +926,38 @@
           "info": "Bereik level 50"
         }
       }
+    },
+    "menu": {
+      "title": "Menu",
+      "item": {
+        "friends": "Vrienden",
+        "events": "Events",
+        "news": "Nieuws",
+        "shop": "Winkel",
+        "badges": "Badges",
+        "wishes": "Verlanglijst",
+        "codes": "Codes",
+        "ranking": "Ranglijst",
+        "pets": "Huisdieren",
+        "garden": "Tuin",
+        "museum": "Museum"
+      },
+      "group": {
+        "profile": "Jouw profiel",
+        "together": "Samen",
+        "discover": "Ontdekken"
+      },
+      "bar": "Menubalk aanpassen",
+      "barInfo": "Bovenaan passen tot 5 iconen. De rest staat in het menu.",
+      "full": "Bovenaan is geen plek meer. Haal eerst iets weg.",
+      "reset": "Standaard herstellen"
+    },
+    "badges": {
+      "count": "%s van %s badges",
+      "yours": "Heb je",
+      "since": "Van jou sinds %s",
+      "byItself": "Komt vanzelf zodra je dit hebt gehaald.",
+      "given": "JoxoTV geeft deze badge."
     }
   }
 }

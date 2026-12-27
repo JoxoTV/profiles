@@ -783,7 +783,12 @@
         "reward": "Tu reçois %s coins ! Trouvés : %s sur 5",
         "all": "Tous les œufs trouvés ! Ça fait %s coins."
       },
-      "trial": "Aperçu : toi seul le vois"
+      "trial": "Aperçu : toi seul le vois",
+      "running": "Encore %s jours",
+      "lastDay": "C'est le dernier jour !",
+      "upTo": "Jusqu'à %s coins",
+      "open": "Ouvrir",
+      "look": "Voir"
     },
     "pet": {
       "title": "Animaux",
@@ -921,6 +926,38 @@
           "info": "Atteindre le niveau 50"
         }
       }
+    },
+    "menu": {
+      "title": "Menu",
+      "item": {
+        "friends": "Amis",
+        "events": "Événements",
+        "news": "Actus",
+        "shop": "Boutique",
+        "badges": "Badges",
+        "wishes": "Souhaits",
+        "codes": "Codes",
+        "ranking": "Classement",
+        "pets": "Animaux",
+        "garden": "Jardin",
+        "museum": "Musée"
+      },
+      "group": {
+        "profile": "Ton profil",
+        "together": "Communauté",
+        "discover": "Découvrir"
+      },
+      "bar": "Personnaliser la barre",
+      "barInfo": "Jusqu'à 5 icônes tiennent en haut. Le reste est dans le menu.",
+      "full": "Plus de place en haut. Retire d'abord quelque chose.",
+      "reset": "Rétablir par défaut"
+    },
+    "badges": {
+      "count": "%s badges sur %s",
+      "yours": "Tu l'as",
+      "since": "À toi depuis %s",
+      "byItself": "Arrive tout seul dès que tu y arrives.",
+      "given": "JoxoTV donne ce badge."
     }
   }
 }

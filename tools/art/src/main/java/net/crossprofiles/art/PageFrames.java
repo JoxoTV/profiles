@@ -28,6 +28,8 @@ final class PageFrames {
     all.put("page_new_year", frame("new_year", ramp("0c0a1c 2c2448 463a6c 685894 9c8cc8"), GOLD, PageFrames::newYear));
     all.put("page_easter", frame("easter", ramp("3c2010 7c5030 a87848 d0a470 f4d4a4"), ramp("6c2040 b84c78 ec88ac ffc0d4 fff0f4"), PageFrames::easter));
     all.put("page_pets", frame("pets", ramp("2c140a 5c3418 8c5428 b87c44 e4b078"), ramp("0c3c40 1c7478 38acac 78dcd4 d0fcf4"), PageFrames::pets));
+    all.put("page_menu", frame("menu", ramp("1c1024 44284c 6c4470 9c6c98 d0a8c4"), GOLD, c -> {
+    }));
   }
 
   private static BufferedImage frame(String name, int[] wood, int[] metal, Consumer<Canvas> things) {

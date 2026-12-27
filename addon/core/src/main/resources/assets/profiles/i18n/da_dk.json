@@ -783,7 +783,12 @@
         "reward": "Du får %s coins! Fundet: %s af 5",
         "all": "Alle æg er fundet! Det bliver %s coins."
       },
-      "trial": "Forhåndsvisning: kun du ser den"
+      "trial": "Forhåndsvisning: kun du ser den",
+      "running": "%s dage tilbage",
+      "lastDay": "I dag er sidste dag!",
+      "upTo": "Op til %s coins",
+      "open": "Åbn",
+      "look": "Se"
     },
     "pet": {
       "title": "Kæledyr",
@@ -921,6 +926,38 @@
           "info": "Nå level 50"
         }
       }
+    },
+    "menu": {
+      "title": "Menu",
+      "item": {
+        "friends": "Venner",
+        "events": "Events",
+        "news": "Nyheder",
+        "shop": "Butik",
+        "badges": "Badges",
+        "wishes": "Ønskeliste",
+        "codes": "Koder",
+        "ranking": "Rangliste",
+        "pets": "Kæledyr",
+        "garden": "Have",
+        "museum": "Museum"
+      },
+      "group": {
+        "profile": "Din profil",
+        "together": "Fællesskab",
+        "discover": "Opdag"
+      },
+      "bar": "Tilpas menulinjen",
+      "barInfo": "Der er plads til 5 ikoner øverst. Resten er i menuen.",
+      "full": "Der er ikke mere plads øverst. Fjern noget først.",
+      "reset": "Gendan standard"
+    },
+    "badges": {
+      "count": "%s af %s badges",
+      "yours": "Den har du",
+      "since": "Din siden %s",
+      "byItself": "Kommer af sig selv, når du har klaret det.",
+      "given": "JoxoTV giver dette badge."
     }
   }
 }

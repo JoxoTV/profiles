@@ -783,7 +783,12 @@
         "reward": "Dostajesz %s coinów! Znalezione: %s z 5",
         "all": "Wszystkie pisanki znalezione! Razem %s coinów."
       },
-      "trial": "Podgląd: widzisz to tylko ty"
+      "trial": "Podgląd: widzisz to tylko ty",
+      "running": "Jeszcze %s dni",
+      "lastDay": "Dziś ostatni dzień!",
+      "upTo": "Do %s coinów",
+      "open": "Otwórz",
+      "look": "Zobacz"
     },
     "pet": {
       "title": "Zwierzaki",
@@ -921,6 +926,38 @@
           "info": "Osiągnij poziom 50"
         }
       }
+    },
+    "menu": {
+      "title": "Menu",
+      "item": {
+        "friends": "Znajomi",
+        "events": "Wydarzenia",
+        "news": "Nowości",
+        "shop": "Sklep",
+        "badges": "Odznaki",
+        "wishes": "Życzenia",
+        "codes": "Kody",
+        "ranking": "Ranking",
+        "pets": "Zwierzaki",
+        "garden": "Ogród",
+        "museum": "Muzeum"
+      },
+      "group": {
+        "profile": "Twój profil",
+        "together": "Społeczność",
+        "discover": "Odkrywaj"
+      },
+      "bar": "Dostosuj pasek",
+      "barInfo": "Na górze mieści się do 5 ikon. Reszta jest w menu.",
+      "full": "Na górze nie ma miejsca. Najpierw coś usuń.",
+      "reset": "Przywróć domyślne"
+    },
+    "badges": {
+      "count": "%s z %s odznak",
+      "yours": "Masz to",
+      "since": "Twoja od %s",
+      "byItself": "Przyjdzie sama, gdy ci się uda.",
+      "given": "Tę odznakę daje JoxoTV."
     }
   }
 }

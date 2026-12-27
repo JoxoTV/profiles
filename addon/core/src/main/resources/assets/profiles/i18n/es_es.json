@@ -783,7 +783,12 @@
         "reward": "¡Recibes %s coins! Encontrados: %s de 5",
         "all": "¡Todos los huevos encontrados! Son %s coins."
       },
-      "trial": "Vista previa: solo tú la ves"
+      "trial": "Vista previa: solo tú la ves",
+      "running": "Quedan %s días",
+      "lastDay": "¡Hoy es el último día!",
+      "upTo": "Hasta %s coins",
+      "open": "Abrir",
+      "look": "Ver"
     },
     "pet": {
       "title": "Mascotas",
@@ -921,6 +926,38 @@
           "info": "Alcanza el nivel 50"
         }
       }
+    },
+    "menu": {
+      "title": "Menú",
+      "item": {
+        "friends": "Amigos",
+        "events": "Eventos",
+        "news": "Noticias",
+        "shop": "Tienda",
+        "badges": "Insignias",
+        "wishes": "Deseos",
+        "codes": "Códigos",
+        "ranking": "Ranking",
+        "pets": "Mascotas",
+        "garden": "Jardín",
+        "museum": "Museo"
+      },
+      "group": {
+        "profile": "Tu perfil",
+        "together": "Comunidad",
+        "discover": "Descubrir"
+      },
+      "bar": "Personalizar la barra",
+      "barInfo": "Arriba caben hasta 5 iconos. El resto está en el menú.",
+      "full": "Ya no hay sitio arriba. Quita algo primero.",
+      "reset": "Restaurar"
+    },
+    "badges": {
+      "count": "%s de %s insignias",
+      "yours": "La tienes",
+      "since": "Tuya desde %s",
+      "byItself": "Llega sola cuando lo consigas.",
+      "given": "JoxoTV entrega esta insignia."
     }
   }
 }

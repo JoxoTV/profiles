@@ -50,6 +50,14 @@ final class Icons {
     icons.put("icon_sort_positive", plus());
     icons.put("icon_sort_negative", minus());
     icons.put("icon_back", back());
+    icons.put("icon_menu", menu());
+    icons.put("icon_shop", bag());
+    icons.put("icon_pets", CozyAwards.paw());
+    icons.put("icon_garden", pot());
+    icons.put("icon_museum", temple());
+    icons.put("icon_news", newspaper());
+    icons.put("icon_events", GoalAwards.calendar());
+    icons.put("icon_badges", rosette());
     icons.put("icon_check", check());
     icons.put("icon_more_left", arrow(false));
     icons.put("icon_more_right", arrow(true));
@@ -335,6 +343,92 @@ final class Icons {
     Canvas c = new Canvas(SIZE, SIZE);
     part(c, rgb("300806"), roundBox(1.6, 7.6, 21.4, 15.4, 2), ramp("6c140e a4241a d43c2c f06450 ff9c88 ffe0d8"), (x, y) -> 3.4 - (x - MID) * .06 - (y - MID) * .22);
     c.rect(3, 9, 5, 1, rgb("ffe0d8"));
+    return c;
+  }
+
+  /** Nine small tiles, for everything that there is. */
+  private static Canvas menu() {
+    Canvas c = new Canvas(SIZE, SIZE);
+    String[] tiles = {"ff6c5c", "ffb43c", "ffe45c", "7cdc5c", "4ccca4", "5cb4ff", "7c8cff", "c07cff", "ff84c8"};
+    for (int i = 0; i < tiles.length; i++) {
+      int x = 2 + i % 3 * 7;
+      int y = 2 + i / 3 * 7;
+      int color = rgb(tiles[i]);
+      c.rect(x, y, 6, 6, DARK);
+      c.rect(x + 1, y + 1, 4, 4, color);
+      c.rect(x + 1, y + 1, 4, 1, Palette.mix(color, WHITE, .6));
+      c.rect(x + 1, y + 4, 4, 1, Palette.mix(color, BLACK, .3));
+    }
+    return c;
+  }
+
+  /** Shopping bag with a coin on it. */
+  private static Canvas bag() {
+    Canvas c = new Canvas(SIZE, SIZE);
+    Shape handle = ellipse(11.5, 8, 5.4, 6).without(ellipse(11.5, 8.6, 3.4, 4.4));
+    part(c, rgb("2c1408"), handle, ramp("6c4420 a47038 d8a45c f4d090"), (x, y) -> 2.4 - (x - 11) * .1);
+    part(c, rgb("3c0c14"), polygon(3, 8, 20.4, 8, 22, 22, 1.4, 22), ramp("8c1c2c c03440 e8545c ff8c88 ffc4bc"), (x, y) -> 3.4 - (x - 5) * .1 - (y - 8) * .06);
+    part(c, GOLD_EDGE, ellipse(11.7, 15.4, 4, 4), GOLD, (x, y) -> 4.4 - (x - 11 + y - 15) * .4);
+    return c;
+  }
+
+  /** Flower in a pot. */
+  private static Canvas pot() {
+    Canvas c = new Canvas(SIZE, SIZE);
+    int[] green = ramp("1c5c30 38883c 64b44c a0dc70");
+    part(c, rgb("0c2814"), ellipse(7, 13.4, 3.6, 1.9).and(ellipse(16.4, 12.2, 3.6, 1.9)).and(roundBox(10.8, 9, 12.6, 17, 0)), green, (x, y) -> 2.4 - (y - 12) * .3);
+    for (int i = 0; i < 6; i++) {
+      double turn = i * Math.PI / 3 + .4;
+      double px = 11.6 + Math.cos(turn) * 3.6;
+      double py = 6 + Math.sin(turn) * 3.6;
+      part(c, rgb("5c1038"), ellipse(px, py, 2.4, 2.4), ramp("c03c78 ec6ca4 ff9cc4 ffd0e4"), (x, y) -> 2.6 - (x - px + y - py) * .4);
+    }
+    part(c, GOLD_EDGE, ellipse(11.6, 6, 2.2, 2.2), GOLD, (x, y) -> 4.6 - (x - 11 + y - 6) * .5);
+    part(c, rgb("34140c"), roundBox(4.4, 15.4, 19, 18.2, 0).and(polygon(5.8, 18, 17.6, 18, 16.4, 22.6, 7, 22.6)), ramp("7c3420 b0542c d87c48 f4b080"), (x, y) -> y < 18 ? 2.8 - (x - 6) * .06 : 2 - (x - 8) * .12);
+    return c;
+  }
+
+  /** Old building with columns. */
+  private static Canvas temple() {
+    Canvas c = new Canvas(SIZE, SIZE);
+    int[] stone = ramp("6c6c88 9c9cb4 ccccdc f0f0f8 ffffff");
+    int edge = rgb("202030");
+    part(c, edge, polygon(11.5, 1.6, 22, 8.4, 1, 8.4), stone, (x, y) -> 3.4 - (x - 6) * .1);
+    part(c, edge, roundBox(1.6, 8.4, 21.4, 10.4, 0), stone, (x, y) -> 2.2);
+    for (int x0 : new int[] {4, 9, 14, 19}) {
+      part(c, edge, roundBox(x0 - 1.6, 10.4, x0 + 1, 18, 0), stone, (x, y) -> 3.6 - (x - x0 + 1.6) * .9);
+    }
+    part(c, edge, roundBox(2, 18, 21, 19.6, 0).and(roundBox(.8, 19.6, 22.2, 21.8, 0)), stone, (x, y) -> y < 19.6 ? 3 : 2);
+    c.rect(10, 5, 3, 2, rgb("ffd458"));
+    return c;
+  }
+
+  /** Folded newspaper with a picture and lines. */
+  private static Canvas newspaper() {
+    Canvas c = new Canvas(SIZE, SIZE);
+    int[] paper = ramp("a8a490 d8d4c0 f4f0e0 ffffff");
+    part(c, rgb("2c2820"), roundBox(18, 6.4, 22, 21, 1), paper, (x, y) -> 1.2);
+    part(c, rgb("2c2820"), roundBox(1.6, 2.4, 18.6, 21, 1), paper, (x, y) -> 2.8 - (x + y - 10) * .03);
+    c.rect(4, 5, 13, 3, rgb("c83840"));
+    c.rect(4, 5, 13, 1, rgb("ff8080"));
+    c.rect(4, 10, 6, 5, rgb("3c84c8"));
+    c.rect(4, 13, 6, 2, rgb("54b04c"));
+    c.rect(8, 11, 1, 1, rgb("ffe45c"));
+    for (int y : new int[] {10, 12, 14}) {
+      c.rect(12, y, 5, 1, rgb("70685c"));
+    }
+    c.rect(4, 17, 13, 1, rgb("70685c"));
+    c.rect(4, 19, 10, 1, rgb("70685c"));
+    return c;
+  }
+
+  /** Medal with a ribbon. */
+  private static Canvas rosette() {
+    Canvas c = new Canvas(SIZE, SIZE);
+    part(c, rgb("0c1c4c"), polygon(6, 13, 11, 13, 9, 22.6, 6.6, 20, 3.4, 21.4), ramp("1c48a4 3c78dc 74acff b8dcff"), (x, y) -> 2.4 - (x - 5) * .2);
+    part(c, rgb("0c1c4c"), polygon(17, 13, 12, 13, 14, 22.6, 16.4, 20, 19.6, 21.4), ramp("1c48a4 3c78dc 74acff b8dcff"), (x, y) -> 1.8 - (x - 15) * .2);
+    part(c, GOLD_EDGE, Shape.softStar(11.5, 9, 9, 7.2, .4).and(ellipse(11.5, 9, 7.6, 7.6)), GOLD, (x, y) -> 4 - (x - 11.5 + y - 9) * .2);
+    part(c, GOLD_EDGE, Shape.star(11.5, 9.4, 4.8, 2.2), ramp("dc8c1c ffd458 fff4b0 ffffff"), (x, y) -> 2.8 - (y - 8) * .2);
     return c;
   }
 

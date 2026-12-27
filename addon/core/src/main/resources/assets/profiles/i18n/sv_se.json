@@ -783,7 +783,12 @@
         "reward": "Du får %s coins! Hittade: %s av 5",
         "all": "Alla ägg hittade! Det blir %s coins."
       },
-      "trial": "Förhandsvisning: bara du ser den"
+      "trial": "Förhandsvisning: bara du ser den",
+      "running": "%s dagar kvar",
+      "lastDay": "Idag är sista dagen!",
+      "upTo": "Upp till %s coins",
+      "open": "Öppna",
+      "look": "Titta"
     },
     "pet": {
       "title": "Husdjur",
@@ -921,6 +926,38 @@
           "info": "Nå nivå 50"
         }
       }
+    },
+    "menu": {
+      "title": "Meny",
+      "item": {
+        "friends": "Vänner",
+        "events": "Event",
+        "news": "Nyheter",
+        "shop": "Butik",
+        "badges": "Märken",
+        "wishes": "Önskelista",
+        "codes": "Koder",
+        "ranking": "Topplista",
+        "pets": "Husdjur",
+        "garden": "Trädgård",
+        "museum": "Museum"
+      },
+      "group": {
+        "profile": "Din profil",
+        "together": "Gemenskap",
+        "discover": "Upptäck"
+      },
+      "bar": "Anpassa menyraden",
+      "barInfo": "Upp till 5 ikoner får plats. Resten finns i menyn.",
+      "full": "Det finns ingen plats kvar. Ta bort något först.",
+      "reset": "Återställ"
+    },
+    "badges": {
+      "count": "%s av %s märken",
+      "yours": "Du har det",
+      "since": "Ditt sedan %s",
+      "byItself": "Kommer av sig själv när du har klarat det.",
+      "given": "JoxoTV ger ut det här märket."
     }
   }
 }

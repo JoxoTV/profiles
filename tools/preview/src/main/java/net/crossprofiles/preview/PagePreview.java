@@ -21,9 +21,13 @@ import net.crossprofiles.core.shared.ProfileModels.Viewer;
 import net.crossprofiles.core.shared.Pet;
 import net.crossprofiles.core.ui.GuiSlots;
 import net.crossprofiles.core.ui.Painter;
+import net.crossprofiles.core.ui.MenuItem;
+import net.crossprofiles.core.ui.page.BadgesPage;
 import net.crossprofiles.core.ui.page.CardPage;
 import net.crossprofiles.core.ui.page.ChristmasPage;
 import net.crossprofiles.core.ui.page.EasterPage;
+import net.crossprofiles.core.ui.page.EventsPage;
+import net.crossprofiles.core.ui.page.MenuPage;
 import net.crossprofiles.core.ui.page.NewYearPage;
 import net.crossprofiles.core.ui.page.PageHost;
 import net.crossprofiles.core.ui.page.PetPage;
@@ -53,6 +57,7 @@ public final class PagePreview {
       PagePreview preview = new PagePreview(assets, language, out);
       preview.festivals(language.equals("de_de"));
       preview.pets(language.equals("de_de"));
+      preview.lists();
     }
   }
 
@@ -148,6 +153,25 @@ public final class PagePreview {
       this.save(look, "pets_" + kind, START + 320, 0, 0);
       i++;
     }
+  }
+
+  private void lists() throws IOException {
+    Host host = new Host(LocalDate.of(2026, 12, 12));
+    host.extras.festivals.put("christmas-2026", new java.util.ArrayList<>(List.of(1, 2, 3, 5)));
+    host.extras.places = new java.util.ArrayList<>(Extras.PLACES.subList(0, 11));
+    host.extras.met = new java.util.ArrayList<>(List.of("cat", "bee", "fox"));
+    host.profile.badges = List.of("og", "beta", "flame", "veteran3", "favorite2", "petfriend");
+    host.profile.rep = 640;
+    host.profile.given = 7;
+    host.profile.playtimeSeconds = 130 * 3600;
+    this.save(new MenuPage(host, item -> {
+    }, java.util.EnumSet.of(MenuItem.EVENTS, MenuItem.NEWS)), "menu", START, 90, 90);
+    this.save(new EventsPage(host, festival -> {
+    }), "events", START, 0, 0);
+    this.save(new BadgesPage(host), "badges", START, 0, 0);
+    BadgesPage badges = new BadgesPage(host);
+    this.draw(badges, START, 0, 0);
+    this.save(badges, "badges_compass", START, 105, 130);
   }
 
   private void draw(CardPage page, long time, float x, float y) {

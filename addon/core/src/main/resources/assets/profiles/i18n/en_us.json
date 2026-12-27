@@ -783,7 +783,12 @@
         "reward": "You get %s coins! Found: %s of 5",
         "all": "You have found all eggs! That makes %s coins."
       },
-      "trial": "Preview: only you can see this"
+      "trial": "Preview: only you can see this",
+      "running": "%s more days",
+      "lastDay": "Today is the last day!",
+      "upTo": "Up to %s coins",
+      "open": "Open",
+      "look": "Take a look"
     },
     "pet": {
       "title": "Pets",
@@ -921,6 +926,38 @@
           "info": "Reach level 50"
         }
       }
+    },
+    "menu": {
+      "title": "Menu",
+      "item": {
+        "friends": "Friends",
+        "events": "Events",
+        "news": "News",
+        "shop": "Shop",
+        "badges": "Badges",
+        "wishes": "Wish List",
+        "codes": "Codes",
+        "ranking": "Ranking",
+        "pets": "Pets",
+        "garden": "Garden",
+        "museum": "Museum"
+      },
+      "group": {
+        "profile": "Your profile",
+        "together": "Community",
+        "discover": "Discover"
+      },
+      "bar": "Customize the bar",
+      "barInfo": "Up to 5 icons fit at the top. Everything else is in the menu.",
+      "full": "There is no more room at the top. Take something out first.",
+      "reset": "Restore the defaults"
+    },
+    "badges": {
+      "count": "%s of %s badges",
+      "yours": "You have it",
+      "since": "Yours since %s",
+      "byItself": "Comes by itself as soon as you have done this.",
+      "given": "JoxoTV gives this badge."
     }
   }
 }

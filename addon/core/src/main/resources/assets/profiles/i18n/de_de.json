@@ -783,7 +783,12 @@
         "reward": "Du bekommst %s Coins! Gefunden: %s von 5",
         "all": "Alle Eier gefunden! Zusammen sind das %s Coins."
       },
-      "trial": "Testansicht: Nur du siehst das"
+      "trial": "Testansicht: Nur du siehst das",
+      "running": "Läuft noch %s Tage",
+      "lastDay": "Heute ist der letzte Tag!",
+      "upTo": "Bis zu %s Coins",
+      "open": "Öffnen",
+      "look": "Ansehen"
     },
     "pet": {
       "title": "Haustiere",
@@ -921,6 +926,38 @@
           "info": "Level 50 erreichen"
         }
       }
+    },
+    "menu": {
+      "title": "Menü",
+      "item": {
+        "friends": "Freunde",
+        "events": "Events",
+        "news": "News",
+        "shop": "Shop",
+        "badges": "Badges",
+        "wishes": "Wunschliste",
+        "codes": "Codes",
+        "ranking": "Rangliste",
+        "pets": "Haustiere",
+        "garden": "Garten",
+        "museum": "Museum"
+      },
+      "group": {
+        "profile": "Dein Profil",
+        "together": "Gemeinschaft",
+        "discover": "Entdecken"
+      },
+      "bar": "Menüleiste anpassen",
+      "barInfo": "Bis zu 5 Symbole passen oben hinein. Alles andere findest du im Menü.",
+      "full": "Oben ist kein Platz mehr. Nimm zuerst etwas heraus.",
+      "reset": "Standard wiederherstellen"
+    },
+    "badges": {
+      "count": "%s von %s Badges",
+      "yours": "Hast du",
+      "since": "Deins seit %s",
+      "byItself": "Kommt von allein, sobald du das geschafft hast.",
+      "given": "Dieses Badge vergibt JoxoTV."
     }
   }
 }

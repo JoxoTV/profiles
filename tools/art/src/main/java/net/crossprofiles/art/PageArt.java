@@ -18,7 +18,9 @@ final class PageArt {
     new EasterScene(all).draw();
     EasterEggs.draw(all);
     new PetScene(all).draw();
+    new MenuScene(all).draw();
     PageFrames.draw(all);
+    all.put("page_balloons", MenuBalloons.sheet());
     PageParts.draw(all);
     PageAnimals.draw(all);
     return all;
