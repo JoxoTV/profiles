@@ -99,6 +99,19 @@ public final class Extras {
     return !this.trial.isEmpty();
   }
 
+  /** Moves the time of the animal and the garden on, or back with a negative number of minutes. */
+  public void wind(int minutes) {
+    Pet active = this.pets.get(this.pet);
+    if (active != null) {
+      active.xp = Math.max(0, Math.min(Pet.points(Pet.TOP_LEVEL), active.xp + minutes));
+      active.learn(0);
+    }
+    this.garden.care = Math.max(0, this.garden.care + minutes);
+    for (Garden.Plant plant : this.garden.plants.values()) {
+      plant.growth = Math.max(0, plant.growth + minutes);
+    }
+  }
+
   /** Days in a row with the same look, together with today. */
   public int lookDays(LocalDate today) {
     return this.lookSince.isEmpty() ? 0 : (int) Math.max(0L, ChronoUnit.DAYS.between(LocalDate.parse(this.lookSince), today) + 1L);
