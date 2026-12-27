@@ -80,7 +80,7 @@
       },
       "intros": {
         "name": "Pokazuj intra",
-        "description": "Przy otwieraniu karty gra krótka animacja."
+        "description": "Krótka animacja, gdy otwierasz czyjś profil."
       },
       "depth": {
         "name": "Głębia z myszką",
@@ -371,7 +371,8 @@
       "introPreview": "Zobacz intro",
       "intros": "Pokazuj intra",
       "depth": "Głębia z myszką",
-      "calm": "Mniej animacji"
+      "calm": "Mniej animacji",
+      "introInfo": "Inni widzą to, gdy otwierają twój profil."
     },
     "frame": {
       "default": "Standardowa szarość",
@@ -757,7 +758,23 @@
       "5": "Nowe: duński, szwedzki, holenderski, portugalski",
       "6": "Nowy puchar, nowy ołówek i ładniejsze ikony",
       "7": "Logowanie do serwera jest naprawione",
-      "8": "Nic nie jest już ucięte na brzegach"
+      "8": "Nic nie jest już ucięte na brzegach",
+      "loading": "Wiadomości już lecą ...",
+      "empty": "Nie ma jeszcze wiadomości.",
+      "readAll": "Przeczytane",
+      "all": "Wszystkie",
+      "new": "NOWE",
+      "newer": "Nowsze",
+      "older": "Starsze",
+      "website": "Czytaj na stronie",
+      "toast": "Nowa wiadomość: %s",
+      "category": {
+        "updates": "Aktualizacje",
+        "development": "Rozwój",
+        "events": "Wydarzenia",
+        "announcements": "Ogłoszenia",
+        "behind": "Za kulisami"
+      }
     },
     "intro": {
       "1": {

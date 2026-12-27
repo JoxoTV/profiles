@@ -24,6 +24,11 @@ public final class ProfileLinks {
     return website(language) + "privacy/";
   }
 
+  /** One post of the news. */
+  public static String news(String language, String id) {
+    return website(language) + "news/?post=" + id;
+  }
+
   /** @param language two letters, for example de */
   public static String website(String language) {
     return language.equals("de") ? WEBSITE : WEBSITE + language + "/";

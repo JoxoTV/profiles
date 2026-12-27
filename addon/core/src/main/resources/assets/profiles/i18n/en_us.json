@@ -80,7 +80,7 @@
       },
       "intros": {
         "name": "Show intros",
-        "description": "A short animation plays when a card opens."
+        "description": "A short animation when you open the profile of somebody else."
       },
       "depth": {
         "name": "Depth with the mouse",
@@ -371,7 +371,8 @@
       "introPreview": "Watch the intro",
       "intros": "Show intros",
       "depth": "Depth with the mouse",
-      "calm": "Fewer animations"
+      "calm": "Fewer animations",
+      "introInfo": "Others see this when they open your profile."
     },
     "frame": {
       "default": "Standard Gray",
@@ -757,7 +758,23 @@
       "5": "New: Danish, Swedish, Dutch, and Portuguese",
       "6": "A new cup, a new pencil, and nicer icons",
       "7": "The login to the server is repaired",
-      "8": "Nothing is cut off at the edges anymore"
+      "8": "Nothing is cut off at the edges anymore",
+      "loading": "The news are on their way ...",
+      "empty": "There are no news yet.",
+      "readAll": "Mark all read",
+      "all": "All",
+      "new": "NEW",
+      "newer": "Newer news",
+      "older": "Older news",
+      "website": "Read on the website",
+      "toast": "News: %s",
+      "category": {
+        "updates": "Updates",
+        "development": "Development",
+        "events": "Events",
+        "announcements": "Announcements",
+        "behind": "Behind the scenes"
+      }
     },
     "intro": {
       "1": {

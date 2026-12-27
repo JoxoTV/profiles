@@ -24,6 +24,7 @@ final class PageArt {
     GardenTrees.draw(all);
     GardenTools.draw(all);
     FarmArt.draw(all);
+    BookArt.draw(all);
     new MuseumScene(all).draw();
     MuseumScene.things(all);
     PageFrames.draw(all);

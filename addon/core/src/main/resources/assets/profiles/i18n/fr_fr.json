@@ -80,7 +80,7 @@
       },
       "intros": {
         "name": "Afficher les intros",
-        "description": "Une courte animation à l'ouverture d'une carte."
+        "description": "Une courte animation quand tu ouvres le profil de quelqu'un."
       },
       "depth": {
         "name": "Profondeur avec la souris",
@@ -371,7 +371,8 @@
       "introPreview": "Voir l'intro",
       "intros": "Voir les intros",
       "depth": "Profondeur souris",
-      "calm": "Moins d'animations"
+      "calm": "Moins d'animations",
+      "introInfo": "Les autres le voient en ouvrant ton profil."
     },
     "frame": {
       "default": "Gris standard",
@@ -757,7 +758,23 @@
       "5": "Nouveau : danois, suédois, néerlandais, portugais",
       "6": "Nouvelle coupe, nouveau crayon, plus belles icônes",
       "7": "La connexion au serveur est réparée",
-      "8": "Plus rien n'est coupé sur les bords"
+      "8": "Plus rien n'est coupé sur les bords",
+      "loading": "Les nouvelles arrivent ...",
+      "empty": "Pas encore de nouvelles.",
+      "readAll": "Tout est lu",
+      "all": "Tout",
+      "new": "NEUF",
+      "newer": "Plus récente",
+      "older": "Plus ancienne",
+      "website": "Lire sur le site",
+      "toast": "Nouvelle : %s",
+      "category": {
+        "updates": "Mises à jour",
+        "development": "Développement",
+        "events": "Événements",
+        "announcements": "Annonces",
+        "behind": "Dans les coulisses"
+      }
     },
     "intro": {
       "1": {

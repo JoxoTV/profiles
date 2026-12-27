@@ -60,6 +60,10 @@ final class Icons {
     icons.put("icon_museum", temple());
     icons.put("icon_news", newspaper());
     icons.put("icon_events", GoalAwards.calendar());
+    icons.put("icon_updates", rise());
+    icons.put("icon_development", hammer());
+    icons.put("icon_announcements", megaphone());
+    icons.put("icon_behind", PlayerAwards.clapperboard());
     icons.put("icon_badges", rosette());
     icons.put("icon_check", check());
     icons.put("icon_more_left", arrow(false));
@@ -420,6 +424,33 @@ final class Icons {
     part(c, rgb("0c3418"), ellipse(11.6, 7, 3.4, 3.4), ramp("207c34 40b04c 80dc70 c8f8b0"), (x, y) -> 2.4 - (x - 11 + y - 7) * .3);
     part(c, edge, polygon(2, 11, 21.4, 11, 19, 21.6, 4.4, 21.6), ramp("8c5424 b8783c dca45c f8d08c"), (x, y) -> (Math.floorMod(x, 4) < 2 == Math.floorMod(y, 4) < 2 ? 1 : 2) - (x - 6) * .03);
     part(c, edge, roundBox(1.2, 10, 22, 12.6, 0), ramp("8c5424 b8783c dca45c f8d08c"), (x, y) -> 3 - (x - 4) * .06);
+    return c;
+  }
+
+  /** Green plate with an arrow that points up. */
+  private static Canvas rise() {
+    Canvas c = new Canvas(SIZE, SIZE);
+    part(c, rgb("0c3418"), roundBox(1.6, 1.6, 21.4, 21.4, 4.4), ramp("187030 2ca044 50cc5c 98f08c"), (x, y) -> 2.4 - (y - 4) * .07);
+    part(c, rgb("0c3418"), polygon(11.5, 4.4, 18.6, 11.8, 14.4, 11.8, 14.4, 18.4, 8.6, 18.4, 8.6, 11.8, 4.4, 11.8), ramp("c8dcc8 ffffff"), (x, y) -> y > 16 ? 0 : 1);
+    return c;
+  }
+
+  private static Canvas hammer() {
+    Canvas c = new Canvas(SIZE, SIZE);
+    part(c, rgb("2c140c"), line(5, 20, 14.6, 8.4, 3.8), ramp("6c4424 9c6838 c89058 ecc48c"), (x, y) -> 2.2 - (x + y - 24) * .1);
+    part(c, DARK, polygon(6.6, 6.4, 11.4, 1.8, 21.6, 10.4, 17.6, 15.2, 14.8, 12.6, 12.4, 10.2, 9.6, 9.4), STEEL, (x, y) -> 3.4 - (x + y - 20) * .1);
+    return c;
+  }
+
+  private static Canvas megaphone() {
+    Canvas c = new Canvas(SIZE, SIZE);
+    part(c, rgb("5c1c08"), roundBox(6, 13.4, 9.6, 20.6, 1.2), ramp("a85008 e88818 fcb840"), (x, y) -> 1.4);
+    part(c, rgb("5c1c08"), polygon(5, 8.4, 16.6, 2.6, 16.6, 19.4, 5, 14.2), ramp("a85008 e88818 fcb840 ffe08c"), (x, y) -> 2.6 - (y - 8) * .16);
+    part(c, rgb("5c1c08"), roundBox(1.6, 8, 5.2, 14.4, 1.6), ramp("982030 e04450 ff8c84"), (x, y) -> 1.7 - (y - 11) * .1);
+    part(c, rgb("5c1c08"), ellipse(17.2, 11, 2.2, 8.4), ramp("e88818 ffe08c fffbdc"), (x, y) -> 1.6);
+    for (int side : new int[] {-1, 0, 1}) {
+      flat(c, line(20.6, 11 + side * 4.6, 22.8, 11 + side * 6.4, 1.2), new int[] {WHITE}, (x, y) -> 0);
+    }
     return c;
   }
 

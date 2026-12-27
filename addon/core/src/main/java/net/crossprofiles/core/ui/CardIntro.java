@@ -16,6 +16,9 @@ final class CardIntro {
   private static final int PIXELS_WIDE = 450;
   private static final int PIXELS_HIGH = 295;
   private static final int CELL = 25;
+  /** One leaf in the picture of the book. */
+  private static final int LEAF_WIDE = 150;
+  private static final int LEAF_HIGH = 196;
   private static final float LEFT = -GuiSlots.FRAME_ROOM;
   private static final float TOP = -GuiSlots.FRAME_ROOM;
   private static final float MIDDLE_X = GuiSlots.CANVAS_W / 2.0F;
@@ -169,8 +172,12 @@ final class CardIntro {
   }
 
   private void piece(String file, int left, int top, int wide, int high, float x, float y, float width, float height, int color) {
+    this.piece(file, PIXELS_WIDE, PIXELS_HIGH, left, top, wide, high, x, y, width, height, color);
+  }
+
+  private void piece(String file, int sheetWide, int sheetHigh, int left, int top, int wide, int high, float x, float y, float width, float height, int color) {
     if (width > 0.4F && height > 0.4F && color >>> 24 != 0) {
-      this.p.piece(file, PIXELS_WIDE, PIXELS_HIGH, left, top, wide, high, x, y, width, height, color);
+      this.p.piece(file, sheetWide, sheetHigh, left, top, wide, high, x, y, width, height, color);
     }
   }
 
@@ -291,44 +298,110 @@ final class CardIntro {
     }
   }
 
-  /** A closed book flips open, and both of its pages are the card. */
+  /** An old book comes up, opens, its pages turn over, and the last ones are the card. */
   private void book(float part, Runnable scenery, String file) {
-    float up = out(part(part, 0.0F, 0.24F));
-    float open = out(part(part, 0.26F, 1.0F));
-    float half = PIXELS_WIDE / 2.0F;
-    if (part < 0.44F) {
-      // The cover from the front. It turns away to the left.
-      float turned = part(part, 0.26F, 0.44F);
-      float wide = 150 * (1 - turned);
-      float x = MIDDLE_X - 75 * (1 - turned) - 40 * turned;
-      float y = MIDDLE_Y - 98 + (1 - up) * 26;
-      this.p.rect(x + 4, y + 5, wide, 196, alpha(0x000000, up * 0.4F));
-      this.p.rect(x, y, wide, 196, alpha(0x3C1808, up));
-      this.p.rect(x + 2, y + 2, wide - 4, 192, alpha(0x7C3C18, up));
-      this.p.rect(x + 2, y + 2, wide - 4, 2, alpha(0xB46C34, up));
-      this.p.rect(x + 9, y + 9, wide - 18, 178, alpha(0xD8A040, up));
-      this.p.rect(x + 11, y + 11, wide - 22, 174, alpha(0x8C481C, up));
-      if (turned < 0.5F) {
-        this.p.texture("icon_badges.png", MIDDLE_X - 24, y + 72, 48, 48);
+    float up = out(part(part, 0.0F, 0.18F));
+    float cover = smooth(part(part, 0.14F, 0.38F));
+    float grown = smooth(part(part, 0.14F, 0.5F));
+    // The closed book is one page wide. While it opens, its spine moves to the middle.
+    float half = 118 + (EDGE[2] / 2 - 118) * grown;
+    float high = 154 + (EDGE[3] - 154) * grown;
+    float spine = MIDDLE_X - half / 2 * (1 - cover);
+    float middle = EDGE[1] + EDGE[3] / 2 + (1 - up) * 46 + (this.time > 0 ? (float) Math.sin(part * 9) * 2 * (1 - grown) : 0);
+    float gone = part(part, 0.7F, 0.9F);
+    float last = smooth(part(part, 0.5F, 0.88F));
+    this.glow(spine - half * part(cover, 0.5F, 1.0F), middle, half * (1 + part(cover, 0.5F, 1.0F)), high, up * (1 - gone));
+
+    // The leather under all pages, and how thick the book is.
+    this.leaf(1, spine, middle, half + 4, high + 8, 0, up * (1 - gone), 0xFFFFFF);
+    for (int i = 3; i >= 0; i--) {
+      this.leaf(2, spine, middle + i * 0.7F, half + i, high, 0, up * (1 - gone), i == 0 ? 0xFFFFFF : i % 2 == 0 ? 0xD8C8B0 : 0xA89474);
+    }
+    if (cover > 0.5F) {
+      this.leaf(1, spine, middle, half + 4, high + 8, 1, 1 - gone, 0xFFFFFF);
+    }
+    // From here on, the right half of the card lies under the last page.
+    float shown = part(part, 0.5F, 0.57F);
+    if (shown > 0) {
+      this.window(scenery, MIDDLE_X, EDGE[1], EDGE[2] / 2, EDGE[3], shown);
+      this.piece(file, PIXELS_WIDE / 2, 0, PIXELS_WIDE / 2, PIXELS_HIGH, MIDDLE_X, TOP, PIXELS_WIDE / 2.0F, PIXELS_HIGH, alpha(0xFFFFFF, shown));
+    }
+    if (cover > 0 && cover < 1) {
+      this.leaf(cover < 0.5F ? 0 : 1, spine, middle, half + 4, high + 8, cover, 1, 0xFFFFFF);
+    } else if (cover <= 0) {
+      this.leaf(0, spine, middle, half + 4, high + 8, 0, up, 0xFFFFFF);
+    }
+    for (int i = 0; i < 5; i++) {
+      float own = smooth(part(part, 0.26F + i * 0.045F, 0.52F + i * 0.045F));
+      if (own > 0.5F && (own < 1 || i == 4)) {
+        this.leaf(2, spine, middle, half, high, own, 1 - gone, 0xFFFFFF);
       }
     }
-    if (open > 0) {
-      float wide = EDGE[2] / 2 * open;
-      this.window(scenery, MIDDLE_X - wide, EDGE[1], wide * 2, EDGE[3], 1.0F);
-      int shade = Math.round(120 + 135 * open);
-      int tint = 0xFF000000 | shade << 16 | shade << 8 | shade;
-      this.piece(file, 0, 0, PIXELS_WIDE / 2, PIXELS_HIGH, MIDDLE_X - half * open, TOP - (1 - open) * 7, half * open, PIXELS_HIGH + (1 - open) * 14, tint);
-      this.piece(file, PIXELS_WIDE / 2, 0, PIXELS_WIDE / 2, PIXELS_HIGH, MIDDLE_X, TOP - (1 - open) * 7, half * open, PIXELS_HIGH + (1 - open) * 14, tint);
-      this.p.rect(MIDDLE_X - 3, TOP + 20, 6, PIXELS_HIGH - 40, alpha(0x000000, (1 - open) * 0.7F));
-      // Some pages still turn.
-      for (int i = 0; i < 4; i++) {
-        float own = part(part, 0.32F + i * 0.1F, 0.62F + i * 0.1F);
-        if (own > 0 && own < 1) {
-          float side = (float) Math.cos(own * Math.PI);
-          float reach = Math.abs(side) * EDGE[2] / 2;
-          this.p.rect(side > 0 ? MIDDLE_X : MIDDLE_X - reach, EDGE[1] - (1 - Math.abs(side)) * 9, reach, EDGE[3] + (1 - Math.abs(side)) * 18, alpha(0xF8E8C8, 0.75F * (1 - own * 0.6F)));
-        }
+    // On the right, the pages that turn later lie further down. The last one has the left half of the card on its back.
+    if (last > 0 && last < 0.5F) {
+      this.leaf(2, spine, middle, half, high, last, 1, 0xFFFFFF);
+    }
+    for (int i = 4; i >= 0; i--) {
+      float own = smooth(part(part, 0.26F + i * 0.045F, 0.52F + i * 0.045F));
+      if (own > 0 && own <= 0.5F) {
+        this.leaf(2, spine, middle, half, high, own, 1, 0xFFFFFF);
       }
+    }
+    if (last < 0.5F) {
+      return;
+    }
+    float side = -(float) Math.cos(last * Math.PI);
+    float reach = EDGE[2] / 2 * side;
+    this.window(scenery, MIDDLE_X - reach, EDGE[1], reach, EDGE[3], 1);
+    this.strips(file, PIXELS_WIDE, PIXELS_HIGH, 0, PIXELS_WIDE / 2, PIXELS_HIGH, MIDDLE_X, TOP + PIXELS_HIGH / 2.0F, PIXELS_WIDE / 2.0F, PIXELS_HIGH, last, 1, 0xFFFFFF);
+  }
+
+  /** Slow at both ends. */
+  private static float smooth(float part) {
+    return part * part * (3 - 2 * part);
+  }
+
+  /** Light behind the book. */
+  private void glow(float left, float middle, float wide, float high, float solid) {
+    for (int i = 0; i < 5; i++) {
+      float more = 34 - i * 7;
+      this.p.rect(left - more, middle - high / 2 - more * 0.6F, wide + more * 2, high + more * 1.2F, alpha(0xFFD890, solid * 0.05F));
+    }
+  }
+
+  /** One leaf of the book: 0 is its cover, 1 the inside of the cover, and 2 a page. */
+  private void leaf(int kind, float spine, float middle, float wide, float high, float turned, float solid, int color) {
+    this.strips("intro_book.png", LEAF_WIDE * 3, LEAF_HIGH, kind * LEAF_WIDE, LEAF_WIDE, LEAF_HIGH, spine, middle, wide, high, turned, solid, color);
+  }
+
+  /**
+   * Something flat that turns around the spine. Its free side comes closer while it stands up, so it gets higher there.
+   *
+   * @param turned 0 lies on the right, and 1 lies on the left
+   */
+  private void strips(String file, int sheetWide, int sheetHigh, int from, int pixels, int pixelsHigh, float spine, float middle, float wide, float high, float turned, float solid, int color) {
+    boolean flat = turned <= 0 || turned >= 1;
+    boolean left = turned > 0.5F;
+    float side = (float) Math.cos(turned * Math.PI);
+    float stands = (float) Math.sin(turned * Math.PI);
+    int parts = flat ? 1 : 10;
+    float light = left ? 1 - stands * 0.42F : 1 - stands * 0.22F;
+    for (int i = 0; i < parts; i++) {
+      int first = pixels * i / parts;
+      int next = pixels * (i + 1) / parts;
+      // The page bends a little.
+      float bend = stands * 0.18F;
+      float near = first / (float) pixels;
+      float far = next / (float) pixels;
+      float start = near * (1 - bend) + near * near * bend;
+      float end = far * (1 - bend) + far * far * bend;
+      float x = spine + side * wide * start;
+      float width = Math.abs(side) * wide * (end - start);
+      float more = stands * 15 * (near + far) / 2;
+      float shade = Math.max(0.0F, Math.min(1.0F, light - (flat ? 0 : (1 - near) * stands * 0.16F)));
+      int tint = Math.round((color >> 16 & 0xFF) * shade) << 16 | Math.round((color >> 8 & 0xFF) * shade) << 8 | Math.round((color & 0xFF) * shade);
+      int column = left ? pixels - next : first;
+      this.piece(file, sheetWide, sheetHigh, from + column, 0, next - first, pixelsHigh, left ? x - width : x, middle - high / 2 - more, width + (flat ? 0 : 0.35F), high + more * 2, alpha(tint, solid));
     }
   }
 

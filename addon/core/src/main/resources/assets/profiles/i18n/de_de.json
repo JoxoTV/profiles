@@ -80,7 +80,7 @@
       },
       "intros": {
         "name": "Intros zeigen",
-        "description": "Beim Öffnen einer Karte läuft eine kurze Animation."
+        "description": "Eine kurze Animation, wenn du das Profil von jemandem öffnest."
       },
       "depth": {
         "name": "Tiefe mit der Maus",
@@ -371,7 +371,8 @@
       "introPreview": "Intro ansehen",
       "intros": "Intros zeigen",
       "depth": "Tiefe mit der Maus",
-      "calm": "Weniger Animationen"
+      "calm": "Weniger Animationen",
+      "introInfo": "Das sehen andere, wenn sie dein Profil öffnen."
     },
     "frame": {
       "default": "Standard Grau",
@@ -757,7 +758,23 @@
       "5": "Neu: Dänisch, Schwedisch, Niederländisch, Portugiesisch",
       "6": "Neuer Pokal, neuer Stift und schönere Icons",
       "7": "Die Anmeldung am Server ist repariert",
-      "8": "Nichts ist mehr am Rand abgeschnitten"
+      "8": "Nichts ist mehr am Rand abgeschnitten",
+      "loading": "Die News kommen gleich ...",
+      "empty": "Noch gibt es keine News.",
+      "readAll": "Alles gelesen",
+      "all": "Alle",
+      "new": "NEU",
+      "newer": "Neuere News",
+      "older": "Ältere News",
+      "website": "Auf der Website lesen",
+      "toast": "Neue News: %s",
+      "category": {
+        "updates": "Updates",
+        "development": "Entwicklung",
+        "events": "Events",
+        "announcements": "Ankündigungen",
+        "behind": "Hinter den Kulissen"
+      }
     },
     "intro": {
       "1": {

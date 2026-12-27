@@ -1,5 +1,7 @@
 package net.crossprofiles.preview;
 
+import net.crossprofiles.core.shared.News;
+import java.util.ArrayList;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
@@ -33,6 +35,7 @@ import net.crossprofiles.core.ui.page.MenuPage;
 import net.crossprofiles.core.ui.page.MuseumPage;
 import net.crossprofiles.core.ui.page.NewYearPage;
 import net.crossprofiles.core.ui.page.PageHost;
+import net.crossprofiles.core.ui.page.NewsPage;
 import net.crossprofiles.core.ui.page.PetPage;
 
 /** Renders the pages that open instead of the card. They work here in the same way as in the game, only without a server. */
@@ -65,6 +68,7 @@ public final class PagePreview {
       preview.lists();
       preview.garden(language.equals("de_de"));
       preview.museum();
+      preview.news();
     }
   }
 
@@ -207,15 +211,15 @@ public final class PagePreview {
     host.act("pet.get", "cat", result -> {
     });
     host.extras.garden.money = 1_240;
-    host.extras.garden.things.addAll(List.of("gnome", "lanterns", "bench", "birdhouse", "flamingo", "beehive", "fountain"));
+    host.extras.garden.things.addAll(List.of("gnome", "lanterns", "bench", "birdhouse", "flamingo", "beehive", "fountain", "scarecrow", "arch", "statue"));
     host.memory.putAll(Map.of("grown.vines", "yes", "grown.butterflies", "yes", "grown.blossoms", "yes"));
     GardenPage page = new GardenPage(host, () -> LocalDateTime.of(2027, 5, 12, 14, 0));
     this.save(page, "garden", START, 0, 0);
-    page.click(384, 145);
+    page.click(324, 38);
     this.save(page, "garden_glass", START, 0, 0);
-    page.click(384, 145);
+    page.click(324, 38);
     this.save(page, "garden_mill", START, 0, 0);
-    page.click(384, 145);
+    page.click(324, 38);
     this.save(page, "garden_farm", START, 0, 0);
     this.market(host);
     page = new GardenPage(host, () -> LocalDateTime.of(2027, 5, 12, 14, 0));
@@ -233,7 +237,7 @@ public final class PagePreview {
     page.click(190, 186);
     this.save(page, "garden_plant", START, 0, 0);
     page.click(5, 5);
-    page.click(384, 145);
+    page.click(324, 38);
     this.save(page, "garden_offer", START, 0, 0);
     if (!all) {
       return;
@@ -273,6 +277,37 @@ public final class PagePreview {
     host.extras.garden.fields = 2;
     this.save(new MarketPage(host, MarketPage.Tab.FIELDS), "market_fields", START, 0, 0);
     host.extras.garden.fields = 4;
+  }
+
+  /** These posts only show how the page looks. */
+  private void news() throws IOException {
+    Host host = new Host(LocalDate.of(2026, 12, 27));
+    List<News.Post> posts = new ArrayList<>();
+    String[][] words = {{"updates", "update"}, {"events", "christmas"}, {"development", "garden"}, {"announcements", "frames"}, {"behind", "team"}, {"events", "new_year"}, {"updates", "pets"}, {"updates", "badges"}, {"updates", "museum"}, {"updates", "market"}, {"events", "easter"}};
+    for (int i = 0; i < words.length; i++) {
+      News.Post post = new News.Post();
+      post.id = "example-" + i;
+      post.category = words[i][0];
+      post.picture = words[i][1];
+      post.author = "JoxoTV";
+      post.date = "2026-12-" + (27 - i);
+      post.title = host.text("profiles.menu.item.news") + " " + (i + 1);
+      post.summary = host.text("profiles.intro.4.text");
+      post.text = "# " + host.text("profiles.intro.4.title") + "\n" + host.text("profiles.intro.1.text") + "\n- " + host.text("profiles.menu.info.pets") + "\n- " + host.text("profiles.menu.info.garden") + "\n\n# " + host.text("profiles.intro.3.title") + "\n" + host.text("profiles.intro.3.text")
+          + "\n" + host.text("profiles.intro.2.text") + "\n- " + host.text("profiles.menu.info.museum");
+      posts.add(post);
+    }
+    host.memory.put("news", "example-2,example-4");
+    NewsPage page = new NewsPage(host, () -> posts, address -> {
+    });
+    this.save(page, "news", START, 200, 100);
+    page.scroll(9);
+    this.save(page, "news_more", START, 0, 0);
+    page.scroll(-9);
+    page.click(200, 100);
+    this.save(page, "news_post", START, 0, 0);
+    this.save(new NewsPage(host, List::of, address -> {
+    }), "news_empty", START, 0, 0);
   }
 
   private void museum() throws IOException {

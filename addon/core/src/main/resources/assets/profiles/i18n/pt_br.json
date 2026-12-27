@@ -80,7 +80,7 @@
       },
       "intros": {
         "name": "Mostrar intros",
-        "description": "Uma animação curta ao abrir um cartão."
+        "description": "Uma animação curta ao abrir o perfil de alguém."
       },
       "depth": {
         "name": "Profundidade com o mouse",
@@ -371,7 +371,8 @@
       "introPreview": "Ver a intro",
       "intros": "Mostrar intros",
       "depth": "Profundidade",
-      "calm": "Menos animações"
+      "calm": "Menos animações",
+      "introInfo": "Os outros veem isto ao abrir seu perfil."
     },
     "frame": {
       "default": "Cinza Padrão",
@@ -757,7 +758,23 @@
       "5": "Novo: dinamarquês, sueco, holandês e português",
       "6": "Nova taça, novo lápis e ícones mais bonitos",
       "7": "O login no servidor foi consertado",
-      "8": "Nada mais fica cortado nas bordas"
+      "8": "Nada mais fica cortado nas bordas",
+      "loading": "As notícias estão chegando ...",
+      "empty": "Ainda não há notícias.",
+      "readAll": "Tudo lido",
+      "all": "Tudo",
+      "new": "NOVO",
+      "newer": "Mais recente",
+      "older": "Mais antiga",
+      "website": "Ler no site",
+      "toast": "Notícia nova: %s",
+      "category": {
+        "updates": "Atualizações",
+        "development": "Desenvolvimento",
+        "events": "Eventos",
+        "announcements": "Anúncios",
+        "behind": "Bastidores"
+      }
     },
     "intro": {
       "1": {

@@ -202,7 +202,12 @@ final class ProfileWindows {
     ProfileEditState.Fold fold = ProfileEditState.Fold.EFFECTS;
     int row = 0;
     if (own) {
-      this.setting(fold, row++, "introOwn", this.texts.get("profiles.introStyle." + this.scene.profile.extras.intro), false);
+      this.setting(fold, row, "introOwn", this.texts.get("profiles.introStyle." + this.scene.profile.extras.intro), false);
+      float[] line = WindowSlots.wideButton(true, fold, row++, 0, 1);
+      if (this.hovered(line)) {
+        this.tip = this.text("introInfo");
+        this.tipSlot = line;
+      }
       this.button(WindowSlots.wideButton(true, fold, row++, 0, 1), ProfilePalette.BUY, this.text("introPreview"));
     }
     this.setting(fold, row++, "intros", this.text(this.scene.intros ? "on" : "off"), this.scene.intros);

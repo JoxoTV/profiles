@@ -80,7 +80,7 @@
       },
       "intros": {
         "name": "Visa intron",
-        "description": "En kort animation när ett kort öppnas."
+        "description": "En kort animation när du öppnar någons profil."
       },
       "depth": {
         "name": "Djup med musen",
@@ -371,7 +371,8 @@
       "introPreview": "Se introt",
       "intros": "Visa intron",
       "depth": "Djup med musen",
-      "calm": "Färre animationer"
+      "calm": "Färre animationer",
+      "introInfo": "Andra ser det när de öppnar din profil."
     },
     "frame": {
       "default": "Standardgrå",
@@ -757,7 +758,23 @@
       "5": "Nytt: danska, svenska, nederländska, portugisiska",
       "6": "Ny pokal, ny penna och finare ikoner",
       "7": "Inloggningen till servern är lagad",
-      "8": "Inget är längre avklippt i kanten"
+      "8": "Inget är längre avklippt i kanten",
+      "loading": "Nyheterna är på väg ...",
+      "empty": "Det finns inga nyheter än.",
+      "readAll": "Allt är läst",
+      "all": "Alla",
+      "new": "NY",
+      "newer": "Nyare",
+      "older": "Äldre",
+      "website": "Läs på webbplatsen",
+      "toast": "Nyhet: %s",
+      "category": {
+        "updates": "Uppdateringar",
+        "development": "Utveckling",
+        "events": "Event",
+        "announcements": "Meddelanden",
+        "behind": "Bakom kulisserna"
+      }
     },
     "intro": {
       "1": {

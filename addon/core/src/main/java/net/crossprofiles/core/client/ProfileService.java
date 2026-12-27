@@ -4,6 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.List;
 import java.util.function.Consumer;
 import net.crossprofiles.core.CrossProfilesAddon;
 import net.crossprofiles.core.shared.Audience;
@@ -11,6 +12,7 @@ import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.BioSanitizer;
 import net.crossprofiles.core.shared.Catalog;
 import net.crossprofiles.core.shared.DailyTask;
+import net.crossprofiles.core.shared.News;
 import net.crossprofiles.core.shared.Platform;
 import net.crossprofiles.core.shared.Presence;
 import net.crossprofiles.core.shared.Present;
@@ -28,6 +30,8 @@ import net.crossprofiles.core.ui.ModScreen;
  * Without it, the local store takes over, so the addon always stays usable.
  */
 public final class ProfileService implements ProfileGateway {
+
+  private static final long NEWS_MS = 600_000L;
 
   /** One player action that both the backend and the local store understand. */
   private interface Action {
@@ -53,6 +57,10 @@ public final class ProfileService implements ProfileGateway {
   private boolean economyLoaded;
   private boolean friendsSent;
   private boolean toldOffline;
+
+  private volatile List<News.Post> news;
+  private volatile String newsLanguage = "";
+  private volatile long newsAt;
 
   public ProfileService(CrossProfilesAddon addon) {
     this.addon = addon;
@@ -274,6 +282,21 @@ public final class ProfileService implements ProfileGateway {
   /** The server only gets the list of friends while nobody else may write comments. */
   public void setCommentsFrom(Audience audience, Consumer<ActionResult> callback) {
     this.onServer(done -> this.http.setPrivacy(audience, audience == Audience.FRIENDS ? FriendList.ids() : null, done), callback);
+  }
+
+  /** The news. They are kept for some minutes, so opening the card again costs nothing. */
+  public void loadNews(String language, Consumer<List<News.Post>> callback) {
+    long now = System.currentTimeMillis();
+    if (this.news != null && language.equals(this.newsLanguage) && now - this.newsAt < NEWS_MS) {
+      callback.accept(this.news);
+      return;
+    }
+    this.http.loadNews(language, posts -> {
+      this.news = posts;
+      this.newsLanguage = language;
+      this.newsAt = now;
+      callback.accept(posts);
+    });
   }
 
   public void loadRanking(Consumer<Ranking> callback) {

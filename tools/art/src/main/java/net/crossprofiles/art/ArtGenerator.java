@@ -48,6 +48,7 @@ public final class ArtGenerator {
       PictureFiles.png(textures.resolve(picture.getKey() + ".png"), picture.getValue());
     }
     Files.writeString(textures.resolve("../../pets.txt"), places);
+    NewsArt.draw(textures);
     Map<String, List<EmojiCanvas>> emojis = Emojis.all();
     for (Map.Entry<String, List<EmojiCanvas>> emoji : emojis.entrySet()) {
       PictureFiles.png(textures.resolve("emoji_" + emoji.getKey() + ".png"), Emojis.sheet(emoji.getValue()));

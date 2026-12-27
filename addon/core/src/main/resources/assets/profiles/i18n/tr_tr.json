@@ -80,7 +80,7 @@
       },
       "intros": {
         "name": "Girişleri göster",
-        "description": "Kart açılırken kısa bir animasyon oynar."
+        "description": "Birinin profilini açtığında kısa bir animasyon."
       },
       "depth": {
         "name": "Fareyle derinlik",
@@ -371,7 +371,8 @@
       "introPreview": "Girişi izle",
       "intros": "Girişleri göster",
       "depth": "Fareyle derinlik",
-      "calm": "Daha az animasyon"
+      "calm": "Daha az animasyon",
+      "introInfo": "Başkaları profilini açınca bunu görür."
     },
     "frame": {
       "default": "Standart Gri",
@@ -757,7 +758,23 @@
       "5": "Yeni: Danca, İsveççe, Felemenkçe, Portekizce",
       "6": "Yeni kupa, yeni kalem ve daha güzel simgeler",
       "7": "Sunucuya giriş onarıldı",
-      "8": "Kenarlarda artık hiçbir şey kesilmiyor"
+      "8": "Kenarlarda artık hiçbir şey kesilmiyor",
+      "loading": "Haberler geliyor ...",
+      "empty": "Henüz haber yok.",
+      "readAll": "Hepsini oku",
+      "all": "Hepsi",
+      "new": "YENİ",
+      "newer": "Daha yeni",
+      "older": "Daha eski",
+      "website": "Web sitesinde oku",
+      "toast": "Yeni haber: %s",
+      "category": {
+        "updates": "Güncellemeler",
+        "development": "Geliştirme",
+        "events": "Etkinlikler",
+        "announcements": "Duyurular",
+        "behind": "Perde arkası"
+      }
     },
     "intro": {
       "1": {

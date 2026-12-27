@@ -14,6 +14,7 @@ import net.crossprofiles.core.shared.Audience;
 import net.crossprofiles.core.shared.BioSanitizer;
 import net.crossprofiles.core.shared.Catalog;
 import net.crossprofiles.core.shared.DailyTask;
+import net.crossprofiles.core.shared.News;
 import net.crossprofiles.core.shared.Platform;
 import net.crossprofiles.core.shared.Presence;
 import net.crossprofiles.core.shared.Present;
@@ -321,6 +322,17 @@ public final class HttpProfileGateway implements ProfileGateway {
       Ranking ranking = status < 300 ? this.parse(body, Ranking.class) : null;
       if (ranking != null) {
         callback.accept(ranking);
+      }
+    }, problem -> {
+    });
+  }
+
+  /** Posts of the news in this language. Only calls back if the server has answered. */
+  public void loadNews(String language, Consumer<List<News.Post>> callback) {
+    this.connection.request("GET", "/v1/news?lang=" + encode(language), null, (status, body) -> {
+      News.Post[] posts = status < 300 ? this.parse(body, News.Post[].class) : null;
+      if (posts != null) {
+        callback.accept(List.of(posts));
       }
     }, problem -> {
     });

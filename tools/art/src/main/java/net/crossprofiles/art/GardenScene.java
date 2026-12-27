@@ -96,12 +96,11 @@ final class GardenScene extends PageScene {
       Props.pumpkin(middle, EDGE + 90, DOWN + 126, 5, false);
     }
     this.path(middle);
-    if (field == 3) {
-      this.pond(middle, 20, 152, winter);
-      this.pond(middle, 346, 150, winter);
-    } else {
-      this.pond(middle, 346, 150, winter);
-      this.well(middle, 20, 158, winter);
+    this.pond(middle, 345, 128, winter);
+    if (field == 2) {
+      this.well(middle, 10, 130, winter);
+    } else if (field == 3) {
+      this.pond(middle, 1, 128, winter);
     }
     for (int x : TREES) {
       this.hole(middle, x, TREE_GROUND, grass);

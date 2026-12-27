@@ -80,7 +80,7 @@
       },
       "intros": {
         "name": "Mostrar intros",
-        "description": "Una breve animación al abrir una tarjeta."
+        "description": "Una breve animación al abrir el perfil de alguien."
       },
       "depth": {
         "name": "Profundidad con el ratón",
@@ -371,7 +371,8 @@
       "introPreview": "Ver la intro",
       "intros": "Mostrar intros",
       "depth": "Profundidad",
-      "calm": "Menos animaciones"
+      "calm": "Menos animaciones",
+      "introInfo": "Otros la ven al abrir tu perfil."
     },
     "frame": {
       "default": "Gris estándar",
@@ -757,7 +758,23 @@
       "5": "Nuevo: danés, sueco, neerlandés y portugués",
       "6": "Copa nueva, lápiz nuevo e iconos más bonitos",
       "7": "La conexión con el servidor está reparada",
-      "8": "Ya nada queda cortado en los bordes"
+      "8": "Ya nada queda cortado en los bordes",
+      "loading": "Las noticias están en camino ...",
+      "empty": "Aún no hay noticias.",
+      "readAll": "Todo leído",
+      "all": "Todo",
+      "new": "NUEVO",
+      "newer": "Más reciente",
+      "older": "Más antigua",
+      "website": "Leer en la web",
+      "toast": "Noticia nueva: %s",
+      "category": {
+        "updates": "Actualizaciones",
+        "development": "Desarrollo",
+        "events": "Eventos",
+        "announcements": "Anuncios",
+        "behind": "Entre bastidores"
+      }
     },
     "intro": {
       "1": {

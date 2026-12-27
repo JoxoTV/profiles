@@ -31,6 +31,7 @@ import net.crossprofiles.core.shared.Daily;
 import net.crossprofiles.core.shared.DailyTask;
 import net.crossprofiles.core.shared.Extras;
 import net.crossprofiles.core.shared.Festival;
+import net.crossprofiles.core.shared.News;
 import net.crossprofiles.core.shared.Platform;
 import net.crossprofiles.core.shared.PlayerNames;
 import net.crossprofiles.core.shared.Presence;
@@ -53,6 +54,7 @@ import net.crossprofiles.core.ui.page.GardenPage;
 import net.crossprofiles.core.ui.page.MenuPage;
 import net.crossprofiles.core.ui.page.MuseumPage;
 import net.crossprofiles.core.ui.page.NewYearPage;
+import net.crossprofiles.core.ui.page.NewsPage;
 import net.crossprofiles.core.ui.page.PageHost;
 import net.crossprofiles.core.ui.page.PetPage;
 import net.labymod.api.Laby;
@@ -150,6 +152,8 @@ public class ProfileActivity extends SimpleActivity {
   private final Deque<CardPage> before = new ArrayDeque<>();
   private final PageHost pages = new Host();
   private boolean toldTutorial;
+  /** Posts of the news, or null while nobody has them. */
+  private List<News.Post> news;
   /** When the intro of the card began, or 0 if it is over. It waits for the card until {@link #introWaits}. */
   private long introAt;
   private long introWaits;
@@ -247,6 +251,7 @@ public class ProfileActivity extends SimpleActivity {
       this.loadedLive = true;
       this.refreshLive();
       this.been(this.isOwnProfile() ? "profile" : "visit");
+      this.loadNews();
       this.beginIntro(false);
     }
   }
@@ -420,7 +425,7 @@ public class ProfileActivity extends SimpleActivity {
   /** While a page is open, the keys belong to its field, and Escape leads back. */
   private boolean pageKey(Key key) {
     if (key == Key.ESCAPE) {
-      this.pages.back();
+      this.page.leave();
     } else if (this.page.typing() && (key == Key.ENTER || key == Key.NUMPAD_ENTER)) {
       this.page.submit();
     } else if (this.page.typing() && (key == Key.BACK || key == Key.DELETE)) {
@@ -1330,8 +1335,13 @@ public class ProfileActivity extends SimpleActivity {
       }
       case EVENTS -> this.pages.open(new EventsPage(this.pages, festival -> this.pages.open(this.pageOf(festival))));
       case NEWS -> {
-        this.pages.open(null);
-        this.edit.window = ProfileEditState.Window.NEWS;
+        if (!this.addon.profiles().online()) {
+          this.pages.open(null);
+        }
+        if (this.connected()) {
+          this.loadNews();
+          this.pages.open(new NewsPage(this.pages, () -> this.news, address -> Laby.labyAPI().minecraft().chatExecutor().openUrl(address)));
+        }
       }
       case SHOP -> {
         this.pages.open(null);
@@ -1364,6 +1374,23 @@ public class ProfileActivity extends SimpleActivity {
     }
   }
 
+  /** Gets the news. A new post gets a dot in the bar, and one short line that comes only once. */
+  private void loadNews() {
+    if (!this.isOwnProfile() || !this.addon.profiles().online()) {
+      return;
+    }
+    this.addon.profiles().loadNews(this.addon.texts().get("profiles.commands.language"), this.whileOpen(posts -> {
+      this.news = posts;
+      this.scene.waiting = this.waiting();
+      if (!posts.isEmpty() && !this.pages.recall("told").equals(posts.get(0).id) && NewsPage.unread(this.pages, posts.subList(0, 1)) > 0) {
+        this.pages.remember("told", posts.get(0).id);
+        if (this.edit.window == null && this.page == null) {
+          this.showStatus("profiles.news.toast", posts.get(0).title);
+        }
+      }
+    }));
+  }
+
   /** Everything where something new waits, so the bar can show a dot. */
   private Set<MenuItem> waiting() {
     Set<MenuItem> waiting = EnumSet.noneOf(MenuItem.class);
@@ -1376,6 +1403,9 @@ public class ProfileActivity extends SimpleActivity {
       if (festival.waits(extras.festivals, day, extras.trying())) {
         waiting.add(MenuItem.EVENTS);
       }
+    }
+    if (NewsPage.unread(this.pages, this.news) > 0) {
+      waiting.add(MenuItem.NEWS);
     }
     if (extras.garden.news) {
       waiting.add(MenuItem.GARDEN);
@@ -1408,11 +1438,14 @@ public class ProfileActivity extends SimpleActivity {
   // --- intro ---
 
   /**
-   * Starts the intro of this card.
+   * Starts the intro of this card. Everybody chooses the one that others see when they open the card, so there is none on your own card.
    *
    * @param asked the player wants to see it once more, whatever the settings say
    */
   private void beginIntro(boolean asked) {
+    if (this.isOwnProfile() && !asked) {
+      return;
+    }
     ProfilesConfiguration settings = this.addon.configuration();
     long now = System.currentTimeMillis();
     Long before = INTROS_SEEN.put(this.profile.uuid, now);
@@ -1424,7 +1457,7 @@ public class ProfileActivity extends SimpleActivity {
     this.introAt = now;
     this.shownAt = now;
     // Somebody else has chosen the intro of their card, so it has to be there first. It never waits long.
-    this.introWaits = asked || this.isOwnProfile() || !this.addon.profiles().online() ? now : now + INTRO_WAIT_MS;
+    this.introWaits = asked || !this.addon.profiles().online() ? now : now + INTRO_WAIT_MS;
     this.introStyle = settings.calm().get() ? "classic" : this.profile.extras.intro;
     this.sounds.page(this.introStyle.equals("book") || this.introStyle.equals("classic") ? PageHost.Sound.OPEN : PageHost.Sound.MAGIC);
   }
@@ -2006,6 +2039,7 @@ public class ProfileActivity extends SimpleActivity {
     public void back() {
       ProfileActivity self = ProfileActivity.this;
       self.page = self.before.poll();
+      self.scene.waiting = self.waiting();
     }
 
     @Override

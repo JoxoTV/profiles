@@ -93,7 +93,7 @@ public abstract class CardPage {
     this.mouseX = x;
     this.mouseY = y;
     if (this.clicked(BACK)) {
-      this.host.back();
+      this.leave();
     } else if (this.clicked(CLOSE)) {
       this.host.close();
     } else {
@@ -102,6 +102,18 @@ public abstract class CardPage {
   }
 
   protected abstract void press();
+
+  /** The button back, or Escape. */
+  public final void leave() {
+    if (!this.goesBack()) {
+      this.host.back();
+    }
+  }
+
+  /** A page with several parts first goes back to its main part. Returns false if it is there already. */
+  protected boolean goesBack() {
+    return false;
+  }
 
   public void scroll(int step) {
   }

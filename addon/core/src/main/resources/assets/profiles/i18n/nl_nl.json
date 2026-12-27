@@ -80,7 +80,7 @@
       },
       "intros": {
         "name": "Intro's tonen",
-        "description": "Een korte animatie bij het openen van een kaart."
+        "description": "Een korte animatie als je iemands profiel opent."
       },
       "depth": {
         "name": "Diepte met de muis",
@@ -371,7 +371,8 @@
       "introPreview": "Intro bekijken",
       "intros": "Intro's tonen",
       "depth": "Diepte met de muis",
-      "calm": "Minder animaties"
+      "calm": "Minder animaties",
+      "introInfo": "Anderen zien dit als ze je profiel openen."
     },
     "frame": {
       "default": "Standaard Grijs",
@@ -757,7 +758,23 @@
       "5": "Nieuw: Deens, Zweeds, Nederlands en Portugees",
       "6": "Nieuwe beker, nieuw potlood en mooiere iconen",
       "7": "Inloggen op de server is gerepareerd",
-      "8": "Niets is meer afgesneden aan de rand"
+      "8": "Niets is meer afgesneden aan de rand",
+      "loading": "Het nieuws komt eraan ...",
+      "empty": "Er is nog geen nieuws.",
+      "readAll": "Alles gelezen",
+      "all": "Alles",
+      "new": "NIEUW",
+      "newer": "Nieuwer",
+      "older": "Ouder",
+      "website": "Op de website lezen",
+      "toast": "Nieuws: %s",
+      "category": {
+        "updates": "Updates",
+        "development": "Ontwikkeling",
+        "events": "Events",
+        "announcements": "Aankondigingen",
+        "behind": "Achter de schermen"
+      }
     },
     "intro": {
       "1": {

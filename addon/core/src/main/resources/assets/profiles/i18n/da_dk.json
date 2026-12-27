@@ -80,7 +80,7 @@
       },
       "intros": {
         "name": "Vis introer",
-        "description": "En kort animation, når et kort åbnes."
+        "description": "En kort animation, når du åbner nogens profil."
       },
       "depth": {
         "name": "Dybde med musen",
@@ -371,7 +371,8 @@
       "introPreview": "Se introen",
       "intros": "Vis introer",
       "depth": "Dybde med musen",
-      "calm": "Færre animationer"
+      "calm": "Færre animationer",
+      "introInfo": "Andre ser den, når de åbner din profil."
     },
     "frame": {
       "default": "Standardgrå",
@@ -757,7 +758,23 @@
       "5": "Nyt: dansk, svensk, hollandsk og portugisisk",
       "6": "Ny pokal, ny blyant og flottere ikoner",
       "7": "Login til serveren er repareret",
-      "8": "Intet er længere skåret af i kanten"
+      "8": "Intet er længere skåret af i kanten",
+      "loading": "Nyhederne er på vej ...",
+      "empty": "Der er ingen nyheder endnu.",
+      "readAll": "Alt er læst",
+      "all": "Alle",
+      "new": "NY",
+      "newer": "Nyere",
+      "older": "Ældre",
+      "website": "Læs på websitet",
+      "toast": "Nyhed: %s",
+      "category": {
+        "updates": "Opdateringer",
+        "development": "Udvikling",
+        "events": "Events",
+        "announcements": "Meddelelser",
+        "behind": "Bag kulisserne"
+      }
     },
     "intro": {
       "1": {
