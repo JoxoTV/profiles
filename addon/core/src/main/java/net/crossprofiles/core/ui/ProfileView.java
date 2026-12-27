@@ -846,6 +846,10 @@ public final class ProfileView {
         boolean equipped = item.id().equals(this.profile.equipped(shop));
         boolean tried = item.id().equals(this.edit.tried(shop));
         boolean frame = shop == Catalog.FRAMES;
+        if (!frame) {
+          // Some decorations reach down to the name, so it stands on a dark stripe.
+          this.p.rect(card[0] + 1, button[1] - 11, card[2] - 2, 10, this.theme.cardFill() & 0xFFFFFF | 0xB4000000);
+        }
         this.p.centered(this.itemName(frame ? "frame" : "decoration", item), card[0] + 2, frame ? card[1] + 45 : button[1] - 10, card[2] - 4, 9, WHITE, 1.0F);
         this.shopButton(button, item.price(), equipped, shop.owns(this.scene.wardrobe.owned(shop), item.id()));
         LocalDate lastDay = item.season() == null ? null : item.season().lastDay(this.scene.day);

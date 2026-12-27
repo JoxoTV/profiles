@@ -2,6 +2,7 @@ package net.crossprofiles.preview;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.Image;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -106,6 +107,11 @@ public final class StorePictures {
     friends.edit.window = ProfileEditState.Window.FRIENDS;
     pictures.card("14-friends", "See which friends are online", "nether", friends);
     pictures.card("15-fireworks", "Celebrate the new year", "fireworks", own("fireworks", "party"));
+    pictures.card("17-autumn", "Autumn on your card", "autumn", own("autumn", "leafcat"));
+    pictures.card("18-eclipse", "When the sun goes dark", "eclipse", own("eclipse", "eclipse"));
+    pictures.card("19-space", "Fly to other planets", "planets", own("planets", "planets"));
+    pictures.card("20-sunflowers", "Summer all year long", "sunflower", own("sunflower", "sunflower"));
+    pictures.card("21-air", "Feel the wind", "wind", own("wind", "wind"));
     pictures.readme(Path.of(args[3], "frames"));
     pictures.chat(Path.of(args[4]), Path.of(args[3]));
   }
@@ -140,14 +146,21 @@ public final class StorePictures {
   private void frames() throws IOException {
     BufferedImage image = background(0x1C1C21, 0x4A4A54);
     Graphics2D g = image.createGraphics();
-    this.title(g, "Twelve frames to collect");
-    int i = 0;
-    for (ShopItem frame : Catalog.FRAMES.items()) {
-      int x = 42 + i % 4 * (CARD_W + 28);
-      int y = 148 + i / 4 * (CARD_H + 27);
-      this.profile(g, own(frame.id(), "none"), x, y, 1);
-      this.centered(g, this.texts.get("profiles.frame." + frame.id()), x + CARD_W / 2, y + CARD_H + 4, 2, WHITE);
-      i++;
+    List<ShopItem> frames = Catalog.FRAMES.items();
+    this.title(g, frames.size() + " frames to collect");
+    // Six in a row, and two thirds of their size. The last ones stand in the middle.
+    int width = CARD_W * 2 / 3;
+    int height = CARD_H * 2 / 3;
+    for (int i = 0; i < frames.size(); i++) {
+      int left = 6 - Math.min(6, frames.size() - i / 6 * 6);
+      int x = 24 + i % 6 * (width + 12) + left * (width + 12) / 2;
+      int y = 180 + i / 6 * (height + 92);
+      BufferedImage big = new BufferedImage(CARD_W * 2, CARD_H * 2, BufferedImage.TYPE_INT_ARGB);
+      Graphics2D card = big.createGraphics();
+      this.profile(card, own(frames.get(i).id(), "none"), 0, 0, 2);
+      card.dispose();
+      g.drawImage(big.getScaledInstance(width, height, Image.SCALE_AREA_AVERAGING), x, y, null);
+      this.centered(g, this.texts.get("profiles.frame." + frames.get(i).id()), x + width / 2, y + height + 12, 3, WHITE);
     }
     this.save(image, g, "2-frames");
   }
@@ -155,16 +168,16 @@ public final class StorePictures {
   private void decorations() throws IOException {
     BufferedImage image = background(0x10241C, 0x2F5A3C);
     Graphics2D g = image.createGraphics();
-    this.title(g, "Animated decorations");
     List<ShopItem> items = Catalog.DECORATIONS.items().stream().filter(item -> item.price() > 0).toList();
-    int size = (ShopArt.DECORATION_SIZE - ShopArt.DECORATION_MARGIN * 2) * 3;
+    this.title(g, items.size() + " animated decorations");
+    int size = (ShopArt.DECORATION_SIZE - ShopArt.DECORATION_MARGIN * 2) * 2;
     for (int i = 0; i < items.size(); i++) {
-      // Seven in a row. The last ones stand in the middle.
-      int left = 7 - Math.min(7, items.size() - i / 7 * 7);
-      int x = 54 + i % 7 * 264 + left * 132;
-      int y = 160 + i / 7 * 300;
-      this.head(new ImageSurface(g, this.assets, 1), items.get(i).id(), x, y, 3);
-      this.centered(g, this.texts.get("profiles.decoration." + items.get(i).id()), x + size / 2, y + size + 14, 3, WHITE);
+      // Nine in a row. The last ones stand in the middle.
+      int left = 9 - Math.min(9, items.size() - i / 9 * 9);
+      int x = 32 + i % 9 * 213 + left * 213 / 2;
+      int y = 200 + i / 9 * 280;
+      this.head(new ImageSurface(g, this.assets, 1), items.get(i).id(), x, y, 2);
+      this.centered(g, this.texts.get("profiles.decoration." + items.get(i).id()), x + size / 2, y + size + 34, 2, WHITE);
     }
     this.save(image, g, "3-decorations");
   }
@@ -413,6 +426,11 @@ public final class StorePictures {
       case "ocean" -> new int[] {0x08243C, 0x1C6C8C};
       case "nether" -> new int[] {0x24080C, 0x7C2418};
       case "fireworks" -> new int[] {0x0C0A20, 0x44307C};
+      case "autumn" -> new int[] {0x2C120A, 0x8C421C};
+      case "eclipse" -> new int[] {0x06060A, 0x34344A};
+      case "planets" -> new int[] {0x12142A, 0x565A8C};
+      case "sunflower" -> new int[] {0x1C2C0C, 0x7C7420};
+      case "wind" -> new int[] {0x103448, 0x3C90B4};
       default -> new int[] {0x1C1C21, 0x4A4A54};
     };
   }

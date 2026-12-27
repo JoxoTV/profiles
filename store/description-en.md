@@ -1,11 +1,16 @@
 **Show who you are!** Press `P`, and your own profile card opens, drawn in pixel art down to the last leaf. Tell others about yourself, collect frames, decorations, and badges, and visit the profiles of other players.
 
-**🎨 12 frames for your whole card**
+**🎨 17 frames for your whole card**
 - **Standard Gray:** simple and free
 - **Stone:** old walls with moss and a little cat
 - **Honey & Flowers:** dripping honey, beehives, and flying bees
 - **Cherry Blossom:** pink branches, lanterns, and falling petals
+- **Sunflowers:** big flowers all around, green leaves, and busy bees
+- **Air:** gusts of wind roll up in every corner, between white clouds
 - **Starry Sky:** a moon, clouds, and shooting stars
+- **Autumn Leaves:** colorful leaves, a black cat, and a hedgehog
+- **Outer Space:** planets with rings, moons, and bright clouds
+- **Eclipse:** a black sun with a ring of light, and dark clouds
 - **Forest & Moss:** leaves, flowers, and mushrooms as far as you can see
 - **Desert:** tall palms, blooming agaves, and a camel at the water
 - **Snow:** a roof full of snow, icicles, and a snowman
@@ -14,8 +19,8 @@
 - **Fireworks:** rockets burst all around your card. It is only there from December 30 to January 1
 - **The End:** chorus plants, crystals, and the dragon egg
 
-**✨ 19 animated decorations for your head**
-Jungle, Autumn, Cat, Halo, Water Ring, Snowfall, Coral Reef, Kasa Hat, Pharaoh, Star Clouds, Thunderstorm, Ring of Fire, Terrarium, Italian Suit, and Dragon. Every one is drawn in pixel art, and every one moves. There are also the Santa Hat for Christmas, Rockets and a Party Hat for New Year, and Bunny Ears for Easter. Try everything on before you buy it.
+**✨ 26 animated decorations for your head**
+Jungle, Autumn, Cat, Halo, Water Ring, Spring Flowers, Snowfall, Sunflower Wreath, Coral Reef, Maple Branch, Kasa Hat, Pharaoh, Whirlwind, Star Clouds, Leaf Cat, Thunderstorm, Ring of Fire, Planets, Terrarium, Eclipse, Italian Suit, and Dragon. Every one is drawn in pixel art, and every one moves. There are also the Santa Hat for Christmas, Rockets and a Party Hat for New Year, and Bunny Ears for Easter. Try everything on before you buy it.
 
 **💬 Tell your story**
 - Write a description with 100 emojis that only exist in Profiles. Type `:happy:`, `:fire:`, or `:crown:`, for example. 53 of them move
@@ -41,6 +46,7 @@ Jungle, Autumn, Cat, Halo, Water Ring, Snowfall, Coral Reef, Kasa Hat, Pharaoh, 
 - **Anniversary:** for a whole year with Profiles
 - **Circle of Friends and Night Owl:** for 10 friends, and for an hour at night
 - **Birthday:** on your birthday, you get a message and a cake that stays forever
+- **Levels:** point at a badge to see how much is missing until the next level
 - **Champion, Creator, Designer, and Beta Tester:** for special people, given by JoxoTV
 
 **👋 Meet others**
@@ -57,7 +63,7 @@ Open a profile with `/profile <name>` or a middle click on the player. Leave a c
 - `/profile bug` and `/profile discord` take you to our Discord
 
 **ℹ️ Good to know**
-- Profiles speaks English, German, Turkish, Polish, French, and Spanish
+- Profiles speaks English, German, Turkish, Polish, French, Spanish, Danish, Swedish, Dutch, and Portuguese
 - Our server is always there. Profiles asks whether you want to be connected with the others. If you say no, everything stays on your own computer. What our server stores is explained here: https://profiles-addon.com/en/privacy/
 
 **🔗 More about Profiles**

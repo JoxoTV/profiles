@@ -14,7 +14,7 @@
   <img alt="Version" src="https://img.shields.io/github/v/release/JoxoTV/profiles?style=flat-square&label=version&color=F0B63C" />
   <img alt="Build" src="https://img.shields.io/github/actions/workflow/status/JoxoTV/profiles/build.yml?branch=main&style=flat-square&label=build" />
   <img alt="Made with Java" src="https://img.shields.io/badge/made%20with-Java-D9573F?style=flat-square" />
-  <img alt="Languages" src="https://img.shields.io/badge/languages-6-5058A4?style=flat-square" />
+  <img alt="Languages" src="https://img.shields.io/badge/languages-10-5058A4?style=flat-square" />
 </p>
 
 <p align="center">
@@ -119,15 +119,26 @@ A frame changes the look of your whole card. Buy it once in the **Frames** tab, 
     <td align="center" width="50%"><img src="assets/frames/snow.png" alt="Snow" /><br /><b>Snow</b><br />3,000 coins</td>
   </tr>
   <tr>
+    <td align="center" width="50%"><img src="assets/frames/sunflower.png" alt="Sunflowers" /><br /><b>Sunflowers</b><br />4,000 coins</td>
+    <td align="center" width="50%"><img src="assets/frames/wind.png" alt="Air" /><br /><b>Air</b><br />4,500 coins</td>
+  </tr>
+  <tr>
     <td align="center" width="50%"><img src="assets/frames/starry-sky.png" alt="Starry Sky" /><br /><b>Starry Sky</b><br />5,000 coins</td>
     <td align="center" width="50%"><img src="assets/frames/ocean.png" alt="Underwater" /><br /><b>Underwater</b><br />5,000 coins</td>
   </tr>
   <tr>
+    <td align="center" width="50%"><img src="assets/frames/autumn.png" alt="Autumn Leaves" /><br /><b>Autumn Leaves</b><br />6,000 coins</td>
     <td align="center" width="50%"><img src="assets/frames/nether.png" alt="Nether" /><br /><b>Nether</b><br />7,500 coins</td>
-    <td align="center" width="50%"><img src="assets/frames/mossy-forest.png" alt="Forest &amp; Moss" /><br /><b>Forest &amp; Moss</b><br />10,000 coins</td>
   </tr>
   <tr>
+    <td align="center" width="50%"><img src="assets/frames/planets.png" alt="Outer Space" /><br /><b>Outer Space</b><br />8,500 coins</td>
+    <td align="center" width="50%"><img src="assets/frames/eclipse.png" alt="Eclipse" /><br /><b>Eclipse</b><br />9,000 coins</td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="assets/frames/mossy-forest.png" alt="Forest &amp; Moss" /><br /><b>Forest &amp; Moss</b><br />10,000 coins</td>
     <td align="center" width="50%"><img src="assets/frames/the-end.png" alt="The End" /><br /><b>The End</b><br />10,000 coins</td>
+  </tr>
+  <tr>
     <td align="center" width="50%"><img src="assets/frames/fireworks.png" alt="Fireworks" /><br /><b>Fireworks</b><br />8,000 coins, only from December 30 to January 1</td>
   </tr>
 </table>
@@ -147,14 +158,21 @@ Decorations move around the head on your card. Buy them in the **Deco** tab.
 | <img src="assets/decorations/cat.png" alt="Cat" width="100" /> | **Cat** | It lies on your head, blinks, and moves its tail | 1,500 coins |
 | <img src="assets/decorations/halo.png" alt="Halo" width="100" /> | **Halo** | A light runs around the golden ring | 2,000 coins |
 | <img src="assets/decorations/water.png" alt="Water Ring" width="100" /> | **Water Ring** | Waves run around the head, drops jump out | 2,500 coins |
+| <img src="assets/decorations/tulips.png" alt="Spring Flowers" width="100" /> | **Spring Flowers** | A butterfly flies over roses and tulips | 2,500 coins |
 | <img src="assets/decorations/snowfall.png" alt="Snowfall" width="100" /> | **Snowfall** | Snow falls inside of a glass ball full of frost | 3,000 coins |
+| <img src="assets/decorations/sunflower.png" alt="Sunflower Wreath" width="100" /> | **Sunflower Wreath** | The flowers sway, and a bee visits them | 3,000 coins |
 | <img src="assets/decorations/reef.png" alt="Coral Reef" width="100" /> | **Coral Reef** | Fish swim over corals, bubbles rise | 3,500 coins |
+| <img src="assets/decorations/maple.png" alt="Maple Branch" width="100" /> | **Maple Branch** | Leaves rustle on the branch and fall down | 3,500 coins |
 | <img src="assets/decorations/kasa.png" alt="Kasa Hat" width="100" /> | **Kasa Hat** | The bamboo hat bows, its ribbon flutters | 4,000 coins |
 | <img src="assets/decorations/pharaoh.png" alt="Pharaoh" width="100" /> | **Pharaoh** | The cobra sways, light runs over the gold | 4,500 coins |
+| <img src="assets/decorations/wind.png" alt="Whirlwind" width="100" /> | **Whirlwind** | A gust of air carries leaves around the head | 4,500 coins |
 | <img src="assets/decorations/clouds.png" alt="Star Clouds" width="100" /> | **Star Clouds** | Stars twinkle, a shooting star passes | 5,000 coins |
+| <img src="assets/decorations/leafcat.png" alt="Leaf Cat" width="100" /> | **Leaf Cat** | A black cat lies in the leaves, blinks, and moves its tail | 5,500 coins |
 | <img src="assets/decorations/storm.png" alt="Thunderstorm" width="100" /> | **Thunderstorm** | It rains, and lightning strikes | 6,000 coins |
 | <img src="assets/decorations/fire.png" alt="Ring of Fire" width="100" /> | **Ring of Fire** | Flames lick up, sparks fly | 6,500 coins |
+| <img src="assets/decorations/planets.png" alt="Planets" width="100" /> | **Planets** | Planets and moons turn above the clouds | 7,000 coins |
 | <img src="assets/decorations/terrarium.png" alt="Terrarium" width="100" /> | **Terrarium** | Fireflies fly over the water | 7,500 coins |
+| <img src="assets/decorations/eclipse.png" alt="Eclipse" width="100" /> | **Eclipse** | The ring of the sun shines behind dark clouds | 8,000 coins |
 | <img src="assets/decorations/suit.png" alt="Italian Suit" width="100" /> | **Italian Suit** | The flat cap greets, the tie swings | 10,000 coins |
 | <img src="assets/decorations/dragon.png" alt="Dragon" width="100" /> | **Dragon** | It holds on to your head, beats its wings, and snorts fire | 10,000 coins |
 
@@ -190,7 +208,7 @@ Your rank stands next to your streak and your reputation. Everybody starts as Me
 
 ## Badges
 
-Badges are small awards in the box below your head. Point at one to see its name, its rarity, and the day you got it. Five fit side by side, and the arrows or the mouse wheel show the rest. Hearts, medals, presents, and beetles have levels: a new level replaces the old one.
+Badges are small awards in the box below your head. Point at one to see its name, its rarity, and the day you got it. Five fit side by side, and the arrows or the mouse wheel show the rest. Hearts, medals, presents, and beetles have levels: a new level replaces the old one, and a bar shows how much is missing until the next one.
 
 <p align="center">
   <img src="store/pictures/16-badges.png" alt="All badges with their names" width="800" />
@@ -206,14 +224,14 @@ Badges are small awards in the box below your head. Point at one to see its name
 | <img src="assets/badges/creator.png" alt="Creator" width="32" /> | **Creator** | Epic | Show Profiles in videos or streams | When JoxoTV gives it to you |
 | <img src="assets/badges/beta.png" alt="Beta Tester" width="32" /> | **Beta Tester** | Epic | Help to build Profiles in the beta | When JoxoTV gives it to you |
 | <img src="assets/badges/collector.png" alt="Collector" width="32" /> | **Collector** | Mythic | Buy every frame and decoration that is there all year | With the last one, and it stays forever |
-| <img src="assets/badges/famous.png" alt="Famous" width="32" /> | **Famous** | Legendary | 500 people visit your profile | Soon, as soon as profiles are shared online |
+| <img src="assets/badges/famous.png" alt="Famous" width="32" /> | **Famous** | Legendary | 500 people visit your profile | At once, and it stays forever |
 | <img src="assets/badges/unstoppable.png" alt="Unstoppable" width="32" /> | **Unstoppable** | Legendary | Come back 100 days in a row | When your streak reaches 100, and it stays forever |
 | <img src="assets/badges/anniversary.png" alt="Anniversary" width="32" /> | **Anniversary** | Legendary | Use Profiles for a whole year | 365 days after your first day, and it stays forever |
 | <img src="assets/badges/midnight.png" alt="New Year's Eve" width="32" /> | **New Year's Eve** | Epic | Be on a server on New Year's Eve at midnight, in your own time zone | In the first minutes of the new year, and it stays forever |
 | <img src="assets/badges/perfectweek.png" alt="Perfect Week" width="32" /> | **Perfect Week** | Epic | Finish all three tasks and pick up their coins, 7 days in a row | On the 7th day, and it stays forever |
 | <img src="assets/badges/saver.png" alt="Piggy Bank" width="32" /> | **Piggy Bank** | Epic | Have 10,000 coins at once | At once, and it stays forever, even if you spend them |
 | <img src="assets/badges/flame.png" alt="On Fire" width="32" /> | **On Fire** | Rare | Come back 30 days in a row | When your streak reaches 30, and it stays forever |
-| <img src="assets/badges/bestfriends.png" alt="Best Friends" width="32" /> | **Best Friends** | Rare | Choose each other as your favorite person | Soon, as soon as profiles are shared online |
+| <img src="assets/badges/bestfriends.png" alt="Best Friends" width="32" /> | **Best Friends** | Rare | Choose each other as your favorite person | At once, and it stays forever |
 | <img src="assets/badges/explorer.png" alt="Explorer" width="32" /> | **Explorer** | Rare | Visit 100 different profiles | With the 100th profile, and it stays forever |
 | <img src="assets/badges/globetrotter.png" alt="Globetrotter" width="32" /> | **Globetrotter** | Rare | Play on 10 different servers | With the 10th server, and it stays forever |
 | <img src="assets/badges/busybee.png" alt="Busy Bee" width="32" /> | **Busy Bee** | Rare | Finish 50 tasks and pick up their coins | With the 50th task, and it stays forever |
@@ -232,7 +250,7 @@ Badges are small awards in the box below your head. Point at one to see its name
 | <img src="assets/badges/veteran3.png" alt="Golden Veteran" width="32" /> | **Golden Veteran** | Epic | Play on servers for 100 hours in total | Instead of the medal before |
 | <img src="assets/badges/veteran4.png" alt="Diamond Veteran" width="32" /> | **Diamond Veteran** | Legendary | Play on servers for 250 hours in total | Instead of the medal before |
 | <img src="assets/badges/veteran5.png" alt="Netherite Veteran" width="32" /> | **Netherite Veteran** | Mythic | Play on servers for 500 hours in total | Instead of the medal before |
-| <img src="assets/badges/generous1.png" alt="Little Present" width="32" /> | **Little Present** | Common | Give 1 present to other players | Soon, as soon as profiles are shared online |
+| <img src="assets/badges/generous1.png" alt="Little Present" width="32" /> | **Little Present** | Common | Give 1 present to other players | At once, and it stays forever |
 | <img src="assets/badges/generous2.png" alt="Gift Giver" width="32" /> | **Gift Giver** | Uncommon | Give 5 presents to other players | Instead of the level before |
 | <img src="assets/badges/generous3.png" alt="Generous" width="32" /> | **Generous** | Rare | Give 10 presents to other players | Instead of the level before |
 | <img src="assets/badges/generous4.png" alt="Heart of Gold" width="32" /> | **Heart of Gold** | Epic | Give 20 presents to other players | Instead of the level before |
@@ -411,7 +429,7 @@ Profiles is coming to the **LabyMod Addon Store**. As soon as it is there:
 
 ## Good to know
 
-- Profiles speaks **English, German, Turkish, Polish, French, and Spanish**, in the game and on the website.
+- Profiles speaks **English, German, Turkish, Polish, French, Spanish, Danish, Swedish, Dutch, and Portuguese**, in the game and on the website.
 - The whole project is written in **Java**, even the code that draws every picture.
 - Everybody can read the code, but nobody may copy, change, or share it. The [license](LICENSE) has the details.
 

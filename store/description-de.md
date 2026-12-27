@@ -1,11 +1,16 @@
 **Zeig, wer du bist!** Drück `P`, und deine eigene Profilkarte geht auf, bis zum letzten Blatt in Pixel-Art gezeichnet. Erzähl etwas über dich, sammle Frames, Dekos und Badges und besuch die Profile von anderen.
 
-**🎨 12 Frames für deine ganze Karte**
+**🎨 17 Frames für deine ganze Karte**
 - **Standard Grau:** schlicht und kostenlos
 - **Stein:** alte Mauern mit Moos und einer kleinen Katze
 - **Honig & Blumen:** tropfender Honig, Bienenstöcke und fliegende Bienen
 - **Kirschblüte:** rosa Zweige, Laternen und fallende Blüten
+- **Sonnenblumen:** große Blüten rundherum, grüne Blätter und fleißige Bienen
+- **Luft:** Windböen rollen sich in jeder Ecke ein, dazwischen weiße Wolken
 - **Sternenhimmel:** Mond, Wolken und Sternschnuppen
+- **Herbstlaub:** bunte Blätter, eine schwarze Katze und ein Igel
+- **Weltraum:** Planeten mit Ringen, Monde und helle Wolken
+- **Sonnenfinsternis:** eine schwarze Sonne mit einem Ring aus Licht und dunklen Wolken
 - **Wald & Moos:** Blätter, Blumen und Pilze, so weit das Auge reicht
 - **Wüste:** hohe Palmen, blühende Agaven und ein Kamel am Wasser
 - **Schnee:** ein Dach voller Schnee, Eiszapfen und ein Schneemann
@@ -14,8 +19,8 @@
 - **Feuerwerk:** Raketen platzen rund um die ganze Karte. Das gibt es nur vom 30. Dezember bis 1. Januar
 - **End:** Chorus-Pflanzen, Kristalle und das Drachenei
 
-**✨ 19 animierte Dekos für deinen Kopf**
-Dschungel, Herbstlaub, Katze, Heiligenschein, Wasserring, Schneefall, Korallenriff, Japan-Hut, Pharao, Sternwolken, Gewitter, Feuerring, Terrarium, Italien-Anzug und Drache. Jede ist in Pixel-Art gezeichnet, und jede bewegt sich. Dazu kommen die Nikolausmütze zu Weihnachten, Raketen und Partyhut an Silvester und die Hasenohren zu Ostern. Probier alles an, bevor du es kaufst.
+**✨ 26 animierte Dekos für deinen Kopf**
+Dschungel, Herbstlaub, Katze, Heiligenschein, Wasserring, Frühlingsblumen, Schneefall, Blumenkranz, Korallenriff, Ahornzweig, Japan-Hut, Pharao, Luftwirbel, Sternwolken, Laubkatze, Gewitter, Feuerring, Planeten, Terrarium, Finsternis, Italien-Anzug und Drache. Jede ist in Pixel-Art gezeichnet, und jede bewegt sich. Dazu kommen die Nikolausmütze zu Weihnachten, Raketen und Partyhut an Silvester und die Hasenohren zu Ostern. Probier alles an, bevor du es kaufst.
 
 **💬 Erzähl von dir**
 - Schreib eine Beschreibung mit 100 Emojis, die es nur in Profiles gibt. Tipp zum Beispiel `:happy:`, `:fire:` oder `:crown:`, 53 davon bewegen sich
@@ -41,6 +46,7 @@ Dschungel, Herbstlaub, Katze, Heiligenschein, Wasserring, Schneefall, Korallenri
 - **Jubiläum:** für ein ganzes Jahr mit Profiles
 - **Freundeskreis und Nachteule:** für 10 Freunde und für eine Stunde in der Nacht
 - **Geburtstag:** An deinem Geburtstag bekommst du eine Nachricht und einen Kuchen, der für immer bleibt
+- **Stufen:** Geh mit der Maus auf ein Badge, und du siehst, wie viel bis zur nächsten Stufe fehlt
 - **Champion, Creator, Designer und Beta-Tester:** für besondere Leute, vergeben von JoxoTV
 
 **👋 Triff andere**
@@ -57,7 +63,7 @@ Dschungel, Herbstlaub, Katze, Heiligenschein, Wasserring, Schneefall, Korallenri
 - `/profile bug` und `/profile discord` bringen dich auf unseren Discord
 
 **ℹ️ Gut zu wissen**
-- Profiles gibt es auf Deutsch, Englisch, Türkisch, Polnisch, Französisch und Spanisch
+- Profiles gibt es auf Deutsch, Englisch, Türkisch, Polnisch, Französisch, Spanisch, Dänisch, Schwedisch, Niederländisch und Portugiesisch
 - Unser Server ist immer da. Profiles fragt dich, ob du mit anderen verbunden sein willst. Sagst du Nein, bleibt alles auf deinem Computer. Was unser Server speichert, steht hier: https://profiles-addon.com/privacy/
 
 **🔗 Mehr von Profiles**

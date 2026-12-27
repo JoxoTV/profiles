@@ -226,7 +226,7 @@ final class SiteStyle {
       .drop summary::after { content: ""; position: absolute; right: 20px; top: 50%; width: 4px; height: 4px; margin-top: -4px; background: var(--accent);
         box-shadow: -8px 0 var(--accent), -4px 0 var(--accent), 4px 0 var(--accent), 8px 0 var(--accent), -4px 4px var(--accent), 0 4px var(--accent), 4px 4px var(--accent), 0 8px var(--accent); }
       .drop[open] summary::after { transform: rotate(180deg); }
-      .now { display: none; align-items: center; gap: 12px; }
+      .now { display: none; align-items: center; gap: 18px; }
       .now > img { height: 44px; width: auto; image-rendering: pixelated; }
       .picks { position: absolute; z-index: 1; left: 0; right: 0; top: calc(100% + 14px); font-family: var(--pixel); }
       /* one row that glides to the side with the mouse wheel or a finger */
@@ -510,6 +510,12 @@ final class SiteStyle {
   private static String places() {
     StringBuilder css = new StringBuilder(line(".card i { left: %.3f%%; top: %.3f%%; width: %.3f%%; height: %.3f%%; }",
         DECORATION_X / CARD_WIDTH * 100, DECORATION_Y / CARD_HEIGHT * 100, DECORATION_SIZE / CARD_WIDTH * 100, DECORATION_SIZE / CARD_HEIGHT * 100));
+    // The status and the badges lie in front of the decoration, so there is a hole in it.
+    double left = (49 - DECORATION_X + 8) / DECORATION_SIZE * 100;
+    double right = left + 64 / DECORATION_SIZE * 100;
+    double top = (118 - DECORATION_Y + 6) / DECORATION_SIZE * 100;
+    double bottom = top + 19 / DECORATION_SIZE * 100;
+    css.append(line(".card i { clip-path: polygon(evenodd, 0 0, 100%% 0, 100%% 100%%, 0 100%%, 0 0, %1$.2f%% %3$.2f%%, %2$.2f%% %3$.2f%%, %2$.2f%% %4$.2f%%, %1$.2f%% %4$.2f%%, %1$.2f%% %3$.2f%%); }", left, right, top, bottom));
     for (Catalog catalog : Catalog.values()) {
       String kind = catalog == Catalog.FRAMES ? "frame" : "deco";
       for (ShopItem item : catalog.items()) {
