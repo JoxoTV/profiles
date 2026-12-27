@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.zip.ZipFile;
@@ -41,7 +42,8 @@ final class Assets {
   /** Minecraft uses the first sheet that has a sign. */
   private final Map<Character, Glyph> font = new HashMap<>();
   private final Path folder;
-  private final Map<String, BufferedImage> textures = new HashMap<>();
+  /** Several cards can be drawn at the same time. */
+  private final Map<String, BufferedImage> textures = new ConcurrentHashMap<>();
   private final BufferedImage[] skins = new BufferedImage[SKINS.length];
 
   /** @param folder assets folder of the addon */
