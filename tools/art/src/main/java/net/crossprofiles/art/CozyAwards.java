@@ -12,6 +12,7 @@ final class CozyAwards {
 
   private static final int SIZE = 24;
   private static final int WHITE = rgb("ffffff");
+  private static final int PAW = 36;
 
   private CozyAwards() {
   }
@@ -56,17 +57,32 @@ final class CozyAwards {
     return c;
   }
 
-  /** Black paw for the title of the card. A thin bright edge keeps it visible on dark plates. */
+  /** Black paw for the title of the card, with soft pads and a little shine. It is finer than the other icons. */
   static Canvas blackPaw() {
-    Canvas c = new Canvas(SIZE, SIZE);
-    int[] fur = ramp("0a080a 141014 241e24 3c343c 5c525c");
-    Shape paw = ellipse(4.6, 9.6, 2.6, 3.4).and(ellipse(8.8, 5.6, 2.6, 3.6)).and(ellipse(14.6, 5.6, 2.6, 3.6)).and(ellipse(18.8, 9.6, 2.6, 3.4))
-        .and(ellipse(11.7, 16.6, 6, 4.4)).and(ellipse(11.7, 14.2, 4.2, 3.4));
-    part(c, "a89c94", paw, fur, (x, y) -> 2.3 - (y - (y > 11 ? 14 : 5)) * .24 - (x - 11.5) * .05);
-    for (double[] at : new double[][] {{3.8, 7.8}, {8, 3.8}, {13.8, 3.8}, {18, 7.8}, {9.4, 13}}) {
-      c.rect((int) at[0], (int) at[1], 1, 2, rgb("b8b0b8"));
+    Canvas c = new Canvas(PAW, PAW);
+    int[] fur = ramp("050406 0e0c10 1a171d 2a2630 443e4c");
+    int[] pad = ramp("1c1820 2e2834 443b49 6c6072");
+    // The outer toes lean to the sides.
+    double[][] toes = {{5.4, 14.4, 3.6, 5, -.38}, {12.6, 7.6, 3.7, 5.6, -.12}, {22.4, 7.6, 3.7, 5.6, .12}, {29.6, 14.4, 3.6, 5, .38}};
+    for (double[] toe : toes) {
+      smooth(c, leaning(toe, 1), fur, (x, y) -> 2.5 - (y - toe[1]) * .22 - (x - toe[0]) * .14);
+      smooth(c, leaning(new double[] {toe[0], toe[1] + .9, toe[2], toe[3], toe[4]}, .52), pad, (x, y) -> 1.7 - (y - toe[1]) * .28);
+      c.rect((int) Math.round(toe[0] - 1.6), (int) Math.round(toe[1] - toe[3] * .62), 2, 1, rgb("b4a8bc"));
     }
+    Shape palm = ellipse(17.5, 21.6, 7.4, 6.2).and(ellipse(11.4, 26.6, 5.6, 4.9)).and(ellipse(23.6, 26.6, 5.6, 4.9)).and(ellipse(17.5, 26, 6, 4.4));
+    smooth(c, palm, fur, (x, y) -> 2.6 - (y - 22) * .16 - (x - 17.5) * .06);
+    Shape soft = ellipse(17.5, 22.8, 4.4, 3.8).and(ellipse(13.2, 26.4, 3.4, 2.8)).and(ellipse(21.8, 26.4, 3.4, 2.8)).and(ellipse(17.5, 25.6, 4, 2.6));
+    smooth(c, soft, pad, (x, y) -> 1.8 - (y - 24) * .26);
+    c.rect(13, 17, 4, 1, rgb("b4a8bc"));
+    c.rect(12, 18, 2, 1, rgb("8c7e92"));
     return c;
+  }
+
+  /** Ellipse that is turned around its middle: place, both radii, and the angle. */
+  private static Shape leaning(double[] toe, double size) {
+    double cos = Math.cos(toe[4]);
+    double sin = Math.sin(toe[4]);
+    return (x, y) -> Math.pow(((x - toe[0]) * cos + (y - toe[1]) * sin) / (toe[2] * size), 2) + Math.pow(((y - toe[1]) * cos - (x - toe[0]) * sin) / (toe[3] * size), 2) <= 1;
   }
 
   /** Small card inside of a block of ice, with icicles and a crystal of snow. */

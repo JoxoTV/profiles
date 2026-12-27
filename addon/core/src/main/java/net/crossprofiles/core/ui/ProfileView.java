@@ -124,7 +124,7 @@ public final class ProfileView {
   private static final int PRESSED = 0x50000000;
   /** Font size of dates and long comments. */
   private static final float SMALL = 0.67F;
-  private static final Painter.Sheet PAW = new Painter.Sheet("icon_paw.png", 1, 1, 24, 24);
+  private static final Painter.Sheet PAW = new Painter.Sheet("icon_paw.png", 1, 1, 36, 36);
   private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd.MM.");
 
   private final NumberFormat numbers = NumberFormat.getIntegerInstance(Locale.GERMANY);
@@ -525,7 +525,7 @@ public final class ProfileView {
       Pet pet = kind == null ? null : this.profile.extras.pets.get(kind.key());
       boolean hovered = this.hovered(slot);
       if (pet == null) {
-        this.p.part(PAW, 0, 0, slot[0] + 2, slot[1] + 2 - (hovered ? 1 : 0), 0.5F, WHITE);
+        this.p.part(PAW, 0, 0, slot[0] + 2, slot[1] + 2 - (hovered ? 1 : 0), 1.0F / 3, WHITE);
         if (hovered) {
           this.hint = ProfileView.this.texts.get("profiles.pet.first");
           this.hintSlot = slot;
