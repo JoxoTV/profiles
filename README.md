@@ -230,7 +230,11 @@ Your rank stands next to your streak and your reputation. Everybody starts as Me
 Badges are small awards in the box below your head. Point at one to see its name, its rarity, and the day you got it. Five fit side by side, and the arrows or the mouse wheel show the rest. Hearts, medals, presents, and beetles have levels: a new level replaces the old one, and a bar shows how much is missing until the next one.
 
 <p align="center">
-  <img src="store/pictures/16-badges.png" alt="All badges with their names" width="800" />
+  <img src="store/pictures/16-badges.png" alt="The first 23 badges with their names" width="800" />
+</p>
+
+<p align="center">
+  <img src="store/pictures/22-more-badges.png" alt="The other 23 badges with their names" width="800" />
 </p>
 
 | | Badge | Rarity | What you have to do | When you get it |

@@ -205,24 +205,31 @@ public final class StorePictures {
 
   /** Every badge with its name below it. */
   private void allBadges() throws IOException {
+    int half = (BadgeCatalog.all().size() + 1) / 2;
+    this.badges("16-badges", 0, half);
+    this.badges("22-more-badges", half, BadgeCatalog.all().size());
+  }
+
+  /** One half of the badges, so all of them fit and their names are easy to read. */
+  private void badges(String file, int from, int to) throws IOException {
     BufferedImage image = background(0x240A14, 0x6A2230);
     Graphics2D g = image.createGraphics();
-    List<BadgeCatalog.Badge> badges = BadgeCatalog.all();
-    this.title(g, "All " + badges.size() + " badges");
+    List<BadgeCatalog.Badge> badges = BadgeCatalog.all().subList(from, to);
+    this.title(g, from == 0 ? "All " + BadgeCatalog.all().size() + " badges" : "And even more badges");
     ImageSurface surface = new ImageSurface(g, this.assets, 1);
-    int perRow = 7;
+    int perRow = 6;
     for (int i = 0; i < badges.size(); i++) {
       BadgeCatalog.Badge badge = badges.get(i);
       int inRow = Math.min(perRow, badges.size() - i / perRow * perRow);
-      int middle = WIDTH / 2 + (2 * (i % perRow) + 1 - inRow) * 132;
-      int y = 158 + i / perRow * 151;
-      surface.texture(badge.file(), middle - badge.width() * 9 / 2, y + (8 - badge.height()) * 9 / 2, badge.width() * 9, badge.height() * 9);
-      List<String> lines = TextWrap.wrap(this.texts.get("profiles.badge." + badge.id() + ".name"), 84, surface::textWidth);
+      int middle = WIDTH / 2 + (2 * (i % perRow) + 1 - inRow) * 152;
+      int y = 190 + i / perRow * 218;
+      surface.texture(badge.file(), middle - badge.width() * 6, y + (8 - badge.height()) * 6, badge.width() * 12, badge.height() * 12);
+      List<String> lines = TextWrap.wrap(this.texts.get("profiles.badge." + badge.id() + ".name"), 96, surface::textWidth);
       for (int line = 0; line < lines.size(); line++) {
-        this.centered(g, lines.get(line), middle, y + 78 + line * 27, 3, WHITE);
+        this.centered(g, lines.get(line), middle, y + 112 + line * 27, 3, WHITE);
       }
     }
-    this.save(image, g, "16-badges");
+    this.save(image, g, file);
   }
 
   /** All emojis. */
