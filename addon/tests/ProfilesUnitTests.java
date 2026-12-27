@@ -378,7 +378,7 @@ public final class ProfilesUnitTests {
         check(ProfilesLanguage.parse(language.word().toUpperCase(Locale.ROOT)) == language && ProfilesLanguage.parse(language.file().substring(0, 2)) == language, language + " can be typed");
       }
     }
-    check(ProfilesLanguage.AUTO.next() == ProfilesLanguage.GERMAN && ProfilesLanguage.SPANISH.next() == ProfilesLanguage.AUTO && "Türkçe".equals(ProfilesLanguage.TURKISH.title()), "the button on the card goes through all languages");
+    check(ProfilesLanguage.AUTO.next() == ProfilesLanguage.GERMAN && ProfilesLanguage.PORTUGUESE.next() == ProfilesLanguage.AUTO && "Türkçe".equals(ProfilesLanguage.TURKISH.title()), "the button on the card goes through all languages");
     check(ProfilesLanguage.parse("klingonisch") == null && ProfilesLanguage.parse("auto") == ProfilesLanguage.AUTO, "other words are no language");
   }
 

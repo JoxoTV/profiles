@@ -1,0 +1,722 @@
+{
+  "profiles": {
+    "settings": {
+      "name": "Profiles",
+      "enabled": {
+        "name": "Ingeschakeld"
+      },
+      "language": {
+        "name": "Taal",
+        "description": "Taal van het profiel en de commando's. Automatisch volgt LabyMod.",
+        "entries": {
+          "auto": "Auto",
+          "german": "Duits",
+          "english": "Engels",
+          "turkish": "Turks",
+          "polish": "Pools",
+          "french": "Frans",
+          "spanish": "Spaans",
+          "danish": "Deens",
+          "swedish": "Zweeds",
+          "dutch": "Nederlands",
+          "portuguese": "Portugees"
+        }
+      },
+      "openProfileKey": {
+        "name": "Profiel openen / sluiten",
+        "description": "P of /profile opent je profiel. P (als je niet typt) of ESC sluit het. /profile <Naam> of middelklik opent het profiel van een andere speler."
+      },
+      "showBulletPoint": {
+        "name": "Spelermenu (muiswiel)",
+        "description": "Toont 'Profiel bekijken' in het spelermenu als je met de middelste muisknop op iemand klikt."
+      },
+      "online": {
+        "name": "Verbinden met anderen",
+        "description": "Iedereen ziet je profiel, en je kunt reacties en cadeaus sturen. Als dit uit staat, blijft alles op je computer."
+      },
+      "animations": {
+        "name": "Animaties",
+        "description": "Decoraties, emoji's en badges bewegen."
+      },
+      "sounds": {
+        "name": "Geluiden",
+        "description": "Geluiden bij klikken, kopen en aandoen."
+      },
+      "cardSize": {
+        "name": "Grootte van de kaart",
+        "description": "Hoe groot de profielkaart op het scherm is.",
+        "entries": {
+          "small": "Klein",
+          "normal": "Normaal",
+          "large": "Groot",
+          "huge": "Reusachtig"
+        }
+      },
+      "advanced": {
+        "name": "Geavanceerd",
+        "description": "Voor ontwikkeling. Spelers hoeven hier niets te veranderen.",
+        "backendUrl": {
+          "name": "Adres van de server",
+          "description": "De Profiles-server waarmee de addon verbindt."
+        },
+        "offlinePreview": {
+          "name": "Profiel op deze computer",
+          "description": "Toont je opgeslagen profiel zolang je niet verbonden bent."
+        }
+      },
+      "header": {
+        "controls": {
+          "name": "Besturing"
+        },
+        "card": {
+          "name": "Profielkaart"
+        },
+        "advanced": {
+          "name": "Geavanceerd"
+        },
+        "online": {
+          "name": "Online"
+        }
+      }
+    },
+    "commands": {
+      "language": "nl",
+      "profile": {
+        "description": "Opent het profiel van een speler, dat op elke server geldt"
+      },
+      "disabled": "Profiles is uitgeschakeld.",
+      "openingSelf": "Je profiel wordt geopend...",
+      "openingOther": "Het profiel van %s wordt geopend...",
+      "languageUsage": "Gebruik /profile language <nederlands|english|deutsch|dansk|svenska|português|türkçe|polski|français|español|auto>.",
+      "languageSet": "Profiles is nu in het Nederlands.",
+      "coinsUsage": "Use /profile coins <amount>.",
+      "coinsSet": "Coins set to %s.",
+      "coinsForbidden": "Only JoxoTV can set coins.",
+      "rankUsage": "Use /profile rank <Name> <FOUNDER|MOD|TEAM|LEGEND|VIP+|VIP|MEMBER>.",
+      "rankSet": "%s now has the rank %s.",
+      "rankForbidden": "Only JoxoTV can assign ranks.",
+      "badgeUsage": "Use /profile badge <Name> <Badge>, or with your own text: /profile badge <Name> :fire: Best builder. To take it away, add remove at the end.",
+      "badgeGiven": "%s now has the badge %s.",
+      "badgeRemoved": "%s no longer has the badge %s.",
+      "badgeExpired": "This badge is no longer available.",
+      "badgeForbidden": "Only JoxoTV can give out badges.",
+      "failed": "Dat lukte niet. Controleer de naam en probeer het opnieuw.",
+      "words": {
+        "help": "help",
+        "language": "language",
+        "rank": "rank",
+        "badge": "badge",
+        "coins": "coins",
+        "remove": "remove",
+        "name": "Naam",
+        "emojis": "emojis",
+        "team": "team",
+        "github": "github",
+        "version": "version",
+        "report": "report",
+        "bug": "bug",
+        "web": "web",
+        "discord": "discord",
+        "apply": "apply",
+        "birthday": "birthday",
+        "tutorial": "tutorial"
+      },
+      "help": {
+        "title": "Dit kun je doen met /profile:",
+        "click": "Klik om het commando in de chat te zetten",
+        "own": "opent je profiel",
+        "other": "opent het profiel van iemand anders",
+        "language": "verandert de taal",
+        "rank": "toont alle rangen",
+        "badge": "toont alle badges en hoe je ze krijgt",
+        "rankGive": "gives a player a rank",
+        "badgeGive": "gives a player a badge",
+        "emojis": "toont alle emoji's met hun namen",
+        "team": "toont wie er in het team zit",
+        "github": "opent de GitHub-pagina",
+        "version": "toont welke versie je hebt",
+        "coins": "sets your coins",
+        "report": "meldt een speler, bijvoorbeeld vanwege een belediging",
+        "bug": "brengt je naar onze Discord, waar je een bug kunt melden",
+        "bugGive": "counts a found bug, which gives the Bug Hunter badge",
+        "web": "opent onze website met alle frames, decoraties en badges",
+        "discord": "nodigt je uit op onze Discord",
+        "apply": "toont hoe je bij het team kunt komen",
+        "birthday": "geeft je een badge op je verjaardag",
+        "tutorial": "laat je de uitleg nog een keer zien"
+      },
+      "bugUsage": "Use /profile bug <Name> [amount]. Without an amount, one bug is added.",
+      "bugsCounted": "%s has now found %s bugs.",
+      "reportPage": "Meld hier een speler of een bug met een ticket:",
+      "reportPlayer": "Open een ticket op onze Discord, kies \"Report a player\" en noem %s:",
+      "bugPage": "Bedankt voor je hulp! Open een ticket op onze Discord:",
+      "ranksPage": "Alle rangen:",
+      "badgesPage": "Alle badges:",
+      "emojisPage": "Alle emoji's:",
+      "teamPage": "Ons team:",
+      "githubPage": "Profiles op GitHub:",
+      "version": "Je speelt met Profiles %s.",
+      "webPage": "Onze website:",
+      "discordPage": "Kom op onze Discord:",
+      "applyPage": "Solliciteer hier voor het team:",
+      "birthdayUsage": "Gebruik /profile birthday <dag.maand>, bijvoorbeeld /profile birthday 24.12.",
+      "birthdaySet": "Begrepen! Je krijgt je verjaardagsbadge op %s",
+      "birthdayLocked": "Je kunt je verjaardag maar één keer per jaar veranderen.",
+      "birthdayWish": "Gefeliciteerd met je verjaardag, %s! Open je profiel, er staat een taart voor je klaar.",
+      "tutorial": "De uitleg begint."
+    },
+    "interaction": {
+      "viewProfile": "Profiel bekijken"
+    },
+    "ui": {
+      "title": "PROFIEL VAN %s",
+      "close": "X",
+      "delete": "x",
+      "nobody": "Niemand",
+      "loading": "Profiel laden...",
+      "loadError": "Dit profiel kon niet worden geladen.",
+      "actionFailed": "Dat lukte niet. Probeer het opnieuw.",
+      "coins": "%s Coins",
+      "streak": "STREAK",
+      "rep": "REP",
+      "bioPlaceholder": "Schrijf een korte beschrijving...",
+      "bioTitle": "Beschrijving",
+      "emojiHint": "Klik op een emoji of typ :happy:",
+      "emptyBio": "",
+      "favorite": "Favoriet",
+      "favoritePlaceholder": "Spelersnaam",
+      "save": "Opslaan",
+      "edit": "Wijzig",
+      "repMinus": "-",
+      "repPlus": "+",
+      "giveRep": "+Rep",
+      "giveRepCost": "+%s REP (%sc)",
+      "commentsTab": "Reacties (+%s)",
+      "framesTab": "Frames",
+      "decorationsTab": "Deco",
+      "noComments": "Nog geen reacties.",
+      "commentPlaceholder": "Schrijf een reactie...",
+      "selfComment": "Je kunt niet op je eigen profiel reageren.",
+      "sendComment": "Stuur",
+      "sendTier": "Stuur · %sc (+%s Rep)",
+      "sendTierLine": "%sc · +%s Rep",
+      "commentRep": "+%s Rep",
+      "commentTier": "%s Coins (+%s Rep)",
+      "rankUpdated": "Rang ingesteld: %s",
+      "free": "Gratis",
+      "price": "%s Coins",
+      "buy": "Koop",
+      "equip": "Gebruik",
+      "equipped": "In gebruik",
+      "saved": "Opgeslagen.",
+      "bioSaved": "Beschrijving opgeslagen.",
+      "bioRefused": "Beledigingen zijn niet toegestaan. Je beschrijving is geblokkeerd.",
+      "bioLocked": "Deze beschrijving is geblokkeerd.",
+      "repGiven": "+%s Rep gegeven.",
+      "commentSent": "Reactie geplaatst.",
+      "commentDeleted": "Reactie verwijderd.",
+      "frameBought": "Frame gekocht.",
+      "frameEquipped": "Frame in gebruik.",
+      "decorationBought": "Decoratie gekocht.",
+      "decorationEquipped": "Decoratie in gebruik.",
+      "badgeSince": "sinds",
+      "bugsFound": "%s tot nu toe",
+      "badgeNext": "Volgende: %s · nog %s (%s/%s %s)",
+      "badgeTop": "Hoogste niveau bereikt",
+      "badgeUnits": {
+        "rep": "rep",
+        "hours": "uur",
+        "presents": "cadeaus",
+        "bugs": "bugs",
+        "days": "dagen"
+      },
+      "edited": "bewerkt",
+      "commentChanged": "Reactie gewijzigd.",
+      "commentPinned": "Reactie vastgezet.",
+      "commentUnpinned": "Reactie losgemaakt.",
+      "noPositive": "Geen positieve reacties.",
+      "noNegative": "Geen negatieve reacties.",
+      "deleteComment": "Verwijderen",
+      "changeComment": "Wijzigen",
+      "pin": "Vastzetten",
+      "unpin": "Losmaken",
+      "cancel": "Annuleren",
+      "tryOn": "Passen",
+      "takeOff": "Afdoen",
+      "trying": "Je past het alleen. Klik nog eens op het plaatje om het af te doen.",
+      "askBuy": "Echt kopen voor %s Coins?",
+      "settings": "Instellingen",
+      "animations": "Animaties",
+      "sounds": "Geluiden",
+      "size": "Grootte",
+      "on": "Aan",
+      "off": "Uit",
+      "savePicture": "Profiel opslaan als foto",
+      "pictureSaved": "Opgeslagen bij je screenshots.",
+      "statusText": "Wat doe je?",
+      "ok": "OK",
+      "statusSaved": "Status opgeslagen.",
+      "linkTitle": "Je naam op %s",
+      "linkCopied": "%s gekopieerd.",
+      "rewards": "Coins verdienen",
+      "daily": "Dagelijkse beloning (streak %s)",
+      "claimed": "Opgehaald",
+      "earned": "+%s Coins!",
+      "understood": "Begrepen",
+      "next": "Verder",
+      "until": "tot %s",
+      "friends": "Vrienden",
+      "friendsUnknown": "Verbind met de LabyMod-chat om je vrienden hier te zien.",
+      "friendsNone": "Je hebt nog geen vrienden in LabyMod.",
+      "birthday": "Verjaardag",
+      "enter": "Invullen",
+      "birthdayQuestion": "Je verjaardag (dag.maand.)",
+      "birthdayTitle": "Gefeliciteerd!",
+      "birthdayText": "Je taart staat klaar: de verjaardagsbadge is nu voor altijd van jou.",
+      "thanks": "Dank je!",
+      "language": "Taal",
+      "give": "Geven",
+      "presentsFor": "Cadeaus voor %s",
+      "presentsNone": "Er is niets meer om te geven.",
+      "askGive": "%s Coins uitgeven aan %s?",
+      "given": "%s is blij met je cadeau!",
+      "presentFrom": "%s heeft je dit gegeven!",
+      "wishAdd": "Aan je wensen toevoegen",
+      "wishRemove": "Van je wensen halen",
+      "wishAdded": "Het staat op je verlanglijst.",
+      "wishRemoved": "Het staat niet meer op je verlanglijst.",
+      "codeEnter": "Code inwisselen",
+      "codeTitle": "Vul je code in",
+      "redeem": "Inwisselen",
+      "codeItem": "Je hebt %s gekregen!",
+      "emojisMoving": "Bewegend",
+      "emojisStill": "Stil",
+      "wishes": "Wensen",
+      "wishesTitle": "Je wensen (%s/%s)",
+      "wishesNone": "Je hebt alles al!",
+      "wishOn": "Wens",
+      "wishOff": "Weghalen",
+      "connected": "Verbonden",
+      "connectTitle": "Samen met anderen?",
+      "connectYes": "Ja, graag!",
+      "connectNo": "Nee, dank je",
+      "connectDone": "Je bent verbonden!",
+      "deleteData": "Mijn gegevens wissen",
+      "deleteTitle": "Alles wissen?",
+      "deleteText": "Je profiel, je Coins, aankopen en reacties verdwijnen voor altijd van de server.",
+      "deleteYes": "Ja, wissen",
+      "deleted": "Er staat niets meer over jou op de server.",
+      "absent": "Deze speler is nog niet verbonden.",
+      "connectText": "Iedereen ziet je profiel, en jullie kunnen elkaar reacties en cadeaus sturen. Daarvoor bewaart onze server je profiel, alle reacties en je speeltijd. Alles wordt versleuteld verstuurd.",
+      "connectCoins": "Je Coins beginnen daar opnieuw.",
+      "connectMore": "Wat wordt bewaard?",
+      "absentInvite": "Vertel deze speler over Profiles!",
+      "commentsFrom": "Reacties van",
+      "ranking": "Ranglijst",
+      "topBadges": "Badges",
+      "topOwn": "Jouw plaats: %s",
+      "topNone": "Er is hier nog niemand.",
+      "reply": "Antwoorden",
+      "replyChange": "Je antwoord wijzigen",
+      "replyTo": "Antwoord aan %s",
+      "report": "Melden",
+      "reportTitle": "Wat is hier mis?",
+      "reported": "Bedankt, het team kijkt ernaar.",
+      "protect": "Melden en blokkeren",
+      "reportProfile": "Profiel melden",
+      "block": "Speler blokkeren",
+      "unblock": "Deblokkeren",
+      "blockDone": "%s is geblokkeerd.",
+      "unblockDone": "%s is niet meer geblokkeerd.",
+      "blockedInfo": "Je hebt deze speler geblokkeerd.",
+      "commentsClosed": "Je kunt hier niet reageren.",
+      "since": "Hier sinds %s",
+      "lastSeen": "Laatst online: %s",
+      "visitors": "Bezoekers: %s",
+      "agoNow": "zojuist",
+      "agoMinutes": "%s min. geleden",
+      "agoHours": "%s uur geleden",
+      "connectLater": "Je wordt verbonden zodra de server open is.",
+      "links": "Je links",
+      "linksInfo": "Klik op een regel om je naam in te vullen. Met een vinkje ziet iedereen het."
+    },
+    "frame": {
+      "default": "Standaard Grijs",
+      "default_gray": "Standaard Grijs",
+      "stone": "Steen",
+      "mossy_forest": "Bos & Mos",
+      "honey_oak": "Honing & Bloemen",
+      "starry_sky": "Sterrenhemel",
+      "cherry_blossom": "Kersenbloesem",
+      "desert": "Woestijn",
+      "snow": "Sneeuw",
+      "ocean": "Onder Water",
+      "nether": "Nether",
+      "the_end": "The End",
+      "fireworks": "Vuurwerk",
+      "autumn": "Herfstblad",
+      "eclipse": "Zonsverduistering",
+      "planets": "Heelal",
+      "sunflower": "Zonnebloemen",
+      "wind": "Lucht"
+    },
+    "badge": {
+      "og": {
+        "name": "OG",
+        "info": "Vanaf het allereerste begin erbij"
+      },
+      "staff": {
+        "name": "Profiles-medewerker",
+        "info": "Hoort bij het Profiles-team"
+      },
+      "champion": {
+        "name": "Kampioen",
+        "info": "Won een event van JoxoTV"
+      },
+      "designer": {
+        "name": "Designer",
+        "info": "Bracht een idee in de addon"
+      },
+      "creator": {
+        "name": "Creator",
+        "info": "Laat Profiles zien in video's en streams"
+      },
+      "beta": {
+        "name": "Bètatester",
+        "info": "Hielp mee in de bèta"
+      },
+      "flame": {
+        "name": "In vuur en vlam",
+        "info": "Kwam 30 dagen op rij terug"
+      },
+      "chatterbox": {
+        "name": "Kletskous",
+        "info": "Reageerde op 100 profielen"
+      },
+      "collector": {
+        "name": "Verzamelaar",
+        "info": "Kocht alles in de shop"
+      },
+      "anniversary": {
+        "name": "Jubileum",
+        "info": "Een heel jaar erbij"
+      },
+      "friends": {
+        "name": "Vriendenkring",
+        "info": "Heeft 10 vrienden in LabyMod"
+      },
+      "nightowl": {
+        "name": "Nachtuil",
+        "info": "Speelde 1 uur 's nachts"
+      },
+      "birthday": {
+        "name": "Verjaardag",
+        "info": "Vierde een verjaardag met Profiles"
+      },
+      "unstoppable": {
+        "name": "Niet te stoppen",
+        "info": "100 dagen op rij"
+      },
+      "explorer": {
+        "name": "Ontdekker",
+        "info": "Bezocht 100 profielen"
+      },
+      "globetrotter": {
+        "name": "Wereldreiziger",
+        "info": "Speelde op 10 servers"
+      },
+      "earlybird": {
+        "name": "Vroege vogel",
+        "info": "Speelde 1 uur 's ochtends"
+      },
+      "busybee": {
+        "name": "Bezige bij",
+        "info": "Voltooide 50 taken"
+      },
+      "saver": {
+        "name": "Spaarvarken",
+        "info": "Had 10.000 Coins tegelijk"
+      },
+      "midnight": {
+        "name": "Oudejaarsavond",
+        "info": "Was erbij toen het jaar begon"
+      },
+      "perfectweek": {
+        "name": "Perfecte week",
+        "info": "Alle taken op 7 dagen op rij"
+      },
+      "bestfriends": {
+        "name": "Beste vrienden",
+        "info": "Elkaars favoriet"
+      },
+      "famous": {
+        "name": "Beroemd",
+        "info": "500 mensen bezochten het profiel"
+      },
+      "favorite1": {
+        "name": "Sympathiek",
+        "info": "Verzamelde 100 reputatie"
+      },
+      "favorite2": {
+        "name": "Populair",
+        "info": "Verzamelde 500 reputatie"
+      },
+      "favorite3": {
+        "name": "Publiekslieveling",
+        "info": "Verzamelde 1.000 reputatie"
+      },
+      "favorite4": {
+        "name": "Hartenkoning",
+        "info": "Verzamelde 5.000 reputatie"
+      },
+      "favorite5": {
+        "name": "Hartenlegende",
+        "info": "Verzamelde 10.000 reputatie"
+      },
+      "veteran1": {
+        "name": "Koperen veteraan",
+        "info": "Speelde 10 uur"
+      },
+      "veteran2": {
+        "name": "IJzeren veteraan",
+        "info": "Speelde 50 uur"
+      },
+      "veteran3": {
+        "name": "Gouden veteraan",
+        "info": "Speelde 100 uur"
+      },
+      "veteran4": {
+        "name": "Diamanten veteraan",
+        "info": "Speelde 250 uur"
+      },
+      "veteran5": {
+        "name": "Netherieten veteraan",
+        "info": "Speelde 500 uur"
+      },
+      "generous1": {
+        "name": "Klein cadeau",
+        "info": "Gaf 1 cadeau"
+      },
+      "generous2": {
+        "name": "Cadeaugever",
+        "info": "Gaf 5 cadeaus"
+      },
+      "generous3": {
+        "name": "Gul",
+        "info": "Gaf 10 cadeaus"
+      },
+      "generous4": {
+        "name": "Hart van goud",
+        "info": "Gaf 20 cadeaus"
+      },
+      "generous5": {
+        "name": "Cadeaulegende",
+        "info": "Gaf 50 cadeaus"
+      },
+      "bughunter1": {
+        "name": "Grijze bugjager",
+        "info": "Vind 1 bug"
+      },
+      "bughunter2": {
+        "name": "Groene bugjager",
+        "info": "Vind 5 bugs"
+      },
+      "bughunter3": {
+        "name": "Gouden bugjager",
+        "info": "Vind 10 bugs"
+      },
+      "bughunter4": {
+        "name": "Regenboog-bugjager",
+        "info": "Vind 20 bugs"
+      },
+      "custom": {
+        "info": "Persoonlijk gegeven door JoxoTV"
+      }
+    },
+    "rarity": {
+      "common": "Gewoon",
+      "uncommon": "Ongewoon",
+      "rare": "Zeldzaam",
+      "epic": "Episch",
+      "legendary": "Legendarisch",
+      "mythic": "Mythisch",
+      "unique": "Uniek"
+    },
+    "decoration": {
+      "none": "Geen decoratie",
+      "leaves": "Jungle",
+      "autumn": "Herfst",
+      "water": "Waterring",
+      "kasa": "Kasa-hoed",
+      "clouds": "Sterrenwolken",
+      "terrarium": "Terrarium",
+      "suit": "Italiaans pak",
+      "cat": "Kat",
+      "snowfall": "Sneeuwval",
+      "reef": "Koraalrif",
+      "pharaoh": "Farao",
+      "storm": "Onweer",
+      "fire": "Vuurring",
+      "dragon": "Draak",
+      "halo": "Halo",
+      "rockets": "Vuurpijlen",
+      "santa": "Kerstmuts",
+      "party": "Feesthoed",
+      "bunny": "Konijnenoren",
+      "leafcat": "Bladerkat",
+      "maple": "Esdoorntak",
+      "eclipse": "Eclips",
+      "planets": "Planeten",
+      "sunflower": "Bloemenkrans",
+      "tulips": "Lentebloemen",
+      "wind": "Wervelwind"
+    },
+    "mod": {
+      "title": "Moderatie",
+      "comments": "Reacties",
+      "deleted": "Verwijderd",
+      "bio": "Beschrijvingen",
+      "search": "Speler ...",
+      "find": "Zoeken",
+      "delete": "Verwijderen",
+      "restore": "Herstellen",
+      "save": "Opslaan",
+      "comment": "%s bij %s",
+      "answer": "Antwoord van %s aan %s",
+      "none": "Hier is niets.",
+      "loading": "Laden ...",
+      "removed": "Reactie verwijderd.",
+      "restored": "De reactie is terug.",
+      "bioChanged": "Beschrijving opgeslagen.",
+      "bioRemoved": "Beschrijving verwijderd.",
+      "onlyMods": "Dit is alleen voor moderators.",
+      "nobody": "Deze speler gebruikt Profiles niet.",
+      "failed": "Dat lukte niet.",
+      "lock": "Mute/Ban",
+      "mute": "Mute",
+      "ban": "Ban",
+      "muteInfo": "Kan geen reacties, antwoorden en beschrijvingen meer schrijven.",
+      "banInfo": "Zoals een mute, en ook: geen cadeaus en geen plaats in de ranglijst.",
+      "hour": "%s uur",
+      "day": "%s dag",
+      "days": "%s dagen",
+      "forever": "Voor altijd",
+      "until": "tot %s",
+      "confirm": "Bevestigen",
+      "free": "Opheffen",
+      "allowed": "Mag alles.",
+      "locked": "Klaar, dit geldt vanaf nu.",
+      "freed": "De speler is weer vrij.",
+      "team": "Niet mogelijk, de speler hoort bij het team.",
+      "back": "Terug"
+    },
+    "error": {
+      "self_rep": "Je kunt jezelf geen reputatie geven.",
+      "self_comment": "Je kunt niet op je eigen profiel reageren.",
+      "already_commented": "Je hebt hier al gereageerd.",
+      "insufficient_coins": "Niet genoeg Coins.",
+      "missing_coins": "Je hebt nog %s Coins nodig.",
+      "already_owned": "Je hebt dit al.",
+      "not_owned": "Je hebt dit nog niet.",
+      "not_found": "Profiel niet gevonden.",
+      "empty_comment": "De reactie mag niet leeg zijn.",
+      "forbidden": "Dat kun je niet doen met deze reactie.",
+      "rate_limited": "Wacht even.",
+      "offline": "De server is nu niet bereikbaar. Probeer het later opnieuw.",
+      "invalid_coin_cost": "Ongeldige Coin-stap.",
+      "invalid_coins": "Ongeldig aantal Coins.",
+      "invalid_rank": "Onbekende rang.",
+      "unknown_frame": "Dit is niet in de shop.",
+      "insult": "Beledigingen zijn niet toegestaan.",
+      "invalid_link": "Dit is geen geldige naam.",
+      "nothing_to_claim": "Er is nu niets op te halen.",
+      "season_over": "Dit kun je nu niet kopen.",
+      "birthday_locked": "Je kunt je verjaardag maar één keer per jaar veranderen.",
+      "invalid_birthday": "Schrijf de dag zo: 24.12.",
+      "unknown_code": "Deze code bestaat niet of is verlopen.",
+      "code_used": "Je hebt deze code al gebruikt.",
+      "receiver_owns": "De speler heeft dit al.",
+      "too_many_gifts": "Je hebt vandaag genoeg gegeven. Kom morgen terug!",
+      "too_many_wishes": "Je kunt niet meer dan %s wensen hebben.",
+      "muted": "Je bent nu gemute.",
+      "comments_closed": "Je kunt hier niet reageren.",
+      "gift_refused": "Deze speler neemt nu geen cadeaus aan."
+    },
+    "order": {
+      "newest": "Nieuwste eerst",
+      "best": "Meeste rep eerst",
+      "positive": "Alleen positief",
+      "negative": "Alleen negatief"
+    },
+    "size": {
+      "small": "Klein",
+      "normal": "Normaal",
+      "large": "Groot",
+      "huge": "Reusachtig"
+    },
+    "status": {
+      "online": "Online",
+      "away": "Afwezig",
+      "busy": "Bezet",
+      "offline": "Offline"
+    },
+    "link": {
+      "discord": "Discord",
+      "youtube": "YouTube",
+      "twitch": "Twitch",
+      "tiktok": "TikTok",
+      "instagram": "Instagram",
+      "x": "X",
+      "snapchat": "Snapchat",
+      "kick": "Kick",
+      "spotify": "Spotify",
+      "steam": "Steam",
+      "reddit": "Reddit",
+      "github": "GitHub"
+    },
+    "task": {
+      "visit": "Bezoek %s profielen",
+      "comment": "Schrijf %s reactie",
+      "play": "Speel %s minuten",
+      "bio": "Wijzig je beschrijving",
+      "try_on": "Pas %s dingen",
+      "marathon": "Speel %s minuten"
+    },
+    "news": {
+      "title": "Nieuw in Profiles %s",
+      "1": "5 nieuwe frames, zoals herfst en heelal",
+      "2": "7 nieuwe decoraties, zoals de bladerkat",
+      "3": "Links naar 12 platforms, jij kiest",
+      "4": "Badges tonen de weg naar het volgende niveau",
+      "5": "Nieuw: Deens, Zweeds, Nederlands en Portugees",
+      "6": "Nieuwe beker, nieuw potlood en mooiere iconen",
+      "7": "Inloggen op de server is gerepareerd",
+      "8": "Niets is meer afgesneden aan de rand"
+    },
+    "intro": {
+      "1": {
+        "title": "Dit is je kaart",
+        "text": "Schrijf iets over jezelf en kies je favoriet. Iedereen kan het zien."
+      },
+      "2": {
+        "title": "Coins",
+        "text": "Je krijgt Coins voor het spelen. Klik erop om je beloning en je taken te zien."
+      },
+      "3": {
+        "title": "Frames en decoraties",
+        "text": "Hier koop je nieuwe looks. Klik op een plaatje om het te passen."
+      }
+    },
+    "audience": {
+      "all": "Iedereen",
+      "friends": "Vrienden",
+      "nobody": "Niemand"
+    },
+    "reason": {
+      "insult": "Belediging",
+      "spam": "Reclame",
+      "unfit": "Niet gepast",
+      "other": "Iets anders"
+    }
+  }
+}

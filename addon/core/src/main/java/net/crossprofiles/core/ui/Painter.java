@@ -8,12 +8,13 @@ public final class Painter {
 
   /** Visible height of the Minecraft font: 7 pixel capitals plus the shadow. */
   private static final float GLYPH_HEIGHT = 8.0F;
-  /** The dots of these letters stick out of the line in the Minecraft font. Here, the letters are as high as all others. */
-  private static final String SHORT_LETTERS = "\u00C4\u00D6\u00DC";
+  /** The dots and rings of these letters stick out of the line in the Minecraft font. Here, the letters are as high as all others. */
+  private static final String SHORT_LETTERS = "\u00C4\u00D6\u00DC\u00C5";
   private static final int[][] SHORT_ROWS = {
       {0b01010, 0, 0b01110, 0b10001, 0b11111, 0b10001, 0b10001},
       {0b01010, 0, 0b01110, 0b10001, 0b10001, 0b10001, 0b01110},
-      {0b01010, 0, 0b10001, 0b10001, 0b10001, 0b10001, 0b01110}
+      {0b01010, 0, 0b10001, 0b10001, 0b10001, 0b10001, 0b01110},
+      {0b00100, 0b01010, 0b01110, 0b10001, 0b11111, 0b10001, 0b10001}
   };
   private static final float MIN_TEXT_SCALE = 0.5F;
   /** Pixels of the monitor that stay free next to a large card, both sides together. */

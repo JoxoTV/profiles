@@ -15,7 +15,11 @@
           "turkish": "Turco",
           "polish": "Polaco",
           "french": "Francés",
-          "spanish": "Español"
+          "spanish": "Español",
+          "danish": "Danés",
+          "swedish": "Sueco",
+          "dutch": "Neerlandés",
+          "portuguese": "Portugués"
         }
       },
       "openProfileKey": {
@@ -83,7 +87,7 @@
       "disabled": "Profiles está desactivado.",
       "openingSelf": "Abriendo tu perfil...",
       "openingOther": "Abriendo el perfil de %s...",
-      "languageUsage": "Usa /profile language <español|english|deutsch|türkçe|polski|français|auto>.",
+      "languageUsage": "Usa /profile language <español|english|deutsch|dansk|svenska|nederlands|português|türkçe|polski|français|auto>.",
       "languageSet": "Profiles ahora está en español.",
       "coinsUsage": "Use /profile coins <amount>.",
       "coinsSet": "Coins set to %s.",
@@ -680,14 +684,14 @@
     },
     "news": {
       "title": "Novedades de Profiles %s",
-      "1": "Nueva copa e iconos más bonitos en la tarjeta",
-      "2": "Nuevo lápiz en el botón «Cambiar»",
+      "1": "5 marcos nuevos, como otoño y espacio",
+      "2": "7 decoraciones nuevas, como el gato de hojas",
       "3": "Enlaces a 12 plataformas, tú eliges",
-      "4": "Enlaces, estado y textos se guardan solos",
-      "5": "Códigos y lista de deseos, siempre ahí",
-      "6": "Las tarjetas abiertas se actualizan solas",
-      "7": "El inicio de sesión en el servidor está reparado",
-      "8": "Nuestro servidor está ahora día y noche"
+      "4": "Las insignias muestran cuánto falta",
+      "5": "Nuevo: danés, sueco, neerlandés y portugués",
+      "6": "Copa nueva, lápiz nuevo e iconos más bonitos",
+      "7": "La conexión con el servidor está reparada",
+      "8": "Ya nada queda cortado en los bordes"
     },
     "intro": {
       "1": {

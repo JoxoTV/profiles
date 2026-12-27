@@ -1,0 +1,722 @@
+{
+  "profiles": {
+    "settings": {
+      "name": "Profiles",
+      "enabled": {
+        "name": "Aktiverat"
+      },
+      "language": {
+        "name": "Språk",
+        "description": "Språk för profilen och kommandona. Automatiskt följer LabyMod.",
+        "entries": {
+          "auto": "Auto",
+          "german": "Tyska",
+          "english": "Engelska",
+          "turkish": "Turkiska",
+          "polish": "Polska",
+          "french": "Franska",
+          "spanish": "Spanska",
+          "danish": "Danska",
+          "swedish": "Svenska",
+          "dutch": "Nederländska",
+          "portuguese": "Portugisiska"
+        }
+      },
+      "openProfileKey": {
+        "name": "Öppna / stäng profilen",
+        "description": "P eller /profile öppnar din profil. P (när du inte skriver) eller ESC stänger den. /profile <Namn> eller mittenklick öppnar en annan spelares profil."
+      },
+      "showBulletPoint": {
+        "name": "Spelarmeny (mushjul)",
+        "description": "Visar ”Visa profil” i spelarmenyn när du mittenklickar på någon."
+      },
+      "online": {
+        "name": "Anslut till andra",
+        "description": "Alla ser din profil, och du kan skicka kommentarer och presenter. Om det är av stannar allt på din dator."
+      },
+      "animations": {
+        "name": "Animationer",
+        "description": "Dekorationer, emojis och märken rör sig."
+      },
+      "sounds": {
+        "name": "Ljud",
+        "description": "Ljud när du klickar, köper och tar på dig något."
+      },
+      "cardSize": {
+        "name": "Kortets storlek",
+        "description": "Hur stort profilkortet är på skärmen.",
+        "entries": {
+          "small": "Litet",
+          "normal": "Normalt",
+          "large": "Stort",
+          "huge": "Enormt"
+        }
+      },
+      "advanced": {
+        "name": "Avancerat",
+        "description": "För utveckling. Spelare behöver inte ändra något här.",
+        "backendUrl": {
+          "name": "Serverns adress",
+          "description": "Den Profiles-server som addonet ansluter till."
+        },
+        "offlinePreview": {
+          "name": "Profil på den här datorn",
+          "description": "Visar din sparade profil medan du inte är ansluten."
+        }
+      },
+      "header": {
+        "controls": {
+          "name": "Kontroller"
+        },
+        "card": {
+          "name": "Profilkort"
+        },
+        "advanced": {
+          "name": "Avancerat"
+        },
+        "online": {
+          "name": "Online"
+        }
+      }
+    },
+    "commands": {
+      "language": "sv",
+      "profile": {
+        "description": "Öppnar en spelares profil som gäller på alla servrar"
+      },
+      "disabled": "Profiles är avstängt.",
+      "openingSelf": "Öppnar din profil...",
+      "openingOther": "Öppnar profilen för %s...",
+      "languageUsage": "Använd /profile language <svenska|english|deutsch|dansk|nederlands|português|türkçe|polski|français|español|auto>.",
+      "languageSet": "Profiles är nu på svenska.",
+      "coinsUsage": "Use /profile coins <amount>.",
+      "coinsSet": "Coins set to %s.",
+      "coinsForbidden": "Only JoxoTV can set coins.",
+      "rankUsage": "Use /profile rank <Name> <FOUNDER|MOD|TEAM|LEGEND|VIP+|VIP|MEMBER>.",
+      "rankSet": "%s now has the rank %s.",
+      "rankForbidden": "Only JoxoTV can assign ranks.",
+      "badgeUsage": "Use /profile badge <Name> <Badge>, or with your own text: /profile badge <Name> :fire: Best builder. To take it away, add remove at the end.",
+      "badgeGiven": "%s now has the badge %s.",
+      "badgeRemoved": "%s no longer has the badge %s.",
+      "badgeExpired": "This badge is no longer available.",
+      "badgeForbidden": "Only JoxoTV can give out badges.",
+      "failed": "Det fungerade inte. Kolla namnet och försök igen.",
+      "words": {
+        "help": "help",
+        "language": "language",
+        "rank": "rank",
+        "badge": "badge",
+        "coins": "coins",
+        "remove": "remove",
+        "name": "Namn",
+        "emojis": "emojis",
+        "team": "team",
+        "github": "github",
+        "version": "version",
+        "report": "report",
+        "bug": "bug",
+        "web": "web",
+        "discord": "discord",
+        "apply": "apply",
+        "birthday": "birthday",
+        "tutorial": "tutorial"
+      },
+      "help": {
+        "title": "Det här kan du göra med /profile:",
+        "click": "Klicka för att lägga kommandot i chatten",
+        "own": "öppnar din profil",
+        "other": "öppnar någon annans profil",
+        "language": "byter språk",
+        "rank": "visar alla ranker",
+        "badge": "visar alla märken och hur du får dem",
+        "rankGive": "gives a player a rank",
+        "badgeGive": "gives a player a badge",
+        "emojis": "visar alla emojis med deras namn",
+        "team": "visar vilka som är i teamet",
+        "github": "öppnar GitHub-sidan",
+        "version": "visar vilken version du har",
+        "coins": "sets your coins",
+        "report": "anmäler en spelare, till exempel för en förolämpning",
+        "bug": "tar dig till vår Discord där du kan rapportera en bugg",
+        "bugGive": "counts a found bug, which gives the Bug Hunter badge",
+        "web": "öppnar vår webbplats med alla ramar, dekorationer och märken",
+        "discord": "bjuder in dig till vår Discord",
+        "apply": "visar hur du kan gå med i teamet",
+        "birthday": "ger dig ett märke på din födelsedag",
+        "tutorial": "visar dig introduktionen igen"
+      },
+      "bugUsage": "Use /profile bug <Name> [amount]. Without an amount, one bug is added.",
+      "bugsCounted": "%s has now found %s bugs.",
+      "reportPage": "Anmäl en spelare eller en bugg här med en ticket:",
+      "reportPlayer": "Öppna en ticket på vår Discord, välj \"Report a player\" och skriv %s:",
+      "bugPage": "Tack för hjälpen! Öppna en ticket på vår Discord:",
+      "ranksPage": "Alla ranker:",
+      "badgesPage": "Alla märken:",
+      "emojisPage": "Alla emojis:",
+      "teamPage": "Vårt team:",
+      "githubPage": "Profiles på GitHub:",
+      "version": "Du spelar med Profiles %s.",
+      "webPage": "Vår webbplats:",
+      "discordPage": "Gå med i vår Discord:",
+      "applyPage": "Ansök till teamet här:",
+      "birthdayUsage": "Använd /profile birthday <dag.månad>, till exempel /profile birthday 24.12.",
+      "birthdaySet": "Uppfattat! Du får ditt födelsedagsmärke den %s",
+      "birthdayLocked": "Du kan bara ändra din födelsedag en gång om året.",
+      "birthdayWish": "Grattis på födelsedagen, %s! Öppna din profil, en tårta väntar på dig.",
+      "tutorial": "Introduktionen startar."
+    },
+    "interaction": {
+      "viewProfile": "Visa profil"
+    },
+    "ui": {
+      "title": "PROFIL: %s",
+      "close": "X",
+      "delete": "x",
+      "nobody": "Ingen",
+      "loading": "Laddar profil...",
+      "loadError": "Profilen kunde inte laddas.",
+      "actionFailed": "Det fungerade inte. Försök igen.",
+      "coins": "%s Coins",
+      "streak": "STREAK",
+      "rep": "REP",
+      "bioPlaceholder": "Skriv en kort beskrivning...",
+      "bioTitle": "Beskrivning",
+      "emojiHint": "Klicka på en emoji eller skriv :happy:",
+      "emptyBio": "",
+      "favorite": "Favoritperson",
+      "favoritePlaceholder": "Spelarnamn",
+      "save": "Spara",
+      "edit": "Ändra",
+      "repMinus": "-",
+      "repPlus": "+",
+      "giveRep": "+Rep",
+      "giveRepCost": "+%s REP (%sc)",
+      "commentsTab": "Kommentarer (+%s)",
+      "framesTab": "Ramar",
+      "decorationsTab": "Deko",
+      "noComments": "Inga kommentarer än.",
+      "commentPlaceholder": "Skriv en kommentar...",
+      "selfComment": "Du kan inte kommentera din egen profil.",
+      "sendComment": "Skicka",
+      "sendTier": "Skicka · %sc (+%s Rep)",
+      "sendTierLine": "%sc · +%s Rep",
+      "commentRep": "+%s Rep",
+      "commentTier": "%s Coins (+%s Rep)",
+      "rankUpdated": "Rank satt: %s",
+      "free": "Gratis",
+      "price": "%s Coins",
+      "buy": "Köp",
+      "equip": "Använd",
+      "equipped": "Används",
+      "saved": "Sparat.",
+      "bioSaved": "Beskrivningen är sparad.",
+      "bioRefused": "Förolämpningar är inte tillåtna. Din beskrivning spärrades.",
+      "bioLocked": "Den här beskrivningen spärrades.",
+      "repGiven": "Gav +%s Rep.",
+      "commentSent": "Kommentaren är skickad.",
+      "commentDeleted": "Kommentaren är borttagen.",
+      "frameBought": "Ramen är köpt.",
+      "frameEquipped": "Ramen används nu.",
+      "decorationBought": "Dekorationen är köpt.",
+      "decorationEquipped": "Dekorationen används nu.",
+      "badgeSince": "sedan",
+      "bugsFound": "%s hittills",
+      "badgeNext": "Nästa: %s · %s kvar (%s/%s %s)",
+      "badgeTop": "Högsta nivån nådd",
+      "badgeUnits": {
+        "rep": "rep",
+        "hours": "timmar",
+        "presents": "presenter",
+        "bugs": "buggar",
+        "days": "dagar"
+      },
+      "edited": "ändrad",
+      "commentChanged": "Kommentaren är ändrad.",
+      "commentPinned": "Kommentaren är fäst.",
+      "commentUnpinned": "Kommentaren är lossad.",
+      "noPositive": "Inga positiva kommentarer.",
+      "noNegative": "Inga negativa kommentarer.",
+      "deleteComment": "Ta bort",
+      "changeComment": "Ändra",
+      "pin": "Fäst",
+      "unpin": "Lossa",
+      "cancel": "Avbryt",
+      "tryOn": "Prova",
+      "takeOff": "Ta av",
+      "trying": "Du provar bara. Klicka på bilden igen för att ta av det.",
+      "askBuy": "Vill du köpa det för %s Coins?",
+      "settings": "Inställningar",
+      "animations": "Animationer",
+      "sounds": "Ljud",
+      "size": "Storlek",
+      "on": "På",
+      "off": "Av",
+      "savePicture": "Spara profilen som bild",
+      "pictureSaved": "Sparad bland dina skärmbilder.",
+      "statusText": "Vad gör du?",
+      "ok": "OK",
+      "statusSaved": "Statusen är sparad.",
+      "linkTitle": "Ditt namn på %s",
+      "linkCopied": "%s är kopierat.",
+      "rewards": "Tjäna Coins",
+      "daily": "Daglig belöning (streak %s)",
+      "claimed": "Hämtad",
+      "earned": "+%s Coins!",
+      "understood": "Okej",
+      "next": "Nästa",
+      "until": "till %s",
+      "friends": "Vänner",
+      "friendsUnknown": "Anslut till LabyMod-chatten för att se dina vänner här.",
+      "friendsNone": "Du har inga vänner i LabyMod än.",
+      "birthday": "Födelsedag",
+      "enter": "Ange",
+      "birthdayQuestion": "Din födelsedag (dag.månad.)",
+      "birthdayTitle": "Grattis på födelsedagen!",
+      "birthdayText": "Din tårta är klar: födelsedagsmärket är nu ditt för alltid.",
+      "thanks": "Tack!",
+      "language": "Språk",
+      "give": "Ge",
+      "presentsFor": "Presenter till %s",
+      "presentsNone": "Det finns inget mer att ge.",
+      "askGive": "Vill du lägga %s Coins på %s?",
+      "given": "%s blir glad för din present!",
+      "presentFrom": "%s gav dig det här!",
+      "wishAdd": "Lägg till bland dina önskningar",
+      "wishRemove": "Ta bort från dina önskningar",
+      "wishAdded": "Det står på din önskelista.",
+      "wishRemoved": "Det står inte längre på din önskelista.",
+      "codeEnter": "Lös in en kod",
+      "codeTitle": "Ange din kod",
+      "redeem": "Lös in",
+      "codeItem": "Du fick %s!",
+      "emojisMoving": "Rör sig",
+      "emojisStill": "Står still",
+      "wishes": "Önskningar",
+      "wishesTitle": "Dina önskningar (%s/%s)",
+      "wishesNone": "Du har redan allt!",
+      "wishOn": "Önska",
+      "wishOff": "Ta bort",
+      "connected": "Ansluten",
+      "connectTitle": "Tillsammans med andra?",
+      "connectYes": "Ja, gärna!",
+      "connectNo": "Nej tack",
+      "connectDone": "Du är ansluten!",
+      "deleteData": "Radera mina data",
+      "deleteTitle": "Radera allt?",
+      "deleteText": "Din profil, dina Coins, köp och kommentarer försvinner från servern för alltid.",
+      "deleteYes": "Ja, radera",
+      "deleted": "Det finns inget kvar om dig på servern.",
+      "absent": "Den här spelaren är inte ansluten än.",
+      "connectText": "Alla ser din profil, och ni kan skicka kommentarer och presenter till varandra. För det sparar vår server din profil, alla kommentarer och din speltid. Allt skickas krypterat.",
+      "connectCoins": "Dina Coins börjar om där.",
+      "connectMore": "Vad sparas?",
+      "absentInvite": "Berätta om Profiles för den här spelaren!",
+      "commentsFrom": "Kommentarer från",
+      "ranking": "Topplista",
+      "topBadges": "Märken",
+      "topOwn": "Din plats: %s",
+      "topNone": "Ingen är här än.",
+      "reply": "Svara",
+      "replyChange": "Ändra ditt svar",
+      "replyTo": "Svar till %s",
+      "report": "Anmäl",
+      "reportTitle": "Vad är fel här?",
+      "reported": "Tack, teamet tittar på det.",
+      "protect": "Anmäl och blockera",
+      "reportProfile": "Anmäl profil",
+      "block": "Blockera spelare",
+      "unblock": "Ta bort blockering",
+      "blockDone": "%s är blockerad.",
+      "unblockDone": "%s är inte längre blockerad.",
+      "blockedInfo": "Du har blockerat den här spelaren.",
+      "commentsClosed": "Du kan inte kommentera här.",
+      "since": "Här sedan %s",
+      "lastSeen": "Senast online: %s",
+      "visitors": "Besökare: %s",
+      "agoNow": "just nu",
+      "agoMinutes": "för %s min. sedan",
+      "agoHours": "för %s timmar sedan",
+      "connectLater": "Du ansluts så snart servern är öppen.",
+      "links": "Dina länkar",
+      "linksInfo": "Klicka på en rad för att skriva ditt namn. Med en bock ser alla det."
+    },
+    "frame": {
+      "default": "Standardgrå",
+      "default_gray": "Standardgrå",
+      "stone": "Sten",
+      "mossy_forest": "Skog & Mossa",
+      "honey_oak": "Honung & Blommor",
+      "starry_sky": "Stjärnhimmel",
+      "cherry_blossom": "Körsbärsblom",
+      "desert": "Öken",
+      "snow": "Snö",
+      "ocean": "Under Vattnet",
+      "nether": "Nether",
+      "the_end": "The End",
+      "fireworks": "Fyrverkeri",
+      "autumn": "Höstlöv",
+      "eclipse": "Solförmörkelse",
+      "planets": "Rymden",
+      "sunflower": "Solrosor",
+      "wind": "Luft"
+    },
+    "badge": {
+      "og": {
+        "name": "OG",
+        "info": "Här från allra första början"
+      },
+      "staff": {
+        "name": "Profiles-medarbetare",
+        "info": "Hör till Profiles-teamet"
+      },
+      "champion": {
+        "name": "Champion",
+        "info": "Vann ett event av JoxoTV"
+      },
+      "designer": {
+        "name": "Designer",
+        "info": "Fick med en idé i addonet"
+      },
+      "creator": {
+        "name": "Creator",
+        "info": "Visar Profiles i videor och streams"
+      },
+      "beta": {
+        "name": "Betatestare",
+        "info": "Hjälpte till i betan"
+      },
+      "flame": {
+        "name": "Brinner på",
+        "info": "Kom tillbaka 30 dagar i rad"
+      },
+      "chatterbox": {
+        "name": "Pratkvarn",
+        "info": "Kommenterade på 100 profiler"
+      },
+      "collector": {
+        "name": "Samlare",
+        "info": "Köpte allt i shoppen"
+      },
+      "anniversary": {
+        "name": "Jubileum",
+        "info": "Med i ett helt år"
+      },
+      "friends": {
+        "name": "Vänkrets",
+        "info": "Har 10 vänner i LabyMod"
+      },
+      "nightowl": {
+        "name": "Nattuggla",
+        "info": "Spelade 1 timme på natten"
+      },
+      "birthday": {
+        "name": "Födelsedag",
+        "info": "Firade födelsedag med Profiles"
+      },
+      "unstoppable": {
+        "name": "Ostoppbar",
+        "info": "100 dagar i rad"
+      },
+      "explorer": {
+        "name": "Upptäckare",
+        "info": "Besökte 100 profiler"
+      },
+      "globetrotter": {
+        "name": "Globetrotter",
+        "info": "Spelade på 10 servrar"
+      },
+      "earlybird": {
+        "name": "Morgonpigg",
+        "info": "Spelade 1 timme på morgonen"
+      },
+      "busybee": {
+        "name": "Flitigt bi",
+        "info": "Klarade 50 uppgifter"
+      },
+      "saver": {
+        "name": "Spargris",
+        "info": "Hade 10 000 Coins på en gång"
+      },
+      "midnight": {
+        "name": "Nyårsafton",
+        "info": "Var där när året började"
+      },
+      "perfectweek": {
+        "name": "Perfekt vecka",
+        "info": "Alla uppgifter 7 dagar i rad"
+      },
+      "bestfriends": {
+        "name": "Bästa vänner",
+        "info": "Varandras favoritperson"
+      },
+      "famous": {
+        "name": "Berömd",
+        "info": "500 har besökt profilen"
+      },
+      "favorite1": {
+        "name": "Sympatisk",
+        "info": "Samlade 100 reputation"
+      },
+      "favorite2": {
+        "name": "Populär",
+        "info": "Samlade 500 reputation"
+      },
+      "favorite3": {
+        "name": "Publikfavorit",
+        "info": "Samlade 1 000 reputation"
+      },
+      "favorite4": {
+        "name": "Hjärter kung",
+        "info": "Samlade 5 000 reputation"
+      },
+      "favorite5": {
+        "name": "Hjärtlegend",
+        "info": "Samlade 10 000 reputation"
+      },
+      "veteran1": {
+        "name": "Kopparveteran",
+        "info": "Spelade i 10 timmar"
+      },
+      "veteran2": {
+        "name": "Järnveteran",
+        "info": "Spelade i 50 timmar"
+      },
+      "veteran3": {
+        "name": "Guldveteran",
+        "info": "Spelade i 100 timmar"
+      },
+      "veteran4": {
+        "name": "Diamantveteran",
+        "info": "Spelade i 250 timmar"
+      },
+      "veteran5": {
+        "name": "Netheritveteran",
+        "info": "Spelade i 500 timmar"
+      },
+      "generous1": {
+        "name": "Liten present",
+        "info": "Gav 1 present"
+      },
+      "generous2": {
+        "name": "Presentgivare",
+        "info": "Gav 5 presenter"
+      },
+      "generous3": {
+        "name": "Generös",
+        "info": "Gav 10 presenter"
+      },
+      "generous4": {
+        "name": "Hjärta av guld",
+        "info": "Gav 20 presenter"
+      },
+      "generous5": {
+        "name": "Presentlegend",
+        "info": "Gav 50 presenter"
+      },
+      "bughunter1": {
+        "name": "Grå buggjägare",
+        "info": "Hitta 1 bugg"
+      },
+      "bughunter2": {
+        "name": "Grön buggjägare",
+        "info": "Hitta 5 buggar"
+      },
+      "bughunter3": {
+        "name": "Gyllene buggjägare",
+        "info": "Hitta 10 buggar"
+      },
+      "bughunter4": {
+        "name": "Regnbågsbuggjägare",
+        "info": "Hitta 20 buggar"
+      },
+      "custom": {
+        "info": "Personligen utdelat av JoxoTV"
+      }
+    },
+    "rarity": {
+      "common": "Vanlig",
+      "uncommon": "Ovanlig",
+      "rare": "Sällsynt",
+      "epic": "Episk",
+      "legendary": "Legendarisk",
+      "mythic": "Mytisk",
+      "unique": "Unik"
+    },
+    "decoration": {
+      "none": "Ingen dekoration",
+      "leaves": "Djungel",
+      "autumn": "Höst",
+      "water": "Vattenring",
+      "kasa": "Kasa-hatt",
+      "clouds": "Stjärnmoln",
+      "terrarium": "Terrarium",
+      "suit": "Italiensk kostym",
+      "cat": "Katt",
+      "snowfall": "Snöfall",
+      "reef": "Korallrev",
+      "pharaoh": "Farao",
+      "storm": "Åskväder",
+      "fire": "Eldring",
+      "dragon": "Drake",
+      "halo": "Gloria",
+      "rockets": "Raketer",
+      "santa": "Tomteluva",
+      "party": "Partyhatt",
+      "bunny": "Kaninöron",
+      "leafcat": "Lövkatt",
+      "maple": "Lönngren",
+      "eclipse": "Förmörkelse",
+      "planets": "Planeter",
+      "sunflower": "Solroskrans",
+      "tulips": "Vårblommor",
+      "wind": "Virvelvind"
+    },
+    "mod": {
+      "title": "Moderering",
+      "comments": "Kommentarer",
+      "deleted": "Borttaget",
+      "bio": "Beskrivningar",
+      "search": "Spelare ...",
+      "find": "Sök",
+      "delete": "Ta bort",
+      "restore": "Återställ",
+      "save": "Spara",
+      "comment": "%s till %s",
+      "answer": "Svar från %s till %s",
+      "none": "Det finns inget här.",
+      "loading": "Laddar ...",
+      "removed": "Kommentaren är borttagen.",
+      "restored": "Kommentaren är tillbaka.",
+      "bioChanged": "Beskrivningen är sparad.",
+      "bioRemoved": "Beskrivningen är borttagen.",
+      "onlyMods": "Det här är bara för moderatorer.",
+      "nobody": "Den här spelaren använder inte Profiles.",
+      "failed": "Det fungerade inte.",
+      "lock": "Mute/Ban",
+      "mute": "Mute",
+      "ban": "Ban",
+      "muteInfo": "Kan inte längre skriva kommentarer, svar och beskrivningar.",
+      "banInfo": "Som en mute, och dessutom: inga presenter och ingen plats på topplistan.",
+      "hour": "%s timme",
+      "day": "%s dag",
+      "days": "%s dagar",
+      "forever": "För alltid",
+      "until": "till %s",
+      "confirm": "Bekräfta",
+      "free": "Upphäv",
+      "allowed": "Får göra allt.",
+      "locked": "Klart, det gäller från och med nu.",
+      "freed": "Spelaren är fri igen.",
+      "team": "Går inte, spelaren hör till teamet.",
+      "back": "Tillbaka"
+    },
+    "error": {
+      "self_rep": "Du kan inte ge dig själv reputation.",
+      "self_comment": "Du kan inte kommentera din egen profil.",
+      "already_commented": "Du har redan kommenterat här.",
+      "insufficient_coins": "Inte nog med Coins.",
+      "missing_coins": "Du behöver %s Coins till.",
+      "already_owned": "Du har redan det här.",
+      "not_owned": "Du har inte det här än.",
+      "not_found": "Profilen hittades inte.",
+      "empty_comment": "Kommentaren får inte vara tom.",
+      "forbidden": "Det kan du inte göra med den här kommentaren.",
+      "rate_limited": "Vänta en liten stund.",
+      "offline": "Servern går inte att nå just nu. Försök igen senare.",
+      "invalid_coin_cost": "Ogiltigt Coin-steg.",
+      "invalid_coins": "Ogiltigt antal Coins.",
+      "invalid_rank": "Okänd rank.",
+      "unknown_frame": "Det finns inte i shoppen.",
+      "insult": "Förolämpningar är inte tillåtna.",
+      "invalid_link": "Det är inte ett giltigt namn.",
+      "nothing_to_claim": "Det finns inget att hämta just nu.",
+      "season_over": "Det kan du inte köpa just nu.",
+      "birthday_locked": "Du kan bara ändra din födelsedag en gång om året.",
+      "invalid_birthday": "Skriv dagen så här: 24.12.",
+      "unknown_code": "Koden finns inte eller har gått ut.",
+      "code_used": "Du har redan använt den här koden.",
+      "receiver_owns": "Spelaren har redan det här.",
+      "too_many_gifts": "Du har gett nog för idag. Kom tillbaka imorgon!",
+      "too_many_wishes": "Du kan inte ha fler än %s önskningar.",
+      "muted": "Du är mutad just nu.",
+      "comments_closed": "Du kan inte kommentera här.",
+      "gift_refused": "Den här spelaren tar inte emot presenter just nu."
+    },
+    "order": {
+      "newest": "Nyaste först",
+      "best": "Mest rep först",
+      "positive": "Bara positiva",
+      "negative": "Bara negativa"
+    },
+    "size": {
+      "small": "Liten",
+      "normal": "Normal",
+      "large": "Stor",
+      "huge": "Enorm"
+    },
+    "status": {
+      "online": "Online",
+      "away": "Borta",
+      "busy": "Upptagen",
+      "offline": "Offline"
+    },
+    "link": {
+      "discord": "Discord",
+      "youtube": "YouTube",
+      "twitch": "Twitch",
+      "tiktok": "TikTok",
+      "instagram": "Instagram",
+      "x": "X",
+      "snapchat": "Snapchat",
+      "kick": "Kick",
+      "spotify": "Spotify",
+      "steam": "Steam",
+      "reddit": "Reddit",
+      "github": "GitHub"
+    },
+    "task": {
+      "visit": "Besök %s profiler",
+      "comment": "Skriv %s kommentar",
+      "play": "Spela i %s minuter",
+      "bio": "Ändra din beskrivning",
+      "try_on": "Prova %s saker",
+      "marathon": "Spela i %s minuter"
+    },
+    "news": {
+      "title": "Nytt i Profiles %s",
+      "1": "5 nya ramar, till exempel höst och rymden",
+      "2": "7 nya dekorationer, till exempel lövkatten",
+      "3": "Länkar till 12 plattformar, du väljer",
+      "4": "Märken visar vägen till nästa nivå",
+      "5": "Nytt: danska, svenska, nederländska, portugisiska",
+      "6": "Ny pokal, ny penna och finare ikoner",
+      "7": "Inloggningen till servern är lagad",
+      "8": "Inget är längre avklippt i kanten"
+    },
+    "intro": {
+      "1": {
+        "title": "Det här är ditt kort",
+        "text": "Skriv något om dig själv och välj din favoritperson. Alla kan se det."
+      },
+      "2": {
+        "title": "Coins",
+        "text": "Du får Coins för att spela. Klicka på dem för att se din belöning och dina uppgifter."
+      },
+      "3": {
+        "title": "Ramar och dekorationer",
+        "text": "Här köper du nya looks. Klicka på en bild för att prova den."
+      }
+    },
+    "audience": {
+      "all": "Alla",
+      "friends": "Vänner",
+      "nobody": "Ingen"
+    },
+    "reason": {
+      "insult": "Förolämpning",
+      "spam": "Reklam",
+      "unfit": "Olämpligt",
+      "other": "Något annat"
+    }
+  }
+}

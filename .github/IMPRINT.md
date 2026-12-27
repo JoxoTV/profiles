@@ -4,7 +4,7 @@ Offenlegung nach **§ 25 Abs. 5 Mediengesetz (MedienG)**, Österreich:
 
 | | |
 | --- | --- |
-| **Medieninhaber** | Josef Fuchs (JoxoTV) |
+| **Medieninhaber** | Johannes Fuchs (JoxoTV) |
 | **Wohnort** | Niederösterreich, Österreich |
 | **Gegenstand** | Profiles, ein kostenloses Addon für LabyMod |
 | **Art** | Privates Projekt: keine Firma, keine Werbung, keine Einnahmen |
@@ -60,7 +60,7 @@ Disclosure under **§ 25 (5) of the Austrian Media Act (MedienG)**:
 
 | | |
 | --- | --- |
-| **Media owner** | Josef Fuchs (JoxoTV) |
+| **Media owner** | Johannes Fuchs (JoxoTV) |
 | **Place of residence** | Lower Austria, Austria |
 | **Purpose** | Profiles, a free addon for LabyMod |
 | **Type** | Private project: no company, no ads, no income |

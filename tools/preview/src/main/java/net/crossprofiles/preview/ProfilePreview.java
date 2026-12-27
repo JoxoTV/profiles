@@ -57,7 +57,7 @@ public final class ProfilePreview {
     Assets assets = new Assets(Path.of(args[0]), Path.of(args[1]));
     ProfilePreview preview = new ProfilePreview(assets, "de_de");
     File out = Files.createDirectories(Path.of(args[2])).toFile();
-    for (String language : List.of("en_us", "tr_tr", "pl_pl", "fr_fr", "es_es")) {
+    for (String language : List.of("en_us", "tr_tr", "pl_pl", "fr_fr", "es_es", "da_dk", "sv_se", "nl_nl", "pt_br")) {
       new ProfilePreview(assets, language).language(out, language);
     }
     int rank = 0;

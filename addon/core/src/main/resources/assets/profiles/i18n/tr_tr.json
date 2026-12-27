@@ -15,7 +15,11 @@
           "turkish": "Türkçe",
           "polish": "Lehçe",
           "french": "Fransızca",
-          "spanish": "İspanyolca"
+          "spanish": "İspanyolca",
+          "danish": "Danca",
+          "swedish": "İsveççe",
+          "dutch": "Felemenkçe",
+          "portuguese": "Portekizce"
         }
       },
       "openProfileKey": {
@@ -83,7 +87,7 @@
       "disabled": "Profiles kapalı.",
       "openingSelf": "Profilin açılıyor...",
       "openingOther": "%s adlı oyuncunun profili açılıyor...",
-      "languageUsage": "Kullanım: /profile language <türkçe|english|deutsch|polski|français|español|auto>.",
+      "languageUsage": "Kullanım: /profile language <türkçe|english|deutsch|dansk|svenska|nederlands|português|polski|français|español|auto>.",
       "languageSet": "Profiles artık Türkçe.",
       "coinsUsage": "Use /profile coins <amount>.",
       "coinsSet": "Coins set to %s.",
@@ -680,14 +684,14 @@
     },
     "news": {
       "title": "Profiles %s ile yeni",
-      "1": "Kartta yeni kupa ve daha güzel simgeler",
-      "2": "“Düzenle” düğmesinde yeni kalem",
+      "1": "5 yeni çerçeve, örneğin sonbahar ve uzay",
+      "2": "7 yeni süs, örneğin yaprak kedisi",
       "3": "12 platforma bağlantı, sen seçersin",
-      "4": "Bağlantılar, durum ve yazılar kendi kaydolur",
-      "5": "Kodlar ve istek listesi artık hep orada",
-      "6": "Açık kartlar kendi kendine yenilenir",
+      "4": "Rozetler sonraki seviyeye kalanı gösterir",
+      "5": "Yeni: Danca, İsveççe, Felemenkçe, Portekizce",
+      "6": "Yeni kupa, yeni kalem ve daha güzel simgeler",
       "7": "Sunucuya giriş onarıldı",
-      "8": "Sunucumuz artık gece gündüz açık"
+      "8": "Kenarlarda artık hiçbir şey kesilmiyor"
     },
     "intro": {
       "1": {

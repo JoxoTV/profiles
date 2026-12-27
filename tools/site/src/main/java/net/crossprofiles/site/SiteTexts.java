@@ -23,7 +23,8 @@ record SiteTexts(String language, String name, String addon, Map<String, String>
   /** All languages in the order of the menu. German has the main address of the website. */
   static List<SiteTexts> all() throws IOException {
     return List.of(load("de", "Deutsch", "de_de"), load("en", "English", "en_us"), load("tr", "Türkçe", "tr_tr"),
-        load("pl", "Polski", "pl_pl"), load("fr", "Français", "fr_fr"), load("es", "Español", "es_es"));
+        load("pl", "Polski", "pl_pl"), load("fr", "Français", "fr_fr"), load("es", "Español", "es_es"), load("da", "Dansk", "da_dk"), load("sv", "Svenska", "sv_se"),
+        load("nl", "Nederlands", "nl_nl"), load("pt", "Português", "pt_br"));
   }
 
   private static SiteTexts load(String language, String name, String addon) throws IOException {

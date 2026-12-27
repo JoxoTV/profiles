@@ -15,7 +15,11 @@
           "turkish": "Turkish",
           "polish": "Polish",
           "french": "French",
-          "spanish": "Spanish"
+          "spanish": "Spanish",
+          "danish": "Danish",
+          "swedish": "Swedish",
+          "dutch": "Dutch",
+          "portuguese": "Portuguese"
         }
       },
       "openProfileKey": {
@@ -83,7 +87,7 @@
       "disabled": "Profiles is disabled.",
       "openingSelf": "Opening your profile...",
       "openingOther": "Opening profile of %s...",
-      "languageUsage": "Use /profile language <english|deutsch|türkçe|polski|français|español|auto>.",
+      "languageUsage": "Use /profile language <english|deutsch|dansk|svenska|nederlands|português|türkçe|polski|français|español|auto>.",
       "languageSet": "Profiles is now in English.",
       "coinsUsage": "Use /profile coins <amount>.",
       "coinsSet": "Coins set to %s.",
@@ -680,14 +684,14 @@
     },
     "news": {
       "title": "New in Profiles %s",
-      "1": "A new cup and nicer icons on the card",
-      "2": "A new pencil on the button \"Edit\"",
+      "1": "5 new frames, such as autumn and outer space",
+      "2": "7 new decorations, such as the leaf cat",
       "3": "Links to 12 platforms, you choose",
-      "4": "Links, status, and texts save themselves",
-      "5": "Codes and the wish list are always there now",
-      "6": "Open cards load themselves again",
+      "4": "Badges show the way to the next level",
+      "5": "New: Danish, Swedish, Dutch, and Portuguese",
+      "6": "A new cup, a new pencil, and nicer icons",
       "7": "The login to the server is repaired",
-      "8": "Our server is there day and night now"
+      "8": "Nothing is cut off at the edges anymore"
     },
     "intro": {
       "1": {

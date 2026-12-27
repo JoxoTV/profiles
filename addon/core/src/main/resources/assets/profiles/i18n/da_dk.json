@@ -1,0 +1,722 @@
+{
+  "profiles": {
+    "settings": {
+      "name": "Profiles",
+      "enabled": {
+        "name": "Slået til"
+      },
+      "language": {
+        "name": "Sprog",
+        "description": "Sprog for profilen og kommandoerne. Automatisk følger LabyMod.",
+        "entries": {
+          "auto": "Auto",
+          "german": "Tysk",
+          "english": "Engelsk",
+          "turkish": "Tyrkisk",
+          "polish": "Polsk",
+          "french": "Fransk",
+          "spanish": "Spansk",
+          "danish": "Dansk",
+          "swedish": "Svensk",
+          "dutch": "Hollandsk",
+          "portuguese": "Portugisisk"
+        }
+      },
+      "openProfileKey": {
+        "name": "Åbn / luk profil",
+        "description": "P eller /profile åbner din profil. P (når du ikke skriver) eller ESC lukker den. /profile <Navn> eller midterklik åbner en anden spillers profil."
+      },
+      "showBulletPoint": {
+        "name": "Spillermenu (musehjul)",
+        "description": "Viser „Se profil“ i spillermenuen, når du midterklikker på nogen."
+      },
+      "online": {
+        "name": "Forbind med andre",
+        "description": "Alle ser din profil, og du kan sende kommentarer og gaver. Er det slået fra, bliver alt på din computer."
+      },
+      "animations": {
+        "name": "Animationer",
+        "description": "Dekorationer, emojis og badges bevæger sig."
+      },
+      "sounds": {
+        "name": "Lyde",
+        "description": "Lyde, når du klikker, køber og tager noget på."
+      },
+      "cardSize": {
+        "name": "Kortets størrelse",
+        "description": "Hvor stort profilkortet er på skærmen.",
+        "entries": {
+          "small": "Lille",
+          "normal": "Normal",
+          "large": "Stor",
+          "huge": "Kæmpe"
+        }
+      },
+      "advanced": {
+        "name": "Avanceret",
+        "description": "Til udvikling. Spillere behøver ikke at ændre noget her.",
+        "backendUrl": {
+          "name": "Serverens adresse",
+          "description": "Den Profiles-server, som addonet forbinder til."
+        },
+        "offlinePreview": {
+          "name": "Profil på denne computer",
+          "description": "Viser din gemte profil, mens du ikke er forbundet."
+        }
+      },
+      "header": {
+        "controls": {
+          "name": "Styring"
+        },
+        "card": {
+          "name": "Profilkort"
+        },
+        "advanced": {
+          "name": "Avanceret"
+        },
+        "online": {
+          "name": "Online"
+        }
+      }
+    },
+    "commands": {
+      "language": "da",
+      "profile": {
+        "description": "Åbner en spillers profil, der gælder på alle servere"
+      },
+      "disabled": "Profiles er slået fra.",
+      "openingSelf": "Åbner din profil...",
+      "openingOther": "Åbner profilen for %s...",
+      "languageUsage": "Brug /profile language <dansk|english|deutsch|svenska|nederlands|português|türkçe|polski|français|español|auto>.",
+      "languageSet": "Profiles er nu på dansk.",
+      "coinsUsage": "Use /profile coins <amount>.",
+      "coinsSet": "Coins set to %s.",
+      "coinsForbidden": "Only JoxoTV can set coins.",
+      "rankUsage": "Use /profile rank <Name> <FOUNDER|MOD|TEAM|LEGEND|VIP+|VIP|MEMBER>.",
+      "rankSet": "%s now has the rank %s.",
+      "rankForbidden": "Only JoxoTV can assign ranks.",
+      "badgeUsage": "Use /profile badge <Name> <Badge>, or with your own text: /profile badge <Name> :fire: Best builder. To take it away, add remove at the end.",
+      "badgeGiven": "%s now has the badge %s.",
+      "badgeRemoved": "%s no longer has the badge %s.",
+      "badgeExpired": "This badge is no longer available.",
+      "badgeForbidden": "Only JoxoTV can give out badges.",
+      "failed": "Det virkede ikke. Tjek navnet, og prøv igen.",
+      "words": {
+        "help": "help",
+        "language": "language",
+        "rank": "rank",
+        "badge": "badge",
+        "coins": "coins",
+        "remove": "remove",
+        "name": "Navn",
+        "emojis": "emojis",
+        "team": "team",
+        "github": "github",
+        "version": "version",
+        "report": "report",
+        "bug": "bug",
+        "web": "web",
+        "discord": "discord",
+        "apply": "apply",
+        "birthday": "birthday",
+        "tutorial": "tutorial"
+      },
+      "help": {
+        "title": "Det kan du gøre med /profile:",
+        "click": "Klik for at sætte kommandoen i chatten",
+        "own": "åbner din profil",
+        "other": "åbner en andens profil",
+        "language": "skifter sproget",
+        "rank": "viser alle ranks",
+        "badge": "viser alle badges, og hvordan du får dem",
+        "rankGive": "gives a player a rank",
+        "badgeGive": "gives a player a badge",
+        "emojis": "viser alle emojis med deres navne",
+        "team": "viser, hvem der er i teamet",
+        "github": "åbner GitHub-siden",
+        "version": "viser, hvilken version du har",
+        "coins": "sets your coins",
+        "report": "anmelder en spiller, for eksempel på grund af en fornærmelse",
+        "bug": "tager dig til vores Discord, hvor du kan melde en fejl",
+        "bugGive": "counts a found bug, which gives the Bug Hunter badge",
+        "web": "åbner vores website med alle frames, dekorationer og badges",
+        "discord": "inviterer dig til vores Discord",
+        "apply": "viser, hvordan du kan komme med i teamet",
+        "birthday": "giver dig et badge på din fødselsdag",
+        "tutorial": "viser dig introduktionen igen"
+      },
+      "bugUsage": "Use /profile bug <Name> [amount]. Without an amount, one bug is added.",
+      "bugsCounted": "%s has now found %s bugs.",
+      "reportPage": "Anmeld en spiller eller en fejl her med en ticket:",
+      "reportPlayer": "Åbn en ticket på vores Discord, vælg \"Report a player\", og skriv %s:",
+      "bugPage": "Tak for hjælpen! Åbn en ticket på vores Discord:",
+      "ranksPage": "Alle ranks:",
+      "badgesPage": "Alle badges:",
+      "emojisPage": "Alle emojis:",
+      "teamPage": "Vores team:",
+      "githubPage": "Profiles på GitHub:",
+      "version": "Du spiller med Profiles %s.",
+      "webPage": "Vores website:",
+      "discordPage": "Kom med på vores Discord:",
+      "applyPage": "Søg om at komme med i teamet her:",
+      "birthdayUsage": "Brug /profile birthday <dag.måned>, for eksempel /profile birthday 24.12.",
+      "birthdaySet": "Modtaget! Du får dit fødselsdagsbadge den %s",
+      "birthdayLocked": "Du kan kun ændre din fødselsdag én gang om året.",
+      "birthdayWish": "Tillykke med fødselsdagen, %s! Åbn din profil, der venter en kage på dig.",
+      "tutorial": "Introduktionen starter."
+    },
+    "interaction": {
+      "viewProfile": "Se profil"
+    },
+    "ui": {
+      "title": "PROFIL: %s",
+      "close": "X",
+      "delete": "x",
+      "nobody": "Ingen",
+      "loading": "Indlæser profil...",
+      "loadError": "Profilen kunne ikke indlæses.",
+      "actionFailed": "Det virkede ikke. Prøv igen.",
+      "coins": "%s Coins",
+      "streak": "STREAK",
+      "rep": "REP",
+      "bioPlaceholder": "Skriv en kort beskrivelse...",
+      "bioTitle": "Beskrivelse",
+      "emojiHint": "Klik på en emoji, eller skriv :happy:",
+      "emptyBio": "",
+      "favorite": "Yndlingsperson",
+      "favoritePlaceholder": "Spillernavn",
+      "save": "Gem",
+      "edit": "Ret",
+      "repMinus": "-",
+      "repPlus": "+",
+      "giveRep": "+Rep",
+      "giveRepCost": "+%s REP (%sc)",
+      "commentsTab": "Kommentarer (+%s)",
+      "framesTab": "Frames",
+      "decorationsTab": "Deko",
+      "noComments": "Ingen kommentarer endnu.",
+      "commentPlaceholder": "Skriv en kommentar...",
+      "selfComment": "Du kan ikke kommentere din egen profil.",
+      "sendComment": "Send",
+      "sendTier": "Send · %sc (+%s Rep)",
+      "sendTierLine": "%sc · +%s Rep",
+      "commentRep": "+%s Rep",
+      "commentTier": "%s Coins (+%s Rep)",
+      "rankUpdated": "Rank sat: %s",
+      "free": "Gratis",
+      "price": "%s Coins",
+      "buy": "Køb",
+      "equip": "Brug",
+      "equipped": "I brug",
+      "saved": "Gemt.",
+      "bioSaved": "Beskrivelsen er gemt.",
+      "bioRefused": "Fornærmelser er ikke tilladt. Din beskrivelse blev spærret.",
+      "bioLocked": "Denne beskrivelse blev spærret.",
+      "repGiven": "Gav +%s Rep.",
+      "commentSent": "Kommentaren er sendt.",
+      "commentDeleted": "Kommentaren er slettet.",
+      "frameBought": "Frame købt.",
+      "frameEquipped": "Frame taget på.",
+      "decorationBought": "Dekoration købt.",
+      "decorationEquipped": "Dekoration taget på.",
+      "badgeSince": "siden",
+      "bugsFound": "%s indtil nu",
+      "badgeNext": "Næste: %s · %s mangler (%s/%s %s)",
+      "badgeTop": "Højeste niveau nået",
+      "badgeUnits": {
+        "rep": "rep",
+        "hours": "timer",
+        "presents": "gaver",
+        "bugs": "fejl",
+        "days": "dage"
+      },
+      "edited": "rettet",
+      "commentChanged": "Kommentaren er rettet.",
+      "commentPinned": "Kommentaren er fastgjort.",
+      "commentUnpinned": "Kommentaren er løsnet.",
+      "noPositive": "Ingen positive kommentarer.",
+      "noNegative": "Ingen negative kommentarer.",
+      "deleteComment": "Slet",
+      "changeComment": "Ret",
+      "pin": "Fastgør",
+      "unpin": "Løsn",
+      "cancel": "Annuller",
+      "tryOn": "Prøv",
+      "takeOff": "Tag af",
+      "trying": "Du prøver det kun. Klik på billedet igen for at tage det af.",
+      "askBuy": "Vil du virkelig købe det for %s Coins?",
+      "settings": "Indstillinger",
+      "animations": "Animationer",
+      "sounds": "Lyde",
+      "size": "Størrelse",
+      "on": "Til",
+      "off": "Fra",
+      "savePicture": "Gem profil som billede",
+      "pictureSaved": "Gemt hos dine screenshots.",
+      "statusText": "Hvad laver du?",
+      "ok": "OK",
+      "statusSaved": "Status gemt.",
+      "linkTitle": "Dit navn på %s",
+      "linkCopied": "%s er kopieret.",
+      "rewards": "Tjen Coins",
+      "daily": "Daglig belønning (streak %s)",
+      "claimed": "Hentet",
+      "earned": "+%s Coins!",
+      "understood": "Forstået",
+      "next": "Videre",
+      "until": "indtil %s",
+      "friends": "Venner",
+      "friendsUnknown": "Forbind til LabyMod-chatten for at se dine venner her.",
+      "friendsNone": "Du har ingen venner i LabyMod endnu.",
+      "birthday": "Fødselsdag",
+      "enter": "Indtast",
+      "birthdayQuestion": "Din fødselsdag (dag.måned.)",
+      "birthdayTitle": "Tillykke med fødselsdagen!",
+      "birthdayText": "Din kage er klar: Fødselsdagsbadget er nu dit for altid.",
+      "thanks": "Tak!",
+      "language": "Sprog",
+      "give": "Giv",
+      "presentsFor": "Gaver til %s",
+      "presentsNone": "Der er ikke mere at give.",
+      "askGive": "Vil du bruge %s Coins på %s?",
+      "given": "%s er glad for din gave!",
+      "presentFrom": "%s har givet dig dette!",
+      "wishAdd": "Føj til dine ønsker",
+      "wishRemove": "Fjern fra dine ønsker",
+      "wishAdded": "Det står på din ønskeliste.",
+      "wishRemoved": "Det står ikke længere på din ønskeliste.",
+      "codeEnter": "Indløs en kode",
+      "codeTitle": "Indtast din kode",
+      "redeem": "Indløs",
+      "codeItem": "Du har fået %s!",
+      "emojisMoving": "Bevæger sig",
+      "emojisStill": "Står stille",
+      "wishes": "Ønsker",
+      "wishesTitle": "Dine ønsker (%s/%s)",
+      "wishesNone": "Du har allerede alt!",
+      "wishOn": "Ønsk",
+      "wishOff": "Fjern",
+      "connected": "Forbundet",
+      "connectTitle": "Sammen med andre?",
+      "connectYes": "Ja tak!",
+      "connectNo": "Nej tak",
+      "connectDone": "Du er forbundet!",
+      "deleteData": "Slet mine data",
+      "deleteTitle": "Slette alt?",
+      "deleteText": "Din profil, dine Coins, køb og kommentarer forsvinder fra serveren for altid.",
+      "deleteYes": "Ja, slet",
+      "deleted": "Der er intet om dig tilbage på serveren.",
+      "absent": "Denne spiller er ikke forbundet endnu.",
+      "connectText": "Alle ser din profil, og I kan sende hinanden kommentarer og gaver. Til det gemmer vores server din profil, alle kommentarer og din spilletid. Alt sendes krypteret.",
+      "connectCoins": "Dine Coins starter forfra der.",
+      "connectMore": "Hvad gemmes?",
+      "absentInvite": "Fortæl denne spiller om Profiles!",
+      "commentsFrom": "Kommentarer fra",
+      "ranking": "Rangliste",
+      "topBadges": "Badges",
+      "topOwn": "Din plads: %s",
+      "topNone": "Der er ingen her endnu.",
+      "reply": "Svar",
+      "replyChange": "Ret dit svar",
+      "replyTo": "Svar til %s",
+      "report": "Anmeld",
+      "reportTitle": "Hvad er der galt her?",
+      "reported": "Tak, teamet ser på det.",
+      "protect": "Anmeld og bloker",
+      "reportProfile": "Anmeld profil",
+      "block": "Bloker spiller",
+      "unblock": "Fjern blokering",
+      "blockDone": "%s er blokeret.",
+      "unblockDone": "%s er ikke længere blokeret.",
+      "blockedInfo": "Du har blokeret denne spiller.",
+      "commentsClosed": "Du kan ikke kommentere her.",
+      "since": "Her siden %s",
+      "lastSeen": "Sidst online: %s",
+      "visitors": "Besøgende: %s",
+      "agoNow": "lige nu",
+      "agoMinutes": "for %s min. siden",
+      "agoHours": "for %s timer siden",
+      "connectLater": "Du bliver forbundet, så snart serveren er åben.",
+      "links": "Dine links",
+      "linksInfo": "Klik på en linje for at skrive dit navn. Med et flueben kan alle se det."
+    },
+    "frame": {
+      "default": "Standardgrå",
+      "default_gray": "Standardgrå",
+      "stone": "Sten",
+      "mossy_forest": "Skov & Mos",
+      "honey_oak": "Honning & Blomster",
+      "starry_sky": "Stjernehimmel",
+      "cherry_blossom": "Kirsebærblomst",
+      "desert": "Ørken",
+      "snow": "Sne",
+      "ocean": "Under Vandet",
+      "nether": "Nether",
+      "the_end": "The End",
+      "fireworks": "Fyrværkeri",
+      "autumn": "Efterårsløv",
+      "eclipse": "Solformørkelse",
+      "planets": "Rummet",
+      "sunflower": "Solsikker",
+      "wind": "Luft"
+    },
+    "badge": {
+      "og": {
+        "name": "OG",
+        "info": "Her fra allerførste start"
+      },
+      "staff": {
+        "name": "Profiles-medarbejder",
+        "info": "Hører til Profiles-teamet"
+      },
+      "champion": {
+        "name": "Champion",
+        "info": "Vandt et event af JoxoTV"
+      },
+      "designer": {
+        "name": "Designer",
+        "info": "Fik en idé med i addonet"
+      },
+      "creator": {
+        "name": "Creator",
+        "info": "Viser Profiles i videoer og streams"
+      },
+      "beta": {
+        "name": "Beta-tester",
+        "info": "Hjalp til i betaen"
+      },
+      "flame": {
+        "name": "Brænder på",
+        "info": "Kom tilbage 30 dage i træk"
+      },
+      "chatterbox": {
+        "name": "Sludrechatol",
+        "info": "Kommenterede på 100 profiler"
+      },
+      "collector": {
+        "name": "Samler",
+        "info": "Købte alt i shoppen"
+      },
+      "anniversary": {
+        "name": "Jubilæum",
+        "info": "Med i et helt år"
+      },
+      "friends": {
+        "name": "Vennekreds",
+        "info": "Har 10 venner i LabyMod"
+      },
+      "nightowl": {
+        "name": "Natugle",
+        "info": "Spillede 1 time om natten"
+      },
+      "birthday": {
+        "name": "Fødselsdag",
+        "info": "Fejrede fødselsdag med Profiles"
+      },
+      "unstoppable": {
+        "name": "Ustoppelig",
+        "info": "100 dage i træk"
+      },
+      "explorer": {
+        "name": "Opdagelsesrejsende",
+        "info": "Besøgte 100 profiler"
+      },
+      "globetrotter": {
+        "name": "Globetrotter",
+        "info": "Spillede på 10 servere"
+      },
+      "earlybird": {
+        "name": "Morgenfugl",
+        "info": "Spillede 1 time om morgenen"
+      },
+      "busybee": {
+        "name": "Flittig bi",
+        "info": "Klarede 50 opgaver"
+      },
+      "saver": {
+        "name": "Sparegris",
+        "info": "Havde 10.000 Coins på én gang"
+      },
+      "midnight": {
+        "name": "Nytårsaften",
+        "info": "Var der, da året begyndte"
+      },
+      "perfectweek": {
+        "name": "Perfekt uge",
+        "info": "Alle opgaver 7 dage i træk"
+      },
+      "bestfriends": {
+        "name": "Bedste venner",
+        "info": "Hinandens yndlingsperson"
+      },
+      "famous": {
+        "name": "Berømt",
+        "info": "500 har besøgt profilen"
+      },
+      "favorite1": {
+        "name": "Sympatisk",
+        "info": "Samlede 100 reputation"
+      },
+      "favorite2": {
+        "name": "Populær",
+        "info": "Samlede 500 reputation"
+      },
+      "favorite3": {
+        "name": "Publikumsfavorit",
+        "info": "Samlede 1.000 reputation"
+      },
+      "favorite4": {
+        "name": "Hjerterkonge",
+        "info": "Samlede 5.000 reputation"
+      },
+      "favorite5": {
+        "name": "Hjertelegende",
+        "info": "Samlede 10.000 reputation"
+      },
+      "veteran1": {
+        "name": "Kobberveteran",
+        "info": "Spillede i 10 timer"
+      },
+      "veteran2": {
+        "name": "Jernveteran",
+        "info": "Spillede i 50 timer"
+      },
+      "veteran3": {
+        "name": "Guldveteran",
+        "info": "Spillede i 100 timer"
+      },
+      "veteran4": {
+        "name": "Diamantveteran",
+        "info": "Spillede i 250 timer"
+      },
+      "veteran5": {
+        "name": "Netheritveteran",
+        "info": "Spillede i 500 timer"
+      },
+      "generous1": {
+        "name": "Lille gave",
+        "info": "Gav 1 gave"
+      },
+      "generous2": {
+        "name": "Gavegiver",
+        "info": "Gav 5 gaver"
+      },
+      "generous3": {
+        "name": "Gavmild",
+        "info": "Gav 10 gaver"
+      },
+      "generous4": {
+        "name": "Hjerte af guld",
+        "info": "Gav 20 gaver"
+      },
+      "generous5": {
+        "name": "Gavelegende",
+        "info": "Gav 50 gaver"
+      },
+      "bughunter1": {
+        "name": "Grå fejljæger",
+        "info": "Find 1 fejl"
+      },
+      "bughunter2": {
+        "name": "Grøn fejljæger",
+        "info": "Find 5 fejl"
+      },
+      "bughunter3": {
+        "name": "Gylden fejljæger",
+        "info": "Find 10 fejl"
+      },
+      "bughunter4": {
+        "name": "Regnbue-fejljæger",
+        "info": "Find 20 fejl"
+      },
+      "custom": {
+        "info": "Personligt givet af JoxoTV"
+      }
+    },
+    "rarity": {
+      "common": "Almindelig",
+      "uncommon": "Ualmindelig",
+      "rare": "Sjælden",
+      "epic": "Episk",
+      "legendary": "Legendarisk",
+      "mythic": "Mytisk",
+      "unique": "Unik"
+    },
+    "decoration": {
+      "none": "Ingen dekoration",
+      "leaves": "Jungle",
+      "autumn": "Efterår",
+      "water": "Ring af vand",
+      "kasa": "Kasa-hat",
+      "clouds": "Stjerneskyer",
+      "terrarium": "Terrarium",
+      "suit": "Italiensk jakkesæt",
+      "cat": "Kat",
+      "snowfall": "Snefald",
+      "reef": "Koralrev",
+      "pharaoh": "Farao",
+      "storm": "Tordenvejr",
+      "fire": "Ildring",
+      "dragon": "Drage",
+      "halo": "Glorie",
+      "rockets": "Raketter",
+      "santa": "Nissehue",
+      "party": "Festhat",
+      "bunny": "Kaninører",
+      "leafcat": "Løvkat",
+      "maple": "Ahorngren",
+      "eclipse": "Formørkelse",
+      "planets": "Planeter",
+      "sunflower": "Solsikkekrans",
+      "tulips": "Forårsblomster",
+      "wind": "Hvirvelvind"
+    },
+    "mod": {
+      "title": "Moderation",
+      "comments": "Kommentarer",
+      "deleted": "Slettet",
+      "bio": "Beskrivelser",
+      "search": "Spiller ...",
+      "find": "Søg",
+      "delete": "Slet",
+      "restore": "Gendan",
+      "save": "Gem",
+      "comment": "%s til %s",
+      "answer": "Svar fra %s til %s",
+      "none": "Her er ikke noget.",
+      "loading": "Indlæser ...",
+      "removed": "Kommentaren er slettet.",
+      "restored": "Kommentaren er tilbage.",
+      "bioChanged": "Beskrivelsen er gemt.",
+      "bioRemoved": "Beskrivelsen er slettet.",
+      "onlyMods": "Det her er kun for moderatorer.",
+      "nobody": "Denne spiller bruger ikke Profiles.",
+      "failed": "Det virkede ikke.",
+      "lock": "Mute/Ban",
+      "mute": "Mute",
+      "ban": "Ban",
+      "muteInfo": "Kan ikke længere skrive kommentarer, svar og beskrivelser.",
+      "banInfo": "Som en mute, og desuden: ingen gaver og ingen plads på ranglisten.",
+      "hour": "%s time",
+      "day": "%s dag",
+      "days": "%s dage",
+      "forever": "For altid",
+      "until": "indtil %s",
+      "confirm": "Bekræft",
+      "free": "Ophæv",
+      "allowed": "Må alt.",
+      "locked": "Færdig, det gælder fra nu af.",
+      "freed": "Spilleren er fri igen.",
+      "team": "Ikke muligt, spilleren hører til teamet.",
+      "back": "Tilbage"
+    },
+    "error": {
+      "self_rep": "Du kan ikke give dig selv reputation.",
+      "self_comment": "Du kan ikke kommentere din egen profil.",
+      "already_commented": "Du har allerede kommenteret her.",
+      "insufficient_coins": "Ikke nok Coins.",
+      "missing_coins": "Du mangler %s Coins.",
+      "already_owned": "Du har det allerede.",
+      "not_owned": "Du har det ikke endnu.",
+      "not_found": "Profilen blev ikke fundet.",
+      "empty_comment": "Kommentaren må ikke være tom.",
+      "forbidden": "Det kan du ikke gøre med denne kommentar.",
+      "rate_limited": "Vent lige et øjeblik.",
+      "offline": "Serveren kan ikke nås lige nu. Prøv igen senere.",
+      "invalid_coin_cost": "Ugyldigt Coin-trin.",
+      "invalid_coins": "Ugyldigt antal Coins.",
+      "invalid_rank": "Ukendt rank.",
+      "unknown_frame": "Det findes ikke i shoppen.",
+      "insult": "Fornærmelser er ikke tilladt.",
+      "invalid_link": "Det er ikke et gyldigt navn.",
+      "nothing_to_claim": "Der er ikke noget at hente lige nu.",
+      "season_over": "Det kan du ikke købe lige nu.",
+      "birthday_locked": "Du kan kun ændre din fødselsdag én gang om året.",
+      "invalid_birthday": "Skriv dagen sådan her: 24.12.",
+      "unknown_code": "Denne kode findes ikke eller er udløbet.",
+      "code_used": "Du har allerede brugt denne kode.",
+      "receiver_owns": "Spilleren har det allerede.",
+      "too_many_gifts": "Du har givet nok for i dag. Kom igen i morgen!",
+      "too_many_wishes": "Du kan ikke have flere end %s ønsker.",
+      "muted": "Du er mutet lige nu.",
+      "comments_closed": "Du kan ikke kommentere her.",
+      "gift_refused": "Denne spiller tager ikke imod gaver lige nu."
+    },
+    "order": {
+      "newest": "Nyeste først",
+      "best": "Mest rep først",
+      "positive": "Kun positive",
+      "negative": "Kun negative"
+    },
+    "size": {
+      "small": "Lille",
+      "normal": "Normal",
+      "large": "Stor",
+      "huge": "Kæmpe"
+    },
+    "status": {
+      "online": "Online",
+      "away": "Væk",
+      "busy": "Optaget",
+      "offline": "Offline"
+    },
+    "link": {
+      "discord": "Discord",
+      "youtube": "YouTube",
+      "twitch": "Twitch",
+      "tiktok": "TikTok",
+      "instagram": "Instagram",
+      "x": "X",
+      "snapchat": "Snapchat",
+      "kick": "Kick",
+      "spotify": "Spotify",
+      "steam": "Steam",
+      "reddit": "Reddit",
+      "github": "GitHub"
+    },
+    "task": {
+      "visit": "Besøg %s profiler",
+      "comment": "Skriv %s kommentar",
+      "play": "Spil i %s minutter",
+      "bio": "Ret din beskrivelse",
+      "try_on": "Prøv %s ting",
+      "marathon": "Spil i %s minutter"
+    },
+    "news": {
+      "title": "Nyt i Profiles %s",
+      "1": "5 nye frames, for eksempel efterår og rummet",
+      "2": "7 nye dekorationer, for eksempel løvkatten",
+      "3": "Links til 12 platforme, du vælger",
+      "4": "Badges viser vejen til næste niveau",
+      "5": "Nyt: dansk, svensk, hollandsk og portugisisk",
+      "6": "Ny pokal, ny blyant og flottere ikoner",
+      "7": "Login til serveren er repareret",
+      "8": "Intet er længere skåret af i kanten"
+    },
+    "intro": {
+      "1": {
+        "title": "Dette er dit kort",
+        "text": "Skriv noget om dig selv, og vælg din yndlingsperson. Alle kan se det."
+      },
+      "2": {
+        "title": "Coins",
+        "text": "Du får Coins for at spille. Klik på dem for at se din belønning og dine opgaver."
+      },
+      "3": {
+        "title": "Frames og dekorationer",
+        "text": "Her køber du nye looks. Klik på et billede for at prøve det."
+      }
+    },
+    "audience": {
+      "all": "Alle",
+      "friends": "Venner",
+      "nobody": "Ingen"
+    },
+    "reason": {
+      "insult": "Fornærmelse",
+      "spam": "Reklame",
+      "unfit": "Ikke passende",
+      "other": "Noget andet"
+    }
+  }
+}

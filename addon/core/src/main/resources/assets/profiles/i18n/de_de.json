@@ -15,7 +15,11 @@
           "turkish": "Türkisch",
           "polish": "Polnisch",
           "french": "Französisch",
-          "spanish": "Spanisch"
+          "spanish": "Spanisch",
+          "danish": "Dänisch",
+          "swedish": "Schwedisch",
+          "dutch": "Niederländisch",
+          "portuguese": "Portugiesisch"
         }
       },
       "openProfileKey": {
@@ -83,7 +87,7 @@
       "disabled": "Profiles ist deaktiviert.",
       "openingSelf": "Dein Profil wird geöffnet...",
       "openingOther": "Profil von %s wird geöffnet...",
-      "languageUsage": "Nutze /profile sprache <deutsch|english|türkçe|polski|français|español|auto>.",
+      "languageUsage": "Nutze /profile sprache <deutsch|english|dansk|svenska|nederlands|português|türkçe|polski|français|español|auto>.",
       "languageSet": "Profiles ist jetzt auf Deutsch.",
       "coinsUsage": "Nutze /profile coins <Anzahl>.",
       "coinsSet": "Coins gesetzt: %s.",
@@ -563,7 +567,7 @@
       "maple": "Ahornzweig",
       "eclipse": "Finsternis",
       "planets": "Planeten",
-      "sunflower": "Sonnenblumenkranz",
+      "sunflower": "Blumenkranz",
       "tulips": "Frühlingsblumen",
       "wind": "Luftwirbel"
     },
@@ -680,14 +684,14 @@
     },
     "news": {
       "title": "Neu in Profiles %s",
-      "1": "Neuer Pokal und schönere Icons auf der Karte",
-      "2": "Neuer Stift am Knopf „Ändern“",
+      "1": "5 neue Frames, zum Beispiel Herbst und Weltraum",
+      "2": "7 neue Dekos, zum Beispiel die Laubkatze",
       "3": "Links zu 12 Plattformen, du wählst aus",
-      "4": "Links, Status und Texte speichern sich von allein",
-      "5": "Codes und Wunschliste sind jetzt immer da",
-      "6": "Offene Karten laden sich von allein neu",
+      "4": "Badges zeigen, was zur nächsten Stufe fehlt",
+      "5": "Neu: Dänisch, Schwedisch, Niederländisch, Portugiesisch",
+      "6": "Neuer Pokal, neuer Stift und schönere Icons",
       "7": "Die Anmeldung am Server ist repariert",
-      "8": "Unser Server ist jetzt Tag und Nacht da"
+      "8": "Nichts ist mehr am Rand abgeschnitten"
     },
     "intro": {
       "1": {

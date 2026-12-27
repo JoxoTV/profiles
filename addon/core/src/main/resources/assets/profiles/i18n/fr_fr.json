@@ -15,7 +15,11 @@
           "turkish": "Turc",
           "polish": "Polonais",
           "french": "Français",
-          "spanish": "Espagnol"
+          "spanish": "Espagnol",
+          "danish": "Danois",
+          "swedish": "Suédois",
+          "dutch": "Néerlandais",
+          "portuguese": "Portugais"
         }
       },
       "openProfileKey": {
@@ -83,7 +87,7 @@
       "disabled": "Profiles est désactivé.",
       "openingSelf": "Ouverture de ton profil...",
       "openingOther": "Ouverture du profil de %s...",
-      "languageUsage": "Utilise /profile language <français|english|deutsch|türkçe|polski|español|auto>.",
+      "languageUsage": "Utilise /profile language <français|english|deutsch|dansk|svenska|nederlands|português|türkçe|polski|español|auto>.",
       "languageSet": "Profiles est maintenant en français.",
       "coinsUsage": "Use /profile coins <amount>.",
       "coinsSet": "Coins set to %s.",
@@ -680,14 +684,14 @@
     },
     "news": {
       "title": "Nouveau dans Profiles %s",
-      "1": "Nouvelle coupe et plus belles icônes sur la carte",
-      "2": "Nouveau crayon sur le bouton « Modifier »",
-      "3": "Liens vers 12 plateformes, tu choisis",
-      "4": "Liens, statut et textes s'enregistrent seuls",
-      "5": "Codes et liste d'envies sont toujours là",
-      "6": "Les cartes ouvertes se rechargent seules",
+      "1": "5 nouveaux cadres, comme automne et espace",
+      "2": "7 nouvelles décos, comme le chat des feuilles",
+      "3": "Liens vers 12 plateformes, à toi de choisir",
+      "4": "Les badges montrent le chemin du niveau suivant",
+      "5": "Nouveau : danois, suédois, néerlandais, portugais",
+      "6": "Nouvelle coupe, nouveau crayon, plus belles icônes",
       "7": "La connexion au serveur est réparée",
-      "8": "Notre serveur est là jour et nuit"
+      "8": "Plus rien n'est coupé sur les bords"
     },
     "intro": {
       "1": {

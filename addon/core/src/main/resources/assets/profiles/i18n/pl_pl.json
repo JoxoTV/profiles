@@ -15,7 +15,11 @@
           "turkish": "Turecki",
           "polish": "Polski",
           "french": "Francuski",
-          "spanish": "Hiszpański"
+          "spanish": "Hiszpański",
+          "danish": "Duński",
+          "swedish": "Szwedzki",
+          "dutch": "Holenderski",
+          "portuguese": "Portugalski"
         }
       },
       "openProfileKey": {
@@ -83,7 +87,7 @@
       "disabled": "Profiles jest wyłączone.",
       "openingSelf": "Otwieram twój profil...",
       "openingOther": "Otwieram profil gracza %s...",
-      "languageUsage": "Użyj /profile language <polski|english|deutsch|türkçe|français|español|auto>.",
+      "languageUsage": "Użyj /profile language <polski|english|deutsch|dansk|svenska|nederlands|português|türkçe|français|español|auto>.",
       "languageSet": "Profiles jest teraz po polsku.",
       "coinsUsage": "Use /profile coins <amount>.",
       "coinsSet": "Coins set to %s.",
@@ -680,14 +684,14 @@
     },
     "news": {
       "title": "Nowości w Profiles %s",
-      "1": "Nowy puchar i ładniejsze ikony na karcie",
-      "2": "Nowy ołówek na przycisku „Zmień”",
+      "1": "5 nowych ramek, na przykład jesień i kosmos",
+      "2": "7 nowych dekoracji, na przykład liściasty kot",
       "3": "Linki do 12 platform, ty wybierasz",
-      "4": "Linki, status i teksty zapisują się same",
-      "5": "Kody i lista życzeń są teraz zawsze",
-      "6": "Otwarte karty odświeżają się same",
-      "7": "Logowanie na serwer jest naprawione",
-      "8": "Nasz serwer działa teraz dzień i noc"
+      "4": "Odznaki pokazują drogę do następnego poziomu",
+      "5": "Nowe: duński, szwedzki, holenderski, portugalski",
+      "6": "Nowy puchar, nowy ołówek i ładniejsze ikony",
+      "7": "Logowanie do serwera jest naprawione",
+      "8": "Nic nie jest już ucięte na brzegach"
     },
     "intro": {
       "1": {

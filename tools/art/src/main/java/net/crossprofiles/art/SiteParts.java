@@ -142,6 +142,10 @@ final class SiteParts {
     all.put("flag-pl", flag("ffffff dc2440", "pl").image());
     all.put("flag-fr", flag("2444a4 ffffff ec3440", "fr").image());
     all.put("flag-es", flag("c4202c ffc42c", "es").image());
+    all.put("flag-da", flag("cc1c34 ffffff", "da").image());
+    all.put("flag-sv", flag("1c6cb0 ffd02c", "sv").image());
+    all.put("flag-nl", flag("bc2434 ffffff 24489c", "nl").image());
+    all.put("flag-pt", flag("1c9c4c ffdc2c 24448c ffffff", "pt").image());
     return all;
   }
 
@@ -386,6 +390,13 @@ final class SiteParts {
           case "pl" -> tones[y / 6];
           case "fr" -> tones[Math.min(2, x / 7)];
           case "es" -> tones[y < 3 || y > 8 ? 0 : 1];
+          case "nl" -> tones[y / 4];
+          case "da", "sv" -> tones[x > 5 && x < 9 || y > 4 && y < 7 ? 1 : 0];
+          case "pt" -> {
+            double middle = Math.hypot(x - 9.5, y - 5.5);
+            boolean band = middle < 3.2 && Math.abs(y - 5.2 - (x - 9.5) * .18) < .6;
+            yield tones[band ? 3 : middle < 3.2 ? 2 : Math.abs(x - 9.5) / 8.4 + Math.abs(y - 5.5) / 5 <= 1 ? 1 : 0];
+          }
           case "tr" -> {
             boolean moon = Math.hypot(x - 7, y - 5.5) < 3.7 && Math.hypot(x - 8.4, y - 5.5) >= 2.9;
             boolean star = x == 12 && y > 3 && y < 8 || y > 4 && y < 7 && x > 10 && x < 14;

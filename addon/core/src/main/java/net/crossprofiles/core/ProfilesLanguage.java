@@ -12,7 +12,11 @@ public enum ProfilesLanguage {
   TURKISH("tr_tr", "türkçe", "tr", "turkce", "turkish", "türkisch"),
   POLISH("pl_pl", "polski", "pl", "polish", "polnisch"),
   FRENCH("fr_fr", "français", "fr", "francais", "french", "französisch"),
-  SPANISH("es_es", "español", "es", "espanol", "spanish", "spanisch");
+  SPANISH("es_es", "español", "es", "espanol", "spanish", "spanisch"),
+  DANISH("da_dk", "dansk", "da", "danish", "dänisch"),
+  SWEDISH("sv_se", "svenska", "sv", "swedish", "schwedisch"),
+  DUTCH("nl_nl", "nederlands", "nl", "dutch", "niederländisch"),
+  PORTUGUESE("pt_br", "português", "pt", "portugues", "portuguese", "portugiesisch");
 
   private final String file;
   /** What players can type. The first word is the usual one. */
