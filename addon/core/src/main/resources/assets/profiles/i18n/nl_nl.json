@@ -669,7 +669,10 @@
       "too_many_wishes": "Je kunt niet meer dan %s wensen hebben.",
       "muted": "Je bent nu gemute.",
       "comments_closed": "Je kunt hier niet reageren.",
-      "gift_refused": "Deze speler neemt nu geen cadeaus aan."
+      "gift_refused": "Deze speler neemt nu geen cadeaus aan.",
+      "unknown_pet": "Dit dier bestaat niet.",
+      "pet_level": "Je dier heeft een hoger level nodig.",
+      "pet_happy": "Dit dier is vandaag al heel blij."
     },
     "order": {
       "newest": "Nieuwste eerst",
@@ -781,6 +784,143 @@
         "all": "Alle eieren gevonden! Dat is samen %s coins."
       },
       "trial": "Voorbeeld: alleen jij ziet dit"
+    },
+    "pet": {
+      "title": "Huisdieren",
+      "none": "Deze speler heeft nog geen huisdier.",
+      "card": "Jouw huisdier",
+      "first": "Neem je eerste huisdier, het is gratis!",
+      "kind": {
+        "snail": "Slak",
+        "cat": "Kat",
+        "frog": "Kikker",
+        "bee": "Bij",
+        "turtle": "Schildpad",
+        "fox": "Vos",
+        "bat": "Vleermuis",
+        "octopus": "Octopus",
+        "ghost": "Spook",
+        "dragon": "Draak"
+      },
+      "about": {
+        "snail": "Heeft nooit haast en laat glanzende pixels achter.",
+        "cat": "Slaapt het liefst op je naam.",
+        "frog": "Springt rond tussen je badges.",
+        "bee": "Vliegt graag uit op zoek naar bloemen.",
+        "turtle": "Loopt langzaam en verstopt zich als je klikt.",
+        "fox": "Verstopt zich achter de kaart en gluurt.",
+        "bat": "Hangt ondersteboven aan het frame en vliegt een rondje.",
+        "octopus": "Houdt je badges vast en maakt bubbels.",
+        "ghost": "Verdwijnt en duikt ergens anders op.",
+        "dragon": "Spuwt vuur en slaapt boven op het frame."
+      },
+      "tab": {
+        "info": "Info",
+        "look": "Uiterlijk",
+        "feats": "Prestaties",
+        "kinds": "Dieren"
+      },
+      "level": "Level %s",
+      "points": "%s van %s punten",
+      "top": "Hoogste level bereikt",
+      "next": "%s vanaf level %s",
+      "stage": {
+        "baby": "Baby",
+        "young": "Jong",
+        "adult": "Volwassen",
+        "special": "Bijzonder",
+        "master": "Meester"
+      },
+      "kindLabel": "Soort",
+      "strokes": "Geaaid",
+      "since": "Bij jou sinds",
+      "wears": "Draagt",
+      "featsLabel": "Prestaties",
+      "mood": "Humeur",
+      "moods": {
+        "playful": "Speels",
+        "sleepy": "Slaperig",
+        "curious": "Nieuwsgierig",
+        "shy": "Verlegen",
+        "brave": "Dapper",
+        "cozy": "Rustig"
+      },
+      "show": "Op de kaart tonen",
+      "hide": "Van de kaart halen",
+      "stroke": "Aaien",
+      "strokeHint": "Klik om het dier te aaien",
+      "rename": "Naam wijzigen",
+      "saveName": "Naam opslaan",
+      "colors": "Kleuren",
+      "items": "Accessoires",
+      "nothing": "Niets",
+      "fromLevel": "Vanaf level %s",
+      "ownWings": "Heeft al eigen vleugels",
+      "color": {
+        "brown": "Bruin",
+        "pink": "Roze",
+        "blue": "Blauw",
+        "green": "Groen",
+        "gold": "Goud",
+        "orange": "Oranje",
+        "black": "Zwart",
+        "white": "Wit",
+        "gray": "Grijs",
+        "tabby": "Cypers",
+        "yellow": "Geel",
+        "red": "Rood",
+        "purple": "Paars",
+        "ice": "IJs"
+      },
+      "item": {
+        "bow": "Strik",
+        "scarf": "Sjaal",
+        "flowers": "Bloemenkrans",
+        "glasses": "Zonnebril",
+        "hat": "Hoge hoed",
+        "santa": "Kerstmuts",
+        "crown": "Kroon",
+        "wings": "Kleine vleugels"
+      },
+      "free": "Gratis",
+      "take": "Gratis nemen",
+      "buy": "Kopen: %s coins",
+      "price": "%s coins",
+      "question": "Dit dier nemen: %s?",
+      "yes": "Ja, graag!",
+      "no": "Liever niet",
+      "welcome": "Welkom! Nieuw bij jou: %s",
+      "evolved": "%s is geëvolueerd: %s!",
+      "feat": {
+        "level_up": {
+          "name": "Eerste stap",
+          "info": "Bereik level 2"
+        },
+        "evolved": {
+          "name": "Opgegroeid",
+          "info": "Voor het eerst evolueren"
+        },
+        "stroked": {
+          "name": "Knuffeldier",
+          "info": "Word 10 keer geaaid"
+        },
+        "color": {
+          "name": "Nieuwe kleur",
+          "info": "Draag een andere kleur"
+        },
+        "item": {
+          "name": "Stijlvol!",
+          "info": "Doe een accessoire aan"
+        },
+        "level_25": {
+          "name": "Halverwege",
+          "info": "Bereik level 25"
+        },
+        "level_50": {
+          "name": "Meester",
+          "info": "Bereik level 50"
+        }
+      }
     }
   }
 }

@@ -17,6 +17,7 @@ final class PageArt {
     new NewYearScene(all).draw();
     new EasterScene(all).draw();
     EasterEggs.draw(all);
+    new PetScene(all).draw();
     PageFrames.draw(all);
     PageParts.draw(all);
     PageAnimals.draw(all);

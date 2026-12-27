@@ -669,7 +669,10 @@
       "too_many_wishes": "Du kan inte ha fler än %s önskningar.",
       "muted": "Du är mutad just nu.",
       "comments_closed": "Du kan inte kommentera här.",
-      "gift_refused": "Den här spelaren tar inte emot presenter just nu."
+      "gift_refused": "Den här spelaren tar inte emot presenter just nu.",
+      "unknown_pet": "Det djuret finns inte.",
+      "pet_level": "Ditt djur behöver en högre nivå.",
+      "pet_happy": "Det här djuret är redan mycket glatt idag."
     },
     "order": {
       "newest": "Nyaste först",
@@ -781,6 +784,143 @@
         "all": "Alla ägg hittade! Det blir %s coins."
       },
       "trial": "Förhandsvisning: bara du ser den"
+    },
+    "pet": {
+      "title": "Husdjur",
+      "none": "Den här spelaren har inget husdjur än.",
+      "card": "Ditt husdjur",
+      "first": "Skaffa ditt första husdjur, det är gratis!",
+      "kind": {
+        "snail": "Snigel",
+        "cat": "Katt",
+        "frog": "Groda",
+        "bee": "Bi",
+        "turtle": "Sköldpadda",
+        "fox": "Räv",
+        "bat": "Fladdermus",
+        "octopus": "Bläckfisk",
+        "ghost": "Spöke",
+        "dragon": "Drake"
+      },
+      "about": {
+        "snail": "Har aldrig bråttom och lämnar glittrande pixlar.",
+        "cat": "Sover helst på ditt namn.",
+        "frog": "Hoppar runt bland dina märken.",
+        "bee": "Flyger gärna ut och letar blommor.",
+        "turtle": "Går långsamt och gömmer sig när du klickar.",
+        "fox": "Gömmer sig bakom kortet och kikar fram.",
+        "bat": "Hänger upp och ner i ramen och flyger ett varv.",
+        "octopus": "Håller dina märken och gör bubblor.",
+        "ghost": "Försvinner och dyker upp någon annanstans.",
+        "dragon": "Sprutar eld och sover på ramen."
+      },
+      "tab": {
+        "info": "Info",
+        "look": "Utseende",
+        "feats": "Bedrifter",
+        "kinds": "Djur"
+      },
+      "level": "Nivå %s",
+      "points": "%s av %s poäng",
+      "top": "Högsta nivån nådd",
+      "next": "%s från nivå %s",
+      "stage": {
+        "baby": "Bebis",
+        "young": "Ung",
+        "adult": "Vuxen",
+        "special": "Speciell",
+        "master": "Mästare"
+      },
+      "kindLabel": "Art",
+      "strokes": "Klappat",
+      "since": "Hos dig sedan",
+      "wears": "Bär",
+      "featsLabel": "Bedrifter",
+      "mood": "Humör",
+      "moods": {
+        "playful": "Lekfull",
+        "sleepy": "Sömnig",
+        "curious": "Nyfiken",
+        "shy": "Blyg",
+        "brave": "Modig",
+        "cozy": "Mysig"
+      },
+      "show": "Visa på kortet",
+      "hide": "Ta bort från kortet",
+      "stroke": "Klappa",
+      "strokeHint": "Klicka för att klappa djuret",
+      "rename": "Byt namn",
+      "saveName": "Spara namnet",
+      "colors": "Färger",
+      "items": "Accessoarer",
+      "nothing": "Inget",
+      "fromLevel": "Från nivå %s",
+      "ownWings": "Har redan egna vingar",
+      "color": {
+        "brown": "Brun",
+        "pink": "Rosa",
+        "blue": "Blå",
+        "green": "Grön",
+        "gold": "Guld",
+        "orange": "Orange",
+        "black": "Svart",
+        "white": "Vit",
+        "gray": "Grå",
+        "tabby": "Spräcklig",
+        "yellow": "Gul",
+        "red": "Röd",
+        "purple": "Lila",
+        "ice": "Is"
+      },
+      "item": {
+        "bow": "Rosett",
+        "scarf": "Halsduk",
+        "flowers": "Blomsterkrans",
+        "glasses": "Solglasögon",
+        "hat": "Hög hatt",
+        "santa": "Tomteluva",
+        "crown": "Krona",
+        "wings": "Små vingar"
+      },
+      "free": "Gratis",
+      "take": "Hämta gratis",
+      "buy": "Köp: %s coins",
+      "price": "%s coins",
+      "question": "Skaffa det här djuret: %s?",
+      "yes": "Ja tack!",
+      "no": "Helst inte",
+      "welcome": "Välkommen! Ny hos dig: %s",
+      "evolved": "%s har utvecklats: %s!",
+      "feat": {
+        "level_up": {
+          "name": "Första steget",
+          "info": "Nå nivå 2"
+        },
+        "evolved": {
+          "name": "Växer upp",
+          "info": "Utvecklas för första gången"
+        },
+        "stroked": {
+          "name": "Gosig",
+          "info": "Bli klappad 10 gånger"
+        },
+        "color": {
+          "name": "Ny färg",
+          "info": "Bär en annan färg"
+        },
+        "item": {
+          "name": "Snyggt!",
+          "info": "Ta på en accessoar"
+        },
+        "level_25": {
+          "name": "Halvvägs",
+          "info": "Nå nivå 25"
+        },
+        "level_50": {
+          "name": "Mästare",
+          "info": "Nå nivå 50"
+        }
+      }
     }
   }
 }

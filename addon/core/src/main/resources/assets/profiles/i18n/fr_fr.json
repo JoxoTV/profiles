@@ -669,7 +669,10 @@
       "too_many_wishes": "Pas plus de %s souhaits.",
       "muted": "Tu es en sourdine pour le moment.",
       "comments_closed": "Tu ne peux pas commenter ici.",
-      "gift_refused": "Ce joueur n'accepte pas de cadeaux."
+      "gift_refused": "Ce joueur n'accepte pas de cadeaux.",
+      "unknown_pet": "Cet animal n'existe pas.",
+      "pet_level": "Ton animal a besoin d'un niveau plus élevé.",
+      "pet_happy": "Cet animal est déjà très heureux aujourd'hui."
     },
     "order": {
       "newest": "Les plus récents",
@@ -781,6 +784,143 @@
         "all": "Tous les œufs trouvés ! Ça fait %s coins."
       },
       "trial": "Aperçu : toi seul le vois"
+    },
+    "pet": {
+      "title": "Animaux",
+      "none": "Ce joueur n'a pas encore d'animal.",
+      "card": "Ton animal",
+      "first": "Prends ton premier animal, c'est gratuit !",
+      "kind": {
+        "snail": "Escargot",
+        "cat": "Chat",
+        "frog": "Grenouille",
+        "bee": "Abeille",
+        "turtle": "Tortue",
+        "fox": "Renard",
+        "bat": "Chauve-souris",
+        "octopus": "Pieuvre",
+        "ghost": "Fantôme",
+        "dragon": "Dragon"
+      },
+      "about": {
+        "snail": "Jamais pressé, il laisse des pixels brillants.",
+        "cat": "Adore dormir sur ton pseudo.",
+        "frog": "Saute entre tes badges.",
+        "bee": "Aime sortir chercher des fleurs.",
+        "turtle": "Marche lentement et se cache quand tu cliques.",
+        "fox": "Se cache derrière la carte et jette un œil.",
+        "bat": "Pend la tête en bas au cadre et fait un tour.",
+        "octopus": "Tient tes badges et fait des bulles.",
+        "ghost": "Disparaît et réapparaît ailleurs.",
+        "dragon": "Crache du feu et dort sur le cadre."
+      },
+      "tab": {
+        "info": "Infos",
+        "look": "Style",
+        "feats": "Exploits",
+        "kinds": "Animaux"
+      },
+      "level": "Niveau %s",
+      "points": "%s sur %s points",
+      "top": "Niveau maximum atteint",
+      "next": "%s dès le niveau %s",
+      "stage": {
+        "baby": "Bébé",
+        "young": "Jeune",
+        "adult": "Adulte",
+        "special": "Spécial",
+        "master": "Maître"
+      },
+      "kindLabel": "Espèce",
+      "strokes": "Caresses",
+      "since": "Avec toi depuis",
+      "wears": "Porte",
+      "featsLabel": "Exploits",
+      "mood": "Humeur",
+      "moods": {
+        "playful": "Joueur",
+        "sleepy": "Endormi",
+        "curious": "Curieux",
+        "shy": "Timide",
+        "brave": "Courageux",
+        "cozy": "Calme"
+      },
+      "show": "Montrer sur la carte",
+      "hide": "Retirer de la carte",
+      "stroke": "Caresser",
+      "strokeHint": "Clique pour caresser l'animal",
+      "rename": "Changer le nom",
+      "saveName": "Enregistrer le nom",
+      "colors": "Couleurs",
+      "items": "Accessoires",
+      "nothing": "Rien",
+      "fromLevel": "Dès le niveau %s",
+      "ownWings": "A déjà ses propres ailes",
+      "color": {
+        "brown": "Marron",
+        "pink": "Rose",
+        "blue": "Bleu",
+        "green": "Vert",
+        "gold": "Or",
+        "orange": "Orange",
+        "black": "Noir",
+        "white": "Blanc",
+        "gray": "Gris",
+        "tabby": "Tigré",
+        "yellow": "Jaune",
+        "red": "Rouge",
+        "purple": "Violet",
+        "ice": "Glace"
+      },
+      "item": {
+        "bow": "Nœud",
+        "scarf": "Écharpe",
+        "flowers": "Couronne de fleurs",
+        "glasses": "Lunettes de soleil",
+        "hat": "Haut-de-forme",
+        "santa": "Bonnet de Noël",
+        "crown": "Couronne",
+        "wings": "Petites ailes"
+      },
+      "free": "Gratuit",
+      "take": "Prendre gratuitement",
+      "buy": "Acheter : %s coins",
+      "price": "%s coins",
+      "question": "Prendre cet animal : %s ?",
+      "yes": "Oui, volontiers !",
+      "no": "Plutôt pas",
+      "welcome": "Bienvenue ! Nouveau chez toi : %s",
+      "evolved": "%s a évolué : %s !",
+      "feat": {
+        "level_up": {
+          "name": "Premier pas",
+          "info": "Atteindre le niveau 2"
+        },
+        "evolved": {
+          "name": "Il grandit",
+          "info": "Évoluer pour la première fois"
+        },
+        "stroked": {
+          "name": "Tout doux",
+          "info": "Être caressé 10 fois"
+        },
+        "color": {
+          "name": "Nouvelle robe",
+          "info": "Porter une autre couleur"
+        },
+        "item": {
+          "name": "Élégant !",
+          "info": "Mettre un accessoire"
+        },
+        "level_25": {
+          "name": "Mi-chemin",
+          "info": "Atteindre le niveau 25"
+        },
+        "level_50": {
+          "name": "Maître",
+          "info": "Atteindre le niveau 50"
+        }
+      }
     }
   }
 }

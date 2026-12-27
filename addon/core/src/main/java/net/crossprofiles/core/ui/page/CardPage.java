@@ -5,6 +5,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.IntFunction;
 import net.crossprofiles.core.shared.Catalog;
 import net.crossprofiles.core.shared.Extras;
 import net.crossprofiles.core.shared.Festival;
@@ -46,6 +47,8 @@ public abstract class CardPage {
   protected static final float SMALL = 0.67F;
   protected static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy");
   protected static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd.MM.");
+  /** Bright gold for the one choice that counts. */
+  protected static final ProfilePalette.Tones CHOSEN = new ProfilePalette.Tones(0xFF3A1C04, 0xFF9C5C10, 0xFFD89428, 0xFFFFE08C);
   private static final Painter.Sheet COIN = new Painter.Sheet("page_coin.png", 8, 1, 14, 14);
   private static final Painter.Sheet GLOW = new Painter.Sheet("page_glow.png", 1, 1, 64, 64);
   /** How long the shown coins count up. */
@@ -225,6 +228,19 @@ public abstract class CardPage {
   protected void button(float[] slot, ProfilePalette.Tones tones, String label) {
     this.p.button(slot, tones, this.hovered(slot));
     this.p.centered(label, slot[0], slot[1], slot[2], slot[3], WHITE, 1.0F);
+  }
+
+  /** Buttons in a row or a table of which one is chosen. All of them have the same font size, so a long word makes the others smaller, too. */
+  protected void choices(IntFunction<float[]> slots, List<String> labels, int chosen) {
+    float scale = 1.0F;
+    for (int i = 0; i < labels.size(); i++) {
+      scale = this.p.textWidth(labels.get(i), 1.0F) > slots.apply(i)[2] - 4 ? SMALL : scale;
+    }
+    for (int i = 0; i < labels.size(); i++) {
+      float[] slot = slots.apply(i);
+      this.p.button(slot, i == chosen ? CHOSEN : this.theme.button(), this.hovered(slot));
+      this.p.centered(labels.get(i), slot[0], slot[1], slot[2], slot[3], i == chosen ? 0xFFFFFBE0 : 0xFFE4DCD0, scale);
+    }
   }
 
   /** Dark panel on which everybody can read. */

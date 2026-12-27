@@ -381,6 +381,16 @@ public final class Extras {
     return garden(owner.garden.help(name, day));
   }
 
+  /** Only the animal on the card. It comes along when the player visits somebody. */
+  public Extras company() {
+    Extras company = new Extras();
+    if (this.pets.containsKey(this.pet)) {
+      company.pet = this.pet;
+      company.pets.put(this.pet, this.pets.get(this.pet));
+    }
+    return company;
+  }
+
   /** What other players get to see. */
   public Extras visible() {
     Extras seen = new Extras();

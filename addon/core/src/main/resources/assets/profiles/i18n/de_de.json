@@ -669,7 +669,10 @@
       "too_many_wishes": "Mehr als %s Wünsche gehen nicht.",
       "muted": "Du bist gerade stummgeschaltet.",
       "comments_closed": "Hier kannst du nicht kommentieren.",
-      "gift_refused": "Dieser Spieler nimmt gerade keine Geschenke an."
+      "gift_refused": "Dieser Spieler nimmt gerade keine Geschenke an.",
+      "unknown_pet": "Dieses Tier gibt es nicht.",
+      "pet_level": "Dafür braucht dein Tier ein höheres Level.",
+      "pet_happy": "Dieses Tier ist heute schon sehr glücklich."
     },
     "order": {
       "newest": "Neueste zuerst",
@@ -781,6 +784,143 @@
         "all": "Alle Eier gefunden! Zusammen sind das %s Coins."
       },
       "trial": "Testansicht: Nur du siehst das"
+    },
+    "pet": {
+      "title": "Haustiere",
+      "none": "Dieser Spieler hat noch kein Tier.",
+      "card": "Dein Tier",
+      "first": "Hol dir dein erstes Tier, es ist kostenlos!",
+      "kind": {
+        "snail": "Schnecke",
+        "cat": "Katze",
+        "frog": "Frosch",
+        "bee": "Biene",
+        "turtle": "Schildkröte",
+        "fox": "Fuchs",
+        "bat": "Fledermaus",
+        "octopus": "Oktopus",
+        "ghost": "Geist",
+        "dragon": "Drache"
+      },
+      "about": {
+        "snail": "Hat es nie eilig und hinterlässt glänzende Pixel.",
+        "cat": "Schläft am liebsten auf deinem Namen.",
+        "frog": "Hüpft zwischen deinen Badges herum.",
+        "bee": "Fliegt gern hinaus und sucht Blüten.",
+        "turtle": "Geht langsam und versteckt sich, wenn du klickst.",
+        "fox": "Versteckt sich hinter der Karte und lugt hervor.",
+        "bat": "Hängt kopfüber am Rahmen und fliegt eine Runde.",
+        "octopus": "Hält deine Badges fest und macht Blasen.",
+        "ghost": "Verschwindet und taucht woanders wieder auf.",
+        "dragon": "Speit Feuer und schläft oben auf dem Rahmen."
+      },
+      "tab": {
+        "info": "Info",
+        "look": "Aussehen",
+        "feats": "Erfolge",
+        "kinds": "Tiere"
+      },
+      "level": "Level %s",
+      "points": "%s von %s Punkten",
+      "top": "Höchstes Level erreicht",
+      "next": "%s ab Level %s",
+      "stage": {
+        "baby": "Baby",
+        "young": "Jung",
+        "adult": "Erwachsen",
+        "special": "Besonders",
+        "master": "Meister"
+      },
+      "kindLabel": "Art",
+      "strokes": "Gestreichelt",
+      "since": "Bei dir seit",
+      "wears": "Trägt",
+      "featsLabel": "Erfolge",
+      "mood": "Laune",
+      "moods": {
+        "playful": "Verspielt",
+        "sleepy": "Verschlafen",
+        "curious": "Neugierig",
+        "shy": "Schüchtern",
+        "brave": "Mutig",
+        "cozy": "Gemütlich"
+      },
+      "show": "Auf der Karte zeigen",
+      "hide": "Von der Karte nehmen",
+      "stroke": "Streicheln",
+      "strokeHint": "Klick, um das Tier zu streicheln",
+      "rename": "Namen ändern",
+      "saveName": "Namen speichern",
+      "colors": "Farben",
+      "items": "Accessoires",
+      "nothing": "Nichts",
+      "fromLevel": "Ab Level %s",
+      "ownWings": "Hat schon eigene Flügel",
+      "color": {
+        "brown": "Braun",
+        "pink": "Rosa",
+        "blue": "Blau",
+        "green": "Grün",
+        "gold": "Gold",
+        "orange": "Orange",
+        "black": "Schwarz",
+        "white": "Weiß",
+        "gray": "Grau",
+        "tabby": "Getigert",
+        "yellow": "Gelb",
+        "red": "Rot",
+        "purple": "Lila",
+        "ice": "Eis"
+      },
+      "item": {
+        "bow": "Schleife",
+        "scarf": "Schal",
+        "flowers": "Blumenkranz",
+        "glasses": "Sonnenbrille",
+        "hat": "Zylinder",
+        "santa": "Nikolausmütze",
+        "crown": "Krone",
+        "wings": "Kleine Flügel"
+      },
+      "free": "Gratis",
+      "take": "Kostenlos holen",
+      "buy": "Kaufen: %s Coins",
+      "price": "%s Coins",
+      "question": "Dieses Tier holen: %s?",
+      "yes": "Ja, gerne!",
+      "no": "Lieber nicht",
+      "welcome": "Willkommen! Neu bei dir: %s",
+      "evolved": "%s hat sich entwickelt: %s!",
+      "feat": {
+        "level_up": {
+          "name": "Erster Schritt",
+          "info": "Level 2 erreichen"
+        },
+        "evolved": {
+          "name": "Großgeworden",
+          "info": "Sich zum ersten Mal entwickeln"
+        },
+        "stroked": {
+          "name": "Kuscheltier",
+          "info": "10-mal gestreichelt werden"
+        },
+        "color": {
+          "name": "Neues Kleid",
+          "info": "Eine andere Farbe tragen"
+        },
+        "item": {
+          "name": "Schick!",
+          "info": "Ein Accessoire anziehen"
+        },
+        "level_25": {
+          "name": "Halbzeit",
+          "info": "Level 25 erreichen"
+        },
+        "level_50": {
+          "name": "Meister",
+          "info": "Level 50 erreichen"
+        }
+      }
     }
   }
 }

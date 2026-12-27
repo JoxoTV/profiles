@@ -669,7 +669,10 @@
       "too_many_wishes": "You cannot have more than %s wishes.",
       "muted": "You are muted right now.",
       "comments_closed": "You cannot comment here.",
-      "gift_refused": "This player takes no presents right now."
+      "gift_refused": "This player takes no presents right now.",
+      "unknown_pet": "This pet does not exist.",
+      "pet_level": "Your pet needs a higher level for this.",
+      "pet_happy": "This pet is very happy for today."
     },
     "order": {
       "newest": "Newest first",
@@ -781,6 +784,143 @@
         "all": "You have found all eggs! That makes %s coins."
       },
       "trial": "Preview: only you can see this"
+    },
+    "pet": {
+      "title": "Pets",
+      "none": "This player has no pet yet.",
+      "card": "Your pet",
+      "first": "Get your first pet, it is free!",
+      "kind": {
+        "snail": "Snail",
+        "cat": "Cat",
+        "frog": "Frog",
+        "bee": "Bee",
+        "turtle": "Turtle",
+        "fox": "Fox",
+        "bat": "Bat",
+        "octopus": "Octopus",
+        "ghost": "Ghost",
+        "dragon": "Dragon"
+      },
+      "about": {
+        "snail": "Is never in a hurry and leaves shiny pixels.",
+        "cat": "Loves to sleep on your name.",
+        "frog": "Hops around between your badges.",
+        "bee": "Likes to fly out and look for blossoms.",
+        "turtle": "Walks slowly and hides when you click.",
+        "fox": "Hides behind the card and peeks out.",
+        "bat": "Hangs upside down from the frame and flies a round.",
+        "octopus": "Holds your badges and makes bubbles.",
+        "ghost": "Vanishes and shows up somewhere else.",
+        "dragon": "Breathes fire and sleeps on top of the frame."
+      },
+      "tab": {
+        "info": "Info",
+        "look": "Look",
+        "feats": "Feats",
+        "kinds": "Pets"
+      },
+      "level": "Level %s",
+      "points": "%s of %s points",
+      "top": "Highest level reached",
+      "next": "%s from level %s",
+      "stage": {
+        "baby": "Baby",
+        "young": "Young",
+        "adult": "Grown up",
+        "special": "Special",
+        "master": "Master"
+      },
+      "kindLabel": "Kind",
+      "strokes": "Strokes",
+      "since": "With you since",
+      "wears": "Wears",
+      "featsLabel": "Feats",
+      "mood": "Mood",
+      "moods": {
+        "playful": "Playful",
+        "sleepy": "Sleepy",
+        "curious": "Curious",
+        "shy": "Shy",
+        "brave": "Brave",
+        "cozy": "Cozy"
+      },
+      "show": "Show on the card",
+      "hide": "Take off the card",
+      "stroke": "Stroke",
+      "strokeHint": "Click to stroke the pet",
+      "rename": "Change the name",
+      "saveName": "Save the name",
+      "colors": "Colors",
+      "items": "Accessories",
+      "nothing": "Nothing",
+      "fromLevel": "From level %s",
+      "ownWings": "Has wings of its own",
+      "color": {
+        "brown": "Brown",
+        "pink": "Pink",
+        "blue": "Blue",
+        "green": "Green",
+        "gold": "Gold",
+        "orange": "Orange",
+        "black": "Black",
+        "white": "White",
+        "gray": "Gray",
+        "tabby": "Tabby",
+        "yellow": "Yellow",
+        "red": "Red",
+        "purple": "Purple",
+        "ice": "Ice"
+      },
+      "item": {
+        "bow": "Bow",
+        "scarf": "Scarf",
+        "flowers": "Flower Wreath",
+        "glasses": "Sunglasses",
+        "hat": "Top Hat",
+        "santa": "Santa Hat",
+        "crown": "Crown",
+        "wings": "Little Wings"
+      },
+      "free": "Free",
+      "take": "Get it for free",
+      "buy": "Buy: %s coins",
+      "price": "%s coins",
+      "question": "Get this pet: %s?",
+      "yes": "Yes, please!",
+      "no": "Rather not",
+      "welcome": "Welcome! New with you: %s",
+      "evolved": "%s has evolved: %s!",
+      "feat": {
+        "level_up": {
+          "name": "First Step",
+          "info": "Reach level 2"
+        },
+        "evolved": {
+          "name": "Growing Up",
+          "info": "Evolve for the first time"
+        },
+        "stroked": {
+          "name": "Cuddly",
+          "info": "Get stroked 10 times"
+        },
+        "color": {
+          "name": "New Coat",
+          "info": "Wear another color"
+        },
+        "item": {
+          "name": "Stylish!",
+          "info": "Put on an accessory"
+        },
+        "level_25": {
+          "name": "Halfway",
+          "info": "Reach level 25"
+        },
+        "level_50": {
+          "name": "Master",
+          "info": "Reach level 50"
+        }
+      }
     }
   }
 }

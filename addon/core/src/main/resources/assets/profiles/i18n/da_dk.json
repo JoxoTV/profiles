@@ -669,7 +669,10 @@
       "too_many_wishes": "Du kan ikke have flere end %s ønsker.",
       "muted": "Du er mutet lige nu.",
       "comments_closed": "Du kan ikke kommentere her.",
-      "gift_refused": "Denne spiller tager ikke imod gaver lige nu."
+      "gift_refused": "Denne spiller tager ikke imod gaver lige nu.",
+      "unknown_pet": "Det kæledyr findes ikke.",
+      "pet_level": "Dit kæledyr skal have et højere level.",
+      "pet_happy": "Dette dyr er allerede meget glad i dag."
     },
     "order": {
       "newest": "Nyeste først",
@@ -781,6 +784,143 @@
         "all": "Alle æg er fundet! Det bliver %s coins."
       },
       "trial": "Forhåndsvisning: kun du ser den"
+    },
+    "pet": {
+      "title": "Kæledyr",
+      "none": "Denne spiller har ikke noget kæledyr endnu.",
+      "card": "Dit kæledyr",
+      "first": "Få dit første kæledyr, det er gratis!",
+      "kind": {
+        "snail": "Snegl",
+        "cat": "Kat",
+        "frog": "Frø",
+        "bee": "Bi",
+        "turtle": "Skildpadde",
+        "fox": "Ræv",
+        "bat": "Flagermus",
+        "octopus": "Blæksprutte",
+        "ghost": "Spøgelse",
+        "dragon": "Drage"
+      },
+      "about": {
+        "snail": "Har aldrig travlt og efterlader glitrende pixels.",
+        "cat": "Sover helst på dit navn.",
+        "frog": "Hopper rundt mellem dine badges.",
+        "bee": "Flyver gerne ud og leder efter blomster.",
+        "turtle": "Går langsomt og gemmer sig, når du klikker.",
+        "fox": "Gemmer sig bag kortet og kigger frem.",
+        "bat": "Hænger med hovedet nedad på rammen og flyver en tur.",
+        "octopus": "Holder dine badges og laver bobler.",
+        "ghost": "Forsvinder og dukker op et andet sted.",
+        "dragon": "Spyr ild og sover oven på rammen."
+      },
+      "tab": {
+        "info": "Info",
+        "look": "Udseende",
+        "feats": "Bedrifter",
+        "kinds": "Dyr"
+      },
+      "level": "Level %s",
+      "points": "%s af %s point",
+      "top": "Højeste level nået",
+      "next": "%s fra level %s",
+      "stage": {
+        "baby": "Baby",
+        "young": "Ung",
+        "adult": "Voksen",
+        "special": "Særlig",
+        "master": "Mester"
+      },
+      "kindLabel": "Art",
+      "strokes": "Aet",
+      "since": "Hos dig siden",
+      "wears": "Har på",
+      "featsLabel": "Bedrifter",
+      "mood": "Humør",
+      "moods": {
+        "playful": "Legesyg",
+        "sleepy": "Søvnig",
+        "curious": "Nysgerrig",
+        "shy": "Genert",
+        "brave": "Modig",
+        "cozy": "Hyggelig"
+      },
+      "show": "Vis på kortet",
+      "hide": "Fjern fra kortet",
+      "stroke": "Ae",
+      "strokeHint": "Klik for at ae dyret",
+      "rename": "Skift navn",
+      "saveName": "Gem navnet",
+      "colors": "Farver",
+      "items": "Tilbehør",
+      "nothing": "Ingenting",
+      "fromLevel": "Fra level %s",
+      "ownWings": "Har allerede egne vinger",
+      "color": {
+        "brown": "Brun",
+        "pink": "Lyserød",
+        "blue": "Blå",
+        "green": "Grøn",
+        "gold": "Guld",
+        "orange": "Orange",
+        "black": "Sort",
+        "white": "Hvid",
+        "gray": "Grå",
+        "tabby": "Stribet",
+        "yellow": "Gul",
+        "red": "Rød",
+        "purple": "Lilla",
+        "ice": "Is"
+      },
+      "item": {
+        "bow": "Sløjfe",
+        "scarf": "Halstørklæde",
+        "flowers": "Blomsterkrans",
+        "glasses": "Solbriller",
+        "hat": "Høj hat",
+        "santa": "Nissehue",
+        "crown": "Krone",
+        "wings": "Små vinger"
+      },
+      "free": "Gratis",
+      "take": "Få gratis",
+      "buy": "Køb: %s coins",
+      "price": "%s coins",
+      "question": "Få dette kæledyr: %s?",
+      "yes": "Ja tak!",
+      "no": "Helst ikke",
+      "welcome": "Velkommen! Ny hos dig: %s",
+      "evolved": "%s har udviklet sig: %s!",
+      "feat": {
+        "level_up": {
+          "name": "Første skridt",
+          "info": "Nå level 2"
+        },
+        "evolved": {
+          "name": "Voksede op",
+          "info": "Udvikl dig for første gang"
+        },
+        "stroked": {
+          "name": "Kælen",
+          "info": "Bliv aet 10 gange"
+        },
+        "color": {
+          "name": "Ny farve",
+          "info": "Bær en anden farve"
+        },
+        "item": {
+          "name": "Smart!",
+          "info": "Tag tilbehør på"
+        },
+        "level_25": {
+          "name": "Halvvejs",
+          "info": "Nå level 25"
+        },
+        "level_50": {
+          "name": "Mester",
+          "info": "Nå level 50"
+        }
+      }
     }
   }
 }

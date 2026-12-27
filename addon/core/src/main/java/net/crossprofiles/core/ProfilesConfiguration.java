@@ -52,6 +52,9 @@ public class ProfilesConfiguration extends AddonConfig {
   private final ConfigProperty<String> wishedOn = new ConfigProperty<>("");
   private final ConfigProperty<String> celebratedOn = new ConfigProperty<>("");
 
+  /** Small things that the pages have to know again the next time, for example which stage of an animal the player has already seen. */
+  private final ConfigProperty<String> memory = new ConfigProperty<>("");
+
   @SettingSection("advanced")
   private final ProfilesAdvancedConfiguration advanced = new ProfilesAdvancedConfiguration();
 
@@ -108,6 +111,11 @@ public class ProfilesConfiguration extends AddonConfig {
 
   public ConfigProperty<String> celebratedOn() {
     return this.celebratedOn;
+  }
+
+  /** Pairs of a key and a value, with a semicolon between them. */
+  public ConfigProperty<String> memory() {
+    return this.memory;
   }
 
   public ProfilesAdvancedConfiguration advanced() {

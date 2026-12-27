@@ -113,6 +113,8 @@ public final class ProfileModels {
     public String username;
     public int coins;
     public String rank = RankCatalog.MEMBER;
+    /** Only the animal of the player, for profiles of others. It comes along on a visit. */
+    public Extras company;
   }
 
   /** A present from another player. */

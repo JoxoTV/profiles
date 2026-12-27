@@ -40,6 +40,11 @@ public interface PageHost {
   /** False if the player wants no animations. */
   boolean moving();
 
+  /** Something that this computer has kept for a page, or an empty text. */
+  String recall(String key);
+
+  void remember(String key, String value);
+
   /** Changes something about the player at this computer. */
   void act(String action, String value, Consumer<ActionResult> done);
 

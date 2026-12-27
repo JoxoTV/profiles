@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -16,6 +17,8 @@ import javax.imageio.ImageIO;
 import net.crossprofiles.core.shared.Extras;
 import net.crossprofiles.core.shared.ProfileModels.ActionResult;
 import net.crossprofiles.core.shared.ProfileModels.Profile;
+import net.crossprofiles.core.shared.ProfileModels.Viewer;
+import net.crossprofiles.core.shared.Pet;
 import net.crossprofiles.core.ui.GuiSlots;
 import net.crossprofiles.core.ui.Painter;
 import net.crossprofiles.core.ui.page.CardPage;
@@ -23,6 +26,7 @@ import net.crossprofiles.core.ui.page.ChristmasPage;
 import net.crossprofiles.core.ui.page.EasterPage;
 import net.crossprofiles.core.ui.page.NewYearPage;
 import net.crossprofiles.core.ui.page.PageHost;
+import net.crossprofiles.core.ui.page.PetPage;
 
 /** Renders the pages that open instead of the card. They work here in the same way as in the game, only without a server. */
 public final class PagePreview {
@@ -48,6 +52,7 @@ public final class PagePreview {
     for (String language : List.of("de_de", "en_us", "tr_tr", "pl_pl", "fr_fr", "es_es", "da_dk", "sv_se", "nl_nl", "pt_br")) {
       PagePreview preview = new PagePreview(assets, language, out);
       preview.festivals(language.equals("de_de"));
+      preview.pets(language.equals("de_de"));
     }
   }
 
@@ -95,6 +100,56 @@ public final class PagePreview {
     this.save(new EasterPage(new Host(LocalDate.of(2027, 7, 1))), "easter_pause", START, 0, 0);
   }
 
+  private void pets(boolean all) throws IOException {
+    Host host = new Host(LocalDate.of(2026, 12, 27));
+    this.save(new PetPage(host), "pets_first", START, 300, 90);
+    host.act("pet.get", "fox", result -> {
+    });
+    host.extras.pet = "fox";
+    host.extras.play(Pet.points(28));
+    host.act("pet.name", "fox:Flitzi", result -> {
+    });
+    host.act("pet.item", "fox:glasses", result -> {
+    });
+    PetPage page = new PetPage(host);
+    this.save(page, "pets_info", START, 0, 0);
+    page.click(280, 62);
+    this.save(page, "pets_look", START, 300, 200);
+    page.click(322, 62);
+    this.save(page, "pets_feats", START, 0, 0);
+    page.click(365, 62);
+    this.save(page, "pets_kinds", START, 0, 0);
+    host.coins = 9_000;
+    page.click(300, 200);
+    page.click(300, 240);
+    this.save(page, "pets_question", START, 0, 0);
+    if (!all) {
+      return;
+    }
+    host.memory.put("stage.fox", "young");
+    PetPage evolving = new PetPage(host);
+    this.draw(evolving, START, 0, 0);
+    for (int i = 0; i < 4; i++) {
+      this.save(evolving, "pets_evolve" + i, START + 700 + i * 700L, 0, 0);
+    }
+    Host other = new Host(LocalDate.of(2026, 12, 27));
+    int i = 0;
+    for (String kind : List.of("dragon", "ghost", "snail", "turtle", "octopus", "bat", "bee", "frog", "cat")) {
+      other.extras.pets.clear();
+      other.act("pet.get", kind, result -> {
+      });
+      other.extras.play(Pet.points(new int[] {50, 40, 25, 10, 1, 45, 30, 12, 50}[i]));
+      other.own = i % 2 == 1;
+      other.profile.viewer = new Viewer();
+      other.profile.viewer.company = host.extras.company();
+      PetPage look = new PetPage(other);
+      this.draw(look, START, 0, 0);
+      look.click(130, 170);
+      this.save(look, "pets_" + kind, START + 320, 0, 0);
+      i++;
+    }
+  }
+
   private void draw(CardPage page, long time, float x, float y) {
     this.image(page, time, x, y);
   }
@@ -121,6 +176,8 @@ public final class PagePreview {
     private final Extras extras = new Extras();
     private final LocalDate day;
     private int coins = 1_250;
+    private boolean own = true;
+    private final Map<String, String> memory = new HashMap<>();
 
     private Host(LocalDate day) {
       this.day = day;
@@ -144,7 +201,7 @@ public final class PagePreview {
 
     @Override
     public boolean own() {
-      return true;
+      return this.own;
     }
 
     @Override
@@ -168,6 +225,16 @@ public final class PagePreview {
     }
 
     @Override
+    public String recall(String key) {
+      return this.memory.getOrDefault(key, "");
+    }
+
+    @Override
+    public void remember(String key, String value) {
+      this.memory.put(key, value);
+    }
+
+    @Override
     public void act(String action, String value, Consumer<ActionResult> done) {
       Extras.Result outcome = this.extras.act(action, value, new Extras.Turn(this.day, START, this.coins, false));
       if (!outcome.ok()) {
@@ -176,11 +243,17 @@ public final class PagePreview {
       this.coins += outcome.coins();
       ActionResult result = ActionResult.done();
       result.earned = outcome.coins();
+      result.extras = this.extras;
       done.accept(result);
     }
 
     @Override
     public void visit(boolean water, Consumer<ActionResult> done) {
+      Extras me = new Extras();
+      Extras.Result outcome = water ? me.help(this.extras, "Alex", this.day) : me.stroke(this.extras, "0", this.day);
+      if (!outcome.ok()) {
+        throw new IllegalStateException(outcome.error());
+      }
       done.accept(ActionResult.done());
     }
 

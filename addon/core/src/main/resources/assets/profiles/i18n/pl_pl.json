@@ -669,7 +669,10 @@
       "too_many_wishes": "Nie można mieć więcej niż %s życzeń.",
       "muted": "Masz teraz wyciszenie.",
       "comments_closed": "Nie możesz tu komentować.",
-      "gift_refused": "Ten gracz nie przyjmuje teraz prezentów."
+      "gift_refused": "Ten gracz nie przyjmuje teraz prezentów.",
+      "unknown_pet": "Nie ma takiego zwierzaka.",
+      "pet_level": "Twój zwierzak potrzebuje wyższego poziomu.",
+      "pet_happy": "Ten zwierzak jest dziś już bardzo szczęśliwy."
     },
     "order": {
       "newest": "Najnowsze",
@@ -781,6 +784,143 @@
         "all": "Wszystkie pisanki znalezione! Razem %s coinów."
       },
       "trial": "Podgląd: widzisz to tylko ty"
+    },
+    "pet": {
+      "title": "Zwierzaki",
+      "none": "Ten gracz nie ma jeszcze zwierzaka.",
+      "card": "Twój zwierzak",
+      "first": "Weź pierwszego zwierzaka, jest za darmo!",
+      "kind": {
+        "snail": "Ślimak",
+        "cat": "Kot",
+        "frog": "Żaba",
+        "bee": "Pszczoła",
+        "turtle": "Żółw",
+        "fox": "Lis",
+        "bat": "Nietoperz",
+        "octopus": "Ośmiornica",
+        "ghost": "Duch",
+        "dragon": "Smok"
+      },
+      "about": {
+        "snail": "Nigdy się nie spieszy i zostawia lśniące piksele.",
+        "cat": "Najchętniej śpi na twojej nazwie.",
+        "frog": "Skacze między twoimi odznakami.",
+        "bee": "Lubi wylatywać i szukać kwiatów.",
+        "turtle": "Chodzi powoli i chowa się, gdy klikniesz.",
+        "fox": "Chowa się za kartą i zerka.",
+        "bat": "Wisi głową w dół na ramce i robi rundkę.",
+        "octopus": "Trzyma twoje odznaki i puszcza bąbelki.",
+        "ghost": "Znika i pojawia się gdzie indziej.",
+        "dragon": "Zieje ogniem i śpi na ramce."
+      },
+      "tab": {
+        "info": "Info",
+        "look": "Wygląd",
+        "feats": "Sukcesy",
+        "kinds": "Zwierzaki"
+      },
+      "level": "Poziom %s",
+      "points": "%s z %s punktów",
+      "top": "Najwyższy poziom",
+      "next": "%s od poziomu %s",
+      "stage": {
+        "baby": "Maluch",
+        "young": "Młody",
+        "adult": "Dorosły",
+        "special": "Wyjątkowy",
+        "master": "Mistrz"
+      },
+      "kindLabel": "Gatunek",
+      "strokes": "Głaskania",
+      "since": "Z tobą od",
+      "wears": "Nosi",
+      "featsLabel": "Sukcesy",
+      "mood": "Nastrój",
+      "moods": {
+        "playful": "Wesoły",
+        "sleepy": "Śpiący",
+        "curious": "Ciekawski",
+        "shy": "Nieśmiały",
+        "brave": "Odważny",
+        "cozy": "Spokojny"
+      },
+      "show": "Pokaż na karcie",
+      "hide": "Zdejmij z karty",
+      "stroke": "Pogłaszcz",
+      "strokeHint": "Kliknij, aby pogłaskać",
+      "rename": "Zmień imię",
+      "saveName": "Zapisz imię",
+      "colors": "Kolory",
+      "items": "Dodatki",
+      "nothing": "Nic",
+      "fromLevel": "Od poziomu %s",
+      "ownWings": "Ma już własne skrzydła",
+      "color": {
+        "brown": "Brązowy",
+        "pink": "Różowy",
+        "blue": "Niebieski",
+        "green": "Zielony",
+        "gold": "Złoty",
+        "orange": "Pomarańczowy",
+        "black": "Czarny",
+        "white": "Biały",
+        "gray": "Szary",
+        "tabby": "Pręgowany",
+        "yellow": "Żółty",
+        "red": "Czerwony",
+        "purple": "Fioletowy",
+        "ice": "Lodowy"
+      },
+      "item": {
+        "bow": "Kokarda",
+        "scarf": "Szalik",
+        "flowers": "Wianek",
+        "glasses": "Okulary",
+        "hat": "Cylinder",
+        "santa": "Czapka Mikołaja",
+        "crown": "Korona",
+        "wings": "Małe skrzydła"
+      },
+      "free": "Gratis",
+      "take": "Weź za darmo",
+      "buy": "Kup: %s coinów",
+      "price": "%s coinów",
+      "question": "Wziąć tego zwierzaka: %s?",
+      "yes": "Tak, chętnie!",
+      "no": "Raczej nie",
+      "welcome": "Witaj! Nowy przyjaciel: %s",
+      "evolved": "%s ewoluuje: %s!",
+      "feat": {
+        "level_up": {
+          "name": "Pierwszy krok",
+          "info": "Osiągnij poziom 2"
+        },
+        "evolved": {
+          "name": "Dorastanie",
+          "info": "Pierwsza ewolucja"
+        },
+        "stroked": {
+          "name": "Przytulanka",
+          "info": "Zostań pogłaskany 10 razy"
+        },
+        "color": {
+          "name": "Nowe barwy",
+          "info": "Załóż inny kolor"
+        },
+        "item": {
+          "name": "Elegancko!",
+          "info": "Załóż dodatek"
+        },
+        "level_25": {
+          "name": "Półmetek",
+          "info": "Osiągnij poziom 25"
+        },
+        "level_50": {
+          "name": "Mistrz",
+          "info": "Osiągnij poziom 50"
+        }
+      }
     }
   }
 }

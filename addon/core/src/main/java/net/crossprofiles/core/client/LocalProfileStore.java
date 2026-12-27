@@ -760,6 +760,7 @@ public final class LocalProfileStore implements ProfileGateway {
     profile.viewer.coins = self.coins;
     profile.viewer.rank = RankCatalog.canonical(self.rank, self.username);
     profile.viewer.copyFrom(self, self.username);
+    profile.viewer.company = self.extras == null ? null : self.extras.company();
     return profile;
   }
 

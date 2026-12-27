@@ -1669,6 +1669,28 @@ public class ProfileActivity extends SimpleActivity {
     }
 
     @Override
+    public String recall(String key) {
+      for (String pair : ProfileActivity.this.addon.configuration().memory().get().split(";")) {
+        if (pair.startsWith(key + "=")) {
+          return pair.substring(key.length() + 1);
+        }
+      }
+      return "";
+    }
+
+    @Override
+    public void remember(String key, String value) {
+      StringBuilder kept = new StringBuilder(key + "=" + value);
+      for (String pair : ProfileActivity.this.addon.configuration().memory().get().split(";")) {
+        if (!pair.isEmpty() && !pair.startsWith(key + "=")) {
+          kept.append(";").append(pair);
+        }
+      }
+      ProfileActivity.this.addon.configuration().memory().set(kept.toString());
+      ProfileActivity.this.addon.saveConfiguration();
+    }
+
+    @Override
     public void act(String action, String value, Consumer<ActionResult> done) {
       ProfileActivity.this.addon.profiles().extra(action, value, ProfileActivity.this.whileOpen(result -> this.took(result, done)));
     }

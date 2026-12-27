@@ -669,7 +669,10 @@
       "too_many_wishes": "Você não pode ter mais de %s desejos.",
       "muted": "Você está mutado agora.",
       "comments_closed": "Você não pode comentar aqui.",
-      "gift_refused": "Este jogador não aceita presentes agora."
+      "gift_refused": "Este jogador não aceita presentes agora.",
+      "unknown_pet": "Esse mascote não existe.",
+      "pet_level": "Seu mascote precisa de um nível maior.",
+      "pet_happy": "Este mascote já está muito feliz hoje."
     },
     "order": {
       "newest": "Mais novos primeiro",
@@ -781,6 +784,143 @@
         "all": "Todos os ovos achados! São %s coins."
       },
       "trial": "Prévia: só você vê isto"
+    },
+    "pet": {
+      "title": "Mascotes",
+      "none": "Este jogador ainda não tem mascote.",
+      "card": "Seu mascote",
+      "first": "Pegue seu primeiro mascote, é grátis!",
+      "kind": {
+        "snail": "Caracol",
+        "cat": "Gato",
+        "frog": "Sapo",
+        "bee": "Abelha",
+        "turtle": "Tartaruga",
+        "fox": "Raposa",
+        "bat": "Morcego",
+        "octopus": "Polvo",
+        "ghost": "Fantasma",
+        "dragon": "Dragão"
+      },
+      "about": {
+        "snail": "Nunca tem pressa e deixa pixels brilhantes.",
+        "cat": "Adora dormir em cima do seu nome.",
+        "frog": "Pula entre os seus emblemas.",
+        "bee": "Gosta de sair voando atrás de flores.",
+        "turtle": "Anda devagar e se esconde quando você clica.",
+        "fox": "Se esconde atrás do cartão e espia.",
+        "bat": "Fica de cabeça para baixo na moldura e dá uma volta.",
+        "octopus": "Segura seus emblemas e faz bolhas.",
+        "ghost": "Some e aparece em outro lugar.",
+        "dragon": "Cospe fogo e dorme em cima da moldura."
+      },
+      "tab": {
+        "info": "Info",
+        "look": "Visual",
+        "feats": "Feitos",
+        "kinds": "Todos"
+      },
+      "level": "Nível %s",
+      "points": "%s de %s pontos",
+      "top": "Nível máximo alcançado",
+      "next": "%s a partir do nível %s",
+      "stage": {
+        "baby": "Bebê",
+        "young": "Jovem",
+        "adult": "Adulto",
+        "special": "Especial",
+        "master": "Mestre"
+      },
+      "kindLabel": "Espécie",
+      "strokes": "Carinhos",
+      "since": "Com você desde",
+      "wears": "Usa",
+      "featsLabel": "Feitos",
+      "mood": "Humor",
+      "moods": {
+        "playful": "Brincalhão",
+        "sleepy": "Sonolento",
+        "curious": "Curioso",
+        "shy": "Tímido",
+        "brave": "Corajoso",
+        "cozy": "Calmo"
+      },
+      "show": "Mostrar no cartão",
+      "hide": "Tirar do cartão",
+      "stroke": "Fazer carinho",
+      "strokeHint": "Clique para fazer carinho",
+      "rename": "Mudar o nome",
+      "saveName": "Salvar o nome",
+      "colors": "Cores",
+      "items": "Acessórios",
+      "nothing": "Nada",
+      "fromLevel": "A partir do nível %s",
+      "ownWings": "Já tem as próprias asas",
+      "color": {
+        "brown": "Marrom",
+        "pink": "Rosa",
+        "blue": "Azul",
+        "green": "Verde",
+        "gold": "Dourado",
+        "orange": "Laranja",
+        "black": "Preto",
+        "white": "Branco",
+        "gray": "Cinza",
+        "tabby": "Tigrado",
+        "yellow": "Amarelo",
+        "red": "Vermelho",
+        "purple": "Roxo",
+        "ice": "Gelo"
+      },
+      "item": {
+        "bow": "Laço",
+        "scarf": "Cachecol",
+        "flowers": "Coroa de flores",
+        "glasses": "Óculos escuros",
+        "hat": "Cartola",
+        "santa": "Gorro de Natal",
+        "crown": "Coroa",
+        "wings": "Asinhas"
+      },
+      "free": "Grátis",
+      "take": "Pegar de graça",
+      "buy": "Comprar: %s coins",
+      "price": "%s coins",
+      "question": "Pegar este mascote: %s?",
+      "yes": "Sim, por favor!",
+      "no": "Melhor não",
+      "welcome": "Bem-vindo! Novo com você: %s",
+      "evolved": "%s evoluiu: %s!",
+      "feat": {
+        "level_up": {
+          "name": "Primeiro passo",
+          "info": "Alcance o nível 2"
+        },
+        "evolved": {
+          "name": "Crescendo",
+          "info": "Evolua pela primeira vez"
+        },
+        "stroked": {
+          "name": "Fofinho",
+          "info": "Receba 10 carinhos"
+        },
+        "color": {
+          "name": "Cor nova",
+          "info": "Use outra cor"
+        },
+        "item": {
+          "name": "Estiloso!",
+          "info": "Vista um acessório"
+        },
+        "level_25": {
+          "name": "Metade do caminho",
+          "info": "Alcance o nível 25"
+        },
+        "level_50": {
+          "name": "Mestre",
+          "info": "Alcance o nível 50"
+        }
+      }
     }
   }
 }

@@ -11,6 +11,12 @@ sourceSets.main.get().java {
     }
 }
 
+sourceSets.main.get().resources {
+    // The places of the things that the animals wear.
+    srcDir("../../addon/core/src/main/resources")
+    include("assets/profiles/pets.txt")
+}
+
 // Both need -Pclient=<minecraft client jar>, which has the font and the skins.
 fun render(name: String, main: String, about: String, vararg outputs: File) = tasks.register<JavaExec>(name) {
     group = "profiles"

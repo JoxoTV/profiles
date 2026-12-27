@@ -5,6 +5,7 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -36,6 +37,13 @@ public final class ArtGenerator {
     for (Map.Entry<String, BufferedImage> picture : PageArt.all().entrySet()) {
       PictureFiles.png(textures.resolve(picture.getKey() + ".png"), picture.getValue());
     }
+    Map<String, BufferedImage> pets = new LinkedHashMap<>();
+    StringBuilder places = new StringBuilder();
+    PetArt.draw(pets, places);
+    for (Map.Entry<String, BufferedImage> picture : pets.entrySet()) {
+      PictureFiles.png(textures.resolve(picture.getKey() + ".png"), picture.getValue());
+    }
+    Files.writeString(textures.resolve("../../pets.txt"), places);
     Map<String, List<EmojiCanvas>> emojis = Emojis.all();
     for (Map.Entry<String, List<EmojiCanvas>> emoji : emojis.entrySet()) {
       PictureFiles.png(textures.resolve("emoji_" + emoji.getKey() + ".png"), Emojis.sheet(emoji.getValue()));

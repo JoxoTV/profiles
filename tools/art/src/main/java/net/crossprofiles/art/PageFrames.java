@@ -27,6 +27,7 @@ final class PageFrames {
     all.put("page_christmas", frame("christmas", spruce, GOLD, PageFrames::christmas));
     all.put("page_new_year", frame("new_year", ramp("0c0a1c 2c2448 463a6c 685894 9c8cc8"), GOLD, PageFrames::newYear));
     all.put("page_easter", frame("easter", ramp("3c2010 7c5030 a87848 d0a470 f4d4a4"), ramp("6c2040 b84c78 ec88ac ffc0d4 fff0f4"), PageFrames::easter));
+    all.put("page_pets", frame("pets", ramp("2c140a 5c3418 8c5428 b87c44 e4b078"), ramp("0c3c40 1c7478 38acac 78dcd4 d0fcf4"), PageFrames::pets));
   }
 
   private static BufferedImage frame(String name, int[] wood, int[] metal, Consumer<Canvas> things) {
@@ -192,6 +193,23 @@ final class PageFrames {
     int[][] flowers = {{14, 12, 0}, {30, 14, 1}, {46, 12, 2}, {62, 15, 0}, {78, 12, 1}, {92, 15, 2}, {294, 14, 2}, {310, 12, 0}, {326, 15, 1}, {342, 12, 2}, {358, 14, 0}, {373, 12, 1}, {13, 252, 1}, {24, 256, 0}, {373, 252, 2}, {362, 256, 1}};
     for (int[] at : flowers) {
       Blooms.rose(c, at[0], at[1], 5.4, roses[at[2]]);
+    }
+  }
+
+  /** Prints of paws on the border. */
+  private static void pets(Canvas c) {
+    int[] places = {30, 54, 78, 302, 326, 350};
+    for (int i = 0; i < places.length; i++) {
+      paw(c, places[i], 14 - i % 2 * 2, rgb("f4d49c"));
+      paw(c, places[i] + 6, HIGH - 14 + i % 2 * 2, rgb("f4d49c"));
+    }
+  }
+
+  private static void paw(Canvas c, int x, int y, int color) {
+    c.rect(x - 1, y, 4, 3, color);
+    c.rect(x - 2, y + 1, 6, 1, color);
+    for (int[] toe : new int[][] {{-3, -1}, {-1, -3}, {2, -3}, {4, -1}}) {
+      c.rect(x + toe[0], y + toe[1], 1, 2, color);
     }
   }
 }

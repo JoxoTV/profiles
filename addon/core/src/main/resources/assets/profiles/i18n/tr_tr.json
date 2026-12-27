@@ -669,7 +669,10 @@
       "too_many_wishes": "En fazla %s istek olabilir.",
       "muted": "Şu anda susturuldun.",
       "comments_closed": "Burada yorum yapamazsın.",
-      "gift_refused": "Bu oyuncu şu an hediye kabul etmiyor."
+      "gift_refused": "Bu oyuncu şu an hediye kabul etmiyor.",
+      "unknown_pet": "Bu hayvan yok.",
+      "pet_level": "Bunun için hayvanının seviyesi yetmiyor.",
+      "pet_happy": "Bu hayvan bugün zaten çok mutlu."
     },
     "order": {
       "newest": "Önce en yeniler",
@@ -781,6 +784,143 @@
         "all": "Tüm yumurtaları buldun! Toplam %s coin."
       },
       "trial": "Önizleme: bunu sadece sen görüyorsun"
+    },
+    "pet": {
+      "title": "Evcil Hayvanlar",
+      "none": "Bu oyuncunun henüz hayvanı yok.",
+      "card": "Hayvanın",
+      "first": "İlk hayvanını al, ücretsiz!",
+      "kind": {
+        "snail": "Salyangoz",
+        "cat": "Kedi",
+        "frog": "Kurbağa",
+        "bee": "Arı",
+        "turtle": "Kaplumbağa",
+        "fox": "Tilki",
+        "bat": "Yarasa",
+        "octopus": "Ahtapot",
+        "ghost": "Hayalet",
+        "dragon": "Ejderha"
+      },
+      "about": {
+        "snail": "Hiç acele etmez, parlak pikseller bırakır.",
+        "cat": "En çok adının üstünde uyumayı sever.",
+        "frog": "Rozetlerinin arasında zıplar.",
+        "bee": "Dışarı uçup çiçek aramayı sever.",
+        "turtle": "Yavaş yürür, tıklayınca saklanır.",
+        "fox": "Kartın arkasına saklanıp bakar.",
+        "bat": "Çerçeveden baş aşağı sarkar ve bir tur uçar.",
+        "octopus": "Rozetlerini tutar ve baloncuk yapar.",
+        "ghost": "Kaybolur ve başka yerde ortaya çıkar.",
+        "dragon": "Ateş püskürtür ve çerçevenin üstünde uyur."
+      },
+      "tab": {
+        "info": "Bilgi",
+        "look": "Görünüm",
+        "feats": "Başarı",
+        "kinds": "Türler"
+      },
+      "level": "Seviye %s",
+      "points": "%s / %s puan",
+      "top": "En yüksek seviye",
+      "next": "%s: seviye %s",
+      "stage": {
+        "baby": "Yavru",
+        "young": "Genç",
+        "adult": "Yetişkin",
+        "special": "Özel",
+        "master": "Usta"
+      },
+      "kindLabel": "Tür",
+      "strokes": "Sevildi",
+      "since": "Seninle",
+      "wears": "Giydiği",
+      "featsLabel": "Başarılar",
+      "mood": "Ruh hali",
+      "moods": {
+        "playful": "Oyuncu",
+        "sleepy": "Uykulu",
+        "curious": "Meraklı",
+        "shy": "Utangaç",
+        "brave": "Cesur",
+        "cozy": "Rahat"
+      },
+      "show": "Kartta göster",
+      "hide": "Karttan kaldır",
+      "stroke": "Sev",
+      "strokeHint": "Sevmek için tıkla",
+      "rename": "Adını değiştir",
+      "saveName": "Adı kaydet",
+      "colors": "Renkler",
+      "items": "Aksesuarlar",
+      "nothing": "Hiçbir şey",
+      "fromLevel": "Seviye %s ile",
+      "ownWings": "Kendi kanatları var",
+      "color": {
+        "brown": "Kahverengi",
+        "pink": "Pembe",
+        "blue": "Mavi",
+        "green": "Yeşil",
+        "gold": "Altın",
+        "orange": "Turuncu",
+        "black": "Siyah",
+        "white": "Beyaz",
+        "gray": "Gri",
+        "tabby": "Tekir",
+        "yellow": "Sarı",
+        "red": "Kırmızı",
+        "purple": "Mor",
+        "ice": "Buz"
+      },
+      "item": {
+        "bow": "Fiyonk",
+        "scarf": "Atkı",
+        "flowers": "Çiçek Tacı",
+        "glasses": "Güneş Gözlüğü",
+        "hat": "Silindir Şapka",
+        "santa": "Noel Şapkası",
+        "crown": "Taç",
+        "wings": "Küçük Kanatlar"
+      },
+      "free": "Ücretsiz",
+      "take": "Ücretsiz al",
+      "buy": "Satın al: %s coin",
+      "price": "%s coin",
+      "question": "Bu hayvanı al: %s?",
+      "yes": "Evet, lütfen!",
+      "no": "Şimdi değil",
+      "welcome": "Hoş geldin! Yeni dostun: %s",
+      "evolved": "%s gelişti: %s!",
+      "feat": {
+        "level_up": {
+          "name": "İlk Adım",
+          "info": "Seviye 2'ye ulaş"
+        },
+        "evolved": {
+          "name": "Büyüme",
+          "info": "İlk kez geliş"
+        },
+        "stroked": {
+          "name": "Sevimli",
+          "info": "10 kez sevil"
+        },
+        "color": {
+          "name": "Yeni Renk",
+          "info": "Başka bir renk seç"
+        },
+        "item": {
+          "name": "Çok şık!",
+          "info": "Bir aksesuar tak"
+        },
+        "level_25": {
+          "name": "Yarı Yol",
+          "info": "Seviye 25'e ulaş"
+        },
+        "level_50": {
+          "name": "Usta",
+          "info": "Seviye 50'ye ulaş"
+        }
+      }
     }
   }
 }

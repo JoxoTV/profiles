@@ -669,7 +669,10 @@
       "too_many_wishes": "No puedes tener más de %s deseos.",
       "muted": "Ahora mismo estás silenciado.",
       "comments_closed": "Aquí no puedes comentar.",
-      "gift_refused": "Este jugador no acepta regalos ahora."
+      "gift_refused": "Este jugador no acepta regalos ahora.",
+      "unknown_pet": "Esa mascota no existe.",
+      "pet_level": "Tu mascota necesita más nivel.",
+      "pet_happy": "Esta mascota ya es muy feliz hoy."
     },
     "order": {
       "newest": "Más recientes",
@@ -781,6 +784,143 @@
         "all": "¡Todos los huevos encontrados! Son %s coins."
       },
       "trial": "Vista previa: solo tú la ves"
+    },
+    "pet": {
+      "title": "Mascotas",
+      "none": "Este jugador aún no tiene mascota.",
+      "card": "Tu mascota",
+      "first": "¡Consigue tu primera mascota, es gratis!",
+      "kind": {
+        "snail": "Caracol",
+        "cat": "Gato",
+        "frog": "Rana",
+        "bee": "Abeja",
+        "turtle": "Tortuga",
+        "fox": "Zorro",
+        "bat": "Murciélago",
+        "octopus": "Pulpo",
+        "ghost": "Fantasma",
+        "dragon": "Dragón"
+      },
+      "about": {
+        "snail": "Nunca tiene prisa y deja píxeles brillantes.",
+        "cat": "Le encanta dormir sobre tu nombre.",
+        "frog": "Salta entre tus insignias.",
+        "bee": "Le gusta salir a buscar flores.",
+        "turtle": "Camina despacio y se esconde si haces clic.",
+        "fox": "Se esconde tras la tarjeta y se asoma.",
+        "bat": "Cuelga del marco cabeza abajo y da una vuelta.",
+        "octopus": "Sujeta tus insignias y hace burbujas.",
+        "ghost": "Desaparece y aparece en otro sitio.",
+        "dragon": "Escupe fuego y duerme sobre el marco."
+      },
+      "tab": {
+        "info": "Info",
+        "look": "Aspecto",
+        "feats": "Logros",
+        "kinds": "Todas"
+      },
+      "level": "Nivel %s",
+      "points": "%s de %s puntos",
+      "top": "Nivel máximo alcanzado",
+      "next": "%s desde el nivel %s",
+      "stage": {
+        "baby": "Bebé",
+        "young": "Joven",
+        "adult": "Adulto",
+        "special": "Especial",
+        "master": "Maestro"
+      },
+      "kindLabel": "Especie",
+      "strokes": "Caricias",
+      "since": "Contigo desde",
+      "wears": "Lleva",
+      "featsLabel": "Logros",
+      "mood": "Humor",
+      "moods": {
+        "playful": "Juguetón",
+        "sleepy": "Dormilón",
+        "curious": "Curioso",
+        "shy": "Tímido",
+        "brave": "Valiente",
+        "cozy": "Tranquilo"
+      },
+      "show": "Mostrar en la tarjeta",
+      "hide": "Quitar de la tarjeta",
+      "stroke": "Acariciar",
+      "strokeHint": "Haz clic para acariciarlo",
+      "rename": "Cambiar el nombre",
+      "saveName": "Guardar el nombre",
+      "colors": "Colores",
+      "items": "Accesorios",
+      "nothing": "Nada",
+      "fromLevel": "Desde el nivel %s",
+      "ownWings": "Ya tiene sus propias alas",
+      "color": {
+        "brown": "Marrón",
+        "pink": "Rosa",
+        "blue": "Azul",
+        "green": "Verde",
+        "gold": "Dorado",
+        "orange": "Naranja",
+        "black": "Negro",
+        "white": "Blanco",
+        "gray": "Gris",
+        "tabby": "Atigrado",
+        "yellow": "Amarillo",
+        "red": "Rojo",
+        "purple": "Morado",
+        "ice": "Hielo"
+      },
+      "item": {
+        "bow": "Lazo",
+        "scarf": "Bufanda",
+        "flowers": "Corona de flores",
+        "glasses": "Gafas de sol",
+        "hat": "Sombrero de copa",
+        "santa": "Gorro navideño",
+        "crown": "Corona",
+        "wings": "Alitas"
+      },
+      "free": "Gratis",
+      "take": "Conseguir gratis",
+      "buy": "Comprar: %s coins",
+      "price": "%s coins",
+      "question": "¿Conseguir esta mascota: %s?",
+      "yes": "¡Sí, por favor!",
+      "no": "Mejor no",
+      "welcome": "¡Bienvenido! Nuevo contigo: %s",
+      "evolved": "¡%s ha evolucionado: %s!",
+      "feat": {
+        "level_up": {
+          "name": "Primer paso",
+          "info": "Alcanza el nivel 2"
+        },
+        "evolved": {
+          "name": "Creciendo",
+          "info": "Evoluciona por primera vez"
+        },
+        "stroked": {
+          "name": "Mimoso",
+          "info": "Recibe 10 caricias"
+        },
+        "color": {
+          "name": "Nuevo color",
+          "info": "Lleva otro color"
+        },
+        "item": {
+          "name": "¡Elegante!",
+          "info": "Ponte un accesorio"
+        },
+        "level_25": {
+          "name": "A mitad de camino",
+          "info": "Alcanza el nivel 25"
+        },
+        "level_50": {
+          "name": "Maestro",
+          "info": "Alcanza el nivel 50"
+        }
+      }
     }
   }
 }
