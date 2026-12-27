@@ -1,6 +1,7 @@
 package net.crossprofiles.core;
 
 import net.crossprofiles.core.client.ProfileService;
+import net.crossprofiles.core.command.FestivalCommand;
 import net.crossprofiles.core.command.ModCommand;
 import net.crossprofiles.core.command.ProfileCommand;
 import net.crossprofiles.core.interaction.ViewProfileBulletPoint;
@@ -8,6 +9,7 @@ import net.crossprofiles.core.listener.LoginListener;
 import net.crossprofiles.core.listener.PlaytimeHeartbeatListener;
 import net.crossprofiles.core.listener.ProfileKeybindListener;
 import net.crossprofiles.core.listener.ProfileTypingListener;
+import net.crossprofiles.core.shared.Festival;
 import net.crossprofiles.core.shared.ProfileLinks;
 import net.crossprofiles.core.ui.ProfilePicture;
 import net.labymod.api.addon.LabyAddon;
@@ -32,6 +34,8 @@ public class CrossProfilesAddon extends LabyAddon<ProfilesConfiguration> {
 
     this.registerCommand(new ProfileCommand(this));
     this.registerCommand(new ModCommand(this));
+    this.registerFestival("silvester", Festival.NEW_YEAR);
+    this.registerFestival("ostern", Festival.EASTER);
     this.registerListener(new LoginListener(this));
     this.registerListener(new PlaytimeHeartbeatListener(this));
     this.registerListener(new ProfileKeybindListener(this));
@@ -40,6 +44,13 @@ public class CrossProfilesAddon extends LabyAddon<ProfilesConfiguration> {
     this.labyAPI().interactionMenuRegistry().register(new ViewProfileBulletPoint(this));
 
     this.logger().info("Profiles enabled");
+  }
+
+  /** Another addon with the same command goes first. The page also opens with /profile and the word. */
+  private void registerFestival(String word, Festival festival) {
+    if (!this.labyAPI().commandService().isCommand(word)) {
+      this.registerCommand(new FestivalCommand(this, word, festival));
+    }
   }
 
   /** Until version 1.9, the server ran on the computer of the player. Whoever had Profiles before still has that address in the settings. */

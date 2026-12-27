@@ -53,6 +53,13 @@ final class LabySurface implements Surface {
   }
 
   @Override
+  public void part(String file, int sheetWidth, int sheetHeight, int left, int top, int pixelsWide, int pixelsHigh, float x, float y, float width, float height, int color) {
+    Icon icon = GuiTextures.part(file, sheetWidth, sheetHeight, left, top, pixelsWide, pixelsHigh);
+    icon.setHoverOffset(0, 0);
+    this.context.canvas().submitIcon(icon, x, y, width, height, false, color);
+  }
+
+  @Override
   public void head(String uuid, String username, boolean self, float x, float y, float width, float height) {
     this.icon(this.heads.icon(uuid, username, self), x, y, width, height);
   }

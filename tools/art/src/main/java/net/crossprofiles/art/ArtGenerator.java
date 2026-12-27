@@ -33,6 +33,9 @@ public final class ArtGenerator {
     save(textures, "", Icons.all());
     save(textures, "", Signs.all());
     save(textures, "badge_", Awards.all());
+    for (Map.Entry<String, BufferedImage> picture : PageArt.all().entrySet()) {
+      PictureFiles.png(textures.resolve(picture.getKey() + ".png"), picture.getValue());
+    }
     Map<String, List<EmojiCanvas>> emojis = Emojis.all();
     for (Map.Entry<String, List<EmojiCanvas>> emoji : emojis.entrySet()) {
       PictureFiles.png(textures.resolve("emoji_" + emoji.getKey() + ".png"), Emojis.sheet(emoji.getValue()));

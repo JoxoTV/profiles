@@ -18,6 +18,8 @@ final class ChristmasDoors {
   static final int BIG_WIDE = 72;
   static final int BIG_HIGH = 84;
   static final int PICTURES = 4;
+  /** After them, there is a golden line around the closed door. */
+  private static final int COLUMNS = PICTURES + 1;
   /** Width of the leaf on every picture. */
   private static final double[] OPEN = {1, .72, .38, .16};
 
@@ -41,20 +43,44 @@ final class ChristmasDoors {
   }
 
   static void draw(Map<String, BufferedImage> all) {
-    Canvas sheet = new Canvas(WIDE * PICTURES, HIGH * 23);
+    Canvas sheet = new Canvas(WIDE * COLUMNS, HIGH * 23);
     for (int day = 1; day <= 23; day++) {
       Parts parts = door(day);
       for (int picture = 0; picture < PICTURES; picture++) {
         sheet.over(picture(parts, picture), picture * WIDE, (day - 1) * HIGH);
       }
+      sheet.over(shine(picture(parts, 0)), PICTURES * WIDE, (day - 1) * HIGH);
     }
     all.put("christmas_doors", sheet.image());
-    Canvas big = new Canvas(BIG_WIDE * PICTURES, BIG_HIGH);
+    Canvas big = new Canvas(BIG_WIDE * COLUMNS, BIG_HIGH);
     Parts parts = portal();
     for (int picture = 0; picture < PICTURES; picture++) {
       big.over(picture(parts, picture), picture * BIG_WIDE, 0);
     }
+    big.over(shine(picture(parts, 0)), PICTURES * BIG_WIDE, 0);
     all.put("christmas_portal", big.image());
+  }
+
+  private static Canvas shine(Canvas door) {
+    Canvas line = door.blank();
+    for (int y = 0; y < door.height; y++) {
+      for (int x = 0; x < door.width; x++) {
+        if (door.filled(x, y)) {
+          continue;
+        }
+        double near = 9;
+        for (int dy = -2; dy <= 2; dy++) {
+          for (int dx = -2; dx <= 2; dx++) {
+            boolean inside = x + dx >= 0 && y + dy >= 0 && x + dx < door.width && y + dy < door.height;
+            near = inside && door.filled(x + dx, y + dy) ? Math.min(near, Math.hypot(dx, dy)) : near;
+          }
+        }
+        if (near < 2.3) {
+          line.px(x, y, near < 1.2 ? SHINE[4] : near < 1.8 ? SHINE[2] : SHINE[1]);
+        }
+      }
+    }
+    return line;
   }
 
   private static Canvas picture(Parts parts, int picture) {
@@ -181,6 +207,11 @@ final class ChristmasDoors {
         }
       }
     }
+  }
+
+  /** Whether a pixel of a digit is lit. */
+  static boolean lit(int digit, int x, int y) {
+    return x >= 0 && x < 5 && y >= 0 && y < 7 && DIGITS[digit].charAt(y * 5 + x) == '#';
   }
 
   /** Wreath out of fir with red berries and a bow. */

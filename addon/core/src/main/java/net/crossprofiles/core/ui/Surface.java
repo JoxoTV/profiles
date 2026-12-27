@@ -12,6 +12,13 @@ public interface Surface {
   /** One picture of a sheet with {@code count} square pictures side by side, each {@code pixels} wide. */
   void sprite(String file, int index, int count, int pixels, float x, float y, float width, float height);
 
+  /**
+   * Any part of a picture.
+   *
+   * @param color tone that the picture is multiplied with, and how solid it is
+   */
+  void part(String file, int sheetWidth, int sheetHeight, int left, int top, int pixelsWide, int pixelsHigh, float x, float y, float width, float height, int color);
+
   void head(String uuid, String username, boolean self, float x, float y, float width, float height);
 
   void rect(float x, float y, float width, float height, int color);

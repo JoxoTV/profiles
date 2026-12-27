@@ -119,7 +119,10 @@
         "discord": "discord",
         "apply": "apply",
         "birthday": "birthday",
-        "tutorial": "tutorial"
+        "tutorial": "tutorial",
+        "christmas": "jul",
+        "new_year": "nyår",
+        "easter": "påsk"
       },
       "help": {
         "title": "Det här kan du göra med /profile:",
@@ -143,7 +146,10 @@
         "discord": "bjuder in dig till vår Discord",
         "apply": "visar hur du kan gå med i teamet",
         "birthday": "ger dig ett märke på din födelsedag",
-        "tutorial": "visar dig introduktionen igen"
+        "tutorial": "visar dig introduktionen igen",
+        "christmas": "öppnar adventskalendern",
+        "new_year": "öppnar nyår med fyrverkeri och nedräkning",
+        "easter": "öppnar påskäggsjakten"
       },
       "bugUsage": "Use /profile bug <Name> [amount]. Without an amount, one bug is added.",
       "bugsCounted": "%s has now found %s bugs.",
@@ -163,7 +169,10 @@
       "birthdaySet": "Uppfattat! Du får ditt födelsedagsmärke den %s",
       "birthdayLocked": "Du kan bara ändra din födelsedag en gång om året.",
       "birthdayWish": "Grattis på födelsedagen, %s! Öppna din profil, en tårta väntar på dig.",
-      "tutorial": "Introduktionen startar."
+      "tutorial": "Introduktionen startar.",
+      "christmas": "Öppnar adventskalendern.",
+      "new_year": "Öppnar nyår.",
+      "easter": "Öppnar påskäggsjakten."
     },
     "interaction": {
       "viewProfile": "Visa profil"
@@ -649,7 +658,7 @@
       "unknown_frame": "Det finns inte i shoppen.",
       "insult": "Förolämpningar är inte tillåtna.",
       "invalid_link": "Det är inte ett giltigt namn.",
-      "nothing_to_claim": "Det finns inget att hämta just nu.",
+      "nothing_to_claim": "Det finns inget att hämta här just nu.",
       "season_over": "Det kan du inte köpa just nu.",
       "birthday_locked": "Du kan bara ändra din födelsedag en gång om året.",
       "invalid_birthday": "Skriv dagen så här: 24.12.",
@@ -737,6 +746,41 @@
       "spam": "Reklam",
       "unfit": "Olämpligt",
       "other": "Något annat"
+    },
+    "event": {
+      "next": "Nästa gång: %s till %s",
+      "days": "%s dagar kvar",
+      "coins": "+%s coins",
+      "christmas": {
+        "title": "Adventskalender",
+        "pause": "Adventskalendern tar paus",
+        "closed": "Lucka %s är fortfarande stängd",
+        "from": "Den öppnas %s",
+        "open": "Lucka %s väntar på dig",
+        "click": "Klicka för att öppna",
+        "opened": "Lucka %s är öppnad",
+        "reward": "Lucka %s: Du får %s coins!"
+      },
+      "new_year": {
+        "title": "Nyår",
+        "pause": "Det dröjer till nästa fyrverkeri",
+        "left": "TILL MIDNATT DEN 31.12.",
+        "happy": "Gott nytt år!",
+        "wish": "Kul att du är med!",
+        "light": "Tänd fyrverkeriet: %s coins",
+        "again": "Mer fyrverkeri",
+        "claimed": "Du har redan dina coins",
+        "reward": "Gott slut! Du får %s coins."
+      },
+      "easter": {
+        "title": "Påskäggsjakt",
+        "pause": "Påskäggen är inte gömda än",
+        "egg": "Ett påskägg!",
+        "found": "Det här ägget har du hittat",
+        "reward": "Du får %s coins! Hittade: %s av 5",
+        "all": "Alla ägg hittade! Det blir %s coins."
+      },
+      "trial": "Förhandsvisning: bara du ser den"
     }
   }
 }

@@ -17,6 +17,7 @@ public final class CommandSuggestions {
   private static final List<String> COINS = List.of("1000", "10000", "100000");
 
   private final Map<ProfileAction, String> words;
+  private final List<String> festivals;
   private final boolean founder;
   private final String removeWord;
   private final List<String> players;
@@ -24,13 +25,15 @@ public final class CommandSuggestions {
 
   /**
    * @param words the actions that this player may use, with their words in the current language
+   * @param festivals words for the festivals in the current language
    * @param founder true for JoxoTV, who gives out ranks and badges and counts bugs
    * @param removeWord word that takes a badge away
    * @param players names of the players on this server
    * @param badges names of the badges that can be given away
    */
-  public CommandSuggestions(Map<ProfileAction, String> words, boolean founder, String removeWord, List<String> players, List<String> badges) {
+  public CommandSuggestions(Map<ProfileAction, String> words, List<String> festivals, boolean founder, String removeWord, List<String> players, List<String> badges) {
     this.words = words;
+    this.festivals = festivals;
     this.founder = founder;
     this.removeWord = removeWord;
     this.players = players;
@@ -45,6 +48,7 @@ public final class CommandSuggestions {
   public List<String> after(String[] typed) {
     if (typed.length <= 1) {
       List<String> all = new ArrayList<>(this.words.values());
+      all.addAll(this.festivals);
       all.addAll(this.players);
       return all;
     }

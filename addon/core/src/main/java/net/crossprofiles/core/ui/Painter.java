@@ -120,6 +120,24 @@ public final class Painter {
     this.surface.sprite(file, index, count, pixels, this.x(x), this.y(y + this.down(x, y)), size * this.scale, size * this.scale);
   }
 
+  /** One picture of a sheet with rows and columns. */
+  public void part(Sheet sheet, int column, int row, float x, float y, float scale, int color) {
+    this.surface.part(sheet.file(), sheet.width() * sheet.columns(), sheet.height() * sheet.rows(), column * sheet.width(), row * sheet.height(), sheet.width(), sheet.height(),
+        this.x(x), this.y(y + this.down(x, y)), sheet.width() * scale * this.scale, sheet.height() * scale * this.scale, color);
+  }
+
+  public void part(Sheet sheet, int column, int row, float x, float y) {
+    this.part(sheet, column, row, x, y, 1.0F, 0xFFFFFFFF);
+  }
+
+  /**
+   * Many pictures of the same size in one file.
+   *
+   * @param width size of one picture in pixels
+   */
+  public record Sheet(String file, int columns, int rows, int width, int height) {
+  }
+
   /** Decoration that moves, or stands still if the player wants that. */
   public void decoration(String id, boolean moving, long time, float x, float y, float size) {
     if (moving) {

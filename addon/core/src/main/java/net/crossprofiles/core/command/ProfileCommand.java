@@ -15,6 +15,7 @@ import net.crossprofiles.core.client.SessionIdentity;
 import net.crossprofiles.core.shared.BadgeCatalog;
 import net.crossprofiles.core.shared.Birthday;
 import net.crossprofiles.core.shared.EmojiCatalog;
+import net.crossprofiles.core.shared.Festival;
 import net.crossprofiles.core.shared.PlayerNames;
 import net.crossprofiles.core.shared.ProfileLinks;
 import net.crossprofiles.core.shared.ProfileModels.ActionResult;
@@ -55,6 +56,12 @@ public class ProfileCommand extends Command {
       this.reply("openingSelf", NamedTextColor.GRAY);
       return true;
     }
+    Festival festival = Festival.typed(arguments[0]);
+    if (festival != null) {
+      ProfileOpener.openFestival(this.addon, festival);
+      this.reply(festival.key(), NamedTextColor.GRAY);
+      return true;
+    }
     ProfileAction action = ProfileAction.of(arguments[0]);
     if (action == null) {
       ProfileOpener.open(this.addon, arguments[0], arguments[0]);
@@ -92,7 +99,7 @@ public class ProfileCommand extends Command {
     if (!this.addon.configuration().enabled().get()) {
       return List.of();
     }
-    return new CommandSuggestions(this.words(), isFounder(), this.text("words.remove"), onlinePlayers(), BadgeCatalog.typedNames(this.german())).after(arguments);
+    return new CommandSuggestions(this.words(), this.festivals(), isFounder(), this.text("words.remove"), onlinePlayers(), BadgeCatalog.typedNames(this.german())).after(arguments);
   }
 
   /** The actions that this player may use, with their words in the current language. */
@@ -102,6 +109,15 @@ public class ProfileCommand extends Command {
       if (this.allowed(action)) {
         words.put(action, this.text("words." + action.key()));
       }
+    }
+    return words;
+  }
+
+  /** The festivals in the current language. */
+  private List<String> festivals() {
+    List<String> words = new ArrayList<>();
+    for (Festival festival : Festival.values()) {
+      words.add(this.text("words." + festival.key()));
     }
     return words;
   }
@@ -135,6 +151,9 @@ public class ProfileCommand extends Command {
         String name = entry.getKey() == ProfileAction.REPORT ? " <" + this.text("words.name") + ">" : "";
         this.helpLine(" " + entry.getValue() + name, entry.getKey().key());
       }
+    }
+    for (Festival festival : Festival.values()) {
+      this.helpLine(" " + this.text("words." + festival.key()), festival.key());
     }
     if (isFounder()) {
       for (String word : List.of("rank", "badge", "bug")) {

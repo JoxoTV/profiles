@@ -119,7 +119,10 @@
         "discord": "discord",
         "apply": "apply",
         "birthday": "birthday",
-        "tutorial": "tutorial"
+        "tutorial": "tutorial",
+        "christmas": "święta",
+        "new_year": "sylwester",
+        "easter": "wielkanoc"
       },
       "help": {
         "title": "To możesz zrobić z /profile:",
@@ -143,7 +146,10 @@
         "discord": "zaprasza cię na nasz Discord",
         "apply": "pokazuje, jak dołączyć do zespołu",
         "birthday": "daje ci odznakę w dniu urodzin",
-        "tutorial": "pokazuje samouczek jeszcze raz"
+        "tutorial": "pokazuje samouczek jeszcze raz",
+        "christmas": "otwiera kalendarz adwentowy",
+        "new_year": "otwiera Sylwestra z fajerwerkami i odliczaniem",
+        "easter": "otwiera szukanie pisanek"
       },
       "bugUsage": "Use /profile bug <Name> [amount]. Without an amount, one bug is added.",
       "bugsCounted": "%s has now found %s bugs.",
@@ -163,7 +169,10 @@
       "birthdaySet": "Jasne! Odznakę urodzinową dostaniesz %s",
       "birthdayLocked": "Urodziny możesz zmienić tylko raz w roku.",
       "birthdayWish": "Wszystkiego najlepszego, %s! Otwórz swój profil, czeka tam tort.",
-      "tutorial": "Samouczek się zaczyna."
+      "tutorial": "Samouczek się zaczyna.",
+      "christmas": "Otwieram kalendarz adwentowy.",
+      "new_year": "Otwieram Sylwestra.",
+      "easter": "Otwieram szukanie pisanek."
     },
     "interaction": {
       "viewProfile": "Zobacz profil"
@@ -649,7 +658,7 @@
       "unknown_frame": "Nie ma tego w sklepie.",
       "insult": "Obrażanie jest zabronione.",
       "invalid_link": "To nie jest prawidłowa nazwa.",
-      "nothing_to_claim": "Teraz nie ma nic do odebrania.",
+      "nothing_to_claim": "Teraz nic tu nie ma do odebrania.",
       "season_over": "Teraz nie można tego kupić.",
       "birthday_locked": "Urodziny możesz zmienić tylko raz w roku.",
       "invalid_birthday": "Napisz dzień tak: 24.12.",
@@ -737,6 +746,41 @@
       "spam": "Reklama",
       "unfit": "Niestosowne",
       "other": "Coś innego"
+    },
+    "event": {
+      "next": "Następnym razem: %s do %s",
+      "days": "Jeszcze %s dni",
+      "coins": "+%s coinów",
+      "christmas": {
+        "title": "Kalendarz adwentowy",
+        "pause": "Kalendarz adwentowy ma przerwę",
+        "closed": "Okienko %s jest jeszcze zamknięte",
+        "from": "Otworzy się %s",
+        "open": "Okienko %s czeka na ciebie",
+        "click": "Kliknij, aby otworzyć",
+        "opened": "Okienko %s jest otwarte",
+        "reward": "Okienko %s: dostajesz %s coinów!"
+      },
+      "new_year": {
+        "title": "Sylwester",
+        "pause": "Na następne fajerwerki trzeba poczekać",
+        "left": "DO PÓŁNOCY 31.12.",
+        "happy": "Szczęśliwego Nowego Roku!",
+        "wish": "Super, że tu jesteś!",
+        "light": "Odpal fajerwerki: %s coinów",
+        "again": "Jeszcze fajerwerki",
+        "claimed": "Masz już swoje coiny",
+        "reward": "Dobrego startu! Dostajesz %s coinów."
+      },
+      "easter": {
+        "title": "Szukanie pisanek",
+        "pause": "Pisanki nie są jeszcze schowane",
+        "egg": "Pisanka!",
+        "found": "Ta pisanka jest znaleziona",
+        "reward": "Dostajesz %s coinów! Znalezione: %s z 5",
+        "all": "Wszystkie pisanki znalezione! Razem %s coinów."
+      },
+      "trial": "Podgląd: widzisz to tylko ty"
     }
   }
 }

@@ -1,7 +1,11 @@
 package net.crossprofiles.core.ui;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -21,6 +25,8 @@ import net.crossprofiles.core.shared.CommentEconomy;
 import net.crossprofiles.core.shared.CommentText;
 import net.crossprofiles.core.shared.Daily;
 import net.crossprofiles.core.shared.DailyTask;
+import net.crossprofiles.core.shared.Extras;
+import net.crossprofiles.core.shared.Festival;
 import net.crossprofiles.core.shared.Platform;
 import net.crossprofiles.core.shared.PlayerNames;
 import net.crossprofiles.core.shared.Presence;
@@ -34,6 +40,11 @@ import net.crossprofiles.core.shared.ProfileModels.Profile;
 import net.crossprofiles.core.shared.ProfileModels.Wardrobe;
 import net.crossprofiles.core.shared.Shop;
 import net.crossprofiles.core.shared.ShopItem;
+import net.crossprofiles.core.ui.page.CardPage;
+import net.crossprofiles.core.ui.page.ChristmasPage;
+import net.crossprofiles.core.ui.page.EasterPage;
+import net.crossprofiles.core.ui.page.NewYearPage;
+import net.crossprofiles.core.ui.page.PageHost;
 import net.labymod.api.Laby;
 import net.labymod.api.client.gui.mouse.MutableMouse;
 import net.labymod.api.client.gui.screen.Parent;
@@ -63,6 +74,8 @@ public class ProfileActivity extends SimpleActivity {
   private static final long RELOAD_MS = 5_000L;
   private static final long IDLE_RELOAD_MS = 60_000L;
   private static final long IDLE_AFTER_MS = 90_000L;
+  /** The days of the server begin at midnight in Germany. */
+  private static final ZoneId DAYS = ZoneId.of("Europe/Berlin");
   /** Shared by all profile screens, so names are only looked up once per game session. */
   private static final PlayerLookup LOOKUP = new PlayerLookup(new LabyNetSource());
 
@@ -105,6 +118,11 @@ public class ProfileActivity extends SimpleActivity {
   private long loadedAt = System.currentTimeMillis();
   private long movedAt = System.currentTimeMillis();
   private volatile int viewGeneration;
+  /** The page that is open instead of the card, or null. */
+  private CardPage page;
+  /** Pages that led to the open one, so the button back finds its way. */
+  private final Deque<CardPage> before = new ArrayDeque<>();
+  private final PageHost pages = new Host();
 
   public ProfileActivity(CrossProfilesAddon addon, String targetId, String displayName) {
     this.addon = addon;
@@ -125,6 +143,25 @@ public class ProfileActivity extends SimpleActivity {
     this.edit.introStep = 0;
     this.edit.window = ProfileEditState.Window.INTRO;
     return this;
+  }
+
+  /** Opens the page of a festival as soon as the screen shows up. */
+  public ProfileActivity festival(Festival festival) {
+    if (this.edit.window == ProfileEditState.Window.NEWS) {
+      this.edit.window = null;
+    }
+    if (this.edit.window == null) {
+      this.pages.open(this.pageOf(festival));
+    }
+    return this;
+  }
+
+  private CardPage pageOf(Festival festival) {
+    return switch (festival) {
+      case CHRISTMAS -> new ChristmasPage(this.pages);
+      case NEW_YEAR -> new NewYearPage(this.pages, LocalDateTime::now);
+      case EASTER -> new EasterPage(this.pages);
+    };
   }
 
   /** New players get a short introduction, and everybody else sees the news of an update once. */
@@ -223,7 +260,16 @@ public class ProfileActivity extends SimpleActivity {
     }
     context.canvas().submitAbsoluteRect(0.0F, 0.0F, this.screenWidth(), this.screenHeight(), 0x99000000);
     super.render(context);
-    this.surface.drawWithPixelFont(() -> this.view.draw(this.painter, this.scene()));
+    ProfileView.Scene scene = this.scene();
+    this.surface.drawWithPixelFont(() -> {
+      if (this.page == null) {
+        this.view.draw(this.painter, scene);
+      } else {
+        this.painter.press(null);
+        this.page.draw(this.painter, scene.mouseX, scene.mouseY, scene.time);
+        this.view.drawStatus(this.painter, scene);
+      }
+    });
     if (this.pictureIn > 0 && --this.pictureIn == 0) {
       this.takePicture();
     }
@@ -274,7 +320,7 @@ public class ProfileActivity extends SimpleActivity {
   // --- keyboard ---
 
   public boolean isTyping() {
-    return this.edit.isTyping();
+    return this.page == null ? this.edit.isTyping() : this.page.typing();
   }
 
   @Override
@@ -287,6 +333,9 @@ public class ProfileActivity extends SimpleActivity {
     this.edit.syncEditFocus();
     if (isControl(key)) {
       this.edit.controlHeld = true;
+    }
+    if (this.page != null) {
+      return this.pageKey(key);
     }
     if (key == Key.ESCAPE && (this.edit.asking != null || this.edit.window != null)) {
       this.edit.asking = null;
@@ -324,6 +373,18 @@ public class ProfileActivity extends SimpleActivity {
     return true;
   }
 
+  /** While a page is open, the keys belong to its field, and Escape leads back. */
+  private boolean pageKey(Key key) {
+    if (key == Key.ESCAPE) {
+      this.pages.back();
+    } else if (this.page.typing() && (key == Key.ENTER || key == Key.NUMPAD_ENTER)) {
+      this.page.submit();
+    } else if (this.page.typing() && (key == Key.BACK || key == Key.DELETE)) {
+      this.page.backspace();
+    }
+    return true;
+  }
+
   @Override
   public boolean keyReleased(Key key, InputType type) {
     if (isControl(key)) {
@@ -335,7 +396,7 @@ public class ProfileActivity extends SimpleActivity {
   @Override
   public boolean charTyped(Key key, char character) {
     this.edit.syncEditFocus();
-    if (this.edit.focused == ProfileEditState.Focus.NONE) {
+    if (this.page == null ? this.edit.focused == ProfileEditState.Focus.NONE : !this.page.typing()) {
       return super.charTyped(key, character);
     }
     this.typeCharacter(character);
@@ -343,6 +404,10 @@ public class ProfileActivity extends SimpleActivity {
   }
 
   public void typeCharacter(char character) {
+    if (this.page != null) {
+      this.page.type(character);
+      return;
+    }
     this.edit.syncEditFocus();
     this.edit.type(character, System.currentTimeMillis(), this.limits());
   }
@@ -426,6 +491,10 @@ public class ProfileActivity extends SimpleActivity {
     }
     this.updateLayout();
     this.moveMouse(mouse.getX(), mouse.getY());
+    if (this.page != null) {
+      this.page.click(this.mouseX, this.mouseY);
+      return true;
+    }
     this.updatePickerHover();
     if (this.edit.window == null && this.edit.asking == null && this.leavesField()) {
       this.saveTyped();
@@ -440,6 +509,10 @@ public class ProfileActivity extends SimpleActivity {
   /** The mouse wheel scrolls the emojis, a long bio, and the badges, and turns the pages of the comments and of the frame shop. */
   @Override
   public boolean mouseScrolled(MutableMouse mouse, double delta) {
+    if (this.page != null) {
+      this.page.scroll(delta > 0.0D ? -1 : 1);
+      return true;
+    }
     if (this.edit.asking != null || this.edit.window != null) {
       return true;
     }
@@ -1420,6 +1493,8 @@ public class ProfileActivity extends SimpleActivity {
       return;
     }
     this.profile = loaded;
+    // An older server knows nothing about the festivals and everything else in there.
+    loaded.extras = Extras.clean(loaded.extras);
     this.comments = loaded.comments == null ? List.of() : this.edit.order.apply(loaded.comments);
     for (Catalog shop : Catalog.values()) {
       this.shops.put(shop, shop.forSale(this.ownWardrobe().owned(shop), LocalDate.now(), this.addon.profiles().economy().seasons));
@@ -1551,6 +1626,125 @@ public class ProfileActivity extends SimpleActivity {
   private static boolean isSelf(String uuid, String name) {
     UUID self = SessionIdentity.uuid();
     return self != null && self.toString().equalsIgnoreCase(uuid) || SessionIdentity.name().equalsIgnoreCase(name);
+  }
+
+  // --- pages ---
+
+  /** What the pages need from this screen. */
+  private final class Host implements PageHost {
+
+    @Override
+    public String text(String key, Object... arguments) {
+      return ProfileActivity.this.addon.texts().get(key, arguments);
+    }
+
+    @Override
+    public Profile profile() {
+      return ProfileActivity.this.profile;
+    }
+
+    @Override
+    public boolean own() {
+      return ProfileActivity.this.isOwnProfile();
+    }
+
+    @Override
+    public String name() {
+      return ProfileActivity.this.shownUsername();
+    }
+
+    @Override
+    public int coins() {
+      return ProfileActivity.this.viewerCoins();
+    }
+
+    @Override
+    public LocalDate day() {
+      return LocalDate.now(DAYS);
+    }
+
+    @Override
+    public boolean moving() {
+      return ProfileActivity.this.addon.configuration().animations().get();
+    }
+
+    @Override
+    public void act(String action, String value, Consumer<ActionResult> done) {
+      ProfileActivity.this.addon.profiles().extra(action, value, ProfileActivity.this.whileOpen(result -> this.took(result, done)));
+    }
+
+    @Override
+    public void visit(boolean water, Consumer<ActionResult> done) {
+      Consumer<ActionResult> then = ProfileActivity.this.whileOpen(result -> this.took(result, done));
+      if (water) {
+        ProfileActivity.this.addon.profiles().water(ProfileActivity.this.profile.uuid, then);
+      } else {
+        ProfileActivity.this.addon.profiles().stroke(ProfileActivity.this.profile.uuid, then);
+      }
+    }
+
+    /** The page shows the new values at once, and the rest of the profile follows. */
+    private void took(ActionResult result, Consumer<ActionResult> done) {
+      ProfileActivity self = ProfileActivity.this;
+      if (result.ok) {
+        self.localRevision++;
+        if (result.extras != null && self.isOwnProfile()) {
+          self.profile.extras = result.extras;
+        }
+        if (result.coins != null) {
+          self.profile.coins = self.isOwnProfile() ? result.coins : self.profile.coins;
+          if (self.profile.viewer != null) {
+            self.profile.viewer.coins = result.coins;
+          }
+        }
+      }
+      done.accept(result);
+      if (self.addon.profiles().online()) {
+        self.refreshLive();
+      } else {
+        self.showLocalProfile();
+      }
+    }
+
+    @Override
+    public void open(CardPage next) {
+      ProfileActivity self = ProfileActivity.this;
+      self.saveTyped();
+      self.edit.stopEditing();
+      if (self.page != null && next != null) {
+        self.before.push(self.page);
+      }
+      if (next == null) {
+        self.before.clear();
+      }
+      self.page = next;
+    }
+
+    @Override
+    public void back() {
+      ProfileActivity self = ProfileActivity.this;
+      self.page = self.before.poll();
+    }
+
+    @Override
+    public void close() {
+      ProfileOpener.close();
+    }
+
+    @Override
+    public void play(Sound sound) {
+      ProfileActivity.this.sounds.page(sound);
+    }
+
+    @Override
+    public String problem(ActionResult result) {
+      return ProfileActivity.this.errorText(result);
+    }
+
+    @Override
+    public void say(String message, boolean bad) {
+      ProfileActivity.this.show(message, bad);
+    }
   }
 
   // --- layout ---

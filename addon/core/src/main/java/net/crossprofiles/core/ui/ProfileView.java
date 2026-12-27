@@ -124,6 +124,17 @@ public final class ProfileView {
     this.pass.draw();
   }
 
+  /** The message at the lower edge of a page. The card shows it at the top. */
+  void drawStatus(Painter p, Scene scene) {
+    if (scene.status == null || scene.status.isEmpty()) {
+      return;
+    }
+    float width = p.textWidth(scene.status, 1.0F) + 16;
+    float[] slot = {(GuiSlots.CANVAS_W - width) / 2.0F, 259.0F, width, 16};
+    p.card(slot, scene.statusBad ? RED : GOLD, 0xFF14141C);
+    p.centered(scene.status, slot, scene.statusBad ? RED : GOLD, 1.0F);
+  }
+
   /** Short text for a time in the past. After a day, it is the date. */
   static String ago(Texts texts, long then, long now) {
     long minutes = (now - then) / 60_000L;

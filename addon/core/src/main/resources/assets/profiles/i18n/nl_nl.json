@@ -119,7 +119,10 @@
         "discord": "discord",
         "apply": "apply",
         "birthday": "birthday",
-        "tutorial": "tutorial"
+        "tutorial": "tutorial",
+        "christmas": "kerst",
+        "new_year": "oudjaar",
+        "easter": "pasen"
       },
       "help": {
         "title": "Dit kun je doen met /profile:",
@@ -143,7 +146,10 @@
         "discord": "nodigt je uit op onze Discord",
         "apply": "toont hoe je bij het team kunt komen",
         "birthday": "geeft je een badge op je verjaardag",
-        "tutorial": "laat je de uitleg nog een keer zien"
+        "tutorial": "laat je de uitleg nog een keer zien",
+        "christmas": "opent de adventskalender",
+        "new_year": "opent oud en nieuw met vuurwerk en aftellen",
+        "easter": "opent het eieren zoeken"
       },
       "bugUsage": "Use /profile bug <Name> [amount]. Without an amount, one bug is added.",
       "bugsCounted": "%s has now found %s bugs.",
@@ -163,7 +169,10 @@
       "birthdaySet": "Begrepen! Je krijgt je verjaardagsbadge op %s",
       "birthdayLocked": "Je kunt je verjaardag maar één keer per jaar veranderen.",
       "birthdayWish": "Gefeliciteerd met je verjaardag, %s! Open je profiel, er staat een taart voor je klaar.",
-      "tutorial": "De uitleg begint."
+      "tutorial": "De uitleg begint.",
+      "christmas": "Adventskalender wordt geopend.",
+      "new_year": "Oud en nieuw wordt geopend.",
+      "easter": "Eieren zoeken wordt geopend."
     },
     "interaction": {
       "viewProfile": "Profiel bekijken"
@@ -649,7 +658,7 @@
       "unknown_frame": "Dit is niet in de shop.",
       "insult": "Beledigingen zijn niet toegestaan.",
       "invalid_link": "Dit is geen geldige naam.",
-      "nothing_to_claim": "Er is nu niets op te halen.",
+      "nothing_to_claim": "Er valt hier nu niets te halen.",
       "season_over": "Dit kun je nu niet kopen.",
       "birthday_locked": "Je kunt je verjaardag maar één keer per jaar veranderen.",
       "invalid_birthday": "Schrijf de dag zo: 24.12.",
@@ -737,6 +746,41 @@
       "spam": "Reclame",
       "unfit": "Niet gepast",
       "other": "Iets anders"
+    },
+    "event": {
+      "next": "Volgende keer: %s tot %s",
+      "days": "Nog %s dagen",
+      "coins": "+%s coins",
+      "christmas": {
+        "title": "Adventskalender",
+        "pause": "De adventskalender neemt pauze",
+        "closed": "Deurtje %s is nog dicht",
+        "from": "Het gaat open op %s",
+        "open": "Deurtje %s wacht op je",
+        "click": "Klik om het te openen",
+        "opened": "Deurtje %s is open",
+        "reward": "Deurtje %s: je krijgt %s coins!"
+      },
+      "new_year": {
+        "title": "Oud en nieuw",
+        "pause": "Het volgende vuurwerk duurt nog even",
+        "left": "TOT MIDDERNACHT OP 31.12.",
+        "happy": "Gelukkig nieuwjaar!",
+        "wish": "Fijn dat je erbij bent!",
+        "light": "Vuurwerk afsteken: %s coins",
+        "again": "Nog meer vuurwerk",
+        "claimed": "Je hebt je coins al",
+        "reward": "Een goed begin! Je krijgt %s coins."
+      },
+      "easter": {
+        "title": "Eieren zoeken",
+        "pause": "De eieren zijn nog niet verstopt",
+        "egg": "Een paasei!",
+        "found": "Dit ei heb je gevonden",
+        "reward": "Je krijgt %s coins! Gevonden: %s van 5",
+        "all": "Alle eieren gevonden! Dat is samen %s coins."
+      },
+      "trial": "Voorbeeld: alleen jij ziet dit"
     }
   }
 }

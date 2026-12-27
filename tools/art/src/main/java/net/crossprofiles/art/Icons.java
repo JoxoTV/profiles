@@ -49,6 +49,8 @@ final class Icons {
     icons.put("icon_sort_best", star(SIZE));
     icons.put("icon_sort_positive", plus());
     icons.put("icon_sort_negative", minus());
+    icons.put("icon_back", back());
+    icons.put("icon_check", check());
     icons.put("icon_more_left", arrow(false));
     icons.put("icon_more_right", arrow(true));
     // So they also stand in the middle of their buttons.
@@ -333,6 +335,22 @@ final class Icons {
     Canvas c = new Canvas(SIZE, SIZE);
     part(c, rgb("300806"), roundBox(1.6, 7.6, 21.4, 15.4, 2), ramp("6c140e a4241a d43c2c f06450 ff9c88 ffe0d8"), (x, y) -> 3.4 - (x - MID) * .06 - (y - MID) * .22);
     c.rect(3, 9, 5, 1, rgb("ffe0d8"));
+    return c;
+  }
+
+  /** Arrow with a shaft that leads back. */
+  private static Canvas back() {
+    Canvas c = new Canvas(SIZE, SIZE);
+    Shape arrow = polygon(1.5, 11.5, 11.5, 1.5, 11.5, 7.4, 22, 7.4, 22, 15.6, 11.5, 15.6, 11.5, 21.5);
+    part(c, DARK, arrow, ramp("7c86a4 b0bad0 dce2f0 f6f9ff ffffff"), (x, y) -> 3.6 - (y - 4) * .16);
+    return c;
+  }
+
+  /** Thick green check mark. */
+  private static Canvas check() {
+    Canvas c = new Canvas(SIZE, SIZE);
+    Shape mark = polygon(1.6, 12.4, 5.4, 8.6, 9.4, 12.6, 18.4, 3.4, 22.2, 7.2, 9.4, 20.2);
+    part(c, rgb("06280c"), mark, ramp("0e5c1c 1c8c2c 38b844 68dc60 a8f890 e8ffd8"), (x, y) -> 4 - (y - 4) * .16);
     return c;
   }
 

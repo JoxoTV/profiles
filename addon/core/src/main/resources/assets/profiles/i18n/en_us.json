@@ -119,7 +119,10 @@
         "discord": "discord",
         "apply": "apply",
         "birthday": "birthday",
-        "tutorial": "tutorial"
+        "tutorial": "tutorial",
+        "christmas": "christmas",
+        "new_year": "newyear",
+        "easter": "easter"
       },
       "help": {
         "title": "This is what you can do with /profile:",
@@ -143,7 +146,10 @@
         "discord": "invites you to our Discord",
         "apply": "shows how you can join the team",
         "birthday": "gives you a badge on your birthday",
-        "tutorial": "shows you the tutorial once more"
+        "tutorial": "shows you the tutorial once more",
+        "christmas": "opens the advent calendar",
+        "new_year": "opens New Year's Eve with fireworks and a countdown",
+        "easter": "opens the Easter egg hunt"
       },
       "bugUsage": "Use /profile bug <Name> [amount]. Without an amount, one bug is added.",
       "bugsCounted": "%s has now found %s bugs.",
@@ -163,7 +169,10 @@
       "birthdaySet": "Got it! You get your birthday badge on %s",
       "birthdayLocked": "You can only change your birthday once a year.",
       "birthdayWish": "Happy birthday, %s! Open your profile, a cake is waiting for you.",
-      "tutorial": "The tutorial starts."
+      "tutorial": "The tutorial starts.",
+      "christmas": "Opening the advent calendar.",
+      "new_year": "Opening New Year's Eve.",
+      "easter": "Opening the Easter egg hunt."
     },
     "interaction": {
       "viewProfile": "View Profile"
@@ -649,7 +658,7 @@
       "unknown_frame": "The shop does not have this.",
       "insult": "Insults are not allowed.",
       "invalid_link": "This is not a valid name.",
-      "nothing_to_claim": "There is nothing to pick up right now.",
+      "nothing_to_claim": "There is nothing to get here right now.",
       "season_over": "You cannot buy this right now.",
       "birthday_locked": "You can only change your birthday once a year.",
       "invalid_birthday": "Write the day like this: 24.12.",
@@ -737,6 +746,41 @@
       "spam": "Advertising",
       "unfit": "Not suitable",
       "other": "Something else"
+    },
+    "event": {
+      "next": "Next time: %s to %s",
+      "days": "%s days to go",
+      "coins": "+%s coins",
+      "christmas": {
+        "title": "Advent Calendar",
+        "pause": "The advent calendar takes a break",
+        "closed": "Door %s is still closed",
+        "from": "It opens on %s",
+        "open": "Door %s is ready for you",
+        "click": "Click to open it",
+        "opened": "Door %s is open",
+        "reward": "Door %s: You get %s coins!"
+      },
+      "new_year": {
+        "title": "New Year's Eve",
+        "pause": "The next fireworks take a while",
+        "left": "UNTIL MIDNIGHT ON 31.12.",
+        "happy": "Happy New Year!",
+        "wish": "Great to have you here!",
+        "light": "Light the fireworks: %s coins",
+        "again": "More fireworks",
+        "claimed": "You already have your coins",
+        "reward": "Have a good start! You get %s coins."
+      },
+      "easter": {
+        "title": "Easter Egg Hunt",
+        "pause": "The Easter eggs are not hidden yet",
+        "egg": "An Easter egg!",
+        "found": "You have found this egg",
+        "reward": "You get %s coins! Found: %s of 5",
+        "all": "You have found all eggs! That makes %s coins."
+      },
+      "trial": "Preview: only you can see this"
     }
   }
 }

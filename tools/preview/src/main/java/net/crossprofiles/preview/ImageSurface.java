@@ -46,6 +46,26 @@ final class ImageSurface implements Surface {
   }
 
   @Override
+  public void part(String file, int sheetWidth, int sheetHeight, int left, int top, int pixelsWide, int pixelsHigh, float x, float y, float width, float height, int color) {
+    BufferedImage sheet = this.assets.texture(file);
+    if (sheet.getWidth() != sheetWidth || sheet.getHeight() != sheetHeight) {
+      throw new IllegalArgumentException(file + " has " + sheet.getWidth() + "x" + sheet.getHeight() + " pixels, not " + sheetWidth + "x" + sheetHeight);
+    }
+    BufferedImage part = new BufferedImage(pixelsWide, pixelsHigh, BufferedImage.TYPE_INT_ARGB);
+    for (int py = 0; py < pixelsHigh; py++) {
+      for (int px = 0; px < pixelsWide; px++) {
+        int pixel = sheet.getRGB(left + px, top + py);
+        int mixed = 0;
+        for (int shift = 0; shift < 32; shift += 8) {
+          mixed |= (pixel >>> shift & 0xFF) * (color >>> shift & 0xFF) / 255 << shift;
+        }
+        part.setRGB(px, py, mixed);
+      }
+    }
+    this.image(part, 0, 0, pixelsWide, pixelsHigh, x, y, width, height);
+  }
+
+  @Override
   public void head(String uuid, String username, boolean self, float x, float y, float width, float height) {
     BufferedImage image = this.assets.skin(username);
     this.image(image, 8, 8, 8, 8, x, y, width, height);

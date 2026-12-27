@@ -14,6 +14,12 @@ final class PageArt {
     Map<String, BufferedImage> all = new LinkedHashMap<>();
     new ChristmasScene(all).draw();
     ChristmasDoors.draw(all);
+    new NewYearScene(all).draw();
+    new EasterScene(all).draw();
+    EasterEggs.draw(all);
+    PageFrames.draw(all);
+    PageParts.draw(all);
+    PageAnimals.draw(all);
     return all;
   }
 }

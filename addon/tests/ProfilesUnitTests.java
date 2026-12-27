@@ -1067,11 +1067,11 @@ public final class ProfilesUnitTests {
     founder.put(ProfileAction.COINS, "coins");
     List<String> players = List.of("Alex", "JoxoTV");
     List<String> badges = List.of("OG", "Beta");
-    CommandSuggestions player = new CommandSuggestions(everybody, false, "weg", players, badges);
-    CommandSuggestions joxo = new CommandSuggestions(founder, true, "weg", players, badges);
+    CommandSuggestions player = new CommandSuggestions(everybody, List.of("ostern"), false, "weg", players, badges);
+    CommandSuggestions joxo = new CommandSuggestions(founder, List.of("ostern"), true, "weg", players, badges);
 
-    check(player.after(new String[] {""}).equals(List.of("hilfe", "sprache", "rang", "abzeichen", "team", "bug", "discord", "bewerben", "version", "Alex", "JoxoTV")), "everybody sees the open commands and the players");
-    check(joxo.after(new String[] {"r"}).equals(List.of("hilfe", "sprache", "rang", "abzeichen", "team", "bug", "discord", "bewerben", "version", "coins", "Alex", "JoxoTV")), "the founder sees everything");
+    check(player.after(new String[] {""}).equals(List.of("hilfe", "sprache", "rang", "abzeichen", "team", "bug", "discord", "bewerben", "version", "ostern", "Alex", "JoxoTV")), "everybody sees the open commands and the players");
+    check(joxo.after(new String[] {"r"}).equals(List.of("hilfe", "sprache", "rang", "abzeichen", "team", "bug", "discord", "bewerben", "version", "coins", "ostern", "Alex", "JoxoTV")), "the founder sees everything");
     check(joxo.after(new String[] {"rang", ""}).equals(players), "a rank starts with the player");
     check(joxo.after(new String[] {"RANK", "Alex", ""}).equals(List.of("FOUNDER", "TEAM", "MOD", "DESIGNER", "LEGEND", "VIP+", "VIP", "MEMBER")), "then all ranks are shown, also after the English word");
     check(joxo.after(new String[] {"rang", "Alex", "VIP", ""}).isEmpty(), "nothing follows after the rank");
@@ -1085,7 +1085,7 @@ public final class ProfilesUnitTests {
       check(ProfileAction.of(word) == ProfileAction.REPORT, word + " reports a player and does not open one");
     }
     everybody.put(ProfileAction.REPORT, "melden");
-    check(new CommandSuggestions(everybody, false, "weg", players, badges).after(new String[] {"melden", ""}).equals(players), "everybody can report a player");
+    check(new CommandSuggestions(everybody, List.of("ostern"), false, "weg", players, badges).after(new String[] {"melden", ""}).equals(players), "everybody can report a player");
     for (String word : List.of("bewerben", "Bewerben", "bewerbung", "bewirb", "apply", "application")) {
       check(ProfileAction.of(word) == ProfileAction.APPLY, word + " opens the page for applications and not a player");
     }

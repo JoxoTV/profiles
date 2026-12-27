@@ -119,7 +119,10 @@
         "discord": "discord",
         "apply": "apply",
         "birthday": "birthday",
-        "tutorial": "tutorial"
+        "tutorial": "tutorial",
+        "christmas": "noël",
+        "new_year": "nouvelan",
+        "easter": "pâques"
       },
       "help": {
         "title": "Voici ce que tu peux faire avec /profile :",
@@ -143,7 +146,10 @@
         "discord": "t'invite sur notre Discord",
         "apply": "montre comment rejoindre l'équipe",
         "birthday": "te donne un badge le jour de ton anniversaire",
-        "tutorial": "te montre encore le tutoriel"
+        "tutorial": "te montre encore le tutoriel",
+        "christmas": "ouvre le calendrier de l'Avent",
+        "new_year": "ouvre le Nouvel An avec feu d'artifice et compte à rebours",
+        "easter": "ouvre la chasse aux œufs"
       },
       "bugUsage": "Use /profile bug <Name> [amount]. Without an amount, one bug is added.",
       "bugsCounted": "%s has now found %s bugs.",
@@ -163,7 +169,10 @@
       "birthdaySet": "C'est noté ! Tu recevras ton badge d'anniversaire le %s",
       "birthdayLocked": "Tu ne peux changer ton anniversaire qu'une fois par an.",
       "birthdayWish": "Joyeux anniversaire, %s ! Ouvre ton profil, un gâteau t'attend.",
-      "tutorial": "Le tutoriel commence."
+      "tutorial": "Le tutoriel commence.",
+      "christmas": "Ouverture du calendrier de l'Avent.",
+      "new_year": "Ouverture du Nouvel An.",
+      "easter": "Ouverture de la chasse aux œufs."
     },
     "interaction": {
       "viewProfile": "Voir le profil"
@@ -649,7 +658,7 @@
       "unknown_frame": "La boutique n'a pas ça.",
       "insult": "Les insultes sont interdites.",
       "invalid_link": "Ce nom n'est pas valide.",
-      "nothing_to_claim": "Rien à récupérer pour le moment.",
+      "nothing_to_claim": "Il n'y a rien à prendre ici pour l'instant.",
       "season_over": "Tu ne peux pas acheter ça en ce moment.",
       "birthday_locked": "Tu ne peux changer ton anniversaire qu'une fois par an.",
       "invalid_birthday": "Écris le jour comme ceci : 24.12.",
@@ -737,6 +746,41 @@
       "spam": "Publicité",
       "unfit": "Déplacé",
       "other": "Autre chose"
+    },
+    "event": {
+      "next": "Prochaine fois : %s au %s",
+      "days": "Encore %s jours",
+      "coins": "+%s coins",
+      "christmas": {
+        "title": "Calendrier de l'Avent",
+        "pause": "Le calendrier de l'Avent fait une pause",
+        "closed": "La porte %s est encore fermée",
+        "from": "Elle s'ouvre le %s",
+        "open": "La porte %s t'attend",
+        "click": "Clique pour l'ouvrir",
+        "opened": "La porte %s est ouverte",
+        "reward": "Porte %s : tu reçois %s coins !"
+      },
+      "new_year": {
+        "title": "Nouvel An",
+        "pause": "Le prochain feu d'artifice se fait attendre",
+        "left": "JUSQU'À MINUIT LE 31.12.",
+        "happy": "Bonne année !",
+        "wish": "Content de t'avoir ici !",
+        "light": "Allumer le feu : %s coins",
+        "again": "Encore un feu d'artifice",
+        "claimed": "Tu as déjà tes coins",
+        "reward": "Bon début d'année ! Tu reçois %s coins."
+      },
+      "easter": {
+        "title": "Chasse aux œufs",
+        "pause": "Les œufs ne sont pas encore cachés",
+        "egg": "Un œuf !",
+        "found": "Tu as trouvé cet œuf",
+        "reward": "Tu reçois %s coins ! Trouvés : %s sur 5",
+        "all": "Tous les œufs trouvés ! Ça fait %s coins."
+      },
+      "trial": "Aperçu : toi seul le vois"
     }
   }
 }

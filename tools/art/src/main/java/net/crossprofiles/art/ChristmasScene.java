@@ -1,6 +1,5 @@
 package net.crossprofiles.art;
 
-import static net.crossprofiles.art.Palette.key;
 import static net.crossprofiles.art.Palette.ramp;
 import static net.crossprofiles.art.Palette.rgb;
 import static net.crossprofiles.art.Scenery.threshold;
@@ -67,14 +66,14 @@ final class ChristmasScene extends PageScene {
         near.px(EDGE + x, y, y == top ? SNOW[5] : tone(SNOW, light + threshold(x, y) - .5));
       }
     }
-    Scenery.fir(near, this.random, EDGE + 6, DOWN + 218, 92, FIR, CAP);
-    Scenery.fir(near, this.random, EDGE + 361, DOWN + 218, 96, FIR, CAP);
-    this.christmasTree(near, EDGE + 36, DOWN + 220, 74);
-    this.snowman(near, EDGE + 334, DOWN + 222);
-    for (int[] at : new int[][] {{58, 224, 0}, {14, 229, 1}, {70, 230, 2}, {50, 234, 3}, {304, 231, 4}, {316, 235, 0}}) {
+    Scenery.fir(near, this.random, EDGE + 4, DOWN + 218, 62, FIR, CAP);
+    Scenery.fir(near, this.random, EDGE + 362, DOWN + 218, 66, FIR, CAP);
+    this.christmasTree(near, EDGE + 38, DOWN + 222, 52);
+    this.snowman(near, EDGE + 328, DOWN + 226);
+    for (int[] at : new int[][] {{58, 224, 0}, {14, 229, 1}, {70, 230, 2}, {50, 234, 3}, {290, 230, 4}, {302, 234, 0}}) {
       this.parcel(near, EDGE + at[0], DOWN + at[1], 9 + at[2] % 3 * 2, at[2]);
     }
-    for (int[] at : new int[][] {{96, 226, 1}, {276, 226, -1}}) {
+    for (int[] at : new int[][] {{96, 226, 1}, {272, 226, -1}}) {
       this.cane(near, EDGE + at[0], DOWN + at[1], at[2]);
     }
     this.layer("near", near);
@@ -130,8 +129,38 @@ final class ChristmasScene extends PageScene {
     c.over(tree, x - 40, ground - height - 10);
   }
 
+  /** Friendly snowman with a hat, a scarf, and arms out of twigs. */
   private void snowman(Canvas c, int x, int ground) {
-    c.over(Canvas.of(SnowTheme.SNOWMAN, key("kWwdDrRob", "1c2438 ffffff c4d8f4 34344c 5c5c7c c02c34 f06058 f08828 6a4424")), x - 7, ground - 16);
+    int[] white = ramp("6c84bc a4bce4 d4e4fa f4f9ff ffffff");
+    int edge = rgb("24345c");
+    for (int side : new int[] {-1, 1}) {
+      Plants.branch(c, x + side * 8, ground - 19, x + side * 13, ground - 22, x + side * 17, ground - 26, 1.2, 1, ramp("4c2c18 6c4428 6c4428"));
+      Plants.branch(c, x + side * 14, ground - 24, x + side * 16, ground - 23, x + side * 18, ground - 22, 1, 1, ramp("4c2c18 6c4428 6c4428"));
+    }
+    for (double[] ball : new double[][] {{0, -9, 11, 10}, {0, -23, 8, 7.4}, {0, -35, 6.6, 6.2}}) {
+      Decoration.outlined(c, edge, layer -> Shape.fill(layer, Shape.ellipse(x + ball[0], ground + ball[1], ball[2], ball[3]), white, (px, py) -> 3.2 - (px - x + py - ground - ball[1]) * .13));
+    }
+    int coal = rgb("1c2030");
+    for (int[] at : new int[][] {{-3, -37}, {2, -37}, {0, -24}, {0, -20}, {0, -11}}) {
+      c.rect(x + at[0], ground + at[1], 2, 2, coal);
+    }
+    for (int i = 0; i < 5; i++) {
+      c.px(x - 2 + i, ground - 32 + (i == 0 || i == 4 ? -1 : 0), coal);
+    }
+    c.rect(x + 1, ground - 35, 5, 2, rgb("f08828"));
+    c.px(x + 6, ground - 35, rgb("ffb060"));
+    Decoration.outlined(c, rgb("4c0810"), layer -> {
+      layer.rect(x - 6, ground - 30, 13, 3, rgb("d02c38"));
+      layer.rect(x - 6, ground - 30, 13, 1, rgb("ff7480"));
+      layer.rect(x + 3, ground - 27, 3, 8, rgb("d02c38"));
+      layer.rect(x + 3, ground - 21, 3, 1, rgb("ffffff"));
+    });
+    Decoration.outlined(c, rgb("0c0c18"), layer -> {
+      layer.rect(x - 8, ground - 42, 17, 2, rgb("34344c"));
+      layer.rect(x - 5, ground - 51, 11, 9, rgb("34344c"));
+      layer.rect(x - 5, ground - 51, 2, 9, rgb("5c5c7c"));
+      layer.rect(x - 5, ground - 44, 11, 2, rgb("d02c38"));
+    });
   }
 
   void parcel(Canvas c, int x, int ground, int size, int kind) {

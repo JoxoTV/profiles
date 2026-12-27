@@ -9,6 +9,10 @@ import net.labymod.api.client.resources.ResourceLocation;
 public final class GuiTextures {
 
   private static final Map<String, Icon> ICONS = new ConcurrentHashMap<>();
+  private static final Map<Part, Icon> PARTS = new ConcurrentHashMap<>();
+
+  private record Part(String file, int left, int top, int width, int height) {
+  }
 
   private GuiTextures() {
   }
@@ -23,6 +27,11 @@ public final class GuiTextures {
         fileName + "#" + index,
         name -> Icon.sprite(location(fileName), index * size, 0, size, size, count * size, size)
     );
+  }
+
+  /** Any part of a sheet. */
+  public static Icon part(String fileName, int sheetWidth, int sheetHeight, int left, int top, int width, int height) {
+    return PARTS.computeIfAbsent(new Part(fileName, left, top, width, height), part -> Icon.sprite(location(fileName), left, top, width, height, sheetWidth, sheetHeight));
   }
 
   private static ResourceLocation location(String fileName) {
