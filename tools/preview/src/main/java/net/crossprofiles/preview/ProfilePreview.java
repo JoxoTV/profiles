@@ -175,7 +175,7 @@ public final class ProfilePreview {
     for (int i = 0; i < 11; i++) {
       boolean own = i != 1 && i != 10;
       ProfileView.Scene scene = scene(i % 2 == 0 ? "fireworks" : "ocean", own, "VIP");
-      scene.version = "1.9.4";
+      scene.version = "1.10.0";
       scene.profile.status = "busy";
       scene.profile.daily = new Daily();
       scene.profile.daily.begin(LocalDate.of(2026, 12, 27));
@@ -243,7 +243,7 @@ public final class ProfilePreview {
     String[] frames = {"desert", "snow", "honey_oak", "the_end", "cherry_blossom", "mossy_forest", "starry_sky"};
     for (int i = 0; i < frames.length; i++) {
       ProfileView.Scene scene = scene(frames[i], true, "VIP");
-      scene.version = "1.9.4";
+      scene.version = "1.10.0";
       scene.profile.status = "online";
       scene.profile.statusText = EmojiCatalog.encode("Spiele BedWars");
       scene.profile.links.put("youtube", "JoxoTV");

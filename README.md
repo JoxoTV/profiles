@@ -18,6 +18,7 @@
 </p>
 
 <p align="center">
+  <a href="#at-a-glance">At a glance</a> ·
   <a href="#installation">Installation</a> ·
   <a href="#commands">Commands</a> ·
   <a href="#coins">Coins</a> ·
@@ -33,26 +34,43 @@ Press `P` and your profile card opens. Write something about yourself, choose yo
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="store/pictures/1-profile.png" alt="Your own profile card" /><br />Your own card</td>
-    <td align="center" width="50%"><img src="store/pictures/4-shop.png" alt="Decoration shop" /><br />The shop for decorations</td>
+    <td align="center" width="50%"><img src="store/pictures/1-profile.png" alt="Your own profile card" /><br /><b>Your card</b><br />Your head, rank, badges, and favorite person</td>
+    <td align="center" width="50%"><img src="assets/page-pets.png" alt="Pets" /><br /><b>Pets</b><br />Ten animals that grow with you</td>
   </tr>
   <tr>
-    <td align="center" width="50%"><img src="store/pictures/5-comments.png" alt="Profile of another player" /><br />A visit with a comment</td>
-    <td align="center" width="50%"><img src="store/pictures/7-description.png" alt="Writing a description with emojis" /><br />A description with emojis</td>
+    <td align="center" width="50%"><img src="assets/page-garden.png" alt="Garden" /><br /><b>Garden</b><br />Plant, harvest, and sell on the market</td>
+    <td align="center" width="50%"><img src="assets/page-park.png" alt="Park" /><br /><b>Park</b><br />A place for everything nice</td>
   </tr>
   <tr>
-    <td align="center" width="50%"><img src="store/pictures/6-ranks.png" alt="All ranks" /><br />All 8 ranks</td>
-    <td align="center" width="50%"><img src="store/pictures/16-badges.png" alt="All badges" /><br />All 42 badges</td>
+    <td align="center" width="50%"><img src="assets/page-museum.png" alt="Museum" /><br /><b>Museum</b><br />Your first badge and special moments</td>
+    <td align="center" width="50%"><img src="assets/page-christmas.png" alt="Advent calendar" /><br /><b>Events</b><br />Christmas, New Year, and Easter</td>
   </tr>
   <tr>
-    <td align="center" width="50%"><img src="store/pictures/8-emojis.png" alt="All emojis" /><br />All 100 emojis</td>
-    <td align="center" width="50%"><img src="store/pictures/15-fireworks.png" alt="The frame Fireworks" /><br />Fireworks for New Year</td>
+    <td align="center" width="50%"><img src="store/pictures/4-shop.png" alt="Decoration shop" /><br /><b>Shop</b><br />17 frames and 26 moving decorations</td>
+    <td align="center" width="50%"><img src="store/pictures/5-comments.png" alt="Profile of another player" /><br /><b>Visits</b><br />Comments and reputation for others</td>
   </tr>
   <tr>
-    <td align="center" width="50%"><img src="store/pictures/13-rewards.png" alt="Daily reward and tasks" /><br />A reward and three tasks every day</td>
-    <td align="center" width="50%"><img src="store/pictures/14-friends.png" alt="List of friends" /><br />Your friends at a glance</td>
+    <td align="center" width="50%"><img src="store/pictures/16-badges.png" alt="All badges" /><br /><b>Badges</b><br />46 of them, with their own rarity</td>
+    <td align="center" width="50%"><img src="store/pictures/8-emojis.png" alt="All emojis" /><br /><b>Emojis</b><br />100 that only exist here</td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="store/pictures/13-rewards.png" alt="Daily reward and tasks" /><br /><b>Every day</b><br />A reward and three tasks</td>
+    <td align="center" width="50%"><img src="store/pictures/14-friends.png" alt="List of friends" /><br /><b>Friends</b><br />See who is there right now</td>
   </tr>
 </table>
+
+## At a glance
+
+| | What it is |
+| --- | --- |
+| **Pets** | Ten animals, from the snail to the dragon. They grow in five stages up to level 50, wear accessories, and walk over your card. The first one is free |
+| **Garden** | 50 flowers and vegetables and 18 trees. Water them, harvest them, and sell them for clovers, the money of your garden. Friends can help, and in winter it snows |
+| **Park and market** | Buy more beds, fields, watering cans, and ten nice things for your park |
+| **Museum** | Your first badge, your first card, your favorite decoration, and special moments |
+| **Events** | An advent calendar with 24 doors, fireworks for New Year, and an egg hunt for Easter, with coins and rare things |
+| **Intro** | Choose one of six animations that others see when they open your profile |
+| **News** | Read in the game and on the [website](https://profiles-addon.com/en/news/) what is new |
+| **Menu** | Everything in one place. Behind the gear, you choose the buttons on top of your card |
 
 ## Your card
 
@@ -77,6 +95,7 @@ Suggestions appear while you type, with all players and options.
 | `/profile language <name>` | Switches the language, for example to `english`, `deutsch`, `türkçe`, `polski`, `français`, or `español` |
 | `/profile birthday <day.month>` | Gives you a badge on your birthday, for example `/profile birthday 24.12.` |
 | `/profile report <name>` | Reports a player with a ticket on our Discord |
+| `/profile christmas`, `/profile newyear`, `/profile easter` | Opens the advent calendar, the fireworks, or the egg hunt |
 | `/profile bug` | Takes you to our Discord, where you can report a bug |
 | `/profile rank`, `/profile badge`, `/profile emojis` | Shows all ranks, badges, or emojis |
 | `/profile team` | Shows who is in the team |
@@ -229,6 +248,10 @@ Badges are small awards in the box below your head. Point at one to see its name
 | <img src="assets/badges/anniversary.png" alt="Anniversary" width="32" /> | **Anniversary** | Legendary | Use Profiles for a whole year | 365 days after your first day, and it stays forever |
 | <img src="assets/badges/midnight.png" alt="New Year's Eve" width="32" /> | **New Year's Eve** | Epic | Be on a server on New Year's Eve at midnight, in your own time zone | In the first minutes of the new year, and it stays forever |
 | <img src="assets/badges/perfectweek.png" alt="Perfect Week" width="32" /> | **Perfect Week** | Epic | Finish all three tasks and pick up their coins, 7 days in a row | On the 7th day, and it stays forever |
+| <img src="assets/badges/compass.png" alt="Compass" width="32" /> | **Compass** | Common | Look at every part of Profiles once, from the shop to the museum | At once, and it stays forever |
+| <img src="assets/badges/petfriend.png" alt="Pet Friend" width="32" /> | **Animal Friend** | Rare | Stroke 5 different kinds of pets | At once, and it stays forever |
+| <img src="assets/badges/frozen.png" alt="Frozen" width="32" /> | **Frozen** | Rare | Wear the same frame and the same decoration for 30 days | On the 30th day, and it stays forever |
+| <img src="assets/badges/cozy.png" alt="Cozy" width="32" /> | **Cozy** | Common | Watch the whole tutorial without skipping it. `/profile tutorial` starts it again | At once, and it stays forever |
 | <img src="assets/badges/saver.png" alt="Piggy Bank" width="32" /> | **Piggy Bank** | Epic | Have 10,000 coins at once | At once, and it stays forever, even if you spend them |
 | <img src="assets/badges/flame.png" alt="On Fire" width="32" /> | **On Fire** | Rare | Come back 30 days in a row | When your streak reaches 30, and it stays forever |
 | <img src="assets/badges/bestfriends.png" alt="Best Friends" width="32" /> | **Best Friends** | Rare | Choose each other as your favorite person | At once, and it stays forever |

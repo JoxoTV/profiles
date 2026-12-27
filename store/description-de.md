@@ -22,6 +22,14 @@
 **✨ 26 animierte Dekos für deinen Kopf**
 Dschungel, Herbstlaub, Katze, Heiligenschein, Wasserring, Frühlingsblumen, Schneefall, Blumenkranz, Korallenriff, Ahornzweig, Japan-Hut, Pharao, Luftwirbel, Sternwolken, Laubkatze, Gewitter, Feuerring, Planeten, Terrarium, Finsternis, Italien-Anzug und Drache. Jede ist in Pixel-Art gezeichnet, und jede bewegt sich. Dazu kommen die Nikolausmütze zu Weihnachten, Raketen und Partyhut an Silvester und die Hasenohren zu Ostern. Probier alles an, bevor du es kaufst.
 
+**🌍 Mehr als eine Karte**
+- **Haustiere:** zehn Tiere, von der Schnecke bis zum Drachen. Sie wachsen in fünf Stufen, tragen Accessoires und spazieren über deine Karte. Das erste ist kostenlos
+- **Garten:** 50 Blumen und Gemüse und 18 Bäume zum Pflanzen, Gießen, Ernten und Verkaufen. Freunde können beim Gießen helfen
+- **Park und Markt:** Mit Klee kaufst du neue Beete, Felder, Gießkannen und Deko
+- **Museum:** dein erstes Badge, deine erste Karte und besondere Momente
+- **Events:** Adventskalender, Feuerwerk an Silvester und Ostereiersuche mit Coins und seltenen Sachen
+- **Intros:** sechs Animationen für alle, die dein Profil öffnen
+
 **💬 Erzähl von dir**
 - Schreib eine Beschreibung mit 100 Emojis, die es nur in Profiles gibt. Tipp zum Beispiel `:happy:`, `:fire:` oder `:crown:`, 53 davon bewegen sich
 - Zeig allen deine Lieblingsperson

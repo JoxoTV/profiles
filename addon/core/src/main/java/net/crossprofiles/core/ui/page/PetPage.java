@@ -478,7 +478,7 @@ public final class PetPage extends CardPage {
     }
   }
 
-  /** The first animal costs nothing, and none of them does for JoxoTV. */
+  /** The first animal costs nothing. */
   private boolean free() {
     return this.extras().pets.isEmpty() || this.founder();
   }

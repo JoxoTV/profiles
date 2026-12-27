@@ -36,7 +36,7 @@ public final class Extras {
    *
    * @param day the day of today
    * @param coins what the player has right now
-   * @param founder JoxoTV can look at every animal without buying it
+   * @param founder every animal is free
    */
   public record Turn(LocalDate day, long now, int coins, boolean founder) {
   }
@@ -56,7 +56,7 @@ public final class Extras {
 
   /** Opened doors and eggs, by the edition of the festival. */
   public Map<String, List<Integer>> festivals = new HashMap<>();
-  /** The day that festivals see instead of today. Only JoxoTV can have one. */
+  /** A day that the pages show as a preview, or an empty text for today. */
   public String trial = "";
   /** Key of the animal on the card, or an empty text. */
   public String pet = "";

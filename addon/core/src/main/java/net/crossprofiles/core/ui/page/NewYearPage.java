@@ -43,7 +43,7 @@ public final class NewYearPage extends CardPage {
     return this.festival.opened(this.extras().festivals, this.festivalDay(), this.trying()).contains(1);
   }
 
-  /** The new year has begun, also while JoxoTV only looks at it. */
+  /** The new year has begun, also in a preview. */
   private boolean arrived() {
     return this.festivalDay().getDayOfYear() == 1;
   }
@@ -141,7 +141,7 @@ public final class NewYearPage extends CardPage {
       return;
     }
     LocalDateTime now = this.clock.get();
-    // While JoxoTV looks at the festival, the day is chosen, but the time is real.
+    // In a preview, the day is chosen, but the time is real.
     LocalDate day = this.trying() ? this.festivalDay() : now.toLocalDate();
     long left = Math.max(0L, Duration.between(day.atTime(now.toLocalTime()), LocalDate.of(day.getYear() + 1, 1, 1).atStartOfDay()).getSeconds());
     long hours = left / 3600;

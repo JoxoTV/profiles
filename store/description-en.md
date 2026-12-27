@@ -22,6 +22,14 @@
 **✨ 26 animated decorations for your head**
 Jungle, Autumn, Cat, Halo, Water Ring, Spring Flowers, Snowfall, Sunflower Wreath, Coral Reef, Maple Branch, Kasa Hat, Pharaoh, Whirlwind, Star Clouds, Leaf Cat, Thunderstorm, Ring of Fire, Planets, Terrarium, Eclipse, Italian Suit, and Dragon. Every one is drawn in pixel art, and every one moves. There are also the Santa Hat for Christmas, Rockets and a Party Hat for New Year, and Bunny Ears for Easter. Try everything on before you buy it.
 
+**🌍 More than a card**
+- **Pets:** ten animals, from the snail to the dragon. They grow in five stages, wear accessories, and walk over your card. The first one is free
+- **Garden:** 50 flowers and vegetables and 18 trees to plant, water, harvest, and sell. Friends can help with watering
+- **Park and market:** clovers buy new beds, fields, watering cans, and decorations
+- **Museum:** your first badge, your first card, and special moments
+- **Events:** an advent calendar, fireworks for New Year, and an Easter egg hunt with coins and rare things
+- **Intros:** six animations for everybody who opens your profile
+
 **💬 Tell your story**
 - Write a description with 100 emojis that only exist in Profiles. Type `:happy:`, `:fire:`, or `:crown:`, for example. 53 of them move
 - Show everybody your favorite person

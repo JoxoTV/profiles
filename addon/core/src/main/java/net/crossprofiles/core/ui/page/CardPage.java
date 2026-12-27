@@ -360,7 +360,7 @@ public abstract class CardPage {
 
   // --- festivals ---
 
-  /** The day that counts: today, or the day that JoxoTV looks at. */
+  /** The day that counts: today, or the one of a preview. */
   protected LocalDate festivalDay() {
     Extras extras = this.extras();
     return extras == null ? this.host.day() : extras.festivalDay(this.host.day());

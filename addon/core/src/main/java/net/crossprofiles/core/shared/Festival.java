@@ -20,7 +20,7 @@ public enum Festival {
 
   private static final int SAINT_NICHOLAS = 6;
   private static final int LAST_DOOR = 24;
-  /** What an edition is called that JoxoTV starts to look at it, so it never mixes with a real one. */
+  /** Ending of an edition that is only a preview, so it never mixes with a real one. */
   private static final String TRIAL = "-trial";
 
   private final Season season;
@@ -85,7 +85,7 @@ public enum Festival {
   /**
    * Name of the edition that runs on this day, for example christmas-2026, or null. The turn of the year belongs to one edition.
    *
-   * @param trial JoxoTV has started it to look at it
+   * @param trial whether it is only a preview
    */
   public String edition(LocalDate day, boolean trial) {
     return this.season.open(day) ? this.key() + "-" + this.season.next(day).getYear() + (trial ? TRIAL : "") : null;
