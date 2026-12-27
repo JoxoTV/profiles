@@ -28,6 +28,7 @@ import net.crossprofiles.core.shared.CommentText;
 import net.crossprofiles.core.shared.Daily;
 import net.crossprofiles.core.shared.DailyStreak;
 import net.crossprofiles.core.shared.DailyTask;
+import net.crossprofiles.core.shared.Extras;
 import net.crossprofiles.core.shared.Milestones;
 import net.crossprofiles.core.shared.Platform;
 import net.crossprofiles.core.shared.Presence;
@@ -150,6 +151,7 @@ public final class LocalProfileStore implements ProfileGateway {
       self.daily.add(DailyTask.PLAY, minutes);
       self.daily.add(DailyTask.MARATHON, minutes);
       self.milestones.play(minutes, LocalDateTime.now());
+      self.extras.play(minutes);
     }
     self.milestones.present(LocalDateTime.now());
   }
@@ -364,6 +366,7 @@ public final class LocalProfileStore implements ProfileGateway {
       int coins = self.daily.claim(task);
       if (coins > 0) {
         self.milestones.finish(LocalDate.parse(self.daily.day), self.daily.paid.size() >= DailyTask.PER_DAY);
+        self.extras.finishTask();
       }
       return pay(self, coins);
     });
@@ -394,6 +397,42 @@ public final class LocalProfileStore implements ProfileGateway {
   }
 
   @Override
+  public void extra(String action, String value, Consumer<ActionResult> callback) {
+    this.answer(callback, () -> {
+      StoredPlayer self = this.self();
+      Extras.Turn turn = new Extras.Turn(LocalDate.now(), System.currentTimeMillis(), self.coins, RankCatalog.isFounderAccount(self.username));
+      return this.extraResult(self, self.extras.act(action, value, turn));
+    });
+  }
+
+  private ActionResult extraResult(StoredPlayer self, Extras.Result outcome) {
+    if (!outcome.ok()) {
+      return ActionResult.failed(outcome.error());
+    }
+    self.coins += outcome.coins();
+    this.normalize(self);
+    ActionResult result = ActionResult.done();
+    result.earned = Math.max(0, outcome.coins());
+    result.extras = self.extras;
+    result.coins = self.coins;
+    return result;
+  }
+
+  @Override
+  public void stroke(String targetId, Consumer<ActionResult> callback) {
+    this.answer(callback, () -> {
+      StoredPlayer self = this.self();
+      StoredPlayer owner = this.findOrCreate(targetId);
+      return this.extraResult(self, self.extras.stroke(owner.extras, owner.uuid, LocalDate.now()));
+    });
+  }
+
+  @Override
+  public void water(String targetId, Consumer<ActionResult> callback) {
+    this.answer(callback, () -> ActionResult.failed("offline"));
+  }
+
+  @Override
   public void buy(Catalog catalog, String itemId, Consumer<ActionResult> callback) {
     this.answer(callback, () -> {
       StoredPlayer self = this.self();
@@ -418,6 +457,7 @@ public final class LocalProfileStore implements ProfileGateway {
       return ActionResult.failed(outcome.error());
     }
     self.coins = outcome.coins();
+    self.extras.moment("purchase", outcome.owned().size() > catalog.cleanOwned(self.owned(catalog)).size(), System.currentTimeMillis());
     self.own(catalog, outcome.owned());
     self.equip(catalog, outcome.equipped());
     return ActionResult.done();
@@ -582,7 +622,15 @@ public final class LocalProfileStore implements ProfileGateway {
     player.hiddenLinks = player.hiddenLinks == null ? new ArrayList<>() : player.hiddenLinks;
     player.statusText = player.statusText == null ? "" : player.statusText;
     player.rank = RankCatalog.canonical(player.rank, player.username);
+    boolean fresh = player.extras == null && player.playtimeSeconds == 0L;
+    player.extras = Extras.clean(player.extras);
+    for (String gift : player.extras.gifts()) {
+      if (!player.ownedDecorations.contains(gift)) {
+        player.ownedDecorations.add(gift);
+      }
+    }
     player.copyFrom(player, player.username);
+    player.extras.wears(player.equipped(Catalog.FRAMES), player.equipped(Catalog.DECORATIONS), LocalDate.now(), fresh);
     player.badges = player.badges == null ? new ArrayList<>() : player.badges;
     player.takenBadges = player.takenBadges == null ? new ArrayList<>() : player.takenBadges;
     player.badges.replaceAll(BadgeCatalog::current);
@@ -605,7 +653,12 @@ public final class LocalProfileStore implements ProfileGateway {
     for (String badge : BadgeCatalog.earned(this.goals(player, own))) {
       if (!player.badges.contains(badge) && !player.takenBadges.contains(badge)) {
         player.badges.add(badge);
+        player.extras.earnBadge();
       }
+    }
+    if (own) {
+      player.extras.moment("opened", true, player.firstSeenAt);
+      player.extras.remember(System.currentTimeMillis(), player.coins);
     }
     // Every badge remembers the day on which it showed up for the first time.
     List<String> shown = player.shownBadges();
@@ -622,6 +675,7 @@ public final class LocalProfileStore implements ProfileGateway {
     goals.commentedProfiles = this.commentedProfiles(player);
     goals.streak = player.streak;
     goals.rep = player.rep;
+    goals.add(player.extras, LocalDate.now());
     if (!own) {
       return goals;
     }
@@ -697,6 +751,7 @@ public final class LocalProfileStore implements ProfileGateway {
       }
     }
     profile.commentCount = profile.comments.size();
+    profile.extras = player == self ? player.extras : player.extras.visible();
     profile.viewer = new Viewer();
     profile.viewer.uuid = self.uuid;
     profile.viewer.username = self.username;
@@ -784,6 +839,7 @@ public final class LocalProfileStore implements ProfileGateway {
     private String birthdayChangedOn;
     private Milestones milestones = new Milestones();
     private long firstSeenAt;
+    private Extras extras;
     private long playtimeSeconds;
     private int uncreditedSeconds;
 

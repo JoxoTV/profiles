@@ -35,6 +35,9 @@ public final class Shop {
     if (owned.contains(item.id())) {
       return new Outcome("already_owned", coins, owned, null);
     }
+    if (item.grown()) {
+      return new Outcome("only_grown", coins, owned, null);
+    }
     if (coins < item.price()) {
       return new Outcome("insufficient_coins", coins, owned, null);
     }

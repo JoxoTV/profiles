@@ -104,6 +104,8 @@ public final class ProfileModels {
     public boolean showTimes = true;
     /** The player who looks at the profile. */
     public Viewer viewer;
+    /** Festivals, animals, garden, and museum. On other profiles, only what everybody may see. Null from an old server. */
+    public Extras extras;
   }
 
   public static final class Viewer extends Wardrobe {
@@ -191,6 +193,9 @@ public final class ProfileModels {
     public int bugs;
     /** The changed profile, if the action changed your own one. */
     public Profile profile;
+    /** The changed extras and balance, if the action was about the festivals, the animals, or the garden. */
+    public Extras extras;
+    public Integer coins;
 
     public static ActionResult done() {
       ActionResult result = new ActionResult();

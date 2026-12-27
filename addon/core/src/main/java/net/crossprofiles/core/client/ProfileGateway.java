@@ -46,6 +46,15 @@ public interface ProfileGateway {
   /** Counts something that the player did for a task. For visits, {@code profile} is the UUID of the player, otherwise null. */
   void progress(DailyTask task, String profile, Consumer<ActionResult> callback);
 
+  /** Does something with the festivals, the animals, the garden, or the museum. {@link net.crossprofiles.core.shared.Extras} knows all actions. */
+  void extra(String action, String value, Consumer<ActionResult> callback);
+
+  /** Strokes the animal of a player. This can be your own one. */
+  void stroke(String targetId, Consumer<ActionResult> callback);
+
+  /** Waters the garden of another player. */
+  void water(String targetId, Consumer<ActionResult> callback);
+
   void buy(Catalog catalog, String itemId, Consumer<ActionResult> callback);
 
   void equip(Catalog catalog, String itemId, Consumer<ActionResult> callback);

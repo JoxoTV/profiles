@@ -1,6 +1,7 @@
 package net.crossprofiles.core.shared;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -69,6 +70,8 @@ public final class BadgeCatalog {
   public static final int SAVED_COINS = 10_000;
   public static final int PERFECT_DAYS = 7;
   public static final int VISITORS = 500;
+  public static final int MET_PETS = 5;
+  public static final int SAME_LOOK_DAYS = 30;
 
   private static final String CHATTERBOX = "chatterbox";
   private static final String FLAME = "flame";
@@ -91,6 +94,10 @@ public final class BadgeCatalog {
   private static final String GENEROUS = "generous";
   private static final String FAMOUS = "famous";
   private static final String BUG_HUNTER = "bughunter";
+  private static final String COMPASS = "compass";
+  private static final String PET_FRIEND = "petfriend";
+  private static final String FROZEN = "frozen";
+  private static final String COZY = "cozy";
   /** Badges with levels. A new level replaces the old one, so nobody wears two of the same row. */
   private static final List<String> ROWS = List.of("favorite", "veteran", "generous", "bughunter");
   /** Reputation for the hearts. */
@@ -126,6 +133,10 @@ public final class BadgeCatalog {
       square(NIGHT_OWL, Rarity.UNCOMMON, Way.EARNED, "Night-Owl", "Nachteule"),
       square(EARLY_BIRD, Rarity.UNCOMMON, Way.EARNED, "Early-Bird", "Frühaufsteher"),
       square(BIRTHDAY, Rarity.RARE, Way.EARNED, "Birthday", "Geburtstag"),
+      square(FROZEN, Rarity.RARE, Way.EARNED, "Frozen", "Eingefroren"),
+      square(PET_FRIEND, Rarity.RARE, Way.EARNED, "Pet-Friend", "Tierfreund"),
+      square(COMPASS, Rarity.COMMON, Way.EARNED, "Compass", "Kompass"),
+      square(COZY, Rarity.COMMON, Way.EARNED, "Cozy", "Gemütlich"),
       square(FAVORITE + 1, Rarity.COMMON, Way.EARNED, "Likeable", "Sympathisch"),
       square(FAVORITE + 2, Rarity.RARE, Way.EARNED, "Popular", "Beliebt"),
       square(FAVORITE + 3, Rarity.EPIC, Way.EARNED, "Favorite", "Publikumsliebling"),
@@ -244,6 +255,19 @@ public final class BadgeCatalog {
     public boolean mutual;
     public int gifts;
     public int visitors;
+    /** Places of the addon that they have seen, kinds of animals that they have met, and days with the same look. */
+    public int places;
+    public int met;
+    public int lookDays;
+    public boolean tutorial;
+
+    /** Takes over the numbers that stand in the extras. */
+    public void add(Extras extras, LocalDate today) {
+      this.places = extras.places.size();
+      this.met = extras.met.size();
+      this.lookDays = extras.lookDays(today);
+      this.tutorial = extras.tutorial;
+    }
   }
 
   public static List<String> earned(int commentedProfiles, int streak, int rep) {
@@ -274,6 +298,10 @@ public final class BadgeCatalog {
     addIf(earned, NIGHT_OWL, goals.done.nightMinutes >= NIGHT_MINUTES);
     addIf(earned, EARLY_BIRD, goals.done.morningMinutes >= MORNING_MINUTES);
     addIf(earned, BIRTHDAY, goals.celebrated);
+    addIf(earned, FROZEN, goals.lookDays >= SAME_LOOK_DAYS);
+    addIf(earned, PET_FRIEND, goals.met >= MET_PETS);
+    addIf(earned, COMPASS, goals.places >= Extras.PLACES.size());
+    addIf(earned, COZY, goals.tutorial);
     addLevels(earned, FAVORITE, FAVORITE_LEVELS, goals.rep);
     addLevels(earned, VETERAN, VETERAN_LEVELS, goals.hours);
     addLevels(earned, GENEROUS, GENEROUS_LEVELS, goals.gifts);

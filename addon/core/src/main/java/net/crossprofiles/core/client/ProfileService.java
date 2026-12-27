@@ -345,6 +345,21 @@ public final class ProfileService implements ProfileGateway {
   }
 
   @Override
+  public void extra(String action, String value, Consumer<ActionResult> callback) {
+    this.perform((gateway, done) -> gateway.extra(action, value, done), callback);
+  }
+
+  @Override
+  public void stroke(String targetId, Consumer<ActionResult> callback) {
+    this.perform((gateway, done) -> gateway.stroke(targetId, done), callback);
+  }
+
+  @Override
+  public void water(String targetId, Consumer<ActionResult> callback) {
+    this.together((gateway, done) -> gateway.water(targetId, done), callback);
+  }
+
+  @Override
   public void buy(Catalog catalog, String itemId, Consumer<ActionResult> callback) {
     this.perform((gateway, done) -> gateway.buy(catalog, itemId, done), callback);
   }

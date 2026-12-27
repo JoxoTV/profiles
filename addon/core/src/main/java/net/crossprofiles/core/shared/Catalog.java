@@ -58,7 +58,10 @@ public enum Catalog {
       new ShopItem("terrarium", 7500),
       new ShopItem("eclipse", 8000),
       new ShopItem("suit", 10000),
-      new ShopItem("dragon", 10000)
+      new ShopItem("dragon", 10000),
+      ShopItem.grown("vines"),
+      ShopItem.grown("butterflies"),
+      ShopItem.grown("blossoms")
   );
 
   /** Early versions saved the free frame under this name. */
@@ -78,7 +81,7 @@ public enum Catalog {
   public List<ShopItem> forSale(List<String> owned, LocalDate day, Map<String, Boolean> seasons) {
     List<ShopItem> shown = new ArrayList<>();
     for (ShopItem item : this.items) {
-      if (Season.open(item.season(), day, seasons) || owned != null && owned.contains(item.id())) {
+      if (!item.grown() && Season.open(item.season(), day, seasons) || owned != null && owned.contains(item.id())) {
         shown.add(item);
       }
     }
@@ -88,7 +91,7 @@ public enum Catalog {
   /** Whether somebody owns everything that is always in the shop. */
   public boolean complete(List<String> owned) {
     for (ShopItem item : this.items) {
-      if (item.season() == null && !this.owns(owned, item.id())) {
+      if (item.season() == null && !item.grown() && !this.owns(owned, item.id())) {
         return false;
       }
     }

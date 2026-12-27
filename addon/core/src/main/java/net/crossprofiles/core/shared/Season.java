@@ -35,6 +35,24 @@ public enum Season {
     };
   }
 
+  /** First day of the season that runs on this day, or of the next one. */
+  public LocalDate next(LocalDate day) {
+    for (int year = day.getYear() - 1; ; year++) {
+      if (!day.isAfter(this.to(year))) {
+        return this.from(year);
+      }
+    }
+  }
+
+  /** Last day of the season that runs on this day, or of the next one. */
+  public LocalDate nextEnd(LocalDate day) {
+    for (int year = day.getYear() - 1; ; year++) {
+      if (!day.isAfter(this.to(year))) {
+        return this.to(year);
+      }
+    }
+  }
+
   public boolean open(LocalDate day) {
     return this.lastDay(day) != null;
   }
