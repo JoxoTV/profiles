@@ -249,7 +249,7 @@ Badges are small awards in the box below your head. Point at one to see its name
 | <img src="assets/badges/midnight.png" alt="New Year's Eve" width="32" /> | **New Year's Eve** | Epic | Be on a server on New Year's Eve at midnight, in your own time zone | In the first minutes of the new year, and it stays forever |
 | <img src="assets/badges/perfectweek.png" alt="Perfect Week" width="32" /> | **Perfect Week** | Epic | Finish all three tasks and pick up their coins, 7 days in a row | On the 7th day, and it stays forever |
 | <img src="assets/badges/compass.png" alt="Compass" width="32" /> | **Compass** | Common | Look at every part of Profiles once, from the shop to the museum | At once, and it stays forever |
-| <img src="assets/badges/petfriend.png" alt="Pet Friend" width="32" /> | **Animal Friend** | Rare | Stroke 5 different kinds of pets | At once, and it stays forever |
+| <img src="assets/badges/petfriend.png" alt="Animal Friend" width="32" /> | **Animal Friend** | Rare | Stroke 5 different kinds of pets | At once, and it stays forever |
 | <img src="assets/badges/frozen.png" alt="Frozen" width="32" /> | **Frozen** | Rare | Wear the same frame and the same decoration for 30 days | On the 30th day, and it stays forever |
 | <img src="assets/badges/cozy.png" alt="Cozy" width="32" /> | **Cozy** | Common | Watch the whole tutorial without skipping it. `/profile tutorial` starts it again | At once, and it stays forever |
 | <img src="assets/badges/saver.png" alt="Piggy Bank" width="32" /> | **Piggy Bank** | Epic | Have 10,000 coins at once | At once, and it stays forever, even if you spend them |

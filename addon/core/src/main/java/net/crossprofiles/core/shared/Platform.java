@@ -32,6 +32,9 @@ public enum Platform {
   /** So many icons fit on the card at the same time. */
   public static final int VISIBLE = 4;
 
+  /** Sign that starts a color in old texts of Minecraft. */
+  private static final String SECTION = String.valueOf((char) 167);
+
   private final String page;
   private final String key = this.name().toLowerCase(Locale.ROOT);
   private final String icon = "icon_" + this.key + ".png";
@@ -88,7 +91,7 @@ public enum Platform {
    * slash in a name. An empty text removes the link.
    */
   public static String clean(String typed) {
-    String clean = typed == null ? "" : typed.replaceAll("[\\p{Cc}\\p{Cf}\u00a7]", "").strip();
+    String clean = typed == null ? "" : typed.replace(SECTION, "").replaceAll("[\\p{Cc}\\p{Cf}]", "").strip();
     if (clean.contains("/")) {
       clean = clean.replaceAll("[?#].*$", "").replaceAll("/+$", "");
       clean = clean.substring(clean.lastIndexOf('/') + 1).strip();
