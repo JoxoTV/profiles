@@ -27,7 +27,9 @@ import net.crossprofiles.core.ui.page.CardPage;
 import net.crossprofiles.core.ui.page.ChristmasPage;
 import net.crossprofiles.core.ui.page.EasterPage;
 import net.crossprofiles.core.ui.page.EventsPage;
+import net.crossprofiles.core.ui.page.GardenPage;
 import net.crossprofiles.core.ui.page.MenuPage;
+import net.crossprofiles.core.ui.page.MuseumPage;
 import net.crossprofiles.core.ui.page.NewYearPage;
 import net.crossprofiles.core.ui.page.PageHost;
 import net.crossprofiles.core.ui.page.PetPage;
@@ -53,11 +55,15 @@ public final class PagePreview {
   public static void main(String[] args) throws IOException {
     Assets assets = new Assets(Path.of(args[0]), Path.of(args[1]));
     File out = Files.createDirectories(Path.of(args[2])).toFile();
-    for (String language : List.of("de_de", "en_us", "tr_tr", "pl_pl", "fr_fr", "es_es", "da_dk", "sv_se", "nl_nl", "pt_br")) {
+    List<String> languages = List.of("de_de", "en_us", "tr_tr", "pl_pl", "fr_fr", "es_es", "da_dk", "sv_se", "nl_nl", "pt_br");
+    // While somebody draws, one language is enough and much faster.
+    for (String language : "quick".equals(System.getProperty("pages")) ? languages.subList(0, 1) : languages) {
       PagePreview preview = new PagePreview(assets, language, out);
       preview.festivals(language.equals("de_de"));
       preview.pets(language.equals("de_de"));
       preview.lists();
+      preview.garden(language.equals("de_de"));
+      preview.museum();
     }
   }
 
@@ -172,6 +178,70 @@ public final class PagePreview {
     BadgesPage badges = new BadgesPage(host);
     this.draw(badges, START, 0, 0);
     this.save(badges, "badges_compass", START, 105, 130);
+  }
+
+  private void garden(boolean all) throws IOException {
+    Host host = new Host(LocalDate.of(2027, 5, 12));
+    host.extras.garden.care = 5_000;
+    String[] seeds = {"poppy", "dandelion", "cornflower", "tulip", "sunflower", "lily", "orchid", "cherry", "moonflower", "starflower", "crystalflower", null, "oak", "cherry_tree", "birch", "acacia"};
+    for (int i = 0; i < seeds.length; i++) {
+      if (seeds[i] != null) {
+        host.act("garden.plant", i + ":" + seeds[i], result -> {
+        });
+        host.extras.garden.at(i).growth = i == 0 ? 0 : i == 1 ? 25 : i == 2 ? 70 : i == 3 ? 130 : i == 14 ? 200 : 9_000;
+      }
+    }
+    host.act("pet.get", "cat", result -> {
+    });
+    host.memory.putAll(Map.of("grown.vines", "yes", "grown.butterflies", "yes", "grown.blossoms", "yes"));
+    GardenPage page = new GardenPage(host, () -> LocalDateTime.of(2027, 5, 12, 14, 0));
+    this.save(page, "garden", START, 0, 0);
+    page.click(358, 230);
+    host.extras.garden.care = 420;
+    this.save(page, "garden_seeds", START, 230, 130);
+    page.click(5, 5);
+    page.click(190, 186);
+    this.save(page, "garden_plant", START, 0, 0);
+    if (!all) {
+      return;
+    }
+    page.click(5, 5);
+    page.click(100, 57);
+    this.save(page, "garden_water", START + 500, 0, 0);
+    int month = 0;
+    for (LocalDate day : List.of(LocalDate.of(2027, 7, 12), LocalDate.of(2026, 10, 12), LocalDate.of(2027, 1, 12))) {
+      Host later = new Host(day);
+      later.extras.garden = host.extras.garden;
+      later.extras.pets.putAll(host.extras.pets);
+      later.extras.pet = "cat";
+      later.memory.putAll(host.memory);
+      int hour = month == 0 ? 22 : 12;
+      this.save(new GardenPage(later, () -> LocalDateTime.of(2027, 7, 12, hour, 0)), "garden_" + new String[] {"night", "autumn", "winter"}[month++], START, 0, 0);
+    }
+  }
+
+  private void museum() throws IOException {
+    Host host = new Host(LocalDate.of(2026, 12, 27));
+    this.save(new MuseumPage(host), "museum_empty", START, 0, 0);
+    host.profile.badges = List.of("og", "beta", "flame");
+    host.profile.badgeDates = Map.of("og", 1_795_000_000_000L, "beta", 1_796_000_000_000L);
+    host.profile.ownedFrames = List.of("default_gray", "stone", "nether", "fireworks");
+    host.profile.ownedDecorations = List.of("none", "cat", "santa", "dragon", "clouds");
+    host.extras.firstItem = "decorations/cat";
+    host.extras.moments.putAll(Map.of("opened", 1_795_000_000_000L, "purchase", 1_795_300_000_000L, "pet", 1_798_300_000_000L, "coins_1000", 1_797_000_000_000L));
+    host.extras.firstLook = "nether/clouds";
+    host.extras.firstLookOn = "2026-11-19";
+    host.extras.favorites.put("decoration", "dragon");
+    MuseumPage page = new MuseumPage(host);
+    this.save(page, "museum", START, 0, 0);
+    page.click(310, 180);
+    this.save(page, "museum_detail", START, 0, 0);
+    page.click(205, 130);
+    page.click(5, 5);
+    page.scroll(1);
+    this.save(page, "museum_second", START, 175, 180);
+    page.scroll(1);
+    this.save(page, "museum_moments", START, 0, 0);
   }
 
   private void draw(CardPage page, long time, float x, float y) {

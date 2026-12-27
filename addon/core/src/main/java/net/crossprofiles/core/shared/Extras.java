@@ -206,7 +206,7 @@ public final class Extras {
       case "pet.mood" -> this.changeMood(this.pets.get(first), second);
       case "garden.plant" -> garden(this.garden.plant(number(first), Garden.Seed.of(second)));
       case "garden.remove" -> garden(this.garden.remove(number(first)));
-      case "garden.water" -> this.water(number(first), turn.day());
+      case "garden.water" -> first.equals("all") ? this.waterAll(turn.day()) : this.water(number(first), turn.day());
       case "garden.seen" -> {
         this.garden.news = false;
         yield Result.DONE;
@@ -338,6 +338,15 @@ public final class Extras {
       this.learn(CARE_POINTS);
     }
     return garden(problem);
+  }
+
+  /** Waters every plant that is still dry today. */
+  private Result waterAll(LocalDate day) {
+    Result result = garden(this.garden.plants.isEmpty() ? "unknown_plant" : "already_watered");
+    for (int place = 0; place < Garden.BEDS + Garden.TREES; place++) {
+      result = this.garden.at(place) != null && this.water(place, day).ok() ? Result.DONE : result;
+    }
+    return result;
   }
 
   // --- with other players ---

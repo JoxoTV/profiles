@@ -182,6 +182,7 @@ public final class ProfilesUnitTests {
     check(owner.act("garden.plant", "0:poppy", turn).ok() && owner.act("garden.plant", "12:oak", turn).ok(), "flowers and trees have places");
     check("unknown_plant".equals(owner.act("garden.plant", "0:oak", turn).error()) && "unknown_plant".equals(owner.act("garden.plant", "16:oak", turn).error()) && "plant_locked".equals(owner.act("garden.plant", "1:orchid", turn).error()), "wrong places and unknown flowers");
     check(owner.act("garden.water", "0", turn).ok() && "already_watered".equals(owner.act("garden.water", "0", turn).error()) && owner.garden.at(0).growth == 15, "once a day");
+    check(owner.act("garden.water", "all", turn).ok() && owner.garden.at(12).growth == 15 && owner.garden.at(0).growth == 15 && "already_watered".equals(owner.act("garden.water", "all", turn).error()), "the can only waters what is dry");
     owner.play(200);
     check(owner.garden.at(0).stage() == 4 && owner.garden.at(12).stage() == 2 && owner.garden.at(0).progress() == 1.0D, "a flower blooms after 200 minutes, a tree takes longer");
     Extras friend = new Extras();

@@ -1,0 +1,236 @@
+package net.crossprofiles.art;
+
+import static net.crossprofiles.art.Palette.ramp;
+import static net.crossprofiles.art.Palette.rgb;
+import static net.crossprofiles.art.Scenery.threshold;
+import static net.crossprofiles.art.Scenery.tone;
+
+import java.awt.image.BufferedImage;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+/** The garden of a player in spring, summer, autumn, and winter. The beds and the holes for the trees are empty here. */
+final class GardenScene extends PageScene {
+
+  /** Middle of the places on a layer. The same numbers live in GardenPage. */
+  static final int[] TREES = {48, 140, 226, 318};
+  static final int TREE_GROUND = 128;
+  static final int[] BEDS = {44, 99, 154, 212, 267, 322};
+  static final int[] BED_GROUND = {174, 218};
+  private static final String[] SEASONS = {"spring", "summer", "autumn", "winter"};
+
+  private final int season;
+
+  private GardenScene(int season, Map<String, BufferedImage> all) {
+    super("garden_" + SEASONS[season], all);
+    this.season = season;
+  }
+
+  static void draw(Map<String, BufferedImage> all) {
+    for (int season = 0; season < SEASONS.length; season++) {
+      new GardenScene(season, all).draw();
+    }
+  }
+
+  private int[] pick(String... ramps) {
+    return ramp(ramps[this.season]);
+  }
+
+  private void draw() {
+    Canvas far = canvas();
+    this.heaven(far, 120, new String[] {"54a4f0 7cc0fc b0dcff dcf4ff fff4e8", "3c94ec 64b4f8 98d4ff c8ecff f0fcff", "5c7cc0 8c98cc c8acb8 f4c4a4 ffe4b4", "6c8cc0 94acd4 b8cce8 d8e4f4 f0f4fc"}[this.season]);
+    this.disc(far, 306, 40, 13, this.pick("ffe88c fff0a0 fffbd0 ffffff", "ffdc6c ffec90 fff8c4 ffffff", "ffb860 ffd890 fff0b8 ffffe8", "f8e8c8 fff4dc fffcf0 ffffff"), false);
+    int[] cloud = this.pick("b4d8f4 dcf0ff ffffff ffffff", "b4d8f4 dcf0ff ffffff ffffff", "c89cac e8bcb4 fcdcc8 fff4e4", "a4b4d0 c4d0e4 e4ecf8 ffffff");
+    for (double[][] balls : new double[][][] {{{50, 40, 9}, {64, 33, 13}, {82, 35, 11}, {97, 41, 8}}, {{200, 34, 7}, {212, 28, 10}, {226, 31, 9}}, {{340, 58, 6}, {350, 54, 8}, {362, 58, 7}}}) {
+      List<double[]> moved = new ArrayList<>();
+      for (double[] ball : balls) {
+        moved.add(new double[] {EDGE + ball[0], DOWN + ball[1], ball[2]});
+      }
+      Scenery.cloud(far, moved, cloud);
+    }
+    int[] rock = this.pick("7c94b0 94acc4 b0c4d4 ccdce4 e8f0f4", "7494a4 8cacb8 a8c4cc c8dce0 e4f0f0", "8c7c98 a894a8 c4acb4 dcc8c4 f4e4d4", "7c90b8 94a8cc b4c4e0 d0dcf0 ecf2fc");
+    this.range(far, new int[][] {{70, 122, 110}, {200, 112, 120}, {320, 124, 100}}, rock, ramp("c4d8ec e8f2fc ffffff"), this.season == 3 ? 44 : 14, rgb(new String[] {"dcecf4", "d4ecf4", "f0d0b8", "dce6f4"}[this.season]), .3);
+    this.layer("far", far);
+
+    int[] grass = this.pick("24601c 3a7c28 54983a 78b850 a4d870 d4f4a0", "1c5820 2c7428 409034 60ac44 8cc85c c0e88c", "5c4c18 7c6824 9c8434 bca048 d8c068 f4e09c", "7890bc 94acd4 b4c8e8 d0e0f8 e8f2ff ffffff");
+    boolean winter = this.season == 3;
+    Canvas middle = canvas();
+    Line back = x -> DOWN + 92 + (int) Math.round(Math.sin(x / 44.0 + .6) * 6 + Math.sin(x / 19.0) * 1.5);
+    int[] trunk = ramp("34180e 5c3420 8c5834");
+    int[][] crowns = {this.pick("b04c74 d8749c f49cbc fcc4d8 fff0f4", "1c5020 2c7030 48943c 74b850 acdc78", "803008 b85010 e87c20 fca84c ffd890", "6c84b4 94acd4 bcd0ec e0ecfc ffffff"),
+        this.pick("1c5c28 34803c 54a44c 84c868 c0ec94", "14481c 24682c 3c8c3c 68b050 9cd474", "6c1410 a42c18 d8502c f4804c ffb888", "6c84b4 94acd4 bcd0ec e0ecfc ffffff")};
+    this.hill(middle, x -> back.at(Math.min(x, WIDE)), new int[] {grass[2], grass[3], grass[4], grass[5]}, .18, !winter);
+    for (int i = 0; i < 17; i++) {
+      int x = 6 + i * 23 + this.random.below(8);
+      if (winter && i % 2 == 0) {
+        Scenery.fir(middle, this.random, EDGE + x, back.at(x) + 4, 26 + i * 7 % 12, ramp("0c2430 143c44 1c5850 307c60 58a878"), ramp("a4bce0 e0ecfc ffffff"));
+      } else {
+        Scenery.tree(middle, this.random, EDGE + x, back.at(x) + 4, 24 + i * 5 % 11, trunk, crowns[i % 2]);
+      }
+    }
+    Line line = x -> DOWN + 108 + (int) Math.round(Math.sin(x / 70.0 + 2) * 2);
+    this.hill(middle, x -> line.at(Math.min(x, WIDE)), new int[] {grass[1], grass[2], grass[3], grass[4], grass[5]}, .04, !winter);
+    int[] planks = winter ? ramp("5c4c44 8c7868 bca894 e8dccc") : ramp("6c4c34 9c7450 c8a074 ecd0a4");
+    Buildings.fence(middle, EDGE + 2, EDGE + 366, x -> line.at(x - EDGE) + 6, planks);
+    Buildings.house(middle, EDGE + 172, DOWN + 118, 34, 18, new Buildings.Style(ramp("6c2c1c 9c4830 cc6c48"), ramp("5c4028 846040 b08c60 dcbc8c"), winter ? ramp("a4bce0 e0ecfc ffffff") : null, true));
+    this.path(middle);
+    this.pond(middle, 346, 150, winter);
+    this.well(middle, 20, 158, winter);
+    for (int x : TREES) {
+      this.hole(middle, x, TREE_GROUND, grass);
+    }
+    for (int row = 0; row < BED_GROUND.length; row++) {
+      for (int x : BEDS) {
+        this.bed(middle, x, BED_GROUND[row], winter);
+      }
+    }
+    if (!winter) {
+      this.meadow(middle, line);
+    }
+    if (this.season == 2) {
+      for (int i = 0; i < 150; i++) {
+        int x = this.random.below(WIDE);
+        int y = line.at(x) + 8 + this.random.below(110);
+        middle.rect(EDGE + x, y, 2, 1, rgb(new String[] {"d8502c", "f0a02c", "b85010", "f8c848"}[i % 4]));
+      }
+    }
+    this.layer("middle", middle);
+
+    Canvas near = canvas();
+    for (int x = 0; x < WIDE; x++) {
+      int high = 4 + (int) Math.round(Noise.line(x / 6.0 + this.season * 40) * 9 + Math.pow(Math.abs(x - 183) / 183.0, 4) * 9);
+      for (int i = 0; i < high; i++) {
+        int y = HIGH - 1 - i;
+        near.px(EDGE + x, DOWN + y, i == high - 1 ? grass[5] : tone(grass, 1.4 + i * .28 + (threshold(x, y) - .5)));
+      }
+      if (!winter && x % 3 == 0) {
+        int blade = high + 2 + this.random.below(5);
+        for (int i = high; i < blade; i++) {
+          near.px(EDGE + x, DOWN + HIGH - 1 - i, grass[Math.min(5, 2 + (i - high))]);
+        }
+      }
+    }
+    int[] bush = this.pick("1c5020 2c7030 48943c 74b850 acdc78", "14481c 24682c 3c8c3c 68b050 9cd474", "6c1410 a42c18 d8502c f4804c ffb888", "6c84b4 94acd4 bcd0ec e0ecfc ffffff");
+    Scenery.bush(near, this.random, EDGE + 3, DOWN + 238, 26, bush);
+    Scenery.bush(near, this.random, EDGE + 364, DOWN + 238, 26, bush);
+    this.layer("near", near);
+  }
+
+  /** Path with stones between the two rows of beds. */
+  private void path(Canvas c) {
+    int[] stone = this.season == 3 ? ramp("7484a4 98a8c4 bcc8dc dce4f0 ffffff") : ramp("6c6458 948c7c b8b0a0 d8d4c4 f4f0e4");
+    for (int i = 0; i < 26; i++) {
+      double at = i / 25.0;
+      int x = (int) (8 + at * 350);
+      int y = (int) (189 + Math.sin(at * 9) * 2.4 + i % 2 * 3);
+      Decoration.outlined(c, stone[0], layer -> Shape.smooth(layer, Shape.ellipse(EDGE + x, DOWN + y, 5.4, 2.8), stone, (px, py) -> 3 - (py - DOWN - y) * .6));
+    }
+    for (int i = 0; i < 8; i++) {
+      int y = 124 + i * 9;
+      int x = 188 + (int) (Math.sin(i * .8) * 4) + (i % 2) * 6 - 3;
+      double wide = 4.4 + i * .2;
+      Decoration.outlined(c, stone[0], layer -> Shape.smooth(layer, Shape.ellipse(EDGE + x, DOWN + y, wide, 2.4), stone, (px, py) -> 3 - (py - DOWN - y) * .6));
+    }
+  }
+
+  private void pond(Canvas c, int x, int y, boolean winter) {
+    int[] water = winter ? ramp("8cb4dc b4d4f0 d4ecfc f4fcff ffffff") : ramp("3c84c8 5ca4e4 84c4f8 b8e4ff f0fcff");
+    int[] stone = ramp("5c5c64 84848c a8a8b0 ccccd4 ececf0");
+    for (int dy = -11; dy <= 11; dy++) {
+      for (int dx = -26; dx <= 26; dx++) {
+        double far = Math.hypot(dx / 26.0, dy / 11.0);
+        if (far <= 1) {
+          int color = far > .84 ? stone[Math.floorMod((int) (Math.atan2(dy, dx) * 6), 2) + (dy < 0 ? 2 : 1)] : tone(water, (this.noise.at(x + dx, y + dy, 12, 2) + this.noise.at(x + dx, y + dy, 5, 1) - 1) * 4 + 1.6);
+          c.px(EDGE + x + dx, DOWN + y + dy, color);
+        }
+      }
+    }
+    if (!winter) {
+      for (int[] lily : new int[][] {{-12, 2}, {4, -4}, {-2, 5}}) {
+        c.notched(EDGE + x + lily[0], DOWN + y + lily[1], 8, 3, 1, rgb("3c8c3c"));
+        c.rect(EDGE + x + lily[0] + 2, DOWN + y + lily[1], 4, 1, rgb("8cd068"));
+      }
+      c.rect(EDGE + x - 10, DOWN + y, 3, 2, rgb("ffb0d0"));
+      c.px(EDGE + x - 9, DOWN + y - 1, rgb("ffffff"));
+    }
+  }
+
+  private void well(Canvas c, int x, int ground, boolean winter) {
+    int[] stone = ramp("4c4c5c 74748c a0a0b4 c8c8d8 f0f0f8");
+    int[] wood = ramp("3c2010 6c4424 9c6c3c c89c60");
+    int left = EDGE + x - 12;
+    int low = DOWN + ground;
+    Decoration.outlined(c, wood[0], layer -> {
+      layer.rect(left + 2, low - 30, 2, 20, wood[2]);
+      layer.rect(left + 20, low - 30, 2, 20, wood[1]);
+      for (int row = 0; row < 9; row++) {
+        layer.rect(left + 11 - row * 3 / 2 - 1, low - 39 + row, row * 3 + 3, 1, winter && row < 7 ? rgb("f0f6ff") : ramp("6c2c1c 9c4830 cc6c48")[row % 3 == 2 ? 0 : row % 2 + 1]);
+      }
+      layer.rect(left + 10, low - 28, 3, 9, rgb("c8b48c"));
+    });
+    Decoration.outlined(c, stone[0], layer -> {
+      for (int yy = 0; yy < 12; yy++) {
+        for (int xx = 0; xx < 24; xx++) {
+          boolean gap = yy % 4 == 0 || Math.floorMod(xx + yy / 4 * 4, 8) == 0;
+          layer.px(left + xx, low - 11 + yy, stone[gap ? 1 : xx < 9 ? 3 : 2]);
+        }
+      }
+      layer.rect(left - 1, low - 13, 26, 3, stone[4]);
+    });
+  }
+
+  /** Round place with earth for a tree. */
+  private void hole(Canvas c, int x, int y, int[] grass) {
+    int[] earth = this.season == 3 ? ramp("5c5464 7c7484 a4a0b0 d0d0dc") : ramp("34200f 54361c 74502c 94703f");
+    for (int dy = -6; dy <= 6; dy++) {
+      for (int dx = -19; dx <= 19; dx++) {
+        double far = Math.hypot(dx / 19.0, dy / 6.0);
+        if (far <= 1) {
+          c.px(EDGE + x + dx, DOWN + y + dy, far > .86 ? grass[dy < 0 ? 1 : 5] : tone(earth, 1.5 + (Noise.line(dx * .9 + dy * 2.3 + x) - .5) * 2.6 - dy * .05));
+        }
+      }
+    }
+  }
+
+  /** Raised bed with a frame out of wood. */
+  private void bed(Canvas c, int x, int ground, boolean winter) {
+    int[] wood = ramp("34180c 6c4424 9c6838 c49054 ecc48c");
+    int[] earth = winter ? ramp("5c5464 847c90 b4b0c4 e4e8f4") : ramp("2c1a0c 4c301a 6c4828 8c6640");
+    int half = 24;
+    int left = EDGE + x - half;
+    int top = DOWN + ground - 11;
+    Decoration.outlined(c, wood[0], layer -> {
+      for (int yy = 0; yy < 10; yy++) {
+        for (int xx = 0; xx < half * 2; xx++) {
+          double light = 1.5 + (Noise.line(xx * .8 + yy * 2.7 + x) - .5) * 2.8 - (yy < 2 ? .8 : 0);
+          layer.px(left + xx, top + yy, tone(earth, light));
+        }
+      }
+      layer.rect(left - 1, top - 2, half * 2 + 2, 2, wood[4]);
+      layer.rect(left - 2, top - 2, 3, 17, wood[3]);
+      layer.rect(left + half * 2 - 1, top - 2, 3, 17, wood[1]);
+      layer.rect(left - 2, top + 8, half * 2 + 4, 7, wood[2]);
+      layer.rect(left - 2, top + 8, half * 2 + 4, 1, wood[4]);
+      layer.rect(left - 2, top + 14, half * 2 + 4, 1, wood[1]);
+      for (int xx = 5; xx < half * 2; xx += 9) {
+        layer.rect(left + xx, top + 10 + xx % 2 * 2, 5, 1, wood[1]);
+      }
+      if (winter) {
+        layer.rect(left - 2, top - 3, half * 2 + 4, 2, rgb("ffffff"));
+        layer.rect(left - 2, top + 7, half * 2 + 4, 2, rgb("f0f6ff"));
+      }
+    });
+  }
+
+  private void meadow(Canvas c, Line line) {
+    String[] colors = this.season == 0 ? new String[] {"ffffff", "ffe070", "ffb4d0", "c4b0ff"} : this.season == 1 ? new String[] {"ff7468", "ffe070", "ffffff", "88b4ff"} : new String[] {"d8a030", "c86030", "f0d080", "e8b850"};
+    for (int i = 0; i < 90; i++) {
+      int x = this.random.below(WIDE);
+      int y = line.at(x) + 10 + this.random.below(118);
+      if (c.color(EDGE + x, y) != 0) {
+        c.rect(EDGE + x, y, 2, 2, rgb(colors[i % 4]));
+      }
+    }
+  }
+}

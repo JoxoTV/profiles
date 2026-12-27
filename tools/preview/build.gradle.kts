@@ -25,6 +25,7 @@ fun render(name: String, main: String, about: String, vararg outputs: File) = ta
     classpath = sourceSets.main.get().runtimeClasspath
     args(file("../../addon/core/src/main/resources/assets/profiles"), providers.gradleProperty("client").getOrElse(""), *outputs)
     systemProperty("java.awt.headless", "true")
+    systemProperty("pages", providers.gradleProperty("pages").getOrElse("all"))
 }
 
 render("render", "ProfilePreview", "Renders the profile screen in many states.", layout.buildDirectory.dir("images").get().asFile)

@@ -19,6 +19,10 @@ final class PageArt {
     EasterEggs.draw(all);
     new PetScene(all).draw();
     new MenuScene(all).draw();
+    GardenScene.draw(all);
+    GardenPlants.draw(all);
+    new MuseumScene(all).draw();
+    MuseumScene.things(all);
     PageFrames.draw(all);
     all.put("page_balloons", MenuBalloons.sheet());
     PageParts.draw(all);

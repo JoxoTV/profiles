@@ -28,6 +28,9 @@ final class PageFrames {
     all.put("page_new_year", frame("new_year", ramp("0c0a1c 2c2448 463a6c 685894 9c8cc8"), GOLD, PageFrames::newYear));
     all.put("page_easter", frame("easter", ramp("3c2010 7c5030 a87848 d0a470 f4d4a4"), ramp("6c2040 b84c78 ec88ac ffc0d4 fff0f4"), PageFrames::easter));
     all.put("page_pets", frame("pets", ramp("2c140a 5c3418 8c5428 b87c44 e4b078"), ramp("0c3c40 1c7478 38acac 78dcd4 d0fcf4"), PageFrames::pets));
+    all.put("page_garden", frame("garden", ramp("2c1a0c 5c3c20 8c6034 bc8c54 e8c48c"), ramp("143c18 2c6c2c 4c9c40 84c864 ccf49c"), PageFrames::garden));
+    all.put("page_museum", frame("museum", ramp("1c1a24 3c3a48 5c5a70 84829a b8b6c8"), GOLD, c -> {
+    }));
     all.put("page_menu", frame("menu", ramp("1c1024 44284c 6c4470 9c6c98 d0a8c4"), GOLD, c -> {
     }));
   }
@@ -212,6 +215,23 @@ final class PageFrames {
     c.rect(x - 2, y + 1, 6, 1, color);
     for (int[] toe : new int[][] {{-3, -1}, {-1, -3}, {2, -3}, {4, -1}}) {
       c.rect(x + toe[0], y + toe[1], 1, 2, color);
+    }
+  }
+
+  /** Ivy that grows around the border. */
+  private static void garden(Canvas c) {
+    int[] leaves = ramp("0c2c14 1c5424 2f7a30 54a040 8cd05c c8f090");
+    for (int i = 0; i < 52; i++) {
+      double at = i * 7.4;
+      boolean left = i % 2 == 0;
+      double x = i < 20 ? (left ? 16 + at * .62 : WIDE - 16 - at * .62) : left ? 13 + Math.sin(i) * 3 : WIDE - 14 + Math.sin(i) * 3;
+      double y = i < 20 ? 13 + Math.sin(i * 1.7) * 3 : 20 + (i - 20) * 7;
+      Blooms.leaf(c, x, y, i * 67 % 360, 7.4, 4, leaves);
+    }
+    int[][] roses = {ramp("6c1c3c c44c78 f088ac ffc4d8 fff4f8"), ramp("6c4408 d09c24 fcd45c fff0a8 ffffff"), ramp("5c6c9c c4d0ec f4f8ff ffffff ffffff")};
+    int[][] flowers = {{18, 14, 0}, {44, 13, 2}, {76, 15, 1}, {310, 14, 1}, {340, 13, 0}, {368, 15, 2}, {13, 74, 1}, {13, 140, 0}, {WIDE - 13, 90, 2}, {WIDE - 13, 160, 1}, {13, 206, 2}, {WIDE - 13, 220, 0}};
+    for (int[] at : flowers) {
+      Blooms.rose(c, at[0], at[1], 4.6, roses[at[2]]);
     }
   }
 }
