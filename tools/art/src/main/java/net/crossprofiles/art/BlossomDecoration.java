@@ -12,11 +12,11 @@ final class BlossomDecoration extends Decoration {
   @Override
   Canvas draw(int frame) {
     Canvas c = area();
-    double[][] leaves = {{0, 70, 200}, {6, 80, 150}, {16, 84, 110}, {28, 86, 60}, {48, 86, 120}, {60, 84, 70}, {70, 80, 30}, {76, 70, -20}, {-2, 56, 220}, {78, 56, -40}};
+    double[][] leaves = {{2, 64, 200}, {8, 72, 160}, {16, 76, 150}, {28, 78, 20}, {48, 78, 160}, {60, 78, 40}, {68, 72, 20}, {74, 64, -20}, {0, 50, 220}, {76, 50, -40}};
     for (double[] at : leaves) {
       Blooms.leaf(c, at[0], at[1], at[2] + sway(frame, 5, at[0] * .1), 12, 5.4, LEAF);
     }
-    double[][] flowers = {{-1, 62, 9, 0}, {12, 78, 10, 1}, {30, 84, 7.5, 0}, {48, 84, 7.5, 1}, {65, 78, 10, 0}, {77, 62, 9, 1}, {-3, 44, 6, 1}, {79, 44, 6, 0}};
+    double[][] flowers = {{1, 58, 9, 0}, {12, 72, 10, 1}, {30, 76, 7, 0}, {47, 76, 7, 1}, {64, 72, 10, 0}, {75, 58, 9, 1}, {-2, 40, 6, 1}, {78, 40, 6, 0}};
     for (int i = 0; i < flowers.length; i++) {
       this.crystal(c, flowers[i][0], flowers[i][1], flowers[i][2] * (1 + sway(frame, .05, i)), GLOW[(int) flowers[i][3]], i * 20 + sway(frame, 5, i), frame + i * 2);
     }

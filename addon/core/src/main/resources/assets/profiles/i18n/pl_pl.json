@@ -338,7 +338,8 @@
       "agoHours": "%s godz. temu",
       "connectLater": "Połączymy cię, gdy serwer będzie otwarty.",
       "links": "Twoje linki",
-      "linksInfo": "Kliknij wiersz, aby wpisać nazwę. Z ptaszkiem widzą ją wszyscy."
+      "linksInfo": "Kliknij wiersz, aby wpisać nazwę. Z ptaszkiem widzą ją wszyscy.",
+      "linkShown": "Pokazuj na mojej karcie"
     },
     "frame": {
       "default": "Standardowa szarość",
@@ -531,6 +532,22 @@
       },
       "custom": {
         "info": "Nadana osobiście przez JoxoTV"
+      },
+      "compass": {
+        "name": "Kompas",
+        "info": "Był raz w każdym miejscu"
+      },
+      "petfriend": {
+        "name": "Przyjaciel zwierząt",
+        "info": "Pogłaskał 5 różnych zwierząt"
+      },
+      "frozen": {
+        "name": "Zamrożony",
+        "info": "Ta sama ramka i ozdoba przez 30 dni"
+      },
+      "cozy": {
+        "name": "Na spokojnie",
+        "info": "Obejrzał całe wprowadzenie"
       }
     },
     "rarity": {
@@ -569,7 +586,10 @@
       "planets": "Planety",
       "sunflower": "Wieniec słoneczników",
       "tulips": "Wiosenne kwiaty",
-      "wind": "Wir powietrza"
+      "wind": "Wir powietrza",
+      "vines": "Księżycowe pnącza",
+      "butterflies": "Motyle",
+      "blossoms": "Kryształowe kwiaty"
     },
     "mod": {
       "title": "Moderacja",

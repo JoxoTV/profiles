@@ -386,7 +386,7 @@ public class ProfileActivity extends SimpleActivity {
         String typed = this.edit.linkDraft.trim();
         // A code only counts with a click, and half a birthday is none.
         boolean changed = !this.edit.typingCode && (platform == null ? Birthday.parse(typed) != null && !typed.equals(Birthday.typed(this.profile.birthday))
-            : !typed.equals(this.profile.links.getOrDefault(platform.key(), "")));
+            : !typed.equals(this.profile.links.getOrDefault(platform.key(), "")) || !typed.isEmpty() && this.edit.linkShown == this.profile.hiddenLinks.contains(platform.key()));
         if (changed) {
           this.saveLink();
         }
@@ -798,7 +798,9 @@ public class ProfileActivity extends SimpleActivity {
       case LINK -> {
         if (this.clicked(WindowSlots.LINK_SAVE)) {
           this.saveLink();
-        } else if (!this.hovering(WindowSlots.LINK)) {
+        } else if (this.edit.link != null && this.clicked(WindowSlots.LINK_SHOWN)) {
+          this.edit.linkShown = !this.edit.linkShown;
+        } else if (!this.hovering(this.edit.link == null ? WindowSlots.LINK : WindowSlots.LINK_NAME)) {
           this.saveTyped();
           this.edit.closeWindow();
         }
@@ -998,7 +1000,7 @@ public class ProfileActivity extends SimpleActivity {
         continue;
       }
       if (this.isOwnProfile()) {
-        this.edit.startLink(platform, name == null ? "" : name);
+        this.openLink(platform);
         return true;
       }
       String address = platform.address(name);
@@ -1022,7 +1024,7 @@ public class ProfileActivity extends SimpleActivity {
       String key = platform.key();
       String name = this.profile.links.get(key);
       if (name == null || !this.hovering(WindowSlots.linkBox(platform))) {
-        this.edit.startLink(platform, name == null ? "" : name);
+        this.openLink(platform);
         return;
       }
       boolean show = this.profile.hiddenLinks.contains(key);
@@ -1038,6 +1040,11 @@ public class ProfileActivity extends SimpleActivity {
     if (this.clicked(WindowSlots.LINKS_DONE) || !this.hovering(WindowSlots.LINK_LIST)) {
       this.edit.closeWindow();
     }
+  }
+
+  private void openLink(Platform platform) {
+    this.edit.startLink(platform, this.profile.links.getOrDefault(platform.key(), ""));
+    this.edit.linkShown = !this.profile.hiddenLinks.contains(platform.key());
   }
 
   private void saveStatus(Presence presence) {
@@ -1077,7 +1084,7 @@ public class ProfileActivity extends SimpleActivity {
       this.finish(result, "profiles.ui.saved");
     });
     if (this.edit.link != null) {
-      this.addon.profiles().setLink(platform, this.edit.linkDraft, !this.profile.hiddenLinks.contains(platform.key()), done);
+      this.addon.profiles().setLink(platform, this.edit.linkDraft, this.edit.linkShown, done);
       return;
     }
     String birthday = Birthday.parse(this.edit.linkDraft);

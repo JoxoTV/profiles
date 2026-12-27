@@ -338,7 +338,8 @@
       "agoHours": "hace %s h",
       "connectLater": "Te conectarás en cuanto abra el servidor.",
       "links": "Tus enlaces",
-      "linksInfo": "Haz clic en una línea para poner tu nombre. Con la marca, todos lo ven."
+      "linksInfo": "Haz clic en una línea para poner tu nombre. Con la marca, todos lo ven.",
+      "linkShown": "Mostrar en mi tarjeta"
     },
     "frame": {
       "default": "Gris estándar",
@@ -531,6 +532,22 @@
       },
       "custom": {
         "info": "Entregada en persona por JoxoTV"
+      },
+      "compass": {
+        "name": "Brújula",
+        "info": "Ha estado una vez en cada zona"
+      },
+      "petfriend": {
+        "name": "Amigo de los animales",
+        "info": "Ha acariciado 5 animales distintos"
+      },
+      "frozen": {
+        "name": "Congelado",
+        "info": "El mismo marco y la misma decoración durante 30 días"
+      },
+      "cozy": {
+        "name": "Sin prisas",
+        "info": "Ha visto toda la introducción"
       }
     },
     "rarity": {
@@ -569,7 +586,10 @@
       "planets": "Planetas",
       "sunflower": "Corona de girasoles",
       "tulips": "Flores de primavera",
-      "wind": "Remolino de aire"
+      "wind": "Remolino de aire",
+      "vines": "Enredadera lunar",
+      "butterflies": "Mariposas",
+      "blossoms": "Flores de cristal"
     },
     "mod": {
       "title": "Moderación",

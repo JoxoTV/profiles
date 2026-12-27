@@ -338,7 +338,8 @@
       "agoHours": "vor %s Std.",
       "connectLater": "Sobald der Server offen ist, bist du verbunden.",
       "links": "Deine Links",
-      "linksInfo": "Klick auf eine Zeile, um deinen Namen einzutragen. Mit Häkchen sehen ihn alle."
+      "linksInfo": "Klick auf eine Zeile, um deinen Namen einzutragen. Mit Häkchen sehen ihn alle.",
+      "linkShown": "Auf meiner Karte zeigen"
     },
     "frame": {
       "default": "Standard Grau",
@@ -531,6 +532,22 @@
       },
       "custom": {
         "info": "Von JoxoTV persönlich verliehen"
+      },
+      "compass": {
+        "name": "Kompass",
+        "info": "War einmal in jedem Bereich"
+      },
+      "petfriend": {
+        "name": "Tierfreund",
+        "info": "Hat 5 verschiedene Tiere gestreichelt"
+      },
+      "frozen": {
+        "name": "Eingefroren",
+        "info": "30 Tage lang derselbe Frame und dieselbe Deko"
+      },
+      "cozy": {
+        "name": "Gemütlich",
+        "info": "Hat die ganze Einführung angesehen"
       }
     },
     "rarity": {
@@ -569,7 +586,10 @@
       "planets": "Planeten",
       "sunflower": "Blumenkranz",
       "tulips": "Frühlingsblumen",
-      "wind": "Luftwirbel"
+      "wind": "Luftwirbel",
+      "vines": "Mondranken",
+      "butterflies": "Schmetterlinge",
+      "blossoms": "Kristallblüten"
     },
     "mod": {
       "title": "Moderation",

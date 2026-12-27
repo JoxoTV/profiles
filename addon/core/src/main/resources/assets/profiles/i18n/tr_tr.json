@@ -338,7 +338,8 @@
       "agoHours": "%s saat önce",
       "connectLater": "Sunucu açılınca bağlanacaksın.",
       "links": "Bağlantıların",
-      "linksInfo": "Adını yazmak için bir satıra tıkla. İşaretliyse herkes görür."
+      "linksInfo": "Adını yazmak için bir satıra tıkla. İşaretliyse herkes görür.",
+      "linkShown": "Kartımda göster"
     },
     "frame": {
       "default": "Standart Gri",
@@ -531,6 +532,22 @@
       },
       "custom": {
         "info": "JoxoTV tarafından bizzat verildi"
+      },
+      "compass": {
+        "name": "Pusula",
+        "info": "Her bölüme bir kez uğradı"
+      },
+      "petfriend": {
+        "name": "Hayvan Dostu",
+        "info": "5 farklı hayvanı sevdi"
+      },
+      "frozen": {
+        "name": "Donmuş",
+        "info": "30 gün boyunca aynı çerçeve ve süs"
+      },
+      "cozy": {
+        "name": "Keyifli",
+        "info": "Tüm tanıtımı izledi"
       }
     },
     "rarity": {
@@ -569,7 +586,10 @@
       "planets": "Gezegenler",
       "sunflower": "Ayçiçeği Çelengi",
       "tulips": "Bahar Çiçekleri",
-      "wind": "Hava Girdabı"
+      "wind": "Hava Girdabı",
+      "vines": "Ay Sarmaşığı",
+      "butterflies": "Kelebekler",
+      "blossoms": "Kristal Çiçekler"
     },
     "mod": {
       "title": "Moderasyon",

@@ -338,7 +338,8 @@
       "agoHours": "há %s horas",
       "connectLater": "Você será conectado assim que o servidor abrir.",
       "links": "Seus links",
-      "linksInfo": "Clique em uma linha para inserir seu nome. Com a marca, todos veem."
+      "linksInfo": "Clique em uma linha para inserir seu nome. Com a marca, todos veem.",
+      "linkShown": "Mostrar no meu cartão"
     },
     "frame": {
       "default": "Cinza Padrão",
@@ -531,6 +532,22 @@
       },
       "custom": {
         "info": "Dado pessoalmente pelo JoxoTV"
+      },
+      "compass": {
+        "name": "Bússola",
+        "info": "Já esteve em todas as áreas"
+      },
+      "petfriend": {
+        "name": "Amigo dos animais",
+        "info": "Fez carinho em 5 animais diferentes"
+      },
+      "frozen": {
+        "name": "Congelado",
+        "info": "A mesma moldura e decoração por 30 dias"
+      },
+      "cozy": {
+        "name": "Sem pressa",
+        "info": "Viu toda a introdução"
       }
     },
     "rarity": {
@@ -569,7 +586,10 @@
       "planets": "Planetas",
       "sunflower": "Coroa de Girassóis",
       "tulips": "Flores da Primavera",
-      "wind": "Redemoinho"
+      "wind": "Redemoinho",
+      "vines": "Trepadeira da Lua",
+      "butterflies": "Borboletas",
+      "blossoms": "Flores de cristal"
     },
     "mod": {
       "title": "Moderação",

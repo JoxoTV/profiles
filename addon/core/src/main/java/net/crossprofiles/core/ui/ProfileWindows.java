@@ -247,7 +247,7 @@ final class ProfileWindows {
   /** One field for your name on a platform, or for your birthday. */
   private void link() {
     Platform platform = this.scene.edit.link;
-    float[] window = WindowSlots.LINK;
+    float[] window = platform == null ? WindowSlots.LINK : WindowSlots.LINK_NAME;
     this.panel(window);
     boolean code = this.scene.edit.typingCode;
     this.p.texture(code ? "icon_gift.png" : platform == null ? "badge_birthday.png" : platform.icon(), window[0] + 8, window[1] + 8, 9, 9);
@@ -255,6 +255,12 @@ final class ProfileWindows {
     this.p.left(title, window[0] + 22, window[1] + 7, 11, WHITE, this.p.fitText(title, window[2] - 28, 1.0F));
     this.input(WindowSlots.LINK_FIELD, this.scene.edit.linkDraft, true, "");
     this.button(WindowSlots.LINK_SAVE, ProfilePalette.SUCCESS, this.text(code ? "redeem" : "save"));
+    if (platform != null) {
+      float[] shown = WindowSlots.LINK_SHOWN;
+      this.box(shown[0], shown[1] + 2, this.scene.edit.linkShown, true, this.hovered(shown));
+      String label = this.text("linkShown");
+      this.p.left(label, shown[0] + 16, shown[1], shown[3], WHITE, this.p.fitText(label, shown[2] - 18, 1.0F));
+    }
   }
 
   /** The last step of the introduction. Before the answer, the addon does not talk to the server. */

@@ -66,6 +66,9 @@ public final class WindowSlots {
   public static final float[] LINK = {113, 84, 184, 50};
   public static final float[] LINK_FIELD = {119, 108, 116, 18};
   public static final float[] LINK_SAVE = {239, 108, 52, 18};
+  /** The window for a platform has another line: whether others see the name. */
+  public static final float[] LINK_NAME = {113, 84, 184, 69};
+  public static final float[] LINK_SHOWN = {119, 131, 172, 15};
 
   public static final float[] REWARDS = {137, 52, 252, 101};
   /** The daily reward and the tasks below it. */

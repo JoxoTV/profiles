@@ -111,6 +111,11 @@ public final class ProfilesUnitTests {
     }
   }
 
+  private static String step(String badge, ProfileModels.Profile profile) {
+    BadgeCatalog.Step step = BadgeCatalog.step(badge, profile);
+    return step.next() + " " + step.unit() + " " + step.reached() + "/" + step.goal() + " of " + step.before() + ", level " + step.level();
+  }
+
   /** The three festivals find their days by themselves, and nobody gets coins twice. */
   private static void festivals() {
     LocalDate door = LocalDate.of(2026, 12, 10);
@@ -462,7 +467,14 @@ public final class ProfilesUnitTests {
     check("JoxoTV".equals(Platform.clean(" @JoxoTV ")), "the sign in front of a name is not part of it");
     check("https://www.youtube.com/@JoxoTV".equals(Platform.YOUTUBE.address("JoxoTV")), "a name leads to its page");
     check(Platform.DISCORD.address("joxotv") == null, "Discord has no page for a name");
-    for (String bad : List.of("a", "x".repeat(31), "evil.com/virus", "https://evil.com", "../../login", "na me", "javascript:alert(1)", "name?x=1")) {
+    String[][] typed = {{"https://www.reddit.com/user/Joxo/?x=1", "Joxo"}, {"u/joxo", "joxo"}, {"evil.com/virus", "virus"}, {"../../login", "login"}, {" @ Gr\u00f6\u00dfe 7 ", "Gr\u00f6\u00dfe 7"}, {"\u00a7ajoxo\n", "ajoxo"}, {"///", ""}};
+    for (String[] one : typed) {
+      check(one[1].equals(Platform.clean(one[0])) && Platform.problem(Platform.clean(one[0])) == null, "the name in " + one[0] + " is " + Platform.clean(one[0]));
+    }
+    check("https://www.reddit.com/user/Gr%C3%B6%C3%9Fe%207".equals(Platform.REDDIT.address("Gr\u00f6\u00dfe 7")), "every name works in an address");
+    check("https://www.twitch.tv/javascript%3Aalert%281%29%3Fx%3D1".equals(Platform.TWITCH.address("javascript:alert(1)?x=1")), "signs with a meaning lose it");
+    check("https://steamcommunity.com/profiles/76561198000000000".equals(Platform.STEAM.address("76561198000000000")), "Steam has pages for numbers");
+    for (String bad : List.of("x".repeat(31), "evil.com/virus", "https://evil.com", "../../login")) {
       check("invalid_link".equals(Platform.problem(bad)) && Platform.TWITCH.address(bad) == null, "nobody can hide an address in " + bad);
     }
     check("insult".equals(Platform.problem("Hurensohn")), "insults are not allowed as names");
@@ -825,20 +837,21 @@ public final class ProfilesUnitTests {
     giver.username = "Alex";
     check(BadgeCatalog.step("generous2", giver) == null, "an old server does not tell how many presents there were");
     giver.given = 7;
-    check(new BadgeCatalog.Step("generous3", "presents", 7, 10).equals(BadgeCatalog.step("generous2", giver)) && BadgeCatalog.step("generous2", giver).missing() == 3, "three presents until the next level");
+    check("generous3 presents 7/10 of 5, level 2".equals(step("generous2", giver)) && BadgeCatalog.step("generous2", giver).missing() == 3, "three presents until the next level");
     check("generous5".equals(BadgeCatalog.step("generous4", giver).next()), "the level after a badge that JoxoTV gave earlier");
     giver.given = 80;
-    check(new BadgeCatalog.Step(null, "presents", 50, 50).equals(BadgeCatalog.step("generous5", giver)), "nothing comes after the last level");
+    check("null presents 50/50 of 50, level 5".equals(step("generous5", giver)), "nothing comes after the last level");
     giver.playtimeSeconds = 49L * 3600L + 3599L;
-    check(new BadgeCatalog.Step("veteran2", "hours", 49, 50).equals(BadgeCatalog.step("veteran1", giver)), "only whole hours count");
+    check("veteran2 hours 49/50 of 10, level 1".equals(step("veteran1", giver)) && BadgeCatalog.step("veteran1", giver).done(0) == 1.0D && BadgeCatalog.step("veteran1", giver).done(1) == 39 / 40.0D && BadgeCatalog.step("veteran1", giver).done(2) == 0.0D, "only whole hours count");
     giver.streak = 42;
-    check(new BadgeCatalog.Step("unstoppable", "days", 42, 100).equals(BadgeCatalog.step("flame", giver)), "a long streak leads to the next flame");
+    check("unstoppable days 42/100 of 30, level 1".equals(step("flame", giver)), "a long streak leads to the next flame");
     giver.badges = List.of("flame", "unstoppable");
     check(BadgeCatalog.step("flame", giver) == null && BadgeCatalog.step("og", giver) == null, "badges without levels have no next one");
     ProfileModels.Profile owner = new ProfileModels.Profile();
     owner.username = "JoxoTV";
     owner.rep = 120;
     check("favorite2".equals(BadgeCatalog.step("favorite5", owner).next()), "JoxoTV wears every badge, but the real number counts");
+    check(BadgeCatalog.step("bughunter4", owner) == null, "without the first level, there is no next one");
     check(BadgeCatalog.shown(List.of("birthday"), "Alex", null, 0).equals(List.of("birthday")), "the cake stays after the birthday");
     check(BadgeCatalog.shown(List.of(), "Joxo_TV", "MEMBER", 0).isEmpty(), "a similar name gets nothing");
     check(BadgeCatalog.shown(List.of("og", "king", "og"), "Alex", "VIP", 0).equals(List.of("og")), "unknown badges and duplicates are dropped");
@@ -999,7 +1012,7 @@ public final class ProfilesUnitTests {
     check(prices(Catalog.DECORATIONS).equals(
         "none 0, leaves 500, autumn 1000, cat 1500, halo 2000, water 2500, santa 2500, party 2500, bunny 2500, tulips 2500, snowfall 3000, sunflower 3000, reef 3500, maple 3500, kasa 4000, pharaoh 4500, wind 4500, clouds 5000, leafcat 5500, storm 6000, fire 6500, rockets 7000, planets 7000, terrarium 7500, eclipse 8000, suit 10000, dragon 10000"), "decorations and their prices");
     for (Catalog shop : Catalog.values()) {
-      for (int i = 1; i < shop.items().size(); i++) {
+      for (int i = 1; i < shop.items().size() && !shop.items().get(i).grown(); i++) {
         check(shop.items().get(i - 1).price() <= shop.items().get(i).price(), "every shop starts with the cheapest item");
       }
     }
@@ -1017,7 +1030,9 @@ public final class ProfilesUnitTests {
   private static String prices(Catalog shop) {
     List<String> prices = new ArrayList<>();
     for (ShopItem item : shop.items()) {
-      prices.add(item.id() + " " + item.price());
+      if (!item.grown()) {
+        prices.add(item.id() + " " + item.price());
+      }
     }
     return String.join(", ", prices);
   }

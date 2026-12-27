@@ -338,7 +338,8 @@
       "agoHours": "for %s timer siden",
       "connectLater": "Du bliver forbundet, så snart serveren er åben.",
       "links": "Dine links",
-      "linksInfo": "Klik på en linje for at skrive dit navn. Med et flueben kan alle se det."
+      "linksInfo": "Klik på en linje for at skrive dit navn. Med et flueben kan alle se det.",
+      "linkShown": "Vis det på mit kort"
     },
     "frame": {
       "default": "Standardgrå",
@@ -531,6 +532,22 @@
       },
       "custom": {
         "info": "Personligt givet af JoxoTV"
+      },
+      "compass": {
+        "name": "Kompas",
+        "info": "Har været i alle områder"
+      },
+      "petfriend": {
+        "name": "Dyreven",
+        "info": "Har aet 5 forskellige dyr"
+      },
+      "frozen": {
+        "name": "Frosset",
+        "info": "Samme ramme og pynt i 30 dage"
+      },
+      "cozy": {
+        "name": "Hyggelig",
+        "info": "Har set hele introduktionen"
       }
     },
     "rarity": {
@@ -569,7 +586,10 @@
       "planets": "Planeter",
       "sunflower": "Solsikkekrans",
       "tulips": "Forårsblomster",
-      "wind": "Hvirvelvind"
+      "wind": "Hvirvelvind",
+      "vines": "Måneranker",
+      "butterflies": "Sommerfugle",
+      "blossoms": "Krystalblomster"
     },
     "mod": {
       "title": "Moderation",

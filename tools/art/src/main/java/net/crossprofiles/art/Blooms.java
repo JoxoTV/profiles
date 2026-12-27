@@ -126,4 +126,43 @@ final class Blooms {
     c.outline(tones[0]);
     target.over(c);
   }
+
+  /**
+   * Butterfly from above.
+   *
+   * @param open how far the wings are open, from 0 to 1
+   * @param tones outline, dark rim, base, light, and spots
+   */
+  static void butterfly(Canvas c, double x, double y, double size, double open, double lean, int[] tones) {
+    double cos = Math.cos(Math.toRadians(lean));
+    double sin = Math.sin(Math.toRadians(lean));
+    double width = .3 + open * .7;
+    int reach = (int) size + 3;
+    Decoration.outlined(c, tones[0], layer -> {
+      for (int py = (int) y - reach; py <= (int) y + reach; py++) {
+        for (int px = (int) x - reach; px <= (int) x + reach; px++) {
+          double u = Math.abs((px - x) * cos + (py - y) * sin) / width / size;
+          double v = ((py - y) * cos - (px - x) * sin) / size;
+          double upper = Math.pow((u - .52) / .5, 2) + Math.pow((v + .34 + (u - .5) * .3) / .44, 2);
+          double lower = Math.pow((u - .38) / .36, 2) + Math.pow((v - .36 - (u - .4) * .2) / .36, 2);
+          double part = Math.min(upper, lower);
+          if (part > 1) {
+            continue;
+          }
+          boolean spot = upper < 1 ? Math.hypot(u - .74, v + .5) < .13 : Math.hypot(u - .46, v - .42) < .12;
+          layer.px(px, py, spot ? tones[4] : part > .62 ? tones[1] : part > .22 ? tones[2] : tones[3]);
+        }
+      }
+    });
+    for (double part = -.55; part <= .5; part += .4 / size) {
+      Skies.dot(c, x - sin * part * size, y + cos * part * size, 1, tones[0]);
+    }
+    for (int side : new int[] {-1, 1}) {
+      for (double part = 0; part <= 1; part += .5 / size) {
+        double u = side * part * part * .3 * size;
+        double v = (-.55 - part * .4) * size;
+        c.px((int) Math.round(x + u * cos - v * sin), (int) Math.round(y + v * cos + u * sin), tones[0]);
+      }
+    }
+  }
 }

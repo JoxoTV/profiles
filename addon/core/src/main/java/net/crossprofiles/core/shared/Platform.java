@@ -1,13 +1,15 @@
 package net.crossprofiles.core.shared;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
 /**
- * Platforms on which others can find a player. Players only enter their name there, never an address, so nobody can
- * hide a dangerous link in their profile.
+ * Platforms on which others can find a player. Only the name counts, and the address always starts with the one of
+ * the platform, so nobody can hide a dangerous link in their profile.
  */
 public enum Platform {
   /** Discord has no public page for a name, so the addon copies it instead. */
@@ -25,6 +27,8 @@ public enum Platform {
   GITHUB("https://github.com/");
 
   public static final int NAME_LENGTH = 30;
+  /** The field takes more, so whole addresses fit into it. */
+  public static final int TYPED_LENGTH = 120;
   /** So many icons fit on the card at the same time. */
   public static final int VISIBLE = 4;
 
@@ -79,10 +83,17 @@ public enum Platform {
     return null;
   }
 
-  /** The name without spaces and without the sign in front of it. An empty text removes the link. */
-  public static String clean(String name) {
-    String clean = name == null ? "" : name.strip();
-    return clean.startsWith("@") ? clean.substring(1) : clean;
+  /**
+   * The name without the sign in front of it. Whoever enters the address of their page gets the name at its end, so there is never a
+   * slash in a name. An empty text removes the link.
+   */
+  public static String clean(String typed) {
+    String clean = typed == null ? "" : typed.replaceAll("[\\p{Cc}\\p{Cf}\u00a7]", "").strip();
+    if (clean.contains("/")) {
+      clean = clean.replaceAll("[?#].*$", "").replaceAll("/+$", "");
+      clean = clean.substring(clean.lastIndexOf('/') + 1).strip();
+    }
+    return clean.startsWith("@") ? clean.substring(1).strip() : clean;
   }
 
   /** Why this cleaned name is not allowed, or null. The translations know the reasons. */
@@ -90,7 +101,7 @@ public enum Platform {
     if (name.isEmpty()) {
       return null;
     }
-    if (!name.matches("[A-Za-z0-9_.-]{2," + NAME_LENGTH + "}")) {
+    if (name.length() > NAME_LENGTH || name.contains("/")) {
       return "invalid_link";
     }
     return InsultFilter.matches(name) ? "insult" : null;
@@ -98,6 +109,11 @@ public enum Platform {
 
   /** Page of this player, or null if the platform has none. */
   public String address(String name) {
-    return this.page == null || problem(name) != null ? null : this.page + name;
+    if (this.page == null || name.isEmpty() || problem(name) != null) {
+      return null;
+    }
+    // Steam has numbers for players without a name of their own.
+    String start = this == STEAM && name.matches("\\d{17}") ? "https://steamcommunity.com/profiles/" : this.page;
+    return start + URLEncoder.encode(name, StandardCharsets.UTF_8).replace("+", "%20");
   }
 }

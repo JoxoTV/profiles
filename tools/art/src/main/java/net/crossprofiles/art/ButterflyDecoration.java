@@ -1,90 +1,55 @@
 package net.crossprofiles.art;
 
-import static net.crossprofiles.art.Palette.key;
 import static net.crossprofiles.art.Palette.ramp;
 import static net.crossprofiles.art.Palette.rgb;
 
-/** Colorful butterflies from the garden that fly around the head and rest on small star flowers. */
+/** Colorful butterflies from the garden that fly around the head, above a garland with small star flowers. */
 final class ButterflyDecoration extends Decoration {
 
-  private static final String OPEN = """
-      ..kkk.....kkk..
-      .kBBbk...kbBBk.
-      kBwwBbk.kbBwwBk
-      kBwBBbk.kbBBwBk
-      kBBBbbkkkbbBBBk
-      .kbbbbkhkbbbbk.
-      ..kkdddhdddkk..
-      ..kdDDdhdDDdk..
-      .kdDwDdhdDwDdk.
-      .kdDDdkhkdDDdk.
-      ..kddk.k.kddk..
-      ...kk.....kk...
-      """;
-  private static final String HALF = """
-      ...kkk...kkk...
-      ...kBbk.kbBk...
-      ..kBwBk.kBwBk..
-      ..kBBbk.kbBBk..
-      ..kBBbkkkbBBk..
-      ...kbbkhkbbk...
-      ...kkddhddkk...
-      ...kdDdhdDdk...
-      ...kDwdhdwDk...
-      ...kdDkhkDdk...
-      ....kk.k.kk....
-      """;
-  private static final String CLOSED = """
-      .....k...k.....
-      ....kBk.kBk....
-      ....kBk.kBk....
-      ....kwk.kwk....
-      ....kBbkbBk....
-      ....kbbhbbk....
-      .....kdhdk.....
-      .....kDhDk.....
-      .....kwhwk.....
-      .....kDkDk.....
-      ......k.k......
-      """;
-  private static final int[] STEM = ramp("16301c 2c6430 54a04c 98d878");
+  private static final int[] LEAF = ramp("10301c 1c5c30 38883c 64b44c a0dc70 d4f4a4");
+  private static final int[][] WINGS = {ramp("101c4c 2c5cc4 5c9cf8 a8d8ff ffffff"), ramp("4c1808 cc5010 fc9430 ffcc70 fff4dc"), ramp("2c1048 8438bc bc70f0 e4b8ff ffffff"), ramp("0c3424 1c8c54 48cc80 a4f4b8 ffffff")};
 
   @Override
   Canvas draw(int frame) {
     Canvas c = area();
-    // Small star flowers at the lower corners.
-    int[][] flowers = {{-4, 78, 0}, {8, 84, 1}, {22, 86, 0}, {54, 86, 1}, {68, 84, 0}, {80, 78, 1}};
-    for (int[] at : flowers) {
-      double lean = sway(frame, 1.2, at[0] * .1);
-      outlined(c, rgb("0c1c10"), layer -> {
-        Plants.branch(layer, at[0], 90, at[0], at[1] + 5, round(at[0] + lean), at[1], 1.4, 1, STEM);
-        Skies.dot(layer, at[0] + 3, at[1] + 7, 1.6, STEM[2]);
-        Skies.dot(layer, at[0] - 3, at[1] + 6, 1.6, STEM[3]);
-      });
-      int petal = rgb(at[2] == 0 ? "ffe88c" : "c4e4ff");
-      int x = round(at[0] + lean);
-      outlined(c, rgb(at[2] == 0 ? "7c4c0c" : "28447c"), layer -> {
-        for (int[] d : new int[][] {{0, -3}, {0, -2}, {0, 2}, {0, 3}, {-3, 0}, {-2, 0}, {2, 0}, {3, 0}, {-1, -1}, {1, -1}, {-1, 1}, {1, 1}, {0, -1}, {0, 1}, {-1, 0}, {1, 0}}) {
-          layer.px(x + d[0], at[1] + d[1], petal);
-        }
-        layer.px(x, at[1], rgb("ffffff"));
-      });
+    double[][] leaves = {{-2, 60, 230}, {2, 68, 190}, {8, 74, 165}, {16, 78, 150}, {26, 80, 170}, {32, 81, 20}, {44, 81, 160}, {50, 80, 10}, {60, 78, 30}, {68, 74, 15}, {74, 68, -10}, {78, 60, -50}, {4, 72, 60}, {20, 76, 70}, {38, 77, 90}, {56, 76, 110}, {72, 70, 120}};
+    for (double[] at : leaves) {
+      Blooms.leaf(c, at[0], at[1], at[2] + sway(frame, 5, at[0] * .1), 10, 5, LEAF);
     }
-    String[] colors = {"14183c 4c8cf4 8cc4ff ffffff 2c5cc4 5c94f0 3c2c1c", "3c1408 f47c24 ffb85c fff4dc c4480c f08c34 2c1c14", "2c1040 b45cec dca4ff ffffff 7c30b4 b06ce4 241c30", "0c3420 34bc74 8cf0ac ffffff 188450 44c884 1c2c1c"};
-    double[][] ways = {{-2, 14, 8, 7, 0}, {77, 22, 7, 9, 1.7}, {2, 54, 7, 6, 3.2}, {74, 60, 8, 6, 4.6}};
+    double[][] flowers = {{-3, 58, 0}, {4, 69, 1}, {15, 77, 0}, {27, 80, 1}, {38, 80, 0}, {49, 80, 1}, {61, 77, 0}, {72, 69, 1}, {79, 58, 0}};
+    for (double[] at : flowers) {
+      this.star(c, at[0] + sway(frame, .6, at[0] * .1), at[1], at[2] == 0, frame + 8 + (int) at[0]);
+    }
+    // Every butterfly flies its own loop.
+    double[][] ways = {{0, 8, 8, 6, 0, 9}, {76, 16, 7, 8, 1.7, 8.4}, {0, 36, 4, 6, 3.2, 6.8}, {76, 38, 4, 5, 4.6, 7}};
     for (int i = 0; i < ways.length; i++) {
       double turn = (double) frame / FRAMES * Math.TAU + ways[i][4];
-      int x = round(ways[i][0] + Math.cos(turn) * ways[i][2] * .6);
-      int y = round(ways[i][1] + Math.sin(turn * 2) * ways[i][3] * .5);
-      int wing = Math.floorMod(frame + i, 4);
-      c.stamp(wing == 0 ? OPEN : wing == 2 ? CLOSED : HALF, key("kbBwdDh", colors[i]), x - 7, y - 5);
+      double open = .5 + .5 * Math.cos((frame + i) * Math.TAU / 4);
+      Blooms.butterfly(c, ways[i][0] + Math.cos(turn) * ways[i][2] * .7, ways[i][1] + Math.sin(turn * 2) * ways[i][3] * .5, ways[i][5], open, (i % 2 == 0 ? -20 : 20) + Math.sin(turn) * 16, WINGS[i]);
     }
-    for (int i = 0; i < 6; i++) {
-      int glow = twinkle(frame, i * 3);
-      if (glow > 0) {
-        cross(c, new int[] {14, 62, -8, 84, 20, 56}[i], new int[] {-6, -4, 34, 42, 92, 92}[i], 1, rgb("fff4b8"));
+    for (int i = 0; i < 4; i++) {
+      if (twinkle(frame, i * 4) > 0) {
+        cross(c, new int[] {16, 60, -8, 85}[i], new int[] {-6, -4, 24, 28}[i], 1, rgb("fff4b8"));
       }
     }
     return c;
+  }
+
+  private void star(Canvas c, double cx, double cy, boolean gold, int frame) {
+    int[] tones = gold ? ramp("7c480c f0a828 ffd860 fff4b8") : ramp("2c3c84 7c98ec b8d0ff ffffff");
+    outlined(c, tones[0], layer -> {
+      for (int dy = -6; dy <= 6; dy++) {
+        for (int dx = -6; dx <= 6; dx++) {
+          double far = Math.hypot(dx, dy);
+          double petal = Math.abs(Math.cos((Math.atan2(dy, dx) + Math.PI / 2) * 2.5));
+          if (far <= 2.2 + petal * 2.9) {
+            layer.px(round(cx) + dx, round(cy) + dy, far < 1.3 ? rgb(gold ? "c86414" : "ffd860") : tones[far < 3 ? 3 : dy > 1 ? 1 : 2]);
+          }
+        }
+      }
+    });
+    if (twinkle(frame, 0) > 2) {
+      c.px(round(cx) + 1, round(cy) - 1, rgb("ffffff"));
+    }
   }
 }

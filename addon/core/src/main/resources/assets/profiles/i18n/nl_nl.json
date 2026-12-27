@@ -338,7 +338,8 @@
       "agoHours": "%s uur geleden",
       "connectLater": "Je wordt verbonden zodra de server open is.",
       "links": "Je links",
-      "linksInfo": "Klik op een regel om je naam in te vullen. Met een vinkje ziet iedereen het."
+      "linksInfo": "Klik op een regel om je naam in te vullen. Met een vinkje ziet iedereen het.",
+      "linkShown": "Op mijn kaart tonen"
     },
     "frame": {
       "default": "Standaard Grijs",
@@ -531,6 +532,22 @@
       },
       "custom": {
         "info": "Persoonlijk gegeven door JoxoTV"
+      },
+      "compass": {
+        "name": "Kompas",
+        "info": "Is één keer overal geweest"
+      },
+      "petfriend": {
+        "name": "Dierenvriend",
+        "info": "Heeft 5 verschillende dieren geaaid"
+      },
+      "frozen": {
+        "name": "Bevroren",
+        "info": "30 dagen hetzelfde frame en dezelfde decoratie"
+      },
+      "cozy": {
+        "name": "Op je gemak",
+        "info": "Heeft de hele introductie bekeken"
       }
     },
     "rarity": {
@@ -569,7 +586,10 @@
       "planets": "Planeten",
       "sunflower": "Bloemenkrans",
       "tulips": "Lentebloemen",
-      "wind": "Wervelwind"
+      "wind": "Wervelwind",
+      "vines": "Maanranken",
+      "butterflies": "Vlinders",
+      "blossoms": "Kristalbloesems"
     },
     "mod": {
       "title": "Moderatie",

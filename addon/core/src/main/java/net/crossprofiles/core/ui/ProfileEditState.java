@@ -135,6 +135,8 @@ public final class ProfileEditState {
   /** First visible icon of a platform. */
   public int linkScroll;
   public String linkDraft = "";
+  /** Whether others see the name in the open window. */
+  public boolean linkShown = true;
   /** The menu below the head is open. */
   public boolean statusOpen;
   public String statusDraft = "";
@@ -349,7 +351,7 @@ public final class ProfileEditState {
         }
       }
       case LINK -> {
-        if (this.linkDraft.length() < Platform.NAME_LENGTH && character != ' ') {
+        if (this.linkDraft.length() < (this.link == null ? Platform.NAME_LENGTH : Platform.TYPED_LENGTH) && (this.link != null || character != ' ')) {
           this.linkDraft += character;
         }
       }

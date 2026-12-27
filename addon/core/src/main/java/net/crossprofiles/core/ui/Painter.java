@@ -8,14 +8,19 @@ public final class Painter {
 
   /** Visible height of the Minecraft font: 7 pixel capitals plus the shadow. */
   private static final float GLYPH_HEIGHT = 8.0F;
-  /** The dots and rings of these letters stick out of the line in the Minecraft font. Here, the letters are as high as all others. */
-  private static final String SHORT_LETTERS = "\u00C4\u00D6\u00DC\u00C5";
-  private static final int[][] SHORT_ROWS = {
-      {0b01010, 0, 0b01110, 0b10001, 0b11111, 0b10001, 0b10001},
-      {0b01010, 0, 0b01110, 0b10001, 0b10001, 0b10001, 0b01110},
-      {0b01010, 0, 0b10001, 0b10001, 0b10001, 0b10001, 0b01110},
-      {0b00100, 0b01010, 0b01110, 0b10001, 0b11111, 0b10001, 0b10001}
+  /** Every version of Minecraft draws these letters in another height. Here, they are as high as all others, and their dots stand above the line. */
+  private static final String DOTTED_LETTERS = "\u00C4\u00D6\u00DC\u00C5";
+  private static final int[][] DOTTED_ROWS = {
+      {0b01010, 0, 0b01110, 0b10001, 0b11111, 0b10001, 0b10001, 0b10001, 0b10001},
+      {0b01010, 0, 0b01110, 0b10001, 0b10001, 0b10001, 0b10001, 0b10001, 0b01110},
+      {0b01010, 0, 0b10001, 0b10001, 0b10001, 0b10001, 0b10001, 0b10001, 0b01110},
+      {0b00100, 0b01010, 0b01110, 0b10001, 0b11111, 0b10001, 0b10001, 0b10001, 0b10001}
   };
+  /** Rows that a dotted letter stands higher than the line. */
+  private static final int DOTS = 2;
+  /** In lower buttons, a text with such a letter gets a smaller font, so its dots have room. */
+  private static final float DOTTED_HEIGHT = 15.0F;
+  private static final float DOTTED_SCALE = 0.67F;
   private static final float MIN_TEXT_SCALE = 0.5F;
   /** Pixels of the monitor that stay free next to a large card, both sides together. */
   private static final float LARGE_GAP = 16.0F;
@@ -174,12 +179,12 @@ public final class Painter {
     float top = y + this.down(x, y);
     int from = 0;
     for (int i = 0; i < text.length(); i++) {
-      int letter = SHORT_LETTERS.indexOf(text.charAt(i));
+      int letter = DOTTED_LETTERS.indexOf(text.charAt(i));
       if (letter >= 0) {
         this.plain(text.substring(from, i), x + this.textWidth(text.substring(0, from), textScale), top, color, size);
         float left = x + this.textWidth(text.substring(0, i), textScale);
-        this.letter(SHORT_ROWS[letter], left + size, top + size, color >> 2 & 0x3F3F3F | color & 0xFF000000, size);
-        this.letter(SHORT_ROWS[letter], left, top, color, size);
+        this.letter(DOTTED_ROWS[letter], left + size, top + (1 - DOTS) * size, color >> 2 & 0x3F3F3F | color & 0xFF000000, size);
+        this.letter(DOTTED_ROWS[letter], left, top - DOTS * size, color, size);
         from = i + 1;
       }
     }
@@ -208,8 +213,22 @@ public final class Painter {
   }
 
   public void centered(String text, float x, float y, float width, float height, int color, float textScale) {
-    float fitted = this.fitText(text, width - 2.0F, textScale);
-    this.left(text, x + (width - this.textWidth(text, fitted)) / 2.0F, y, height, color, fitted);
+    float fitted = this.fitText(text, width - 2.0F, roomForDots(text, height, textScale));
+    this.label(text, x + (width - this.textWidth(text, fitted)) / 2.0F, y, height, color, fitted);
+  }
+
+  /** Left aligned text on a button. The dots of big letters belong to the middle, too, so the text moves down a little. */
+  public void label(String text, float x, float y, float height, int color, float textScale) {
+    this.left(text, x, y + (dotted(text) ? this.crisp(textScale) * DOTS / 2.0F : 0.0F), height, color, textScale);
+  }
+
+  /** Font size for a text on a button: smaller if a letter needs room for its dots. */
+  public static float roomForDots(String text, float height, float textScale) {
+    return dotted(text) && height < DOTTED_HEIGHT ? Math.min(textScale, DOTTED_SCALE) : textScale;
+  }
+
+  private static boolean dotted(String text) {
+    return text != null && text.chars().anyMatch(letter -> DOTTED_LETTERS.indexOf(letter) >= 0);
   }
 
   public void centered(String text, float[] slot, int color, float textScale) {

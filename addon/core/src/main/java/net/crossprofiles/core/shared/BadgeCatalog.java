@@ -358,15 +358,26 @@ public final class BadgeCatalog {
    * @param next id of the next badge, or null for somebody who has reached the last level
    * @param unit what is counted: rep, hours, presents, bugs, or days
    * @param reached never more than the goal
+   * @param before goal of the level that the player has
+   * @param levels badges of this row, from the first level to the last one
+   * @param level how many of them the player has reached
    */
-  public record Step(String next, String unit, long reached, int goal) {
+  public record Step(String next, String unit, long reached, int goal, int before, List<String> levels, int level) {
 
     public long missing() {
       return this.goal - this.reached;
     }
+
+    /** How much of a level is done, from 0 to 1. */
+    public double done(int index) {
+      return index < this.level ? 1.0D : index > this.level ? 0.0D : (double) Math.max(0L, this.reached - this.before) / Math.max(1, this.goal - this.before);
+    }
   }
 
-  /** How far a player is on the way to the next level of a badge, or null if it has no levels or if nobody knows the number. */
+  /**
+   * How far a player is on the way to the next level of a badge, or null if it has no levels, if nobody knows the number, or if the player
+   * has not reached any level yet.
+   */
   public static Step step(String id, ProfileModels.Profile profile) {
     // JoxoTV wears every badge, so only the real number counts there.
     boolean founder = RankCatalog.isFounderAccount(profile.username);
@@ -383,7 +394,7 @@ public final class BadgeCatalog {
       return step(BUG_HUNTER, BUG_HUNTER_LEVELS, "bugs", profile.bugs, founder ? "" : id);
     }
     if (id.equals(FLAME) && !profile.badges.contains(UNSTOPPABLE)) {
-      return new Step(UNSTOPPABLE, "days", Math.min(profile.streak, UNSTOPPABLE_DAYS), UNSTOPPABLE_DAYS);
+      return new Step(UNSTOPPABLE, "days", Math.min(profile.streak, UNSTOPPABLE_DAYS), UNSTOPPABLE_DAYS, FLAME_DAYS, List.of(FLAME, UNSTOPPABLE), 1);
     }
     return null;
   }
@@ -394,8 +405,15 @@ public final class BadgeCatalog {
     while (level < goals.length && (reached >= goals[level] || worn.compareTo(row + (level + 1)) >= 0)) {
       level++;
     }
+    if (level == 0) {
+      return null;
+    }
     int goal = goals[Math.min(level, goals.length - 1)];
-    return new Step(level == goals.length ? null : row + (level + 1), unit, Math.max(0L, Math.min(reached, goal)), goal);
+    List<String> levels = new ArrayList<>();
+    for (int i = 1; i <= goals.length; i++) {
+      levels.add(row + i);
+    }
+    return new Step(level == goals.length ? null : row + (level + 1), unit, Math.max(0L, Math.min(reached, goal)), goal, goals[level - 1], levels, level);
   }
 
   /**

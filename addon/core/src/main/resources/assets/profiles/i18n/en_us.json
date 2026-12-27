@@ -338,7 +338,8 @@
       "agoHours": "%s hours ago",
       "connectLater": "You are connected as soon as the server is open.",
       "links": "Your links",
-      "linksInfo": "Click a line to enter your name. With a check mark, everybody sees it."
+      "linksInfo": "Click a line to enter your name. With a check mark, everybody sees it.",
+      "linkShown": "Show it on my card"
     },
     "frame": {
       "default": "Standard Gray",
@@ -531,6 +532,22 @@
       },
       "custom": {
         "info": "Personally awarded by JoxoTV"
+      },
+      "compass": {
+        "name": "Compass",
+        "info": "Has been to every area once"
+      },
+      "petfriend": {
+        "name": "Animal Friend",
+        "info": "Has stroked 5 different animals"
+      },
+      "frozen": {
+        "name": "Frozen",
+        "info": "The same frame and decoration for 30 days"
+      },
+      "cozy": {
+        "name": "Cozy",
+        "info": "Has watched the whole introduction"
       }
     },
     "rarity": {
@@ -569,7 +586,10 @@
       "planets": "Planets",
       "sunflower": "Sunflower Wreath",
       "tulips": "Spring Flowers",
-      "wind": "Whirlwind"
+      "wind": "Whirlwind",
+      "vines": "Moon Vines",
+      "butterflies": "Butterflies",
+      "blossoms": "Crystal Blossoms"
     },
     "mod": {
       "title": "Moderation",

@@ -338,7 +338,8 @@
       "agoHours": "för %s timmar sedan",
       "connectLater": "Du ansluts så snart servern är öppen.",
       "links": "Dina länkar",
-      "linksInfo": "Klicka på en rad för att skriva ditt namn. Med en bock ser alla det."
+      "linksInfo": "Klicka på en rad för att skriva ditt namn. Med en bock ser alla det.",
+      "linkShown": "Visa det på mitt kort"
     },
     "frame": {
       "default": "Standardgrå",
@@ -531,6 +532,22 @@
       },
       "custom": {
         "info": "Personligen utdelat av JoxoTV"
+      },
+      "compass": {
+        "name": "Kompass",
+        "info": "Har varit i alla områden"
+      },
+      "petfriend": {
+        "name": "Djurvän",
+        "info": "Har klappat 5 olika djur"
+      },
+      "frozen": {
+        "name": "Infrusen",
+        "info": "Samma ram och dekoration i 30 dagar"
+      },
+      "cozy": {
+        "name": "Mysig",
+        "info": "Har sett hela introduktionen"
       }
     },
     "rarity": {
@@ -569,7 +586,10 @@
       "planets": "Planeter",
       "sunflower": "Solroskrans",
       "tulips": "Vårblommor",
-      "wind": "Virvelvind"
+      "wind": "Virvelvind",
+      "vines": "Månrankor",
+      "butterflies": "Fjärilar",
+      "blossoms": "Kristallblommor"
     },
     "mod": {
       "title": "Moderering",
