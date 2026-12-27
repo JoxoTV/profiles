@@ -525,7 +525,7 @@ public final class ProfileView {
       Pet pet = kind == null ? null : this.profile.extras.pets.get(kind.key());
       boolean hovered = this.hovered(slot);
       if (pet == null) {
-        this.p.part(PAW, 0, 0, slot[0] + 2, slot[1] + 2 - (hovered ? 1 : 0), 1.0F / 3, WHITE);
+        this.p.part(PAW, 0, 0, slot[0] + 2, slot[1] + 3 - (hovered ? 1 : 0), 1.0F / 3, WHITE);
         if (hovered) {
           this.hint = ProfileView.this.texts.get("profiles.pet.first");
           this.hintSlot = slot;
