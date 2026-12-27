@@ -1,5 +1,11 @@
 package net.crossprofiles.core;
 
+import net.crossprofiles.core.shared.Extras;
+import net.crossprofiles.core.shared.Festival;
+import net.crossprofiles.core.shared.Garden;
+import net.crossprofiles.core.shared.Pet;
+import net.crossprofiles.core.shared.PetItem;
+import net.crossprofiles.core.shared.PetKind;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
@@ -96,9 +102,129 @@ public final class ProfilesUnitTests {
     commandSuggestions();
     editState();
     playerLookup();
+    festivals();
+    pets();
+    gardens();
+    extras();
     if (passed < 1) {
       throw new AssertionError("no checks ran");
     }
+  }
+
+  /** The three festivals find their days by themselves, and nobody gets coins twice. */
+  private static void festivals() {
+    LocalDate door = LocalDate.of(2026, 12, 10);
+    check(Festival.CHRISTMAS.total() == 590 && Festival.NEW_YEAR.total() == 100 && Festival.EASTER.total() == 100, "coins of every festival");
+    check(Festival.CHRISTMAS.reward(6) == 50 && Festival.CHRISTMAS.reward(24) == 100 && Festival.CHRISTMAS.reward(7) == 20, "Saint Nicholas and Christmas Eve bring more");
+    check(Festival.on(LocalDate.of(2026, 12, 1)) == Festival.CHRISTMAS && Festival.on(LocalDate.of(2026, 12, 26)) == Festival.CHRISTMAS && Festival.on(LocalDate.of(2026, 12, 27)) == null, "Christmas is from December 1 to 26");
+    check(Festival.on(LocalDate.of(2026, 12, 30)) == Festival.NEW_YEAR && Festival.on(LocalDate.of(2027, 1, 1)) == Festival.NEW_YEAR && Festival.on(LocalDate.of(2027, 1, 2)) == null, "New Year is from December 30 to January 1");
+    check(Festival.on(LocalDate.of(2027, 3, 14)) == Festival.EASTER && Festival.on(LocalDate.of(2027, 3, 29)) == Festival.EASTER && Festival.on(LocalDate.of(2027, 3, 30)) == null, "Easter 2027 ends on March 29");
+    check(Season.EASTER.nextEnd(LocalDate.of(2028, 1, 1)).equals(LocalDate.of(2028, 4, 17)) && Season.EASTER.nextEnd(LocalDate.of(2030, 1, 1)).equals(LocalDate.of(2030, 4, 22)), "Easter moves every year");
+    check("new_year-2026".equals(Festival.NEW_YEAR.edition(LocalDate.of(2026, 12, 31), false)) && "new_year-2026".equals(Festival.NEW_YEAR.edition(LocalDate.of(2027, 1, 1), false)), "the turn of the year belongs to one edition");
+    Map<String, List<Integer>> progress = new HashMap<>();
+    check(Festival.CHRISTMAS.claim(progress, 11, door, false) == 0, "tomorrow's door is closed");
+    check(Festival.CHRISTMAS.claim(progress, 6, door, false) == 50 && Festival.CHRISTMAS.claim(progress, 6, door, false) == 0, "every door opens once");
+    check(Festival.CHRISTMAS.claim(progress, 3, LocalDate.of(2026, 12, 26), false) == 20 && Festival.CHRISTMAS.claim(progress, 3, LocalDate.of(2026, 12, 27), false) == 0, "missed doors open until December 26");
+    check(Festival.CHRISTMAS.claim(progress, 6, LocalDate.of(2027, 12, 6), false) == 50, "next year, there is a new calendar");
+    check(Festival.CHRISTMAS.claim(progress, 0, door, false) == 0 && Festival.CHRISTMAS.claim(progress, 25, door, false) == 0, "there are 24 doors");
+    check(Festival.NEW_YEAR.claim(progress, 1, LocalDate.of(2026, 12, 30), false) == 100 && Festival.NEW_YEAR.claim(progress, 1, LocalDate.of(2027, 1, 1), false) == 0, "the reward of New Year comes once for all three days");
+    check(Festival.NEW_YEAR.claim(progress, 1, LocalDate.of(2026, 12, 31), true) == 100 && Festival.NEW_YEAR.opened(progress, LocalDate.of(2026, 12, 31), false).size() == 1, "looking at a festival early changes nothing about the real one");
+    check(Festival.typed("Weihnachten") == Festival.CHRISTMAS && Festival.typed("pâques") == Festival.EASTER && Festival.typed("silvester") == Festival.NEW_YEAR && Festival.typed("Alex") == null, "festivals in other languages");
+    check(Festival.NEW_YEAR.items().size() == 3 && Festival.CHRISTMAS.items().size() == 1 && Festival.EASTER.items().size() == 1, "the things of every season belong to its festival");
+    Set<String> words = new HashSet<>();
+    for (Festival festival : Festival.values()) {
+      for (String word : festival.words()) {
+        check(words.add(word) && ProfileAction.of(word) == null, "no other command is called " + word);
+      }
+    }
+  }
+
+  /** Animals grow slowly, keep everything, and one after the other costs coins. */
+  private static void pets() {
+    Extras extras = new Extras();
+    Extras.Turn turn = new Extras.Turn(LocalDate.of(2026, 12, 27), 5L, 900, false);
+    check(extras.act("pet.get", "dragon", turn).coins() == 0 && "dragon".equals(extras.pet), "the first animal is free");
+    check("already_owned".equals(extras.act("pet.get", "dragon", turn).error()) && "insufficient_coins".equals(extras.act("pet.get", "cat", turn).error()), "every kind once, and the next one costs coins");
+    check(extras.act("pet.get", "snail", turn).coins() == -800 && "unknown_pet".equals(extras.act("pet.get", "cow", turn).error()), "a snail costs 800 coins");
+    Pet snail = extras.pets.get("snail");
+    extras.play(Pet.points(10));
+    check(snail.level() == 10 && snail.stage() == Pet.Stage.YOUNG && snail.feats.contains("evolved") && extras.pets.get("dragon").xp == 0, "only the animal on the card learns");
+    check(extras.act("pet.show", "dragon", turn).ok() && snail.level() == 10 && "not_owned".equals(extras.act("pet.show", "cat", turn).error()), "changing the animal keeps its level");
+    check(extras.act("pet.show", "", turn).ok() && extras.pets.size() == 2, "the card can be without an animal");
+    check(extras.act("pet.color", "snail:pink", turn).ok() && "pet_level".equals(extras.act("pet.color", "snail:gold", turn).error()) && "not_owned".equals(extras.act("pet.color", "snail:ice", turn).error()), "colors need their level");
+    check(extras.act("pet.item", "snail:bow", turn).ok() && "pet_level".equals(extras.act("pet.item", "snail:crown", turn).error()) && extras.act("pet.item", "snail:", turn).ok(), "things to wear need their level");
+    check(!PetItem.WINGS.fits(PetKind.DRAGON) && PetItem.WINGS.fits(PetKind.CAT), "a dragon does not need more wings");
+    check(extras.act("pet.name", "snail:  Turbo   \u00a7c<b>1 ", turn).ok() && "Turbo cb1".equals(snail.name), "names have no formatting: " + snail.name);
+    check("insult".equals(extras.act("pet.name", "snail:Hurensohn", turn).error()), "no insults as names");
+    extras.act("pet.show", "snail", turn);
+    extras.play(1_000_000);
+    check(snail.level() == 50 && snail.progress() == 0 && snail.stage() == Pet.Stage.MASTER && snail.feats.contains("level_50"), "nothing comes after level 50");
+    check(Pet.points(50) == 8330 && Pet.needed(1) == 26, "level 50 takes about 140 hours");
+    Extras visitor = new Extras();
+    extras.pet = "snail";
+    check(visitor.stroke(extras, "a", turn.day()).ok() && visitor.stroke(extras, "a", turn.day()).ok() && visitor.stroke(extras, "a", turn.day()).ok(), "strokes three times");
+    check("pet_happy".equals(visitor.stroke(extras, "a", turn.day()).error()) && visitor.stroke(extras, "a", turn.day().plusDays(1)).ok() && snail.strokes == 4, "tomorrow again");
+    check(visitor.met.equals(List.of("snail")), "every kind counts once as met");
+    for (PetKind kind : PetKind.values()) {
+      check(kind.colors().size() == 5 && new HashSet<>(kind.colors()).size() == 5, kind + " has five colors");
+    }
+  }
+
+  /** Plants grow while somebody plays, and friends can help. */
+  private static void gardens() {
+    Extras owner = new Extras();
+    Extras.Turn turn = new Extras.Turn(LocalDate.of(2026, 12, 27), 5L, 0, false);
+    check(owner.act("garden.plant", "0:poppy", turn).ok() && owner.act("garden.plant", "12:oak", turn).ok(), "flowers and trees have places");
+    check("unknown_plant".equals(owner.act("garden.plant", "0:oak", turn).error()) && "unknown_plant".equals(owner.act("garden.plant", "16:oak", turn).error()) && "plant_locked".equals(owner.act("garden.plant", "1:orchid", turn).error()), "wrong places and unknown flowers");
+    check(owner.act("garden.water", "0", turn).ok() && "already_watered".equals(owner.act("garden.water", "0", turn).error()) && owner.garden.at(0).growth == 15, "once a day");
+    owner.play(200);
+    check(owner.garden.at(0).stage() == 4 && owner.garden.at(12).stage() == 2 && owner.garden.at(0).progress() == 1.0D, "a flower blooms after 200 minutes, a tree takes longer");
+    Extras friend = new Extras();
+    check(friend.help(owner, "Alex", turn.day()).ok() && "already_watered".equals(friend.help(owner, "Alex", turn.day()).error()) && owner.garden.news, "a friend helps once a day");
+    for (int i = 0; i < 4; i++) {
+      check(friend.help(owner, "Freund" + i, turn.day()).ok(), "five friends a day");
+    }
+    check("garden_wet".equals(friend.help(owner, "Mia", turn.day()).error()) && friend.help(owner, "Mia", turn.day().plusDays(1)).ok(), "too much water is too much");
+    owner.closed = true;
+    check("garden_closed".equals(friend.help(owner, "Zoe", turn.day().plusDays(2)).error()) && owner.visible().garden.plants.isEmpty(), "a closed garden stays private");
+    owner.garden.care = 5000;
+    check(owner.gifts().isEmpty() && owner.act("garden.plant", "1:starflower", turn).ok(), "rare flowers");
+    owner.play(600);
+    check(owner.gifts().equals(List.of("butterflies")), "a rare flower in full bloom brings a decoration");
+    for (Garden.Seed seed : Garden.Seed.values()) {
+      check(seed.gives() == null || Catalog.DECORATIONS.find(seed.gives()).grown(), seed + " brings something from the garden");
+    }
+    check("only_grown".equals(Shop.buy(Catalog.DECORATIONS, List.of(), 99_999, "vines").error()) && Present.of("decorations/vines") == null, "nobody can buy or give what grows");
+    check(Catalog.DECORATIONS.forSale(List.of(), turn.day(), null).stream().noneMatch(ShopItem::grown), "and the shop does not show it");
+  }
+
+  /** The four new badges, the introduction, and the museum. */
+  private static void extras() {
+    Extras extras = new Extras();
+    LocalDate day = LocalDate.of(2026, 12, 27);
+    Extras.Turn turn = new Extras.Turn(day, 5L, 0, false);
+    extras.wears("stone", "cat", day, true);
+    check(extras.lookDays(day) == 1 && extras.lookDays(day.plusDays(29)) == 30 && extras.firstLookExact, "thirty days with the same look");
+    extras.wears("stone", "cat", day.plusDays(20), false);
+    check(extras.lookDays(day.plusDays(20)) == 21, "nothing has changed");
+    extras.wears("stone", "halo", day.plusDays(21), false);
+    check(extras.lookDays(day.plusDays(21)) == 1 && "stone/cat".equals(extras.firstLook), "a new look starts from the beginning, and the museum keeps the first one");
+    for (String place : Extras.PLACES) {
+      check(extras.act("place", place, turn).ok() && extras.act("place", place, turn).ok(), "seen " + place);
+    }
+    check(extras.act("tutorial", "", turn).ok() && !extras.act("place", "secret", turn).ok() && !extras.act("intro", "x", turn).ok() && extras.act("intro", "magic", turn).ok(), "known values only");
+    BadgeCatalog.Goals goals = new BadgeCatalog.Goals();
+    goals.add(extras, day.plusDays(50));
+    goals.met = 5;
+    check(BadgeCatalog.earned(goals).equals(List.of("frozen", "petfriend", "compass", "cozy")), "the four new badges: " + BadgeCatalog.earned(goals));
+    goals.places = 13;
+    goals.met = 4;
+    goals.lookDays = 29;
+    check(BadgeCatalog.earned(goals).equals(List.of("cozy")), "one is missing everywhere");
+    extras.remember(7L, 1_000);
+    extras.remember(9L, 0);
+    check(extras.moments.get("coins_1000") == 7L && extras.moments.get("coins_10000") == null && extras.moments.get("tree") == null, "moments stay, and nothing is made up");
+    check(Extras.clean(null).intro.equals(Extras.INTROS.get(0)), "old players start with the usual introduction");
   }
 
   private static void ranks() {

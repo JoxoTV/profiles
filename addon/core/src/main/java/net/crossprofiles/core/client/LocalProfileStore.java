@@ -457,7 +457,9 @@ public final class LocalProfileStore implements ProfileGateway {
       return ActionResult.failed(outcome.error());
     }
     self.coins = outcome.coins();
-    self.extras.moment("purchase", outcome.owned().size() > catalog.cleanOwned(self.owned(catalog)).size(), System.currentTimeMillis());
+    if (outcome.owned().size() > catalog.cleanOwned(self.owned(catalog)).size()) {
+      self.extras.firstItem(new Present(catalog, catalog.find(outcome.equipped())).key(), System.currentTimeMillis());
+    }
     self.own(catalog, outcome.owned());
     self.equip(catalog, outcome.equipped());
     return ActionResult.done();

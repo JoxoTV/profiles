@@ -73,6 +73,8 @@ public final class Extras {
   public String firstLook = "";
   public String firstLookOn = "";
   public boolean firstLookExact;
+  /** Short form of the first thing that they got, see {@link Present}. */
+  public String firstItem = "";
   public String intro = INTROS.get(0);
   /** Places of the addon that the player has already seen. */
   public List<String> places = new ArrayList<>();
@@ -157,6 +159,14 @@ public final class Extras {
   public void moment(String key, boolean reached, long now) {
     if (reached) {
       this.moments.putIfAbsent(key, now);
+    }
+  }
+
+  /** The first thing from a shop, with the time at which the player got it. */
+  public void firstItem(String key, long at) {
+    if (this.firstItem.isEmpty()) {
+      this.firstItem = key;
+      this.moment("purchase", true, at);
     }
   }
 
@@ -374,6 +384,7 @@ public final class Extras {
       seen.firstLook = this.firstLook;
       seen.firstLookOn = this.firstLookOn;
       seen.firstLookExact = this.firstLookExact;
+      seen.firstItem = this.firstItem;
     }
     return seen;
   }

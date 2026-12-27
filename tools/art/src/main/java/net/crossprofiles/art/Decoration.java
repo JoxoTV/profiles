@@ -53,6 +53,9 @@ abstract class Decoration {
     all.put("sunflower", new SunflowerDecoration());
     all.put("tulips", new TulipDecoration());
     all.put("wind", new WindDecoration());
+    all.put("vines", new VineDecoration());
+    all.put("butterflies", new ButterflyDecoration());
+    all.put("blossoms", new BlossomDecoration());
     return all;
   }
 
