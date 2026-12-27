@@ -1190,7 +1190,9 @@
       "park": "Parkın",
       "parkOf": "%s: park",
       "parkBuy": "Süs satın al",
-      "parkEmpty": "Pazardan süs al, burada dursun."
+      "parkEmpty": "Pazardan süs al, burada dursun.",
+      "careInfo": "Bakım puanları yeni bitkiler açar.",
+      "careHow": "Oynayarak ve sulayarak kazanırsın."
     },
     "museum": {
       "title": "Müzen",

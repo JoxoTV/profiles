@@ -1190,7 +1190,9 @@
       "park": "Seu parque",
       "parkOf": "Parque de %s",
       "parkBuy": "Comprar enfeites",
-      "parkEmpty": "Compre enfeites no mercado e eles ficam aqui."
+      "parkEmpty": "Compre enfeites no mercado e eles ficam aqui.",
+      "careInfo": "Pontos de cuidado liberam novas plantas.",
+      "careHow": "Você ganha jogando e regando."
     },
     "museum": {
       "title": "Seu museu",

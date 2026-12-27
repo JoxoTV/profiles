@@ -1190,7 +1190,9 @@
       "park": "Ton parc",
       "parkOf": "Parc de %s",
       "parkBuy": "Acheter des décos",
-      "parkEmpty": "Achète des décos au marché, elles seront ici."
+      "parkEmpty": "Achète des décos au marché, elles seront ici.",
+      "careInfo": "Les points de soin débloquent de nouvelles plantes.",
+      "careHow": "Tu en gagnes en jouant et en arrosant."
     },
     "museum": {
       "title": "Ton musée",

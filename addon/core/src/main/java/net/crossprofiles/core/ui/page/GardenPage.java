@@ -63,11 +63,11 @@ public final class GardenPage extends CardPage {
   private static final Painter.Sheet SNOWY_WILD = new Painter.Sheet("garden_wild_snow.png", 16, 1, 32, 32);
   /** The can from upright to pouring, and where the water leaves it in every picture. */
   private static final Painter.Sheet CAN = new Painter.Sheet("garden_can.png", 4, Garden.Can.values().length, 48, 48);
-  private static final Painter.Sheet CAN_ICONS = new Painter.Sheet("garden_can_icons.png", Garden.Can.values().length, 1, 24, 24);
+  private static final Painter.Sheet CAN_ICONS = new Painter.Sheet("garden_can_icons.png", Garden.Can.values().length, 1, 50, 41);
   private static final float[] SPRAY = {2, 25};
   private static final float[] WATER = {48, 50, 76, 15};
-  private static final float[] CANS = {126, 50, 18, 15};
-  private static final float[] HARVEST = {146, 50, 86, 15};
+  private static final float[] CANS = {126, 50, 22, 15};
+  private static final float[] HARVEST = {150, 50, 86, 15};
   private static final float[] MARKET = {290, 50, 80, 15};
   private static final float[] NICE = {48, 50, 130, 15};
   private static final float[] CLOSED = {372, 50, 18, 15};
@@ -272,6 +272,7 @@ public final class GardenPage extends CardPage {
     }
     float left = SIGN[0] + 26 + Math.max(24, this.p.textWidth(number(garden.money), 1.0F));
     float width = SIGN[0] + SIGN[2] - 9 - left;
+    this.explain(new float[] {left, y - 2, width, 15}, this.text("garden.careInfo") + "\n" + this.text("garden.careHow"));
     if (next == null) {
       this.p.centered(this.text("garden.care", number(garden.care)), left, y, width, 10, WHITE, SMALL);
       return;
@@ -661,7 +662,7 @@ public final class GardenPage extends CardPage {
       return;
     }
     this.button(CANS, this.theme.button(), null);
-    this.p.part(CAN_ICONS, this.can().ordinal(), 0, CANS[0] + 2.5F, CANS[1] + 1, 13.0F / 24.0F, WHITE);
+    this.p.part(CAN_ICONS, this.can().ordinal(), 0, CANS[0] + 8.0F / 3, CANS[1] + 2.0F / 3, 1.0F / 3, WHITE);
     this.explain(CANS, this.text("garden.cans"));
     int ripe = this.ripe();
     int again = this.again();

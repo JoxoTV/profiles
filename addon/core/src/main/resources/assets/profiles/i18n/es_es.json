@@ -1190,7 +1190,9 @@
       "park": "Tu parque",
       "parkOf": "Parque de %s",
       "parkBuy": "Comprar adornos",
-      "parkEmpty": "Compra adornos en el mercado y estarán aquí."
+      "parkEmpty": "Compra adornos en el mercado y estarán aquí.",
+      "careInfo": "Los puntos de cuidado desbloquean plantas nuevas.",
+      "careHow": "Los consigues jugando y regando."
     },
     "museum": {
       "title": "Tu museo",

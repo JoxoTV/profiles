@@ -1190,7 +1190,9 @@
       "park": "Jouw park",
       "parkOf": "Park van %s",
       "parkBuy": "Decoratie kopen",
-      "parkEmpty": "Koop decoratie op de markt, dan staat die hier."
+      "parkEmpty": "Koop decoratie op de markt, dan staat die hier.",
+      "careInfo": "Met zorgpunten speel je nieuwe planten vrij.",
+      "careHow": "Je krijgt ze door te spelen en water te geven."
     },
     "museum": {
       "title": "Jouw museum",

@@ -1190,7 +1190,9 @@
       "park": "Your park",
       "parkOf": "Park of %s",
       "parkBuy": "Buy decorations",
-      "parkEmpty": "Buy decorations on the market, and they stand here."
+      "parkEmpty": "Buy decorations on the market, and they stand here.",
+      "careInfo": "Care points unlock new plants.",
+      "careHow": "You get them for playing and watering."
     },
     "museum": {
       "title": "Your museum",

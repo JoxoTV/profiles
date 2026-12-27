@@ -20,7 +20,8 @@ final class GardenTools {
   static final int WILD = 16;
   static final int WILD_SIZE = 32;
   /** Size of one can as an icon. */
-  private static final int ICON = 24;
+  private static final int ICON_WIDE = 50;
+  private static final int ICON_HIGH = 41;
   private static final int[] GREEN = ramp("0c3018 1c5c28 34883c 60b450 a0dc78");
 
   private GardenTools() {
@@ -39,9 +40,9 @@ final class GardenTools {
       wild.over(wild(i), i * WILD_SIZE, 0);
     }
     all.put("garden_wild", wild.image());
-    Canvas signs = new Canvas(ICON * CANS.length, ICON);
+    Canvas signs = new Canvas(ICON_WIDE * CANS.length, ICON_HIGH);
     for (int kind = 0; kind < CANS.length; kind++) {
-      signs.over(sign(CANS[kind]).centered(), kind * ICON, 0);
+      signs.over(sign(CANS[kind]), kind * ICON_WIDE, 0);
     }
     all.put("garden_can_icons", signs.image());
   }
@@ -79,29 +80,121 @@ final class GardenTools {
     };
   }
 
-  /** The can as an icon for a button: only its shape and its colors. */
+  /** Color between the tones of a ramp, so a round surface gets many small steps. */
+  private static int fine(int[] tones, double light) {
+    double place = Math.max(0, Math.min(tones.length - 1.001, light));
+    int step = (int) place;
+    return Palette.mix(tones[step], tones[step + 1], Math.round((place - step) * 3) / 3.0);
+  }
+
+  /** The can as an icon for a button: with its picture, an open top, rivets, and drops that fall out of its mouth. */
   private static Canvas sign(String kind) {
-    Canvas c = new Canvas(ICON, ICON);
+    Canvas c = new Canvas(ICON_WIDE, ICON_HIGH);
     int[] tin = tin(kind);
     int[] brass = brass(kind);
-    int dark = Palette.mix(tin[0], 0, .35);
-    int[] rainbow = {rgb("f05060"), rgb("f8a030"), rgb("f8e050"), rgb("50c868"), rgb("409cf0"), rgb("985ce8")};
-    Shape back = (x, y) -> Math.abs(Math.hypot((x - 17.4) / .9, y - 14) - 5) < 1.5 && x > 17;
-    Shape top = (x, y) -> Math.abs(Math.hypot((x - 13) / 1.05, (y - 9.6) / 1.35) - 4.8) < 1.3 && y < 9.6;
-    Decoration.outlined(c, Palette.mix(brass[0], 0, .3), layer -> Shape.smooth(layer, back.and(top), brass, (x, y) -> y < 8 ? 3.4 : 2.6));
-    Decoration.outlined(c, dark, layer -> {
-      Shape.smooth(layer, Shape.line(3.6, 7.6, 10, 17.4, 3), tin, (x, y) -> 2.8);
-      Shape.smooth(layer, Shape.line(1.4, 8.8, 6, 4.8, 3.4), brass, (x, y) -> 3.4);
-      for (int y = 9; y < 22; y++) {
-        int half = y == 9 || y == 21 ? 5 : 6;
-        for (int dx = -half; dx <= half; dx++) {
-          double light = dx < -3 ? 3.6 : dx < 2 ? 3 : dx < 4 ? 2 : 1.4;
-          layer.px(13 + dx, y, kind.equals("rainbow") ? rainbow[Math.min(5, (y - 9) / 2)] : tone(tin, y == 9 ? 4 : light));
+    int dark = Palette.mix(tin[0], 0, .4);
+    int metal = Palette.mix(brass[0], 0, .3);
+    int[] rainbow = {rgb("f05060"), rgb("f88c30"), rgb("f8d840"), rgb("58c860"), rgb("3c98f0"), rgb("9058e8")};
+    double middle = 29.5;
+    // The handle goes from the opening over to the back. It is a round tube.
+    Decoration.outlined(c, metal, layer -> {
+      for (int y = 0; y < ICON_HIGH; y++) {
+        for (int x = 0; x < ICON_WIDE; x++) {
+          double far = Math.hypot((x - 35.5) / 12.4, (y - 15.5) / 13);
+          if (far <= 1 && far > .77 && (x > 38 || y < 13)) {
+            double across = (far - .77) / .23;
+            layer.px(x, y, fine(brass, 1 + Math.sin(across * Math.PI) * 1.7 + (across > .5 ? .7 : -.3) - (y - 4) * .035));
+          }
         }
       }
     });
-    c.rect(8, 18, 11, 1, brass[3]);
-    c.rect(8, 11, 2, 5, Palette.mix(tin[4], 0xFFFFFFFF, .4));
+    Decoration.outlined(c, dark, layer -> {
+      // The spout gets thinner towards its mouth, and a strut holds it.
+      for (int y = 9; y < 35; y++) {
+        double part = (34.5 - y) / 24.0;
+        double place = 21.5 - part * 14 + Math.sin(part * Math.PI) * 1.2;
+        double half = 3.9 - part * 1.5;
+        for (int x = 0; x < 24; x++) {
+          double off = (x - place) / half;
+          if (part <= 1 && Math.abs(off) <= 1) {
+            layer.px(x, y, fine(tin, 2.9 - off * 1.3 - Math.max(0, off - .3) * 1.4));
+          }
+        }
+      }
+    });
+    Decoration.outlined(c, metal, layer -> {
+      for (int x = 11; x < 21; x++) {
+        layer.px(x, 18 - (x - 11) / 5, brass[3]);
+        layer.px(x, 19 - (x - 11) / 5, brass[1]);
+      }
+    });
+    Decoration.outlined(c, dark, layer -> {
+      for (int y = 14; y < 40; y++) {
+        double half = 9.2 + (y - 14) * .07 - (y == 39 ? 2.2 : y == 38 ? .8 : 0);
+        for (int x = 0; x < ICON_WIDE; x++) {
+          double off = (x - middle) / half;
+          if (Math.abs(off) <= 1) {
+            // Light from the left, a shine on the belly, and a small reflection at the right edge.
+            double light = 2.7 - off * 1.5 + Math.exp(-Math.pow((off + .5) / .16, 2)) * 1.5 - (off < -.82 ? .9 : 0) + (off > .88 ? .8 : 0) - (y > 34 ? .35 : 0);
+            int color = fine(tin, light);
+            if (kind.equals("rainbow")) {
+              int band = rainbow[Math.min(5, (y - 14) * 6 / 24)];
+              color = light > 2.8 ? Palette.mix(band, 0xFFFFFFFF, Math.min(.7, (light - 2.8) * .45)) : Palette.mix(band, dark, Math.min(.5, (2.8 - light) * .28));
+            }
+            layer.px(x, y, color);
+          }
+        }
+      }
+      // The round opening: a rim, the dark inside, and a little water in it.
+      for (int y = 10; y < 18; y++) {
+        for (int x = 0; x < ICON_WIDE; x++) {
+          double far = Math.hypot((x - middle) / 10, (y - 13.5) / 3.6);
+          if (far <= 1) {
+            double in = Math.hypot((x - middle) / 7.8, (y - 13.6) / 2.1);
+            layer.px(x, y, in > 1 ? fine(tin, 3.8 - (x - middle) * .1 - (y > 14 ? .4 : 0)) : y > 13 ? rgb(x % 5 == 2 ? "a8e0ff" : "3c8cd8") : dark);
+          }
+        }
+      }
+    });
+    // Rings with rivets.
+    for (int ring : new int[] {20, 34}) {
+      for (int x = 0; x < ICON_WIDE; x++) {
+        double off = (x - middle) / (9.2 + (ring - 14) * .07);
+        if (Math.abs(off) <= 1) {
+          int y = ring + (int) Math.round(Math.sqrt(1 - off * off) * 1.6) - 1;
+          c.px(x, y, fine(brass, 3.4 - Math.abs(off + .4) * 1.7));
+          c.px(x, y + 1, fine(brass, 1.8 - Math.abs(off + .4) * 1.2));
+          if (Math.floorMod(x - 21, 6) == 0 && Math.abs(off) < .9) {
+            c.px(x, y, brass[4]);
+          }
+        }
+      }
+    }
+    for (int y = -5; y <= 5; y++) {
+      for (int x = -6; x <= 6; x++) {
+        int color = emblem(kind, x, y);
+        if (color != 0) {
+          c.px((int) middle + x, 28 + y, color);
+        }
+      }
+    }
+    // The mouth with small holes looks up to the left.
+    Decoration.outlined(c, metal, layer -> Shape.smooth(layer, Shape.polygon(.8, 12.4, 9.6, 2.6, 13.4, 7.2, 9.6, 12.4, 4.6, 16), brass, (x, y) -> 3.9 - (x + y - 14) * .13));
+    for (int i = 0; i < 4; i++) {
+      c.px(2 + i * 2, 12 - i * 2 - i / 3, metal);
+      c.px(4 + i * 2, 12 - i * 2 - i / 3, brass[1]);
+    }
+    int[] water = ramp("1c58b0 3c98f0 8cd4ff ffffff");
+    for (int[] drop : new int[][] {{1, 20}, {6, 25}, {2, 31}, {9, 34}, {14, 39}}) {
+      if (drop[1] < ICON_HIGH - 3) {
+        c.px(drop[0] + 1, drop[1] - 2, water[2]);
+        c.rect(drop[0] + 1, drop[1] - 1, 1, 1, water[1]);
+        c.rect(drop[0], drop[1], 3, 3, water[1]);
+        c.rect(drop[0] + 2, drop[1] + 1, 1, 2, water[0]);
+        c.px(drop[0], drop[1], water[2]);
+        c.px(drop[0], drop[1] + 1, water[3]);
+      }
+    }
     return c;
   }
 

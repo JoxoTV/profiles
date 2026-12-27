@@ -1190,7 +1190,9 @@
       "park": "Twój park",
       "parkOf": "Park gracza %s",
       "parkBuy": "Kup dekoracje",
-      "parkEmpty": "Kup dekoracje na targu, a staną tutaj."
+      "parkEmpty": "Kup dekoracje na targu, a staną tutaj.",
+      "careInfo": "Punkty opieki odblokowują nowe rośliny.",
+      "careHow": "Dostajesz je za grę i podlewanie."
     },
     "museum": {
       "title": "Twoje muzeum",

@@ -1190,7 +1190,9 @@
       "park": "Din park",
       "parkOf": "Park: %s",
       "parkBuy": "Køb pynt",
-      "parkEmpty": "Køb pynt på markedet, så står det her."
+      "parkEmpty": "Køb pynt på markedet, så står det her.",
+      "careInfo": "Plejepoint låser op for nye planter.",
+      "careHow": "Du får dem ved at spille og vande."
     },
     "museum": {
       "title": "Dit museum",
