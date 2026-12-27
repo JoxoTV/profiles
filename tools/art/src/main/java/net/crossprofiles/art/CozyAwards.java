@@ -56,6 +56,19 @@ final class CozyAwards {
     return c;
   }
 
+  /** Black paw for the title of the card. A thin bright edge keeps it visible on dark plates. */
+  static Canvas blackPaw() {
+    Canvas c = new Canvas(SIZE, SIZE);
+    int[] fur = ramp("0a080a 141014 241e24 3c343c 5c525c");
+    Shape paw = ellipse(4.6, 9.6, 2.6, 3.4).and(ellipse(8.8, 5.6, 2.6, 3.6)).and(ellipse(14.6, 5.6, 2.6, 3.6)).and(ellipse(18.8, 9.6, 2.6, 3.4))
+        .and(ellipse(11.7, 16.6, 6, 4.4)).and(ellipse(11.7, 14.2, 4.2, 3.4));
+    part(c, "a89c94", paw, fur, (x, y) -> 2.3 - (y - (y > 11 ? 14 : 5)) * .24 - (x - 11.5) * .05);
+    for (double[] at : new double[][] {{3.8, 7.8}, {8, 3.8}, {13.8, 3.8}, {18, 7.8}, {9.4, 13}}) {
+      c.rect((int) at[0], (int) at[1], 1, 2, rgb("b8b0b8"));
+    }
+    return c;
+  }
+
   /** Small card inside of a block of ice, with icicles and a crystal of snow. */
   static Canvas frozen() {
     Canvas c = new Canvas(SIZE, SIZE);

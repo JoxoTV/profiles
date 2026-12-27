@@ -124,7 +124,7 @@ public final class ProfileView {
   private static final int PRESSED = 0x50000000;
   /** Font size of dates and long comments. */
   private static final float SMALL = 0.67F;
-  private static final Painter.Sheet PAW = new Painter.Sheet("icon_pets.png", 1, 1, 24, 24);
+  private static final Painter.Sheet PAW = new Painter.Sheet("icon_paw.png", 1, 1, 24, 24);
   private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd.MM.");
 
   private final NumberFormat numbers = NumberFormat.getIntegerInstance(Locale.GERMANY);
@@ -507,9 +507,11 @@ public final class ProfileView {
       float room = CardPet.SIZE + 3;
       float size = this.p.fitText(title, slot[2] - 8 - room, 1.0F);
       float width = this.p.textWidth(title, size);
-      float left = slot[0] + (slot[2] - width - room) / 2.0F;
-      this.p.label(title, left + room, slot[1], slot[3] - 1, WHITE, size);
-      this.nameMiddle = left + room + width / 2.0F;
+      // The animal stands at the very left of the plate, and the title in the middle of the rest.
+      float left = slot[0] + 5;
+      float start = left + room + (slot[2] - 9 - room - width) / 2.0F;
+      this.p.label(title, start, slot[1], slot[3] - 1, WHITE, size);
+      this.nameMiddle = start + width / 2.0F;
       ProfileView.this.petSlot = new float[] {left, slot[1] + 1, CardPet.SIZE, CardPet.SIZE};
     }
 
@@ -1103,7 +1105,7 @@ public final class ProfileView {
 
     private void button(float[] slot, ProfilePalette.Tones tones, String label) {
       this.p.button(slot, tones, this.hovered(slot));
-      this.p.centered(label, slot[0], slot[1], slot[2] + (label.length() == 1 ? 1 : 0), slot[3], WHITE, 1.0F);
+      this.p.centered(label, slot[0], slot[1], slot[2] + (label.length() == 1 ? 1 : 0), slot[3], WHITE, this.p.fitText(label, slot[2] - 4, 1.0F));
     }
 
     /** The middle of the plain area: a button has two lines at the top and three at the bottom. */

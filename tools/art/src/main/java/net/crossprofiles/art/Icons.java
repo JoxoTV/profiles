@@ -53,6 +53,7 @@ final class Icons {
     icons.put("icon_menu", menu());
     icons.put("icon_shop", bag());
     icons.put("icon_pets", CozyAwards.paw());
+    icons.put("icon_paw", CozyAwards.blackPaw());
     icons.put("icon_garden", pot());
     icons.put("icon_clover", clover());
     icons.put("icon_basket", basket());

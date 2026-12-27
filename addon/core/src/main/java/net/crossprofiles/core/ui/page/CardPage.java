@@ -293,7 +293,9 @@ public abstract class CardPage {
 
   protected void button(float[] slot, ProfilePalette.Tones tones, String label) {
     this.p.button(slot, tones, this.hovered(slot));
-    this.p.centered(label, slot[0], slot[1], slot[2], slot[3], WHITE, 1.0F);
+    if (label != null) {
+      this.p.centered(label, slot[0], slot[1], slot[2], slot[3], WHITE, this.p.fitText(label, slot[2] - 5, 1.0F));
+    }
   }
 
   /** Buttons in a row or a table of which one is chosen. All of them have the same font size, so a long word makes the others smaller, too. */

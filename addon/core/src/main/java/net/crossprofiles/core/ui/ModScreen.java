@@ -544,7 +544,7 @@ public final class ModScreen {
 
   private void button(float[] slot, ProfilePalette.Tones tones, String label, Runnable action) {
     this.p.button(slot, tones, GuiSlots.contains(slot, this.mouseX, this.mouseY));
-    this.p.centered(label, slot[0], slot[1], slot[2] + (label.length() == 1 ? 1 : 0), slot[3], WHITE, 1.0F);
+    this.p.centered(label, slot[0], slot[1], slot[2] + (label.length() == 1 ? 1 : 0), slot[3], WHITE, this.p.fitText(label, slot[2] - 4, 1.0F));
     this.spots.add(new Spot(slot, action));
   }
 

@@ -667,7 +667,7 @@ final class ProfileWindows {
 
   private void button(float[] slot, ProfilePalette.Tones tones, String label) {
     this.p.button(slot, tones, this.hovered(slot));
-    this.p.centered(label, slot[0], slot[1], slot[2], slot[3], WHITE, 1.0F);
+    this.p.centered(label, slot[0], slot[1], slot[2], slot[3], WHITE, this.p.fitText(label, slot[2] - 6, 1.0F));
   }
 
   /** Field with one line of text. While it is empty, it shows what belongs into it. */
