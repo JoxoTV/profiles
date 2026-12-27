@@ -1264,6 +1264,64 @@
       "choose": "Använd",
       "chosen": "Vald",
       "owned": "Din"
+    },
+    "tour": {
+      "next": "Nästa",
+      "skip": "Hoppa över",
+      "done": "Nu kör vi!",
+      "again": "Kort förklarat",
+      "garden": {
+        "1": {
+          "title": "Välkommen till trädgården!",
+          "text": "Här odlar, skördar och säljer du. Jag visar dig snabbt hur."
+        },
+        "2": {
+          "title": "Plantera",
+          "text": "Klicka på en tom bädd och välj något. Träd hör hemma i de runda hålen bakom."
+        },
+        "3": {
+          "title": "Vattna",
+          "text": "Vattna varje dag så växer allt snabbare. Besökare hjälper dig. Bredvid väljer du din kanna."
+        },
+        "4": {
+          "title": "Skörda",
+          "text": "Det som är moget glittrar. Klicka på det, eller skörda allt på en gång där uppe."
+        },
+        "5": {
+          "title": "Marknad och klöver",
+          "text": "Sälj din skörd för klöver. För dem köper du bäddar, fält, kannor och dekor till din park."
+        },
+        "6": {
+          "title": "Fält och poäng",
+          "text": "Pilarna leder till din park och nya fält. Skötselpoäng låser upp nya växter. Ha så kul!"
+        }
+      },
+      "pets": {
+        "1": {
+          "title": "Hej, jag är ett husdjur!",
+          "text": "Djuren bor här och går över ditt kort. Det första är gratis."
+        },
+        "2": {
+          "title": "Klappa",
+          "text": "Klicka på ditt djur för att klappa det. Besökare kan också, och du kan klappa deras."
+        },
+        "3": {
+          "title": "Namn och nivå",
+          "text": "Med pennan ger du det ett namn. När du spelar når det upp till nivå 50 och växer i fem steg."
+        },
+        "4": {
+          "title": "Utseende",
+          "text": "Här väljer du färger och tillbehör. Fler kommer med högre nivå."
+        },
+        "5": {
+          "title": "Fler djur",
+          "text": "Tio djur väntar, från snigeln till draken. Ett är med dig, och de andra behåller sin nivå."
+        },
+        "6": {
+          "title": "Bedrifter",
+          "text": "Varje djur har egna små mål. Se vad ditt redan har klarat. Ha så kul!"
+        }
+      }
     }
   }
 }

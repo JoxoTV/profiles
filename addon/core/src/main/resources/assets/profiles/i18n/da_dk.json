@@ -1264,6 +1264,64 @@
       "choose": "Brug",
       "chosen": "Valgt",
       "owned": "Din"
+    },
+    "tour": {
+      "next": "Videre",
+      "skip": "Spring over",
+      "done": "Så kører vi!",
+      "again": "Kort forklaret",
+      "garden": {
+        "1": {
+          "title": "Velkommen til haven!",
+          "text": "Her planter, høster og sælger du. Jeg viser dig det hurtigt."
+        },
+        "2": {
+          "title": "Plant",
+          "text": "Klik på et tomt bed, og vælg noget. Træer skal i de runde huller bagved."
+        },
+        "3": {
+          "title": "Vand",
+          "text": "Vand hver dag, så vokser alt hurtigere. Gæster hjælper dig. Ved siden af vælger du din kande."
+        },
+        "4": {
+          "title": "Høst",
+          "text": "Det modne glimter. Klik på det, eller høst alt på én gang foroven."
+        },
+        "5": {
+          "title": "Marked og kløver",
+          "text": "Sælg din høst for kløver. For dem køber du bede, marker, kander og pynt til din park."
+        },
+        "6": {
+          "title": "Marker og point",
+          "text": "Pilene fører til din park og nye marker. Plejepoint låser op for nye planter. God fornøjelse!"
+        }
+      },
+      "pets": {
+        "1": {
+          "title": "Hej, jeg er et kæledyr!",
+          "text": "Dyrene bor her og går ture på dit kort. Det første er gratis."
+        },
+        "2": {
+          "title": "Klap",
+          "text": "Klik på dit dyr for at klappe det. Gæster kan også, og du kan klappe deres."
+        },
+        "3": {
+          "title": "Navn og level",
+          "text": "Med blyanten giver du det et navn. Når du spiller, når det op til level 50 og vokser i fem trin."
+        },
+        "4": {
+          "title": "Udseende",
+          "text": "Her vælger du farver og tilbehør. Der kommer flere med højere level."
+        },
+        "5": {
+          "title": "Flere dyr",
+          "text": "Ti dyr venter, fra sneglen til dragen. Ét er med dig, og de andre beholder deres level."
+        },
+        "6": {
+          "title": "Bedrifter",
+          "text": "Hvert dyr har sine egne små mål. Se, hvad dit allerede har klaret. God fornøjelse!"
+        }
+      }
     }
   }
 }

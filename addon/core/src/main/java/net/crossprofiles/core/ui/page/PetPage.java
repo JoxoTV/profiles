@@ -61,6 +61,8 @@ public final class PetPage extends CardPage {
     this.shown = PetKind.of(host.profile().extras.pet);
     this.tab = this.shown == null && host.own() ? Tab.KINDS : Tab.INFO;
     this.shown = this.shown == null && host.own() ? PetKind.CAT : this.shown;
+    int tabs = Tab.values().length;
+    this.explains("pets", null, STAGE, new float[] {NAME[0], NAME[1], NAME[2], NAME[3]}, this.tabSlot(Tab.LOOK.ordinal(), tabs), this.tabSlot(Tab.KINDS.ordinal(), tabs), this.tabSlot(Tab.FEATS.ordinal(), tabs));
   }
 
   /** The animal of the shown kind, or null if the player does not have it. */

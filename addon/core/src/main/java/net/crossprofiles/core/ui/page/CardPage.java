@@ -30,6 +30,8 @@ public abstract class CardPage {
   public static final float H = 231.0F;
   public static final float[] INSIDE = {X, Y, W, H};
   public static final float[] BACK = {48, 30, 20, 16};
+  /** Starts the explanation of a page once more. */
+  public static final float[] HELP = {72, 30, 16, 16};
   public static final float[] CLOSE = {370, 30, 20, 16};
   public static final float[] COINS = {317, 30, 50, 16};
   /** The sign in the middle of the upper border. */
@@ -62,6 +64,10 @@ public abstract class CardPage {
   protected float mouseY = -1.0F;
   protected long time;
   protected ProfilePalette.Theme theme;
+  /** Name of the explanation of this page and what its steps are about, or null if there is none. */
+  private String tourKey;
+  private float[][] tourSpots;
+  private Tour tour;
   private String tip;
   private float[] tipSlot;
   private int shownCoins = -1;
@@ -81,17 +87,41 @@ public abstract class CardPage {
     this.time = now;
     this.tip = null;
     this.paint();
-    if (this.tip != null) {
+    if (this.tour != null) {
+      this.tour.draw(painter, this.host, x, y, now);
+    } else if (this.tip != null) {
       this.drawTip();
     }
   }
 
   protected abstract void paint();
 
+  /** This page can explain itself. It does so by itself the first time that somebody opens their own one. */
+  protected void explains(String key, float[]... spots) {
+    if (!this.host.own()) {
+      return;
+    }
+    this.tourKey = key;
+    this.tourSpots = spots;
+    if (this.host.recall("tour." + key).isEmpty()) {
+      this.tour = new Tour(key, spots);
+    }
+  }
+
   /** Handles a click. The buttons at the top come first. */
   public final void click(float x, float y) {
     this.mouseX = x;
     this.mouseY = y;
+    if (this.tour != null) {
+      if (!this.tour.click(this.host, x, y)) {
+        this.endTour();
+      }
+      return;
+    }
+    if (this.tourKey != null && this.clicked(HELP)) {
+      this.tour = new Tour(this.tourKey, this.tourSpots);
+      return;
+    }
     if (this.clicked(BACK)) {
       this.leave();
     } else if (this.clicked(CLOSE)) {
@@ -103,9 +133,27 @@ public abstract class CardPage {
 
   protected abstract void press();
 
+  /** Goes on with the explanation, for example with Enter. Returns false if there is none. */
+  public final boolean goesOn() {
+    if (this.tour == null) {
+      return false;
+    }
+    if (!this.tour.goOn(this.host)) {
+      this.endTour();
+    }
+    return true;
+  }
+
+  private void endTour() {
+    this.tour = null;
+    this.host.remember("tour." + this.tourKey, "yes");
+  }
+
   /** The button back, or Escape. */
   public final void leave() {
-    if (!this.goesBack()) {
+    if (this.tour != null) {
+      this.endTour();
+    } else if (!this.goesBack()) {
       this.host.back();
     }
   }
@@ -184,6 +232,11 @@ public abstract class CardPage {
     this.p.texture("icon_back.png", BACK[0] + 4, BACK[1] + 1, 12, 12);
     this.p.button(CLOSE, ProfilePalette.DANGER, this.hovered(CLOSE));
     this.p.centered("x", CLOSE[0], CLOSE[1] - 1, CLOSE[2], CLOSE[3], WHITE, 1.0F);
+    if (this.tourKey != null) {
+      this.p.button(HELP, this.theme.button(), this.hovered(HELP));
+      this.p.centered("?", HELP[0], HELP[1] - 1, HELP[2], HELP[3], GOLD, 1.0F);
+      this.explain(HELP, this.text("tour.again"));
+    }
     if (coins) {
       this.drawCoins();
     }

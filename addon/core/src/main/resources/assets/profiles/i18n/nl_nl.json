@@ -1264,6 +1264,64 @@
       "choose": "Gebruiken",
       "chosen": "Gekozen",
       "owned": "Van jou"
+    },
+    "tour": {
+      "next": "Verder",
+      "skip": "Overslaan",
+      "done": "Aan de slag!",
+      "again": "Korte uitleg",
+      "garden": {
+        "1": {
+          "title": "Welkom in je tuin!",
+          "text": "Hier plant, oogst en verkoop je. Ik laat het je snel zien."
+        },
+        "2": {
+          "title": "Planten",
+          "text": "Klik op een leeg bed en kies iets. Bomen gaan in de ronde gaten erachter."
+        },
+        "3": {
+          "title": "Water geven",
+          "text": "Geef elke dag water, dan groeit alles sneller. Bezoekers helpen je. Ernaast kies je je gieter."
+        },
+        "4": {
+          "title": "Oogsten",
+          "text": "Wat rijp is, glinstert. Klik erop, of oogst bovenaan alles in één keer."
+        },
+        "5": {
+          "title": "Markt en klaver",
+          "text": "Verkoop je oogst voor klaver. Daarmee koop je bedden, velden, gieters en decoratie voor je park."
+        },
+        "6": {
+          "title": "Velden en punten",
+          "text": "De pijlen leiden naar je park en nieuwe velden. Met zorgpunten speel je planten vrij. Veel plezier!"
+        }
+      },
+      "pets": {
+        "1": {
+          "title": "Hallo, ik ben een huisdier!",
+          "text": "Dieren wonen hier en lopen over je kaart. Je eerste is gratis."
+        },
+        "2": {
+          "title": "Aaien",
+          "text": "Klik op je dier om het te aaien. Bezoekers kunnen dat ook, en jij bij die van hen."
+        },
+        "3": {
+          "title": "Naam en level",
+          "text": "Met het potlood geef je het een naam. Door te spelen komt het tot level 50 en groeit het in vijf stappen."
+        },
+        "4": {
+          "title": "Uiterlijk",
+          "text": "Hier kies je kleuren en accessoires. Met elk hoger level komen er meer bij."
+        },
+        "5": {
+          "title": "Meer dieren",
+          "text": "Tien dieren wachten op je, van de slak tot de draak. Eén gaat mee, de andere houden hun level."
+        },
+        "6": {
+          "title": "Prestaties",
+          "text": "Elk dier heeft eigen kleine doelen. Kijk wat het jouwe al heeft gehaald. Veel plezier!"
+        }
+      }
     }
   }
 }

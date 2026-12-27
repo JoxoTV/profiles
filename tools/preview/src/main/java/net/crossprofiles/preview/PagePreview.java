@@ -69,6 +69,7 @@ public final class PagePreview {
       preview.garden(language.equals("de_de"));
       preview.museum();
       preview.news();
+      preview.tours();
     }
   }
 
@@ -282,6 +283,22 @@ public final class PagePreview {
     host.extras.garden.fields = 4;
   }
 
+  /** Every step that explains the garden and the animals. */
+  private void tours() throws IOException {
+    for (boolean garden : new boolean[] {true, false}) {
+      Host host = new Host(LocalDate.of(2027, 5, 12));
+      host.memory.remove(garden ? "tour.garden" : "tour.pets");
+      host.act("pet.get", "cat", result -> {
+      });
+      CardPage page = garden ? new GardenPage(host, () -> LocalDateTime.of(2027, 5, 12, 14, 0)) : new PetPage(host);
+      for (int step = 1; step <= 6; step++) {
+        this.draw(page, START + step * 10_000L, 0, 0);
+        this.save(page, (garden ? "tour_garden" : "tour_pets") + step, START + step * 10_000L + 900, 0, 0);
+        page.goesOn();
+      }
+    }
+  }
+
   /** These posts only show how the page looks. */
   private void news() throws IOException {
     Host host = new Host(LocalDate.of(2026, 12, 27));
@@ -364,7 +381,7 @@ public final class PagePreview {
     private final LocalDate day;
     private int coins = 1_250;
     private boolean own = true;
-    private final Map<String, String> memory = new HashMap<>();
+    private final Map<String, String> memory = new HashMap<>(Map.of("tour.garden", "yes", "tour.pets", "yes"));
 
     private Host(LocalDate day) {
       this.day = day;

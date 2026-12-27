@@ -1264,6 +1264,64 @@
       "choose": "Kullan",
       "chosen": "Seçili",
       "owned": "Senin"
+    },
+    "tour": {
+      "next": "İleri",
+      "skip": "Geç",
+      "done": "Başlayalım!",
+      "again": "Kısa anlatım",
+      "garden": {
+        "1": {
+          "title": "Bahçene hoş geldin!",
+          "text": "Burada eker, biçer ve satarsın. Sana hemen göstereyim."
+        },
+        "2": {
+          "title": "Ekmek",
+          "text": "Boş bir yatağa tıkla ve bir şey seç. Ağaçlar arkadaki yuvarlak çukurlara gider."
+        },
+        "3": {
+          "title": "Sulamak",
+          "text": "Her gün sula, her şey daha hızlı büyür. Ziyaretçiler yardım eder. Yanında sulama kabını seçersin."
+        },
+        "4": {
+          "title": "Hasat",
+          "text": "Olgun bitkiler parlar. Üzerine tıkla ya da yukarıdan hepsini birden topla."
+        },
+        "5": {
+          "title": "Pazar ve yoncalar",
+          "text": "Hasadını yoncaya sat. Onunla yatak, tarla, sulama kabı ve parkına süs alırsın."
+        },
+        "6": {
+          "title": "Tarlalar ve puanlar",
+          "text": "Oklar parkına ve yeni tarlalara götürür. Bakım puanları yeni bitkiler açar. İyi eğlenceler!"
+        }
+      },
+      "pets": {
+        "1": {
+          "title": "Merhaba, ben bir evcil hayvanım!",
+          "text": "Hayvanlar burada yaşar ve kartında gezer. İlki bedava."
+        },
+        "2": {
+          "title": "Sevmek",
+          "text": "Sevmek için hayvanına tıkla. Ziyaretçiler de sevebilir, sen de onlarınkini."
+        },
+        "3": {
+          "title": "İsim ve seviye",
+          "text": "Kalemle ona isim ver. Oynadıkça 50. seviyeye kadar çıkar ve beş aşamada büyür."
+        },
+        "4": {
+          "title": "Görünüm",
+          "text": "Burada renk ve aksesuar seçersin. Seviye yükseldikçe yenileri gelir."
+        },
+        "5": {
+          "title": "Daha fazla hayvan",
+          "text": "Salyangozdan ejderhaya on hayvan seni bekliyor. Biri yanında olur, diğerleri seviyesini korur."
+        },
+        "6": {
+          "title": "Başarılar",
+          "text": "Her hayvanın kendi küçük hedefleri var. Seninkinin neler başardığına bak. İyi eğlenceler!"
+        }
+      }
     }
   }
 }

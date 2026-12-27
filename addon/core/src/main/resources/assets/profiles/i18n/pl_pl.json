@@ -1264,6 +1264,64 @@
       "choose": "Użyj",
       "chosen": "Wybrana",
       "owned": "Twoje"
+    },
+    "tour": {
+      "next": "Dalej",
+      "skip": "Pomiń",
+      "done": "Do dzieła!",
+      "again": "Krótki przewodnik",
+      "garden": {
+        "1": {
+          "title": "Witaj w ogrodzie!",
+          "text": "Tu sadzisz, zbierasz i sprzedajesz. Szybko ci pokażę jak."
+        },
+        "2": {
+          "title": "Sadzenie",
+          "text": "Kliknij pustą grządkę i wybierz coś. Drzewa sadzisz w okrągłych dołkach z tyłu."
+        },
+        "3": {
+          "title": "Podlewanie",
+          "text": "Podlewaj codziennie, a wszystko rośnie szybciej. Goście pomagają. Obok wybierasz konewkę."
+        },
+        "4": {
+          "title": "Zbiory",
+          "text": "Dojrzałe rośliny błyszczą. Kliknij je albo zbierz wszystko naraz przyciskiem u góry."
+        },
+        "5": {
+          "title": "Targ i koniczynki",
+          "text": "Sprzedawaj zbiory za koniczynki. Za nie kupisz grządki, pola, konewki i ozdoby do parku."
+        },
+        "6": {
+          "title": "Pola i punkty",
+          "text": "Strzałki prowadzą do parku i nowych pól. Punkty opieki odblokowują rośliny. Miłej zabawy!"
+        }
+      },
+      "pets": {
+        "1": {
+          "title": "Cześć, jestem zwierzakiem!",
+          "text": "Zwierzaki mieszkają tutaj i spacerują po twojej karcie. Pierwszy jest za darmo."
+        },
+        "2": {
+          "title": "Głaskanie",
+          "text": "Kliknij zwierzaka, aby go pogłaskać. Goście też mogą, a ty głaszczesz ich zwierzaki."
+        },
+        "3": {
+          "title": "Imię i poziom",
+          "text": "Ołówkiem nadasz mu imię. Gdy grasz, dochodzi do poziomu 50 i rośnie w pięciu etapach."
+        },
+        "4": {
+          "title": "Wygląd",
+          "text": "Tu wybierasz kolory i akcesoria. Z wyższym poziomem dochodzą nowe."
+        },
+        "5": {
+          "title": "Więcej zwierzaków",
+          "text": "Czeka dziesięć zwierzaków, od ślimaka po smoka. Jeden jest z tobą, reszta zachowuje poziom."
+        },
+        "6": {
+          "title": "Osiągnięcia",
+          "text": "Każdy zwierzak ma swoje małe cele. Zobacz, co twój już osiągnął. Miłej zabawy!"
+        }
+      }
     }
   }
 }

@@ -1264,6 +1264,64 @@
       "choose": "Usar",
       "chosen": "Escolhido",
       "owned": "É seu"
+    },
+    "tour": {
+      "next": "Avançar",
+      "skip": "Pular",
+      "done": "Vamos lá!",
+      "again": "Guia rápido",
+      "garden": {
+        "1": {
+          "title": "Boas-vindas ao jardim!",
+          "text": "Aqui você planta, colhe e vende. Eu mostro rapidinho."
+        },
+        "2": {
+          "title": "Plantar",
+          "text": "Clique em um canteiro vazio e escolha algo. As árvores vão nos buracos redondos atrás."
+        },
+        "3": {
+          "title": "Regar",
+          "text": "Regue todo dia e tudo cresce mais rápido. Visitantes ajudam. Ao lado, você escolhe o regador."
+        },
+        "4": {
+          "title": "Colher",
+          "text": "O que está maduro brilha. Clique, ou colha tudo de uma vez lá em cima."
+        },
+        "5": {
+          "title": "Mercado e trevos",
+          "text": "Venda sua colheita por trevos. Com eles você compra canteiros, campos, regadores e enfeites para o parque."
+        },
+        "6": {
+          "title": "Campos e pontos",
+          "text": "As setas levam ao seu parque e a novos campos. Pontos de cuidado liberam plantas. Divirta-se!"
+        }
+      },
+      "pets": {
+        "1": {
+          "title": "Oi, eu sou um bichinho!",
+          "text": "Os bichinhos moram aqui e passeiam pelo seu cartão. O primeiro é grátis."
+        },
+        "2": {
+          "title": "Fazer carinho",
+          "text": "Clique no bichinho para fazer carinho. Visitantes também podem, e você nos deles."
+        },
+        "3": {
+          "title": "Nome e nível",
+          "text": "Com o lápis você dá um nome. Jogando, ele chega ao nível 50 e cresce em cinco fases."
+        },
+        "4": {
+          "title": "Aparência",
+          "text": "Aqui você escolhe cores e acessórios. Níveis maiores liberam outros."
+        },
+        "5": {
+          "title": "Mais bichinhos",
+          "text": "Dez bichinhos esperam você, do caracol ao dragão. Um fica com você, e os outros mantêm o nível."
+        },
+        "6": {
+          "title": "Conquistas",
+          "text": "Cada bichinho tem pequenas metas. Veja o que o seu já conseguiu. Divirta-se!"
+        }
+      }
     }
   }
 }

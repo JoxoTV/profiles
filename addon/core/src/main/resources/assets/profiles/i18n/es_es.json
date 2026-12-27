@@ -1264,6 +1264,64 @@
       "choose": "Usar",
       "chosen": "Elegida",
       "owned": "Es tuyo"
+    },
+    "tour": {
+      "next": "Siguiente",
+      "skip": "Saltar",
+      "done": "¡Vamos!",
+      "again": "Guía rápida",
+      "garden": {
+        "1": {
+          "title": "¡Bienvenido al jardín!",
+          "text": "Aquí plantas, cosechas y vendes. Te enseño rápido cómo."
+        },
+        "2": {
+          "title": "Plantar",
+          "text": "Haz clic en un bancal vacío y elige algo. Los árboles van en los hoyos de detrás."
+        },
+        "3": {
+          "title": "Regar",
+          "text": "Riega cada día y todo crece más rápido. Las visitas te ayudan. Al lado eliges tu regadera."
+        },
+        "4": {
+          "title": "Cosechar",
+          "text": "Lo maduro brilla. Haz clic en ello o coséchalo todo a la vez arriba."
+        },
+        "5": {
+          "title": "Mercado y tréboles",
+          "text": "Vende tu cosecha por tréboles. Con ellos compras bancales, campos, regaderas y adornos para tu parque."
+        },
+        "6": {
+          "title": "Campos y puntos",
+          "text": "Las flechas llevan a tu parque y a campos nuevos. Los puntos de cuidado desbloquean plantas. ¡Diviértete!"
+        }
+      },
+      "pets": {
+        "1": {
+          "title": "¡Hola, soy una mascota!",
+          "text": "Las mascotas viven aquí y pasean por tu tarjeta. La primera es gratis."
+        },
+        "2": {
+          "title": "Acariciar",
+          "text": "Haz clic en tu mascota para acariciarla. Las visitas también pueden, y tú a las suyas."
+        },
+        "3": {
+          "title": "Nombre y nivel",
+          "text": "Con el lápiz le pones nombre. Al jugar llega hasta el nivel 50 y crece en cinco etapas."
+        },
+        "4": {
+          "title": "Aspecto",
+          "text": "Aquí eliges colores y accesorios. Con más nivel llegan nuevos."
+        },
+        "5": {
+          "title": "Más mascotas",
+          "text": "Te esperan diez mascotas, del caracol al dragón. Una va contigo y las demás conservan su nivel."
+        },
+        "6": {
+          "title": "Logros",
+          "text": "Cada mascota tiene sus pequeñas metas. Mira qué ha logrado ya la tuya. ¡Diviértete!"
+        }
+      }
     }
   }
 }

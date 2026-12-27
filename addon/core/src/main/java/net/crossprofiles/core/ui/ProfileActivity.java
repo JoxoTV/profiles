@@ -426,6 +426,8 @@ public class ProfileActivity extends SimpleActivity {
   private boolean pageKey(Key key) {
     if (key == Key.ESCAPE) {
       this.page.leave();
+    } else if ((key == Key.ENTER || key == Key.NUMPAD_ENTER) && this.page.goesOn()) {
+      return true;
     } else if (this.page.typing() && (key == Key.ENTER || key == Key.NUMPAD_ENTER)) {
       this.page.submit();
     } else if (this.page.typing() && (key == Key.BACK || key == Key.DELETE)) {
