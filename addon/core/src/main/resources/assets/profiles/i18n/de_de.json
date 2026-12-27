@@ -1270,32 +1270,6 @@
       "skip": "Überspringen",
       "done": "Los geht's!",
       "again": "Kurz erklärt",
-      "garden": {
-        "1": {
-          "title": "Willkommen im Garten!",
-          "text": "Hier baust du an, erntest und verkaufst. Ich zeige dir schnell, wie es geht."
-        },
-        "2": {
-          "title": "Pflanzen",
-          "text": "Klick auf ein leeres Beet und such dir etwas aus. Bäume kommen in die runden Löcher dahinter."
-        },
-        "3": {
-          "title": "Gießen",
-          "text": "Gieß jeden Tag, dann wächst alles schneller. Besucher helfen dir dabei. Daneben wählst du deine Kanne."
-        },
-        "4": {
-          "title": "Ernten",
-          "text": "Was reif ist, glitzert. Klick darauf, oder ernte oben alles auf einmal."
-        },
-        "5": {
-          "title": "Markt und Klee",
-          "text": "Verkauf deine Ernte für Klee. Damit kaufst du neue Beete, Felder, Kannen und Deko für deinen Park."
-        },
-        "6": {
-          "title": "Felder und Punkte",
-          "text": "Die Pfeile führen zu deinem Park und zu neuen Feldern. Pflegepunkte schalten neue Pflanzen frei. Viel Spaß!"
-        }
-      },
       "pets": {
         "1": {
           "title": "Hallo, ich bin ein Haustier!",

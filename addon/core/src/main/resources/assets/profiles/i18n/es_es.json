@@ -1270,32 +1270,6 @@
       "skip": "Saltar",
       "done": "¡Vamos!",
       "again": "Guía rápida",
-      "garden": {
-        "1": {
-          "title": "¡Bienvenido al jardín!",
-          "text": "Aquí plantas, cosechas y vendes. Te enseño rápido cómo."
-        },
-        "2": {
-          "title": "Plantar",
-          "text": "Haz clic en un bancal vacío y elige algo. Los árboles van en los hoyos de detrás."
-        },
-        "3": {
-          "title": "Regar",
-          "text": "Riega cada día y todo crece más rápido. Las visitas te ayudan. Al lado eliges tu regadera."
-        },
-        "4": {
-          "title": "Cosechar",
-          "text": "Lo maduro brilla. Haz clic en ello o coséchalo todo a la vez arriba."
-        },
-        "5": {
-          "title": "Mercado y tréboles",
-          "text": "Vende tu cosecha por tréboles. Con ellos compras bancales, campos, regaderas y adornos para tu parque."
-        },
-        "6": {
-          "title": "Campos y puntos",
-          "text": "Las flechas llevan a tu parque y a campos nuevos. Los puntos de cuidado desbloquean plantas. ¡Diviértete!"
-        }
-      },
       "pets": {
         "1": {
           "title": "¡Hola, soy una mascota!",

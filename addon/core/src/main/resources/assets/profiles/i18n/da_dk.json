@@ -1270,32 +1270,6 @@
       "skip": "Spring over",
       "done": "Så kører vi!",
       "again": "Kort forklaret",
-      "garden": {
-        "1": {
-          "title": "Velkommen til haven!",
-          "text": "Her planter, høster og sælger du. Jeg viser dig det hurtigt."
-        },
-        "2": {
-          "title": "Plant",
-          "text": "Klik på et tomt bed, og vælg noget. Træer skal i de runde huller bagved."
-        },
-        "3": {
-          "title": "Vand",
-          "text": "Vand hver dag, så vokser alt hurtigere. Gæster hjælper dig. Ved siden af vælger du din kande."
-        },
-        "4": {
-          "title": "Høst",
-          "text": "Det modne glimter. Klik på det, eller høst alt på én gang foroven."
-        },
-        "5": {
-          "title": "Marked og kløver",
-          "text": "Sælg din høst for kløver. For dem køber du bede, marker, kander og pynt til din park."
-        },
-        "6": {
-          "title": "Marker og point",
-          "text": "Pilene fører til din park og nye marker. Plejepoint låser op for nye planter. God fornøjelse!"
-        }
-      },
       "pets": {
         "1": {
           "title": "Hej, jeg er et kæledyr!",

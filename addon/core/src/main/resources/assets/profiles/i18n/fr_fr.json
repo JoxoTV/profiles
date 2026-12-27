@@ -1270,32 +1270,6 @@
       "skip": "Passer",
       "done": "C'est parti !",
       "again": "Petit guide",
-      "garden": {
-        "1": {
-          "title": "Bienvenue au jardin !",
-          "text": "Ici tu plantes, tu récoltes et tu vends. Je te montre vite."
-        },
-        "2": {
-          "title": "Planter",
-          "text": "Clique sur un carré vide et choisis. Les arbres vont dans les trous ronds derrière."
-        },
-        "3": {
-          "title": "Arroser",
-          "text": "Arrose chaque jour, tout pousse plus vite. Les visiteurs t'aident. À côté, choisis ton arrosoir."
-        },
-        "4": {
-          "title": "Récolter",
-          "text": "Ce qui est mûr brille. Clique dessus, ou récolte tout d'un coup en haut."
-        },
-        "5": {
-          "title": "Marché et trèfles",
-          "text": "Vends ta récolte contre des trèfles. Avec, tu achètes des carrés, des champs, des arrosoirs et des décos pour ton parc."
-        },
-        "6": {
-          "title": "Champs et points",
-          "text": "Les flèches mènent à ton parc et à de nouveaux champs. Les points de soin débloquent des plantes. Amuse-toi bien !"
-        }
-      },
       "pets": {
         "1": {
           "title": "Bonjour, je suis un animal !",

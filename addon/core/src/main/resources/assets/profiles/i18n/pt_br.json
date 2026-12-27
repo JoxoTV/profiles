@@ -1270,32 +1270,6 @@
       "skip": "Pular",
       "done": "Vamos lá!",
       "again": "Guia rápido",
-      "garden": {
-        "1": {
-          "title": "Boas-vindas ao jardim!",
-          "text": "Aqui você planta, colhe e vende. Eu mostro rapidinho."
-        },
-        "2": {
-          "title": "Plantar",
-          "text": "Clique em um canteiro vazio e escolha algo. As árvores vão nos buracos redondos atrás."
-        },
-        "3": {
-          "title": "Regar",
-          "text": "Regue todo dia e tudo cresce mais rápido. Visitantes ajudam. Ao lado, você escolhe o regador."
-        },
-        "4": {
-          "title": "Colher",
-          "text": "O que está maduro brilha. Clique, ou colha tudo de uma vez lá em cima."
-        },
-        "5": {
-          "title": "Mercado e trevos",
-          "text": "Venda sua colheita por trevos. Com eles você compra canteiros, campos, regadores e enfeites para o parque."
-        },
-        "6": {
-          "title": "Campos e pontos",
-          "text": "As setas levam ao seu parque e a novos campos. Pontos de cuidado liberam plantas. Divirta-se!"
-        }
-      },
       "pets": {
         "1": {
           "title": "Oi, eu sou um bichinho!",
