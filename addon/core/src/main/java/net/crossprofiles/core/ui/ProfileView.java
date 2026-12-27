@@ -82,6 +82,10 @@ public final class ProfileView {
     public boolean calm;
     /** Milliseconds since the card has opened, or -1 while nothing moves. */
     public long since = -1L;
+    /** How much of the intro is over, or 1 if there is none. */
+    public float intro = 1.0F;
+    /** The intro that belongs to the card. */
+    public String introStyle = "classic";
     /** Name of the chosen language, or an empty text for the one of LabyMod. */
     public String language = "";
     /** What the shops have today. */
@@ -201,10 +205,14 @@ public final class ProfileView {
     /** A question is open, so nothing behind it reacts to the mouse. */
     private boolean blocked;
     private final ProfileWindows windows;
+    private final CardScenery scenery = new CardScenery();
+    private final CardIntro intro;
+    private boolean opening;
 
     private Pass(Painter painter, Scene scene) {
       this.p = painter;
       this.scene = scene;
+      this.intro = new CardIntro(painter);
       this.windows = new ProfileWindows(painter, scene, ProfileView.this.texts, ProfileView.this.numbers);
     }
 
@@ -221,13 +229,24 @@ public final class ProfileView {
       String frame = this.shown(Catalog.FRAMES);
       this.theme = ProfilePalette.of(frame);
       this.p.press(null);
-      float room = GuiSlots.FRAME_ROOM;
-      this.p.texture(ShopArt.frame(frame, this.scene.own), -room, -room, GuiSlots.CANVAS_W + room * 2, GuiSlots.CANVAS_H + room * 2);
+      this.opening = this.scene.intro < 1.0F;
+      if (this.opening) {
+        this.intro.frame(this.scene.introStyle, this.scene.intro, this.scene.time, this.theme, () -> this.scenery.draw(this.p, this.scene, frame), ShopArt.frame(frame, this.scene.own));
+      } else {
+        float room = GuiSlots.FRAME_ROOM;
+        this.scenery.draw(this.p, this.scene, frame);
+        this.p.texture(ShopArt.frame(frame, this.scene.own), -room, -room, GuiSlots.CANVAS_W + room * 2, GuiSlots.CANVAS_H + room * 2);
+      }
       this.p.press(this.scene.pressed);
+      this.come(0);
       this.drawTopRows();
+      this.come(3);
       this.drawBadges();
+      this.come(2);
       this.drawBio();
+      this.come(5);
       this.drawFavorite();
+      this.come(4);
       this.drawTabs();
       Catalog shop = this.openShop();
       if (shop == null) {
@@ -243,7 +262,13 @@ public final class ProfileView {
         this.drawCommentBar();
         this.drawTierPopup();
       }
+      this.come(6);
       this.drawPet();
+      if (this.opening) {
+        this.intro.done();
+        this.intro.sparkle();
+        return;
+      }
       this.p.press(this.scene.pressed);
       this.drawWholeComment();
       this.drawEmojiPicker();
@@ -253,6 +278,13 @@ public final class ProfileView {
       this.drawQuestion(shop);
       this.windows.draw(this.theme);
       this.drawStatus();
+    }
+
+    /** While the card opens, everything on it comes one after the other. */
+    private void come(int number) {
+      if (this.opening) {
+        this.intro.place(number);
+      }
     }
 
     /** Why nobody can write here, or null if it is possible. */
@@ -432,6 +464,7 @@ public final class ProfileView {
           GuiSlots.BADGE_W,
           GuiSlots.BADGE_H
       );
+      this.come(1);
       this.p.head(this.profile.uuid, this.scene.username, this.scene.own, GuiSlots.PORTRAIT[0] + 8, GuiSlots.PORTRAIT[1] + 8, 48);
       this.decoration(this.shown(Catalog.DECORATIONS), GuiSlots.DECORATION);
       this.drawStatusLine();

@@ -1,6 +1,8 @@
 package net.crossprofiles.art;
 
+import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -13,6 +15,11 @@ final class Frames {
   static final int HEIGHT = 283;
   /** Clear room on all four sides, so nothing is cut off that reaches beyond the card. FRAME_ROOM in the addon is the same number. */
   static final int ROOM = 6;
+  /** Upper left corner of the landscape on the card. ProfileView in the addon has the same numbers. */
+  static final int SCENE_X = 28;
+  static final int SCENE_Y = 15;
+  /** How solid the dark boxes are, from 0 to 255. */
+  private static final int GLASS = 0xAC;
 
   private static final Slot HEADER = new Slot(49, 30, 240, 21);
   /** Visitors do not see any coins, so the name gets their place, too. */
@@ -33,6 +40,8 @@ final class Frames {
   private static final Slot LIST = new Slot(49, 171, 340, 49);
   private static final Slot OWN_LIST = new Slot(49, 171, 340, 79);
   private static final Slot INPUT = new Slot(49, 224, 258, 26);
+  /** Order of the comments and the arrows for the pages. */
+  private static final Slot PAGES = new Slot(303, 153, 86, 17);
   private static final Slot SEND = new Slot(311, 224, 78, 26);
 
   /** Decoration may cover the outer three pixels of these slots, so the text stays readable. */
@@ -50,6 +59,12 @@ final class Frames {
     theme.behind(c, new ArtRandom(seed));
     c.outline(theme.outline);
     theme.panel(c, new ArtRandom(seed + 1));
+    // The landscape behind the card shows through here.
+    for (int y = Theme.PY + 9; y < Theme.B - 9; y++) {
+      for (int x = Theme.PX + 9; x < Theme.R - 9; x++) {
+        c.clear(x, y);
+      }
+    }
     slots(c, new ArtRandom(seed + 2), theme, own);
     protect(c, WIDE_RIM, 3);
     protect(c, own ? Set.of(HEADER, COIN) : Set.of(VISITOR_HEADER), 3);
@@ -59,7 +74,68 @@ final class Frames {
     theme.front(c, new ArtRandom(seed + 3));
     c.unlock();
     c.outline(theme.outline);
-    return c.image();
+    BufferedImage image = c.image();
+    shadows(image);
+    glass(image, BIO, theme.well);
+    glass(image, FAVORITE, theme.well);
+    glass(image, own ? OWN_LIST : LIST, theme.well);
+    if (!own) {
+      glass(image, INPUT, theme.darkWell);
+    }
+    return image;
+  }
+
+  /** A frame together with the landscape behind it, as the shop and the website show it. */
+  static BufferedImage withScene(BufferedImage frame, String id, Map<String, BufferedImage> scenes) {
+    BufferedImage whole = new BufferedImage(frame.getWidth(), frame.getHeight(), BufferedImage.TYPE_INT_ARGB);
+    Graphics2D g = whole.createGraphics();
+    g.setClip(ROOM + Theme.PX + 5, ROOM + Theme.PY + 5, Theme.PW - 10, Theme.PH - 10);
+    for (String layer : new String[] {"far-", "middle-", "near-"}) {
+      g.drawImage(scenes.get(layer + id), ROOM + SCENE_X, ROOM + SCENE_Y, null);
+    }
+    g.setClip(null);
+    g.drawImage(frame, 0, 0, null);
+    g.dispose();
+    return whole;
+  }
+
+  /** Everything on the card throws a soft shadow on the landscape behind it. The arrows for the pages stand on a dark strip. */
+  private static void shadows(BufferedImage image) {
+    boolean[] solid = new boolean[image.getWidth() * image.getHeight()];
+    for (int i = 0; i < solid.length; i++) {
+      solid[i] = image.getRGB(i % image.getWidth(), i / image.getWidth()) >>> 24 != 0;
+    }
+    for (int y = Theme.PY + 8 + ROOM; y < Theme.B - 8 + ROOM; y++) {
+      for (int x = Theme.PX + 8 + ROOM; x < Theme.R - 8 + ROOM; x++) {
+        if (solid[y * image.getWidth() + x]) {
+          continue;
+        }
+        double near = 9;
+        for (int dy = -4; dy <= 2; dy++) {
+          for (int dx = -3; dx <= 3; dx++) {
+            if (solid[(y + dy) * image.getWidth() + x + dx]) {
+              // The light comes from above, so the shadow is longer below.
+              near = Math.min(near, Math.hypot(dx, dy < 0 ? dy * .75 : dy * 1.3));
+            }
+          }
+        }
+        boolean pages = x >= PAGES.x() + ROOM && x < PAGES.x() + PAGES.w() + ROOM && y >= PAGES.y() + ROOM && y < PAGES.y() + PAGES.h() + ROOM;
+        int dark = near <= 1.1 ? 176 : near <= 2.2 ? 132 : near <= 3.2 ? 88 : pages ? 118 : 26;
+        image.setRGB(x, y, Math.max(dark, pages ? 118 : 0) << 24 | 0x080610);
+      }
+    }
+  }
+
+  /** The dark boxes let some of the landscape through. */
+  private static void glass(BufferedImage image, Slot slot, int[] tones) {
+    for (int y = slot.y() + 2; y < slot.y() + slot.h() - 2; y++) {
+      for (int x = slot.x() + 2; x < slot.x() + slot.w() - 2; x++) {
+        int color = image.getRGB(x + ROOM, y + ROOM) & 0xFFFFFF;
+        if (color == (tones[1] & 0xFFFFFF) || color == (tones[2] & 0xFFFFFF) || color == (tones[3] & 0xFFFFFF)) {
+          image.setRGB(x + ROOM, y + ROOM, GLASS << 24 | color);
+        }
+      }
+    }
   }
 
   private static void slots(Canvas c, ArtRandom random, Theme theme, boolean own) {

@@ -21,6 +21,11 @@ public final class ShopArt {
     return "frame_" + Catalog.FRAMES.canonical(id) + (ownProfile ? "_own.png" : ".png");
   }
 
+  /** @param layer far, middle, or near */
+  public static String scene(String id, String layer) {
+    return "scene_" + layer + "_" + Catalog.FRAMES.canonical(id) + ".png";
+  }
+
   public static String frameThumbnail(String id) {
     return "thumb_" + Catalog.FRAMES.canonical(id) + ".png";
   }

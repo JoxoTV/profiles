@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -92,6 +93,15 @@ public class ProfileActivity extends SimpleActivity {
   private static final ProfileEditState.Fold GENERAL = ProfileEditState.Fold.GENERAL;
   /** Parts of the addon that the server already knows about, since the game has started. */
   private static final Set<String> BEEN = new HashSet<>();
+  /** An intro takes this long, and a shorter one if somebody wants less of it. */
+  private static final float INTRO_MS = 1_700.0F;
+  private static final float CALM_INTRO_MS = 700.0F;
+  private static final long INTRO_WAIT_MS = 900L;
+  /** The same card shows its intro only once in this time, and another one after a short break. */
+  private static final long SAME_CARD_MS = 90_000L;
+  private static final long NEXT_CARD_MS = 2_500L;
+  private static final Map<String, Long> INTROS_SEEN = new HashMap<>();
+  private static long lastIntro;
 
   private static final PlayerLookup LOOKUP = new PlayerLookup(new LabyNetSource());
 
@@ -140,6 +150,10 @@ public class ProfileActivity extends SimpleActivity {
   private final Deque<CardPage> before = new ArrayDeque<>();
   private final PageHost pages = new Host();
   private boolean toldTutorial;
+  /** When the intro of the card began, or 0 if it is over. It waits for the card until {@link #introWaits}. */
+  private long introAt;
+  private long introWaits;
+  private String introStyle = "classic";
   /** When the card itself showed up, so its animal knows when to go on a trip. */
   private long shownAt = System.currentTimeMillis();
 
@@ -233,6 +247,7 @@ public class ProfileActivity extends SimpleActivity {
       this.loadedLive = true;
       this.refreshLive();
       this.been(this.isOwnProfile() ? "profile" : "visit");
+      this.beginIntro(false);
     }
   }
 
@@ -279,9 +294,10 @@ public class ProfileActivity extends SimpleActivity {
     if (this.document() != null && this.document().isFocused()) {
       this.document().setFocused(false);
     }
-    context.canvas().submitAbsoluteRect(0.0F, 0.0F, this.screenWidth(), this.screenHeight(), 0x99000000);
-    super.render(context);
     ProfileView.Scene scene = this.scene();
+    float dark = Math.min(1.0F, scene.intro * 6.0F);
+    context.canvas().submitAbsoluteRect(0.0F, 0.0F, this.screenWidth(), this.screenHeight(), Math.round(0x99 * dark) << 24);
+    super.render(context);
     this.surface.drawWithPixelFont(() -> {
       if (this.page == null) {
         this.view.draw(this.painter, scene);
@@ -326,6 +342,8 @@ public class ProfileActivity extends SimpleActivity {
     scene.depth = this.addon.configuration().depth().get();
     scene.calm = this.addon.configuration().calm().get();
     scene.since = scene.animations && this.pictureIn == 0 ? System.currentTimeMillis() - this.shownAt : -1L;
+    scene.intro = this.page == null && this.pictureIn == 0 ? this.intro() : 1.0F;
+    scene.introStyle = this.introStyle;
     scene.fold = scene.animations ? Math.min(1.0F, (System.currentTimeMillis() - this.edit.foldedAt) / FOLD_MS) : 1.0F;
     scene.status = this.pictureIn == 0 && System.currentTimeMillis() < this.statusUntil ? this.status : "";
     scene.statusBad = this.statusBad;
@@ -519,6 +537,11 @@ public class ProfileActivity extends SimpleActivity {
     this.moveMouse(mouse.getX(), mouse.getY());
     if (this.page != null) {
       this.page.click(this.mouseX, this.mouseY);
+      return true;
+    }
+    if (this.introAt != 0L) {
+      // A click skips the intro.
+      this.introAt = 0L;
       return true;
     }
     this.updatePickerHover();
@@ -1250,7 +1273,7 @@ public class ProfileActivity extends SimpleActivity {
       });
     } else if (own && this.clicked(WindowSlots.wideButton(true, fold, 1, 0, 1))) {
       this.edit.closeWindow();
-      this.playIntro();
+      this.beginIntro(true);
     } else if (this.clicked(WindowSlots.settingButton(own, fold, row))) {
       settings.intros().set(!settings.intros().get());
     } else if (this.clicked(WindowSlots.settingButton(own, fold, row + 1))) {
@@ -1382,9 +1405,60 @@ public class ProfileActivity extends SimpleActivity {
     }
   }
 
-  /** Shows the intro of this card once more. */
-  private void playIntro() {
-    this.shownAt = System.currentTimeMillis();
+  // --- intro ---
+
+  /**
+   * Starts the intro of this card.
+   *
+   * @param asked the player wants to see it once more, whatever the settings say
+   */
+  private void beginIntro(boolean asked) {
+    ProfilesConfiguration settings = this.addon.configuration();
+    long now = System.currentTimeMillis();
+    Long before = INTROS_SEEN.put(this.profile.uuid, now);
+    boolean again = before != null && now - before < SAME_CARD_MS || now - lastIntro < NEXT_CARD_MS;
+    if (!asked && (again || !settings.intros().get() || !settings.animations().get() || this.edit.window != null || this.page != null)) {
+      return;
+    }
+    lastIntro = now;
+    this.introAt = now;
+    this.shownAt = now;
+    // Somebody else has chosen the intro of their card, so it has to be there first. It never waits long.
+    this.introWaits = asked || this.isOwnProfile() || !this.addon.profiles().online() ? now : now + INTRO_WAIT_MS;
+    this.introStyle = settings.calm().get() ? "classic" : this.profile.extras.intro;
+    this.sounds.page(this.introStyle.equals("book") || this.introStyle.equals("classic") ? PageHost.Sound.OPEN : PageHost.Sound.MAGIC);
+  }
+
+  /** How much of the intro is over. */
+  private float intro() {
+    if (this.introAt == 0L) {
+      return 1.0F;
+    }
+    long now = System.currentTimeMillis();
+    boolean calm = this.addon.configuration().calm().get();
+    float length = calm ? CALM_INTRO_MS : INTRO_MS;
+    if (now < this.introWaits) {
+      // The lights circle until the card has come.
+      float part = Math.min(CardIntro.WAITS_AT, (now - this.introAt) / length);
+      this.introAt = Math.max(this.introAt, now - Math.round(CardIntro.WAITS_AT * length));
+      return part;
+    }
+    float part = (now - this.introAt) / length;
+    if (part >= 1.0F) {
+      this.introAt = 0L;
+      return 1.0F;
+    }
+    return part;
+  }
+
+  /** The card of somebody else has come from the server, so its intro can go on. */
+  private void introReady() {
+    if (this.introAt != 0L && System.currentTimeMillis() < this.introWaits) {
+      this.introWaits = 0L;
+      if (!this.addon.configuration().calm().get()) {
+        this.introStyle = this.profile.extras.intro;
+      }
+    }
   }
 
   /** Minecraft takes a screenshot, and {@link ProfilePicture} cuts out the card before it is saved. */
@@ -1667,6 +1741,7 @@ public class ProfileActivity extends SimpleActivity {
       // A newer action already asked for fresher data.
       if (revision == this.localRevision) {
         this.adopt(loaded);
+        this.introReady();
       }
     }), this.whileOpen(error -> this.showError(error.equals("offline") ? "profiles.error.offline" : "profiles.ui.loadError")));
   }

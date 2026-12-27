@@ -25,10 +25,14 @@ public final class ArtGenerator {
     Path moving = Files.createDirectories(readme.resolve("decorations"));
     Path faces = Files.createDirectories(readme.resolve("emojis"));
     Path ranks = Files.createDirectories(readme.resolve("ranks"));
+    Map<String, BufferedImage> scenes = CardScenes.all();
+    for (Map.Entry<String, BufferedImage> scene : scenes.entrySet()) {
+      PictureFiles.png(textures.resolve("scene_" + scene.getKey().replace('-', '_') + ".png"), scene.getValue());
+    }
     for (Theme theme : Theme.all()) {
       BufferedImage visitor = Frames.draw(theme, false);
       PictureFiles.png(textures.resolve("frame_" + theme.id + ".png"), visitor);
-      PictureFiles.png(textures.resolve("thumb_" + theme.id + ".png"), Thumbnail.of(visitor));
+      PictureFiles.png(textures.resolve("thumb_" + theme.id + ".png"), Thumbnail.of(Frames.withScene(visitor, theme.id, scenes)));
       PictureFiles.png(textures.resolve("frame_" + theme.id + "_own.png"), Frames.draw(theme, true));
     }
     save(textures, "", Icons.all());

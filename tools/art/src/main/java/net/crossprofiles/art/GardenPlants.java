@@ -41,6 +41,11 @@ final class GardenPlants {
     all.put("garden_flowers", flowers.image());
   }
 
+  /** One plant in full bloom. */
+  static Canvas grown(String kind) {
+    return plant(kind, STAGES - 1, 0);
+  }
+
   private static Canvas plant(String kind, int stage, int sway) {
     Canvas c = new Canvas(WIDE, HIGH);
     if (stage == 0) {

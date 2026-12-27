@@ -146,6 +146,11 @@ public final class Painter {
         this.x(x), this.y(y + this.down(x, y)), sheet.width() * scale * this.scale, sheet.height() * scale * this.scale, this.faded(color));
   }
 
+  /** Any piece of a picture, in any size. */
+  public void piece(String file, int sheetWidth, int sheetHeight, int left, int top, int pixelsWide, int pixelsHigh, float x, float y, float width, float height, int color) {
+    this.surface.part(file, sheetWidth, sheetHeight, left, top, pixelsWide, pixelsHigh, this.x(x), this.y(y), width * this.scale, height * this.scale, this.faded(color));
+  }
+
   public void part(Sheet sheet, int column, int row, float x, float y) {
     this.part(sheet, column, row, x, y, 1.0F, 0xFFFFFFFF);
   }
